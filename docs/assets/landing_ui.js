@@ -1,5 +1,12 @@
 /* Orbit Security — Landing Page UI Controllers (Extracted from landing/index.html) */
 
+document.addEventListener('pointerenter', function (ev) {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-sc-hover="tick"]') : null;
+    if (el && window.SimpleCat && typeof SimpleCat.playHoverTick === 'function') {
+        SimpleCat.playHoverTick();
+    }
+}, true);
+
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)

@@ -299,7 +299,7 @@ test('Above-the-fold Sentinel Patrol Bar showcases 4 Sentinel Roles with telemet
     assert(docsIndexHtml.includes('0 Dangling'), 'Missing Takeover Interceptor telemetry in patrol bar');
     assert(docsIndexHtml.includes('p=reject'), 'Missing Spoof Shield telemetry in patrol bar');
     assert(docsIndexHtml.includes('Null-MX'), 'Missing MX Sentinel telemetry in patrol bar');
-    assert(docsIndexHtml.includes('SimpleCat.playHoverTick'), 'Patrol bar must include hover sound cues');
+    assert(docsIndexHtml.includes('data-sc-hover="tick"') || docsIndexHtml.includes('SimpleCat.playHoverTick'), 'Patrol bar must include hover sound cues');
 });
 
 test('Creative Sentinels section showcases 4 dedicated Sentinel Roles with 16-bit badges and actions', () => {
