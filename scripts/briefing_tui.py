@@ -20,7 +20,7 @@ try:
 except ImportError:
     psutil = None
 
-from rich.console import Console
+from rich.console import Console, Group
 from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.table import Table
@@ -46,9 +46,13 @@ _VIEWER_TITLE = "Orbit Daily Briefing"
 _ORBIT_THEME = Theme(
     {
         "markdown.h1": "bold bright_cyan",
-        "markdown.h2": "bold bright_magenta",
-        "markdown.h3": "bold cyan",
+        "markdown.h2": "bold bright_yellow",
+        "markdown.h3": "bold bright_cyan",
         "markdown.h4": "bold bright_white",
+        "markdown.paragraph": "bright_white",
+        "markdown.item": "bright_white",
+        "markdown.strong": "bold bright_white",
+        "markdown.emph": "italic bright_cyan",
         "markdown.link": "bright_blue underline",
         "markdown.link_url": "dim bright_blue",
         "markdown.code": "bright_yellow on grey15",
@@ -577,33 +581,38 @@ def parse_briefing_header(markdown_text: str) -> Tuple[Dict[str, str], str]:
 def build_header_panel(meta: Dict[str, str], briefing_path: Optional[Path] = None) -> Panel:
     """Builds the stylized Rich Executive HUD Panel shown at the top of the briefing tab."""
     title = meta.get("title") or "Orbit Security & Antigravity: Unified Daily Executive Briefing"
-    grid = Table.grid(expand=True, padding=(0, 2))
-    grid.add_column(style="bold cyan", no_wrap=True)
-    grid.add_column(style="white")
-    grid.add_column(style="bold cyan", no_wrap=True)
-    grid.add_column(style="white")
+    top_grid = Table.grid(expand=True, padding=(0, 2))
+    top_grid.add_column(style="bold bright_cyan", no_wrap=True)
+    top_grid.add_column(style="bright_white")
+    top_grid.add_column(style="bold bright_cyan", no_wrap=True)
+    top_grid.add_column(style="bright_white")
 
     gen_val = meta.get("generated") or "Live Snapshot"
-    sched_val = meta.get("schedule") or "10:15 MST"
+    sched_val = meta.get("schedule") or "13:30 MST"
     sup_raw = meta.get("supervisor") or "UNKNOWN"
     sup_style = "bold bright_green" if "ACTIVE" in sup_raw.upper() else "bold yellow"
 
-    grid.add_row("Generated", gen_val, "Schedule", sched_val)
-    grid.add_row("Supervisor", Text(sup_raw, style=sup_style), "Terminal", Text("Elevated Windows Terminal", style="bold bright_magenta"))
+    top_grid.add_row("Generated", gen_val, "Schedule", sched_val)
+    top_grid.add_row("Supervisor", Text(sup_raw, style=sup_style), "Terminal", Text("Elevated Windows Terminal", style="bold bright_magenta"))
 
-    if meta.get("delta"):
-        grid.add_row("24h Delta", Text(meta["delta"], style="bright_cyan"), "", "")
-
-    if briefing_path is not None:
-        uri = briefing_path.resolve().as_uri()
-        link_txt = Text(str(briefing_path), style=f"bright_blue underline link {uri}")
-        grid.add_row("Source", link_txt, "", "")
+    parts: List[Any] = [top_grid]
+    if meta.get("delta") or briefing_path is not None:
+        wide_grid = Table.grid(expand=True, padding=(0, 2))
+        wide_grid.add_column(style="bold bright_cyan", no_wrap=True)
+        wide_grid.add_column(style="bright_white", ratio=1)
+        if meta.get("delta"):
+            wide_grid.add_row("24h Delta", Text(meta["delta"], style="bright_cyan"))
+        if briefing_path is not None:
+            uri = briefing_path.resolve().as_uri()
+            link_txt = Text(str(briefing_path), style=f"bright_blue underline link {uri}")
+            wide_grid.add_row("Source", link_txt)
+        parts.append(wide_grid)
 
     return Panel(
-        grid,
+        Group(*parts),
         title=f"[bold bright_cyan]⚡ {title}[/]",
         subtitle="[dim]Hotkeys: [bold white]R[/] Replay  │  [bold white]P/Space[/] Pause/Resume  │  [bold white]S[/] Stop Voice  │  [bold white]L[/] Refresh  │  [bold white]Q / Ctrl+W[/] Dismiss[/]",
-        border_style="bright_magenta",
+        border_style="bright_cyan",
         padding=(1, 2),
     )
 
@@ -966,6 +975,15 @@ def run_briefing_viewer(
     out_console = console or create_rich_console()
     reader = key_reader or _read_key_nonblocking
 
+    if console is None and key_reader is None:
+        deadline = time.monotonic() + 0.35
+        while time.monotonic() < deadline:
+            if shutil.get_terminal_size((80, 24)).columns > 80:
+                break
+            time.sleep(0.05)
+
+    last_cols = shutil.get_terminal_size((80, 24)).columns
+
     def _load_content_and_summary() -> Tuple[Optional[Path], str, str]:
         target = _find_latest_briefing_file(str(briefing_file) if briefing_file else None)
         md_text = target.read_text(encoding="utf-8") if target and target.is_file() else "Briefing file not found."
@@ -1029,6 +1047,11 @@ def run_briefing_viewer(
                 continue
 
             if ch is None:
+                if console is None and key_reader is None:
+                    cur_cols = shutil.get_terminal_size((80, 24)).columns
+                    if cur_cols != last_cols:
+                        last_cols = cur_cols
+                        _render_screen()
                 time.sleep(poll_interval)
                 continue
             if ch == "":

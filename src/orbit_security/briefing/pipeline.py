@@ -933,8 +933,9 @@ def render_markdown(
     drive_lines = []
     for d_letter, d_info in drives_telem.items():
         note = drive_notes.get(d_letter, "")
+        d_clean = str(d_letter).rstrip("\\")
         drive_lines.append(
-            f"  - **Drive {d_letter}**{note}: `{d_info.get('free_gb', 0)} GB free` of `{d_info.get('total_gb', 0)} GB` ({d_info.get('pct_free', 0)}% free)"
+            f"  - **Drive {d_clean}:**{note} `{d_info.get('free_gb', 0)} GB free` of `{d_info.get('total_gb', 0)} GB` ({d_info.get('pct_free', 0)}% free)"
         )
     drives_str = "\n".join(drive_lines) if drive_lines else "  - Storage info unavailable"
 
