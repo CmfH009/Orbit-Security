@@ -18,7 +18,22 @@
 | [`SECURITY.md`](SECURITY.md) | Coordinated Vulnerability Disclosure policy, RFC 9116 `security.txt`, and CFAA Safe Harbor rules of engagement |
 | Live showcase | <https://cmfh009.github.io/Orbit-Security/> · About: <https://cmfh009.github.io/Orbit-Security/about.html> |
 
-**Shipped in `v1.1.0`:** Turn-key composite GitHub Action (`CmfH009/Orbit-Security@v1`) with SARIF 2.1.0 Code Scanning export (`--sarif-output`), AST Code Sentinel, CISA KEV PR Auditor, Pre-KYC Bounty Remediation Vault Compiler (`scripts/bounty_vault_generator.py`), Anti-Bounce Contact Deliverability Gate (`scripts/verify_contacts.py --preflight`), 20/20 JSON-LD structured-data pages, and 1,250+ deterministic unit tests.
+**Shipped in `v1.2.0`:** Turn-key composite GitHub Action (`CmfH009/Orbit-Security@v1.2.0`) with SARIF 2.1.0 Code Scanning export (`--sarif-output`), AST Code Sentinel, CISA KEV PR Auditor, lightweight MainWP Agency Connector (`integrations/mainwp-orbit-security/`), live Gemini/Ollama GEO Prompt Panel, and 3 agency GEO guides (100/100 Lighthouse).
+
+---
+
+## ⚖️ Open-Core Model: Free Self-Hosted CLI vs. Managed Agency Cloud
+
+Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
+
+| What you get | Free Self-Hosted (`v1.2.0`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
+|---|---|---|
+| **Core Scanner & Fixpacks** | Full Python 3.13 CLI, passive DoH/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
+| **Scheduling & Operations** | DIY — you install Python 3.13, maintain cron jobs across client lists, and fix breakages | **Zero ops** — continuous scans across 15, 40, or 100 client domains without touching a terminal |
+| **White-Label Delivery** | Manual PDF generation and email delivery | Hosted co-branded portals, custom logo/palette, and automated 1st-of-month executive PDF dispatch |
+| **Alerting & Support** | DIY webhook/Slack wiring | Dedicated Slack/webhook drift alerts, priority support, and custom SLA/security reviews (Pro tier) |
+
+Busy Shopify and WordPress agencies pay **$59/mo ($1.47/site)** to skip maintaining scripts and cron jobs and hand clients branded monthly reports on `$250/mo` care plans. -> [Start Managed Plan](https://cmfh009.github.io/Orbit-Security/#pricing)
 
 ---
 
