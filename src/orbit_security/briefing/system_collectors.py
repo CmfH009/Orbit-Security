@@ -68,6 +68,8 @@ KNOWN_EXPECTED_PROCESSES: Dict[str, str] = {
     "agy.exe": "Antigravity CLI",
     "antigravity": "Antigravity IDE",
     "antigravity.exe": "Antigravity IDE",
+    "llama-server": "Local llama.cpp Server",
+    "llama-server.exe": "Local llama.cpp Server",
 }
 
 _EPHEMERAL_DEV_PORTS = frozenset({4173, 8501})
