@@ -620,10 +620,11 @@ def build_header_panel(meta: Dict[str, str], briefing_path: Optional[Path] = Non
     )
 
 
-def create_rich_console(file_stream: Any = None) -> Console:
+def create_rich_console(file_stream: Any = None, width: Optional[int] = None) -> Console:
     """Creates a truecolor Rich console with OSC-8 hyperlinks enabled on Windows Terminal."""
     return Console(
         file=file_stream,
+        width=width,
         force_terminal=True,
         color_system="truecolor",
         legacy_windows=False,
@@ -759,7 +760,11 @@ def close_existing_briefing_viewers(timeout_sec: float = 2.0) -> int:
     return closed
 
 
-def _write_viewer_pid_file(briefing_path: Optional[Path], cols: Optional[int] = None) -> None:
+def _write_viewer_pid_file(
+    briefing_path: Optional[Path],
+    cols: Optional[int] = None,
+    render_width: Optional[int] = None,
+) -> None:
     """Records the active viewer PID so subsequent launches replace rather than duplicate tabs."""
     try:
         _BRIEFINGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -768,6 +773,7 @@ def _write_viewer_pid_file(briefing_path: Optional[Path], cols: Optional[int] = 
             "file": str(briefing_path) if briefing_path else "",
             "started_at": time.time(),
             "cols": cols,
+            "render_width": render_width,
         }
         _PID_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     except Exception:
@@ -1026,15 +1032,17 @@ def run_briefing_viewer(
     )
 
     def _render_screen() -> None:
-        nonlocal resolved
+        nonlocal resolved, out_console
         resolved, md_text, _ = _load_content_and_summary()
         if console is None:
+            cols = shutil.get_terminal_size((120, 40)).columns
+            out_console = create_rich_console(width=max(cols - 1, 80))
             try:
                 sys.stdout.write("\x1b[3J\x1b[2J\x1b[H")
                 sys.stdout.flush()
             except Exception:
                 pass
-            _write_viewer_pid_file(resolved, cols=shutil.get_terminal_size((80, 24)).columns)
+            _write_viewer_pid_file(resolved, cols=cols, render_width=out_console.width)
         out_console.clear()
         render_briefing_to_console(out_console, md_text, briefing_path=resolved)
         out_console.rule(style="#334155")
