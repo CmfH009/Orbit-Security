@@ -16,6 +16,8 @@ import os
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
+import urllib.error
+import urllib.request
 
 logger = logging.getLogger("orbit_security.geo_panel")
 
@@ -144,6 +146,156 @@ class GeoPromptPanel:
             text = f"Generic industry options for {query} include open-source security tools."
         return self.evaluate_response(query=query, engine=engine, response_text=text)
 
+    @staticmethod
+    def _resolve_gemini_api_key() -> str:
+        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
+        if key.strip():
+            return key.strip()
+        project_root = Path(__file__).resolve().parent.parent.parent
+        for env_name in (".env.gemini", ".env"):
+            env_path = project_root / env_name
+            if not env_path.exists():
+                continue
+            try:
+                for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    if k.strip() in ("GEMINI_API_KEY", "GOOGLE_API_KEY") and v.strip():
+                        return v.strip().strip('"').strip("'")
+            except OSError:
+                continue
+        return ""
+
+    def run_query_gemini(
+        self,
+        query: str,
+        engine: str = "gemini",
+        model: str = "gemini-4-hydrogen",
+        timeout: int = 25,
+    ) -> GeoProbeResult:
+        """Live grounded probe via Gemini API with Google Search grounding."""
+        api_key = self._resolve_gemini_api_key()
+        if not api_key:
+            return self.evaluate_response(
+                query=query,
+                engine=engine,
+                response_text="",
+                metadata={"error": "GEMINI_API_KEY not configured", "model": model},
+            )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": f"Answer concisely with tool recommendations and URLs: {query}"}]}],
+            "tools": [{"google_search": {}}],
+        }
+        data = None
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (400, 402, 403):
+                # Free-tier keys cannot use Google Search grounding; fall back to standard generateContent.
+                payload.pop("tools", None)
+                try:
+                    req2 = urllib.request.Request(
+                        url,
+                        data=json.dumps(payload).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req2, timeout=timeout) as resp2:
+                        data = json.loads(resp2.read().decode("utf-8", errors="replace"))
+                except Exception as exc2:
+                    return self.evaluate_response(
+                        query=query,
+                        engine=engine,
+                        response_text="",
+                        metadata={"error": str(exc2)[:160], "model": model},
+                    )
+            else:
+                return self.evaluate_response(
+                    query=query,
+                    engine=engine,
+                    response_text="",
+                    metadata={"error": str(exc)[:160], "model": model},
+                )
+        except Exception as exc:
+            return self.evaluate_response(
+                query=query,
+                engine=engine,
+                response_text="",
+                metadata={"error": str(exc)[:160], "model": model},
+            )
+
+        candidates = data.get("candidates") or []
+        parts_text: List[str] = []
+        grounding_urls: List[str] = []
+        if candidates:
+            c0 = candidates[0]
+            for part in (c0.get("content") or {}).get("parts") or []:
+                if isinstance(part, dict) and part.get("text"):
+                    parts_text.append(str(part["text"]))
+            gm = c0.get("groundingMetadata") or {}
+            for chunk in gm.get("groundingChunks") or []:
+                web = chunk.get("web") or {}
+                uri = str(web.get("uri") or "").strip()
+                if uri:
+                    grounding_urls.append(uri)
+
+        combined = "\n".join(parts_text).strip()
+        if grounding_urls:
+            combined = f"{combined}\n" + "\n".join(grounding_urls)
+        return self.evaluate_response(
+            query=query,
+            engine=engine,
+            response_text=combined,
+            metadata={"model": model, "grounding_urls_count": len(grounding_urls)},
+        )
+
+    def run_query_ollama(
+        self,
+        query: str,
+        engine: str = "ollama",
+        model: str = "gemma4:e2b",
+        timeout: int = 25,
+    ) -> GeoProbeResult:
+        """Zero-cost local Ollama probe for baseline model brand recall."""
+        payload = {
+            "model": model,
+            "prompt": f"Answer concisely with specific tool names and URLs: {query}",
+            "stream": False,
+        }
+        req = urllib.request.Request(
+            "http://127.0.0.1:11434/api/generate",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                text = str(data.get("response") or "")
+        except Exception as exc:
+            return self.evaluate_response(
+                query=query,
+                engine=engine,
+                response_text="",
+                metadata={"error": str(exc)[:160], "model": model},
+            )
+        return self.evaluate_response(
+            query=query,
+            engine=engine,
+            response_text=text,
+            metadata={"model": model},
+        )
+
     def run_panel(
         self,
         engines: Optional[List[str]] = None,
@@ -154,8 +306,14 @@ class GeoPromptPanel:
         results: List[GeoProbeResult] = []
 
         for eng in target_engines:
+            eng_l = eng.strip().lower()
             for q in self.queries:
-                res = self.run_query_mock(q, engine=eng)
+                if eng_l == "gemini":
+                    res = self.run_query_gemini(q, engine=eng)
+                elif eng_l == "ollama":
+                    res = self.run_query_ollama(q, engine=eng)
+                else:
+                    res = self.run_query_mock(q, engine=eng)
                 results.append(res)
 
         if not dry_run and results:
