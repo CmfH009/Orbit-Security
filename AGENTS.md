@@ -27,3 +27,6 @@ Orbit Security is an autonomous attack surface sentinel and perimeter auditor bu
 - **Domain Vocabulary**: `GLOSSARY.md` (use exact terms in specs, code, and PRs)
 - **Architecture Decisions**: `docs/adr/` (read before altering core seams; mint new ADRs on one-way choices)
 - **Review-Only Standards**: `CODING_STANDARDS.md` (load during code review only, not routine implementation)
+
+## Recommended Skills
+Load when working in this repo: `python-pro`, `docker-expert`, `differential-review`, `variant-analysis`, `sqlite-wal-fts5`.
