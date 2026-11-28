@@ -45,19 +45,21 @@ _VIEWER_TITLE = "Orbit Daily Briefing"
 
 _ORBIT_THEME = Theme(
     {
-        "markdown.h1": "bold bright_cyan",
-        "markdown.h2": "bold bright_yellow",
-        "markdown.h3": "bold bright_cyan",
-        "markdown.h4": "bold bright_white",
-        "markdown.paragraph": "bright_white",
-        "markdown.item": "bright_white",
-        "markdown.strong": "bold bright_white",
-        "markdown.emph": "italic bright_cyan",
-        "markdown.link": "bright_blue underline",
-        "markdown.link_url": "dim bright_blue",
-        "markdown.code": "bright_yellow on grey15",
-        "markdown.hr": "dim cyan",
-        "markdown.block_quote": "italic bright_white",
+        "markdown.h1": "bold #38BDF8",
+        "markdown.h2": "bold #FACC15",
+        "markdown.h3": "bold #38BDF8",
+        "markdown.h4": "bold #F8FAFC",
+        "markdown.paragraph": "#E6EDF3",
+        "markdown.item": "#E6EDF3",
+        "markdown.item.bullet": "#38BDF8",
+        "markdown.item.number": "bold #FACC15",
+        "markdown.strong": "bold #FFFFFF",
+        "markdown.emph": "italic #7DD3FC",
+        "markdown.link": "#60A5FA underline",
+        "markdown.link_url": "#94A3B8",
+        "markdown.code": "#FDE047 on #1E293B",
+        "markdown.hr": "#334155",
+        "markdown.block_quote": "italic #CBD5E1",
     }
 )
 
@@ -582,37 +584,38 @@ def build_header_panel(meta: Dict[str, str], briefing_path: Optional[Path] = Non
     """Builds the stylized Rich Executive HUD Panel shown at the top of the briefing tab."""
     title = meta.get("title") or "Orbit Security & Antigravity: Unified Daily Executive Briefing"
     top_grid = Table.grid(expand=True, padding=(0, 2))
-    top_grid.add_column(style="bold bright_cyan", no_wrap=True)
-    top_grid.add_column(style="bright_white")
-    top_grid.add_column(style="bold bright_cyan", no_wrap=True)
-    top_grid.add_column(style="bright_white")
+    top_grid.add_column(style="bold #38BDF8", no_wrap=True)
+    top_grid.add_column(style="#E6EDF3")
+    top_grid.add_column(style="bold #38BDF8", no_wrap=True)
+    top_grid.add_column(style="#E6EDF3")
 
     gen_val = meta.get("generated") or "Live Snapshot"
     sched_val = meta.get("schedule") or "13:30 MST"
     sup_raw = meta.get("supervisor") or "UNKNOWN"
-    sup_style = "bold bright_green" if "ACTIVE" in sup_raw.upper() else "bold yellow"
+    sup_style = "bold #4ADE80" if "ACTIVE" in sup_raw.upper() else "bold #FACC15"
 
     top_grid.add_row("Generated", gen_val, "Schedule", sched_val)
-    top_grid.add_row("Supervisor", Text(sup_raw, style=sup_style), "Terminal", Text("Elevated Windows Terminal", style="bold bright_magenta"))
+    top_grid.add_row("Supervisor", Text(sup_raw, style=sup_style), "Terminal", Text("Elevated Windows Terminal", style="bold #C084FC"))
 
     parts: List[Any] = [top_grid]
     if meta.get("delta") or briefing_path is not None:
         wide_grid = Table.grid(expand=True, padding=(0, 2))
-        wide_grid.add_column(style="bold bright_cyan", no_wrap=True)
-        wide_grid.add_column(style="bright_white", ratio=1)
+        wide_grid.add_column(style="bold #38BDF8", no_wrap=True)
+        wide_grid.add_column(style="#E6EDF3", ratio=1)
         if meta.get("delta"):
-            wide_grid.add_row("24h Delta", Text(meta["delta"], style="bright_cyan"))
+            wide_grid.add_row("24h Delta", Text(meta["delta"], style="#7DD3FC"))
         if briefing_path is not None:
             uri = briefing_path.resolve().as_uri()
-            link_txt = Text(str(briefing_path), style=f"bright_blue underline link {uri}")
+            link_txt = Text(str(briefing_path), style=f"#60A5FA underline link {uri}")
             wide_grid.add_row("Source", link_txt)
         parts.append(wide_grid)
 
     return Panel(
         Group(*parts),
-        title=f"[bold bright_cyan]⚡ {title}[/]",
-        subtitle="[dim]Hotkeys: [bold white]R[/] Replay  │  [bold white]P/Space[/] Pause/Resume  │  [bold white]S[/] Stop Voice  │  [bold white]L[/] Refresh  │  [bold white]Q / Ctrl+W[/] Dismiss[/]",
-        border_style="bright_cyan",
+        title=f"[bold #38BDF8]⚡ {title}[/]",
+        subtitle="[#94A3B8]Hotkeys: [bold #FFFFFF]R[/] Replay  │  [bold #FFFFFF]P/Space[/] Pause/Resume  │  [bold #FFFFFF]S[/] Stop Voice  │  [bold #FFFFFF]L[/] Refresh  │  [bold #FFFFFF]Q / Ctrl+W[/] Dismiss[/]",
+        border_style="#38BDF8",
+        expand=True,
         padding=(1, 2),
     )
 
@@ -624,6 +627,7 @@ def create_rich_console(file_stream: Any = None) -> Console:
         force_terminal=True,
         color_system="truecolor",
         legacy_windows=False,
+        style="#E6EDF3",
         theme=_ORBIT_THEME,
     )
 
@@ -644,44 +648,44 @@ def _build_action_bar_text(audio_state: str = "idle") -> Text:
     """Builds the bottom interactive hotkey legend text for the active audio state."""
     txt = Text()
     if audio_state == "synthesizing":
-        txt.append(" 🎙️ Preparing Kokoro Nova voice... ", style="bold black on bright_yellow")
-        txt.append("   │   ", style="dim")
-        txt.append("[S] ", style="bold bright_red")
-        txt.append("Stop", style="white")
-        txt.append("   │   ", style="dim")
+        txt.append(" 🎙️ Preparing Kokoro Nova voice... ", style="bold #0F172A on #FACC15")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[S] ", style="bold #F87171")
+        txt.append("Stop", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
     elif audio_state == "playing":
-        txt.append(" 🔊 Speaking Nova Briefing ", style="bold black on bright_green")
-        txt.append("   │   ", style="dim")
-        txt.append("[P / Space] ", style="bold bright_yellow")
-        txt.append("Pause", style="white")
-        txt.append("   │   ", style="dim")
-        txt.append("[S] ", style="bold bright_red")
-        txt.append("Stop", style="white")
-        txt.append("   │   ", style="dim")
-        txt.append("[R] ", style="bold bright_cyan")
-        txt.append("Restart", style="white")
-        txt.append("   │   ", style="dim")
+        txt.append(" 🔊 Speaking Nova Briefing ", style="bold #0F172A on #4ADE80")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[P / Space] ", style="bold #FACC15")
+        txt.append("Pause", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[S] ", style="bold #F87171")
+        txt.append("Stop", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[R] ", style="bold #38BDF8")
+        txt.append("Restart", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
     elif audio_state == "paused":
-        txt.append(" ⏸️ Voice Paused ", style="bold black on bright_yellow")
-        txt.append("   │   ", style="dim")
-        txt.append("[P / Space] ", style="bold bright_green")
-        txt.append("Resume", style="white")
-        txt.append("   │   ", style="dim")
-        txt.append("[S] ", style="bold bright_red")
-        txt.append("Stop", style="white")
-        txt.append("   │   ", style="dim")
-        txt.append("[R] ", style="bold bright_cyan")
-        txt.append("Restart", style="white")
-        txt.append("   │   ", style="dim")
+        txt.append(" ⏸️ Voice Paused ", style="bold #0F172A on #FACC15")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[P / Space] ", style="bold #4ADE80")
+        txt.append("Resume", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[S] ", style="bold #F87171")
+        txt.append("Stop", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
+        txt.append("[R] ", style="bold #38BDF8")
+        txt.append("Restart", style="#E6EDF3")
+        txt.append("   │   ", style="#64748B")
     else:
-        txt.append(" [R] ", style="bold black on bright_cyan")
-        txt.append(" Replay Voice Briefing", style="bold white")
-        txt.append("   │   ", style="dim")
-    txt.append("[L] ", style="bold bright_magenta")
-    txt.append("Refresh View", style="white")
-    txt.append("   │   ", style="dim")
-    txt.append("[Q / Ctrl+W] ", style="bold bright_red")
-    txt.append("Dismiss Tab", style="white")
+        txt.append(" [R] ", style="bold #0F172A on #38BDF8")
+        txt.append(" Replay Voice Briefing", style="bold #FFFFFF")
+        txt.append("   │   ", style="#64748B")
+    txt.append("[L] ", style="bold #C084FC")
+    txt.append("Refresh View", style="#E6EDF3")
+    txt.append("   │   ", style="#64748B")
+    txt.append("[Q / Ctrl+W] ", style="bold #F87171")
+    txt.append("Dismiss Tab", style="#E6EDF3")
     return txt
 
 
@@ -755,7 +759,7 @@ def close_existing_briefing_viewers(timeout_sec: float = 2.0) -> int:
     return closed
 
 
-def _write_viewer_pid_file(briefing_path: Optional[Path]) -> None:
+def _write_viewer_pid_file(briefing_path: Optional[Path], cols: Optional[int] = None) -> None:
     """Records the active viewer PID so subsequent launches replace rather than duplicate tabs."""
     try:
         _BRIEFINGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -763,6 +767,7 @@ def _write_viewer_pid_file(briefing_path: Optional[Path]) -> None:
             "pid": os.getpid(),
             "file": str(briefing_path) if briefing_path else "",
             "started_at": time.time(),
+            "cols": cols,
         }
         _PID_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     except Exception:
@@ -976,7 +981,7 @@ def run_briefing_viewer(
     reader = key_reader or _read_key_nonblocking
 
     if console is None and key_reader is None:
-        deadline = time.monotonic() + 0.35
+        deadline = time.monotonic() + 1.0
         while time.monotonic() < deadline:
             if shutil.get_terminal_size((80, 24)).columns > 80:
                 break
@@ -1023,9 +1028,16 @@ def run_briefing_viewer(
     def _render_screen() -> None:
         nonlocal resolved
         resolved, md_text, _ = _load_content_and_summary()
+        if console is None:
+            try:
+                sys.stdout.write("\x1b[3J\x1b[2J\x1b[H")
+                sys.stdout.flush()
+            except Exception:
+                pass
+            _write_viewer_pid_file(resolved, cols=shutil.get_terminal_size((80, 24)).columns)
         out_console.clear()
         render_briefing_to_console(out_console, md_text, briefing_path=resolved)
-        out_console.rule(style="dim cyan")
+        out_console.rule(style="#334155")
         with state_lock:
             out_console.print(_build_action_bar_text(audio_state=audio_ctrl.state), end="")
         sys.stdout.flush()
