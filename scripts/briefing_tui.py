@@ -620,11 +620,16 @@ def build_header_panel(meta: Dict[str, str], briefing_path: Optional[Path] = Non
     )
 
 
-def create_rich_console(file_stream: Any = None, width: Optional[int] = None) -> Console:
+def create_rich_console(
+    file_stream: Any = None,
+    width: Optional[int] = None,
+    height: Optional[int] = None,
+) -> Console:
     """Creates a truecolor Rich console with OSC-8 hyperlinks enabled on Windows Terminal."""
     return Console(
         file=file_stream,
         width=width,
+        height=height,
         force_terminal=True,
         color_system="truecolor",
         legacy_windows=False,
@@ -1035,8 +1040,10 @@ def run_briefing_viewer(
         nonlocal resolved, out_console
         resolved, md_text, _ = _load_content_and_summary()
         if console is None:
-            cols = shutil.get_terminal_size((120, 40)).columns
-            out_console = create_rich_console(width=max(cols - 1, 80))
+            term_size = shutil.get_terminal_size((120, 40))
+            cols = term_size.columns
+            rows = term_size.lines
+            out_console = create_rich_console(width=max(cols - 1, 80), height=max(rows, 24))
             try:
                 sys.stdout.write("\x1b[3J\x1b[2J\x1b[H")
                 sys.stdout.flush()
