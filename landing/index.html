@@ -110,7 +110,7 @@
           "url": "https://cmfh009.github.io/Orbit-Security/",
           "name": "Orbit Security | Attack Surface & Subdomain Hygiene for Web Agencies",
           "datePublished": "2026-09-25",
-          "dateModified": "2026-11-23",
+          "dateModified": "2026-11-28",
           "inLanguage": "en",
           "about": {
             "@id": "https://cmfh009.github.io/Orbit-Security/#organization"
@@ -524,7 +524,7 @@
             
             <!-- Refined Lead Paragraph with High-Contrast Tokens -->
             <p class="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto mb-6 leading-relaxed font-normal">
-                Orbit Security continuously patrols your client perimeters for <span class="text-white font-medium cursor-pointer underline decoration-emerald-500/50" data-sc-action="explain" data-sc-topic="cname">dangling SaaS subdomains</span> (Shopify, Unbounce, AWS, GitHub), orphaned CNAMEs, and email spoofing drift. Deliver co-branded executive PDF audits every month to justify <span class="text-emerald-400 font-semibold">$250/mo agency care plans</span>.
+                Orbit Security passively checks your client domains for <span class="text-white font-medium cursor-pointer underline decoration-emerald-500/50" role="button" tabindex="0" data-sc-action="explain" data-sc-topic="cname">dangling SaaS subdomains</span>, orphaned CNAMEs, and DMARC spoofing drift across Shopify, AWS, GitHub, and Unbounce. Export co-branded executive PDFs and BIND/Terraform fixpacks every month to back <span class="text-emerald-400 font-semibold">$250/mo agency care plans</span>.
             </p>
 
             <!-- High-Impact B2B Call-to-Action Buttons (Clear Primary Funnel) -->
@@ -548,6 +548,10 @@
                 <span class="text-slate-700 hidden sm:inline" aria-hidden="true">|</span>
                 <a href="#product-walkthrough" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white underline underline-offset-4 decoration-slate-600 hover:decoration-slate-300 transition-colors py-1">
                     <span>Watch 72s Walkthrough</span>
+                </a>
+                <span class="text-slate-700 hidden sm:inline" aria-hidden="true">|</span>
+                <a href="guides/dangling-cname-checklist.html" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white underline underline-offset-4 decoration-slate-600 hover:decoration-slate-300 transition-colors py-1">
+                    <span>Agency CNAME Checklist</span>
                 </a>
             </div>
 
@@ -586,6 +590,7 @@
                             <input 
                                 type="text" 
                                 id="targetDomain" 
+                                aria-label="Target client domain to scan via RFC-8484 DoH"
                                 placeholder="Enter client domain (e.g. clientbrand.com) — Press Enter ↵" 
                                 required
                                 autocomplete="off"
@@ -873,7 +878,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 space-y-2">
                     <label for="threatDrawerDomainInput" class="block text-[10px] font-arcade text-cyan-300 uppercase">Affected Stack Quick-Check (Hero DoH Radar)</label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="threatDrawerDomainInput" placeholder="clientbrand.com" autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="threatDrawerDomainInput" aria-label="Domain to check against active KEV threats" placeholder="clientbrand.com" autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
                         <button type="button" data-ui-action="scan-from-threat-drawer" class="min-h-[44px] px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono whitespace-nowrap cursor-pointer transition-colors">
                             Scan Domain on Hero Radar &rarr;
                         </button>
@@ -1904,7 +1909,7 @@ Apex Digital Studio</pre>
                                 <span class="text-[9px] font-mono text-slate-500">Pick any corporate brand color</span>
                             </div>
                         </div>
-                        <input type="text" id="portalColorHexInput" value="#10b981" maxlength="7" placeholder="#10B981" class="w-24 min-h-[44px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 text-xs font-mono text-white text-center uppercase focus:outline-none focus:border-emerald-400">
+                        <input type="text" id="portalColorHexInput" aria-label="Custom brand hex color code" value="#10b981" maxlength="7" placeholder="#10B981" class="w-24 min-h-[44px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 text-xs font-mono text-white text-center uppercase focus:outline-none focus:border-emerald-400">
                     </div>
                 </div>
 
