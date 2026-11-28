@@ -4,8 +4,8 @@ import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 ARTIFACT_DIR = r"C:\Users\purav\.gemini\antigravity-cli\brain\9dad3157-5599-43d5-afaf-94bd85ec1bc9"
-ASSETS_DIR = r"A:\projects\orbit-security\docs\assets"
-LANDING_ASSETS_DIR = r"A:\projects\orbit-security\landing\assets"
+ASSETS_DIR = r"C:\AgyHut\projects\orbit-security\docs\assets"
+LANDING_ASSETS_DIR = r"C:\AgyHut\projects\orbit-security\landing\assets"
 
 def get_mono_font(size, bold=True):
     candidates = [

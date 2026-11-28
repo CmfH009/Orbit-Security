@@ -2,7 +2,7 @@ import sys, os
 from pathlib import Path
 
 # Add src to path
-base_dir = Path(r"A:\projects\orbit-security")
+base_dir = Path(r"C:\AgyHut\projects\orbit-security")
 sys.path.insert(0, str(base_dir / "src"))
 
 from orbit_security.social_daemon import SocialDaemon

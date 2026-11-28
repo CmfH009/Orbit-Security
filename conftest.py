@@ -18,7 +18,7 @@ _ORIG_THREAD_START = threading.Thread.start
 
 
 def _guarded_thread_start(self: threading.Thread) -> None:
-    """Prevent sibling A:/system/bin/run_menu.py from spawning an infinite background
+    """Prevent sibling C:/AgyHut/system/bin/run_menu.py from spawning an infinite background
     telemetry poller inside pytest when cockpit server modules are imported."""
     target = getattr(self, "_target", None)
     if (
@@ -54,7 +54,7 @@ if _REPO_ROOT not in sys.path:
 # Cross-repo integration tests
 # ---------------------------------------------------------------------------
 # These modules exercise daemons that live in the sibling AgyHut system repo
-# (A:\system\scripts\orbit_daemon.py, nova_email_daemon.py), not in this
+# (C:\AgyHut\system\scripts\orbit_daemon.py, nova_email_daemon.py), not in this
 # package. They are meaningful on the operator's machine, but where that repo
 # is absent -- a CI runner, or any machine that only has this checkout -- they
 # cannot even be imported, and the import error aborts collection for the whole
@@ -63,7 +63,7 @@ if _REPO_ROOT not in sys.path:
 #
 # Set ORBIT_SKIP_SIBLING_TESTS=1 to force the skip (useful for reproducing a
 # CI run locally).
-_SIBLING_SCRIPTS = Path("A:/system/scripts")
+_SIBLING_SCRIPTS = Path("C:/AgyHut/system/scripts")
 if not _SIBLING_SCRIPTS.exists():
     _SIBLING_SCRIPTS = Path(r"C:\AgyHut\system\scripts")
 

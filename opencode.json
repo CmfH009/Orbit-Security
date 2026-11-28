@@ -16,7 +16,7 @@
         "type": "local",
         "command": [
           "python",
-          "A:\\system\\scripts\\orbit_mcp_server.py"
+          "C:\\AgyHut\\system\\scripts\\orbit_mcp_server.py"
         ],
         "disabled": false
       }

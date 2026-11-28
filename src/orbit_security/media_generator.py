@@ -146,7 +146,7 @@ class MediaGenerator:
         draw.text((60, 590), "Orbit Security Research • Defending 90+ Ecosystem Targets 24/7", fill=TEXT_MUTED, font=font_code)
 
         # Save to disk
-        out_name = f"dns_takeover_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"dns_takeover_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated DNS attack diagram: {out_path}")
@@ -195,7 +195,7 @@ class MediaGenerator:
         # Footer Signature
         draw.text((60, 590), "Orbit AI Research • Autonomous Agent Hardening Guidelines • https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"ai_sec_flow_{hashlib.md5(topic.encode()).hexdigest()[:8]}.png"
+        out_name = f"ai_sec_flow_{hashlib.md5(topic.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated AI security diagram: {out_path}")
@@ -258,7 +258,7 @@ class MediaGenerator:
         # Footer Signature
         draw.text((60, 590), "Generated live by Orbit Security • Free 10s passive client scans at https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"telemetry_card_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"telemetry_card_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated telemetry radar card: {out_path}")
@@ -325,7 +325,7 @@ class MediaGenerator:
 
         draw.text((60, 590), "Orbit Security Protocol Intelligence • Passive DoH Analysis • https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"spf_overflow_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"spf_overflow_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated SPF overflow diagram: {out_path}")
@@ -381,7 +381,7 @@ class MediaGenerator:
         draw.text((90, 485), "Orbit Fix: Continuous sub-second RFC 8484 DoH audits detect dangling endpoints in 800ms.", fill=GREEN_SUCCESS, font=font_code)
         draw.text((60, 590), "Orbit Security • Open-Source Autonomous Perimeter Sentinel • https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"dns_drift_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"dns_drift_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated DNS drift timeline: {out_path}")
@@ -427,7 +427,7 @@ class MediaGenerator:
 
         draw.text((60, 590), "Tested live across 90+ ecosystem targets • Free 10s audits: https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"doh_speed_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"doh_speed_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated DoH benchmark card: {out_path}")
@@ -530,7 +530,7 @@ class MediaGenerator:
 
         draw.text((60, 590), "Orbit AI Security Division • Continuous AI Fleet Protection • https://cmfh009.github.io/Orbit-Security/", fill=TEXT_MUTED, font=font_code)
 
-        out_name = f"shadow_ai_{hashlib.md5(domain.encode()).hexdigest()[:8]}.png"
+        out_name = f"shadow_ai_{hashlib.md5(domain.encode(), usedforsecurity=False).hexdigest()[:8]}.png"
         out_path = self.output_dir / out_name
         img.save(out_path, format="PNG")
         logger.info(f"Generated Shadow AI card: {out_path}")

@@ -21,7 +21,7 @@ from typing import Any, Callable, Dict, List, Optional
 from orbit_security.billing_onboarding import resolve_deal_desk_tier_key
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else REPO_ROOT.parent
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else REPO_ROOT.parent
 ORBIT_SEC_DIR = REPO_ROOT
 PORTALS_OUTPUT_DIR = REPO_ROOT / "docs" / "portals"
 PORTALS_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

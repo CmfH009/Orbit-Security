@@ -34,7 +34,7 @@ If you run a web or Shopify agency and want me to run a complimentary, zero-obli
 
 #WebDevelopment #ShopifyPlus #CyberSecurity #AgencyGrowth #B2BSaaS #SystemsArchitecture"""
 
-BANNER_PATH = r"A:\projects\orbit-security\landing\assets\orbit_ad_banner.jpg"
+BANNER_PATH = r"C:\AgyHut\projects\orbit-security\landing\assets\orbit_ad_banner.jpg"
 
 def run():
     try:

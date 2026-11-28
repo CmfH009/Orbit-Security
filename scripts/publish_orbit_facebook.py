@@ -13,7 +13,7 @@ Our agency partners package this into a $200â€“$500/month continuous care planâ€
 Plans start at just $29/mo. 14-day zero-risk trial:
 https://cmfh009.github.io/Orbit-Security/#pricing"""
 
-IMAGE_PATH = r"A:\projects\orbit-security\landing\assets\orbit_ad_square.jpg"
+IMAGE_PATH = r"C:\AgyHut\projects\orbit-security\landing\assets\orbit_ad_square.jpg"
 
 def run():
     try:

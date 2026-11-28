@@ -7,7 +7,7 @@ Upgrades docs/index.html and landing/index.html with all 4 high-converting agenc
 4. Interactive Agency Retainer ROI Calculator with Dynamic Tier Routing
 """
 
-with open("A:/projects/orbit-security/docs/index.html", "r", encoding="utf-8") as f:
+with open("C:/AgyHut/projects/orbit-security/docs/index.html", "r", encoding="utf-8") as f:
     raw_html = f.read()
 
 has_crlf = "\r\n" in raw_html
@@ -586,7 +586,7 @@ html = html.replace(target_body_end, replacement_body_end, 1)
 if has_crlf:
     html = html.replace("\n", "\r\n")
 
-for out_path in ["A:/projects/orbit-security/docs/index.html", "A:/projects/orbit-security/landing/index.html"]:
+for out_path in ["C:/AgyHut/projects/orbit-security/docs/index.html", "C:/AgyHut/projects/orbit-security/landing/index.html"]:
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"SUCCESS: Wrote all 4 upgrades to {out_path}")

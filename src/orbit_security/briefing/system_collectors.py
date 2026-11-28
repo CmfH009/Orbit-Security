@@ -103,8 +103,6 @@ def _find_workspace_root(explicit_root: Optional[Path] = None) -> Path:
         return Path(explicit_root)
     if Path(r"C:\AgyHut\projects").is_dir():
         return Path(r"C:\AgyHut")
-    if Path(r"A:\projects").is_dir():
-        return Path(r"A:\\")
     return _REPO_ROOT.parent.parent
 
 
@@ -327,7 +325,7 @@ def query_system_telemetry() -> Dict[str, Any]:
             pass
 
     drives: Dict[str, Dict[str, Any]] = {}
-    for d in ("A:\\", "C:\\", "G:\\"):
+    for d in ("C:\\", "G:\\"):
         if os.path.exists(d):
             try:
                 usage = shutil.disk_usage(d)
@@ -448,7 +446,7 @@ def _query_git_last_commit(repo_path: str, pathspec: Optional[str] = None) -> Tu
 
 
 def _query_inbox_queues(inbox_root: str) -> Dict[str, int]:
-    """Counts active, failed, expansion, and recent 24h completed task files in A:\\inbox."""
+    """Counts active, failed, expansion, and recent 24h completed task files in C:\\AgyHut\\inbox."""
     queues = {
         "pending": 0,
         "in_progress": 0,
@@ -484,24 +482,19 @@ def _query_inbox_queues(inbox_root: str) -> Dict[str, int]:
 
 
 def query_projects_radar(
-    projects_root: str = r"A:\projects",
+    projects_root: str = r"C:\AgyHut\projects",
     workspace_root: Optional[str] = None,
     inbox_root: Optional[str] = None,
 ) -> Dict[str, Any]:
-    r"""Surveys standalone and monorepo projects in A:\projects, root workspace 48h commits, and A:\inbox queues."""
+    r"""Surveys standalone and monorepo projects in C:\AgyHut\projects, root workspace 48h commits, and C:\AgyHut\inbox queues."""
     if not os.path.exists(projects_root) and os.path.exists(r"C:\AgyHut\projects"):
         projects_root = r"C:\AgyHut\projects"
 
     if workspace_root is None:
-        if os.path.isfile(r"C:\AgyHut\.git\HEAD"):
-            workspace_root = r"C:\AgyHut"
-        elif os.path.isfile(r"A:\.git\HEAD"):
-            workspace_root = r"A:\\"
-        else:
-            workspace_root = ""
+        workspace_root = r"C:\AgyHut" if os.path.isfile(r"C:\AgyHut\.git\HEAD") else ""
 
     if inbox_root is None:
-        inbox_root = r"A:\inbox" if os.path.isdir(r"A:\inbox") else r"C:\AgyHut\inbox"
+        inbox_root = r"C:\AgyHut\inbox"
 
     projects: List[Dict[str, Any]] = []
     recently_active: List[Dict[str, Any]] = []
@@ -719,7 +712,7 @@ def _is_pid_alive(pid: Any) -> bool:
         return False
 
 
-def query_daemon_health(state_file: str = r"A:\system\state\orbit_daemon_state.json") -> Dict[str, Any]:
+def query_daemon_health(state_file: str = r"C:\AgyHut\system\state\orbit_daemon_state.json") -> Dict[str, Any]:
     """Checks PID and live OS process status of Orbit Master Supervisor and Sentinel daemon."""
     if os.path.exists(state_file):
         try:
@@ -1193,9 +1186,7 @@ def _deterministic_news_takeaway(
             f"{top_world} influences enterprise security budgets, SaaS procurement velocity, and pricing strategy."
         )
     else:
-        world_takeaway = (
-            f"{top_world} signals shifting geopolitical and regulatory risk that affects enterprise perimeter priorities."
-        )
+        world_takeaway = f"Top world headline: {top_world}."
 
     return {
         "ai_takeaway": _clamp_single_sentence(ai_takeaway),

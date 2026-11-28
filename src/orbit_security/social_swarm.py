@@ -60,7 +60,7 @@ except ImportError:
         EVENT_VIRAL_THREAD_COMPOSED = "VIRAL_THREAD_COMPOSED"
         EVENT_COMMUNITY_ENGAGEMENT_QUEUED = "COMMUNITY_ENGAGEMENT_QUEUED"
 
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 STATE_DIR = WORKSPACE_ROOT / "system" / "state"
 SOCIAL_QUEUE_FILE = STATE_DIR / "social_staged_queue.json"
 

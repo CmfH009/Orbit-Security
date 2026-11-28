@@ -84,7 +84,7 @@ def test_domain_extraction(mock_db_file):
     assert "random.dog" in domains
 
 def test_live_reference_db_if_exists():
-    real_path = Path(r"A:\reference\public-apis\db\resources.json")
+    real_path = Path(r"C:\AgyHut\reference\public-apis\db\resources.json")
     if real_path.exists():
         bridge = PublicApisOsintBridge(real_path)
         assert bridge.total_count >= 1600

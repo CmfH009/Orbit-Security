@@ -93,7 +93,7 @@ class TelemetrySnapshot:
         """Extracts canonical scalar metrics used for 24h day-over-day delta reconciliation."""
         drives = self.system_telemetry.get("drives", {}) if isinstance(self.system_telemetry, dict) else {}
         primary_drive = (
-            drives.get("A:\\")
+            drives.get("C:\\AgyHut\\")
             or drives.get("C:\\")
             or (next(iter(drives.values())) if drives else {})
         )

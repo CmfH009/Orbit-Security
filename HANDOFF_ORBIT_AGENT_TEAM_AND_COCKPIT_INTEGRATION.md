@@ -134,7 +134,7 @@ classDiagram
 
 ## 3. Aerospace Cockpit & Simplified TUI Integration Architecture
 
-### 3.1 Simplified TUI Integration (`A:\system\cockpit\tui.py`)
+### 3.1 Simplified TUI Integration (`C:\AgyHut\system\cockpit\tui.py`)
 
 The terminal cockpit (`tui.py`) has been upgraded to reflect live outreach ground truth:
 * **Q3 (Unified Inbox & Outreach Telemetry):**
@@ -167,7 +167,7 @@ The terminal cockpit (`tui.py`) has been upgraded to reflect live outreach groun
 +--------------------------------------------------+-------------------------------------------------+
 ```
 
-### 3.2 Web Cockpit Integration (`A:\system\cockpit\battlestation_standalone.html`)
+### 3.2 Web Cockpit Integration (`C:\AgyHut\system\cockpit\battlestation_standalone.html`)
 
 The standalone Web Cockpit (`battlestation_standalone.html` and `templates/battlestation_standalone.html`) incorporates:
 1. **4-Quadrant Aerospace Executive HUD (`#deck6-orbit-outreach`):**
@@ -183,7 +183,7 @@ The standalone Web Cockpit (`battlestation_standalone.html` and `templates/battl
      * **Active Theory** (`activetheory.net`): `contact@activetheory.net` (550 Recipient rejected) ➔ Recommended: `nick@activetheory.net`
    * Editable input fields with instant `[⚡ Recover]` buttons hooked to `POST /api/orbit/bounce-recover`, persisting updates directly into `pilot_manifest.json` on disk and updating the HUD live.
 
-### 3.3 Cockpit Backend REST API Endpoints (`A:\system\cockpit\server.py`)
+### 3.3 Cockpit Backend REST API Endpoints (`C:\AgyHut\system\cockpit\server.py`)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -200,15 +200,15 @@ The standalone Web Cockpit (`battlestation_standalone.html` and `templates/battl
 
 All implementation targets have been empirically verified across 5 test suites with 100% pass rates:
 
-* **Outreach & Cockpit Integration Suite:** `pytest A:\system\cockpit\test_cockpit_outreach_integration.py`
+* **Outreach & Cockpit Integration Suite:** `pytest C:\AgyHut\system\cockpit\test_cockpit_outreach_integration.py`
   * 12/12 Tests Passing: Q3 telemetry structure, ANSI HUD lines, hotkey registrations `[D]`, `[P]`, `[I]`, API routes, bounce recovery mutation, HTML template parity.
-* **TUI Catalog & Keybinding Suite:** `pytest A:\system\tests\test_tui_catalog.py`
+* **TUI Catalog & Keybinding Suite:** `pytest C:\AgyHut\system\tests\test_tui_catalog.py`
   * 9/9 Tests Passing: Dynamic projects discovery, category filtering, sidekick inspector, hotkey bounds.
-* **TUI Modal & Toast Suite:** `pytest A:\system\tests\test_tui_modals.py`
+* **TUI Modal & Toast Suite:** `pytest C:\AgyHut\system\tests\test_tui_modals.py`
   * 13/13 Tests Passing: Modal state lifecycle, toast stack bounds, FloatContainer hierarchy, keybindings.
-* **Battlestation HUD Enhancements:** `pytest A:\system\cockpit\test_battlestation_enhancements.py`
+* **Battlestation HUD Enhancements:** `pytest C:\AgyHut\system\cockpit\test_battlestation_enhancements.py`
   * 5/5 Tests Passing: Ship's log sync, template synchronization parity, crisp pixel rendering, typewriter audio hook.
-* **Orbit Security Core Suite:** `pytest A:\projects\orbit-security\tests\test_inbox_agent.py A:\projects\orbit-security\tests\test_remediation.py`
+* **Orbit Security Core Suite:** `pytest C:\AgyHut\projects\orbit-security\tests\test_inbox_agent.py C:\AgyHut\projects\orbit-security\tests\test_remediation.py`
   * 13/13 Tests Passing: Intent classification, bounce handling without NameError, SPF/DMARC/Takeover remediation.
 * **Total Automated Tests Verified:** **52 / 52 Passing (0 Failures, 0 Warnings)**
 

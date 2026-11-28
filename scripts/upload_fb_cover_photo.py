@@ -2,7 +2,7 @@ import win32service, win32gui, win32con, win32ui, ctypes, threading, time, trace
 from PIL import Image
 import pyautogui
 
-IMAGE_PATH = r"A:\projects\orbit-security\landing\assets\orbit_cats_banner.jpg"
+IMAGE_PATH = r"C:\AgyHut\projects\orbit-security\landing\assets\orbit_cats_banner.jpg"
 
 def run():
     try:

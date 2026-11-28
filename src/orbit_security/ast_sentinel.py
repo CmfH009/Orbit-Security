@@ -284,7 +284,7 @@ class ASTCodeSentinel:
     """Standalone validator ensuring zero unimported symbols and valid syntax."""
 
     def __init__(self, workspace_root: Optional[Path] = None):
-        self.workspace_root = workspace_root or (Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut"))
+        self.workspace_root = workspace_root or (Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut"))
 
     def inspect_file(self, file_path: Path) -> Dict[str, Any]:
         """Inspects a single Python file using AST traversal."""

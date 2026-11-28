@@ -48,11 +48,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(na
 logger = logging.getLogger("OrbitMasterCycle")
 
 # Path setup
-PROJECT_ROOT = Path("A:/projects/orbit-security")
+PROJECT_ROOT = Path("C:/AgyHut/projects/orbit-security")
 if not PROJECT_ROOT.exists():
     PROJECT_ROOT = Path(r"C:\AgyHut\projects\orbit-security")
 
-SYSTEM_DIR = Path("A:/system")
+SYSTEM_DIR = Path("C:/AgyHut/system")
 if not SYSTEM_DIR.exists():
     SYSTEM_DIR = Path(r"C:\AgyHut\system")
 
@@ -171,7 +171,7 @@ def run_worker_1_revenue_outreach(bus: DualBlackboardEventBus) -> Dict[str, Any]
     from orbit_security.inbox_agent import InboxAgent, LeadIntent
 
     verifier = ExecutiveOSINTVerifier()
-    concierge = RetainerDealDeskConcierge(workspace_root=Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut"))
+    concierge = RetainerDealDeskConcierge(workspace_root=Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut"))
     inbox = InboxAgent()
 
     # 1. Audit and sanitize pilot manifest

@@ -281,7 +281,7 @@ def test_clipboard_image_formatting_real(temp_test_image: Path):
 def test_clipboard_image_file_not_found():
     driver = DesktopAutomationDriver()
     with pytest.raises(FileNotFoundError):
-        driver.set_clipboard_image("A:/nonexistent/path/ghost_image.png")
+        driver.set_clipboard_image("C:/AgyHut/nonexistent/path/ghost_image.png")
 
 
 def test_clipboard_text_setting():

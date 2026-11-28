@@ -1,7 +1,7 @@
 r"""Live-network integration tests for PublicAPIsIntelHarvester.
 
 These tests exercise the *real* public-apis catalog at
-``A:\reference\public-apis\db\resources.json`` through the
+``C:\AgyHut\reference\public-apis\db\resources.json`` through the
 ``orbit.recon.public_apis_osint`` bridge wired into
 ``PublicAPIsIntelHarvester``. No packets are sent to any target domain.
 
@@ -21,7 +21,7 @@ import pytest
 
 from orbit_security.recon_harvester import PublicAPIsIntelHarvester
 
-CATALOG_PATH = Path(r"A:\reference\public-apis\db\resources.json")
+CATALOG_PATH = Path(r"C:\AgyHut\reference\public-apis\db\resources.json")
 
 EXPECTED_KEYS = {
     "apex_domain",

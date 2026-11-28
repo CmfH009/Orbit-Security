@@ -11,11 +11,11 @@ import threading
 import functools
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
-sys.path.insert(0, "A:/system/tools")
+sys.path.insert(0, "C:/AgyHut/system/tools")
 import desktop_automation as da
 
 ARTIFACT_DIR = "C:/Users/purav/.gemini/antigravity-cli/brain/9dad3157-5599-43d5-afaf-94bd85ec1bc9"
-DOCS_DIR = "A:/projects/orbit-security/docs"
+DOCS_DIR = "C:/AgyHut/projects/orbit-security/docs"
 
 # 1. Ensure hash routing for #simulate and #flipbook is present in docs/index.html and landing/index.html
 hash_hook = """        // Deep-link hash triggers for #simulate and #flipbook
@@ -34,7 +34,7 @@ hash_hook = """        // Deep-link hash triggers for #simulate and #flipbook
         window.addEventListener('DOMContentLoaded', () => { setTimeout(handleHashTriggers, 150); });
     </script>"""
 
-for p in ["A:/projects/orbit-security/docs/index.html", "A:/projects/orbit-security/landing/index.html"]:
+for p in ["C:/AgyHut/projects/orbit-security/docs/index.html", "C:/AgyHut/projects/orbit-security/landing/index.html"]:
     with open(p, "r", encoding="utf-8") as f:
         c = f.read()
     if "handleHashTriggers" not in c:

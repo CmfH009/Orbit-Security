@@ -75,7 +75,7 @@ def _is_loopback_ipc_url(url: Optional[str]) -> bool:
 logger = logging.getLogger("orbit_security.blackboard")
 
 # Canonical Base Paths
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 SYSTEM_DIR = WORKSPACE_ROOT / "system"
 STATE_DIR = SYSTEM_DIR / "state"
 

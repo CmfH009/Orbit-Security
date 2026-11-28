@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 COCKPIT_DIR = WORKSPACE_ROOT / "system" / "cockpit"
 
 REQUIRED_COCKPIT_DOM_IDS = [

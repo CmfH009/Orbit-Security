@@ -2,10 +2,10 @@
 
 **Document:** `detailed_handoff_orbit_security.md`
 **Generated:** 2026-11-01 (MST) · **Author:** Nova (Project ORBIT Sentinel, co-piloted)
-**Project Root:** `A:\projects\orbit-security` (= `C:\AgyHut\projects\orbit-security`)
+**Project Root:** `C:\AgyHut\projects\orbit-security` (= `C:\AgyHut\projects\orbit-security`)
 **Live Showcase:** <https://cmfh009.github.io/Orbit-Security/>
 **Git:** `origin/main` — working tree clean, `landing/` ↔ `docs/` 95/95 byte-identical
-**Prior handoff:** [`docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md`](file:///A:/projects/orbit-security/docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md) (2026-10-04)
+**Prior handoff:** [`docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md`](file:///C:/AgyHut/projects/orbit-security/docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md) (2026-10-04)
 
 ---
 
@@ -75,38 +75,38 @@ Windows Auto-Boot  🟢 INSTALLED (auto-boots on logon)
 
 | Artifact | Path (click to open) | Notes |
 |---|---|---|
-| **This handoff** | [`detailed_handoff_orbit_security.md`](file:///A:/projects/orbit-security/detailed_handoff_orbit_security.md) | You are here |
-| Prior handoffs | [`handoff.md`](file:///A:/projects/orbit-security/handoff.md) · [`docs/SESSION_HANDOFF.md`](file:///A:/projects/orbit-security/docs/SESSION_HANDOFF.md) · [`docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md`](file:///A:/projects/orbit-security/docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md) | |
-| **About Us page (deployed copy)** | [`docs/about.html`](file:///A:/projects/orbit-security/docs/about.html) (39,944 B) | GitHub Pages root |
-| **About Us page (source copy)** | [`landing/about.html`](file:///A:/projects/orbit-security/landing/about.html) | Byte-identical to `docs/` |
-| Hub page (deployed / source) | [`docs/index.html`](file:///A:/projects/orbit-security/docs/index.html) · [`landing/index.html`](file:///A:/projects/orbit-security/landing/index.html) | 273,546 B, identical pair |
-| Security audit report | [`docs/SECURITY_AUDIT_REPORT.md`](file:///A:/projects/orbit-security/docs/SECURITY_AUDIT_REPORT.md) | 28,806 B |
-| Anti-ban / social audit | [`reports/security_anti_ban_audit.md`](file:///A:/projects/orbit-security/reports/security_anti_ban_audit.md) | 17,948 B |
-| Social pipeline architecture | [`docs/architecture_social_pipeline_daemon.md`](file:///A:/projects/orbit-security/docs/architecture_social_pipeline_daemon.md) | quota ceilings spec |
-| Relevance intelligence spec | [`docs/relevance_intelligence_engine_spec.md`](file:///A:/projects/orbit-security/docs/relevance_intelligence_engine_spec.md) | scoring model |
-| X browser automation architecture | [`docs/x_browser_automation_architecture.md`](file:///A:/projects/orbit-security/docs/x_browser_automation_architecture.md) | |
-| Monolith ADR | [`docs/adr/ADR-0004-dhh-loop-orbit-security-monolith.md`](file:///A:/projects/orbit-security/docs/adr/ADR-0004-dhh-loop-orbit-security-monolith.md) | |
-| Cohort 10 matrix (newest outreach) | [`data/cohort_10_matrix.md`](file:///A:/projects/orbit-security/data/cohort_10_matrix.md) | 10 agencies, 2026-10-22 |
-| Cohort 9 matrix | [`data/cohort_9_matrix.md`](file:///A:/projects/orbit-security/data/cohort_9_matrix.md) | |
-| Bounce suppression list | [`data/bounced_agencies.json`](file:///A:/projects/orbit-security/data/bounced_agencies.json) | 46 entries |
-| Dispatched campaign registry | [`data/dispatched_campaigns.json`](file:///A:/projects/orbit-security/data/dispatched_campaigns.json) | 178 records |
-| Bounty radar state | [`data/bounty_radar_state.json`](file:///A:/projects/orbit-security/data/bounty_radar_state.json) | 120 sweeps / 3,094 findings |
-| Bounty program registry | [`data/bounty_programs.json`](file:///A:/projects/orbit-security/data/bounty_programs.json) | 27 programs |
-| social.txt registry (CT-driven) | [`data/security_txt_registry.md`](file:///A:/projects/orbit-security/data/security_txt_registry.md) · `.json` | 96 KB |
-| Daily briefings | [`daily_briefings/`](file:///A:/projects/orbit-security/daily_briefings/) | latest `briefing_2026-10-21.md` |
-| Cohort-6 triage briefing | [`daily_briefings/briefing_cohort6_triage_2026-10-21.md`](file:///A:/projects/orbit-security/daily_briefings/briefing_cohort6_triage_2026-10-21.md) | |
-| Discord/GitHub Action | [`.github/workflows/orbit-perimeter-sentinel.yml`](file:///A:/projects/orbit-security/.github/workflows/orbit-perimeter-sentinel.yml) | `action.yml` in repo root |
+| **This handoff** | [`detailed_handoff_orbit_security.md`](file:///C:/AgyHut/projects/orbit-security/detailed_handoff_orbit_security.md) | You are here |
+| Prior handoffs | [`handoff.md`](file:///C:/AgyHut/projects/orbit-security/handoff.md) · [`docs/SESSION_HANDOFF.md`](file:///C:/AgyHut/projects/orbit-security/docs/SESSION_HANDOFF.md) · [`docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md`](file:///C:/AgyHut/projects/orbit-security/docs/SESSION_HANDOFF_ORBITSEC_AND_ECOSYSTEM.md) | |
+| **About Us page (deployed copy)** | [`docs/about.html`](file:///C:/AgyHut/projects/orbit-security/docs/about.html) (39,944 B) | GitHub Pages root |
+| **About Us page (source copy)** | [`landing/about.html`](file:///C:/AgyHut/projects/orbit-security/landing/about.html) | Byte-identical to `docs/` |
+| Hub page (deployed / source) | [`docs/index.html`](file:///C:/AgyHut/projects/orbit-security/docs/index.html) · [`landing/index.html`](file:///C:/AgyHut/projects/orbit-security/landing/index.html) | 273,546 B, identical pair |
+| Security audit report | [`docs/SECURITY_AUDIT_REPORT.md`](file:///C:/AgyHut/projects/orbit-security/docs/SECURITY_AUDIT_REPORT.md) | 28,806 B |
+| Anti-ban / social audit | [`reports/security_anti_ban_audit.md`](file:///C:/AgyHut/projects/orbit-security/reports/security_anti_ban_audit.md) | 17,948 B |
+| Social pipeline architecture | [`docs/architecture_social_pipeline_daemon.md`](file:///C:/AgyHut/projects/orbit-security/docs/architecture_social_pipeline_daemon.md) | quota ceilings spec |
+| Relevance intelligence spec | [`docs/relevance_intelligence_engine_spec.md`](file:///C:/AgyHut/projects/orbit-security/docs/relevance_intelligence_engine_spec.md) | scoring model |
+| X browser automation architecture | [`docs/x_browser_automation_architecture.md`](file:///C:/AgyHut/projects/orbit-security/docs/x_browser_automation_architecture.md) | |
+| Monolith ADR | [`docs/adr/ADR-0004-dhh-loop-orbit-security-monolith.md`](file:///C:/AgyHut/projects/orbit-security/docs/adr/ADR-0004-dhh-loop-orbit-security-monolith.md) | |
+| Cohort 10 matrix (newest outreach) | [`data/cohort_10_matrix.md`](file:///C:/AgyHut/projects/orbit-security/data/cohort_10_matrix.md) | 10 agencies, 2026-10-22 |
+| Cohort 9 matrix | [`data/cohort_9_matrix.md`](file:///C:/AgyHut/projects/orbit-security/data/cohort_9_matrix.md) | |
+| Bounce suppression list | [`data/bounced_agencies.json`](file:///C:/AgyHut/projects/orbit-security/data/bounced_agencies.json) | 46 entries |
+| Dispatched campaign registry | [`data/dispatched_campaigns.json`](file:///C:/AgyHut/projects/orbit-security/data/dispatched_campaigns.json) | 178 records |
+| Bounty radar state | [`data/bounty_radar_state.json`](file:///C:/AgyHut/projects/orbit-security/data/bounty_radar_state.json) | 120 sweeps / 3,094 findings |
+| Bounty program registry | [`data/bounty_programs.json`](file:///C:/AgyHut/projects/orbit-security/data/bounty_programs.json) | 27 programs |
+| social.txt registry (CT-driven) | [`data/security_txt_registry.md`](file:///C:/AgyHut/projects/orbit-security/data/security_txt_registry.md) · `.json` | 96 KB |
+| Daily briefings | [`daily_briefings/`](file:///C:/AgyHut/projects/orbit-security/daily_briefings/) | latest `briefing_2026-10-21.md` |
+| Cohort-6 triage briefing | [`daily_briefings/briefing_cohort6_triage_2026-10-21.md`](file:///C:/AgyHut/projects/orbit-security/daily_briefings/briefing_cohort6_triage_2026-10-21.md) | |
+| Discord/GitHub Action | [`.github/workflows/orbit-perimeter-sentinel.yml`](file:///C:/AgyHut/projects/orbit-security/.github/workflows/orbit-perimeter-sentinel.yml) | `action.yml` in repo root |
 
 ### 2.3 Source artifacts touched this cycle
 
 | Area | Files |
 |---|---|
-| Scanner / recon | [`src/orbit_security/scanner.py`](file:///A:/projects/orbit-security/src/orbit_security/scanner.py) · [`recon.py`](file:///A:/projects/orbit-security/src/orbit_security/recon.py) · [`remediation.py`](file:///A:/projects/orbit-security/src/orbit_security/remediation.py) |
-| Social governor | [`src/orbit_security/quota_manager.py`](file:///A:/projects/orbit-security/src/orbit_security/quota_manager.py) · [`social_daemon.py`](file:///A:/projects/orbit-security/src/orbit_security/social_daemon.py) |
-| X drivers | [`src/orbit_security/x_driver.py`](file:///A:/projects/orbit-security/src/orbit_security/x_driver.py) · [`desktop_x_bridge.py`](file:///A:/projects/orbit-security/src/orbit_security/desktop_x_bridge.py) |
-| Guardrails | [`src/orbit_security/circuit_breaker.py`](file:///A:/projects/orbit-security/src/orbit_security/circuit_breaker.py) (RATE_LIMIT / CAPTCHA → QUARANTINE, 1 h cooldown) |
-| Outreach scripts | [`scripts/launch_cohort_10.py`](file:///A:/projects/orbit-security/scripts/launch_cohort_10.py) · [`scripts/recover_bounced_cohorts_7_8.py`](file:///A:/projects/orbit-security/scripts/recover_bounced_cohorts_7_8.py) · [`scripts/launch_x_thread.py`](file:///A:/projects/orbit-security/scripts/launch_x_thread.py) |
-| Page-engineering scripts | [`scripts/upgrade_github_pages_all_4.py`](file:///A:/projects/orbit-security/scripts/upgrade_github_pages_all_4.py) (46 KB) · [`scripts/capture_orbit_pages_audit.py`](file:///A:/projects/orbit-security/scripts/capture_orbit_pages_audit.py) |
+| Scanner / recon | [`src/orbit_security/scanner.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/scanner.py) · [`recon.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/recon.py) · [`remediation.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/remediation.py) |
+| Social governor | [`src/orbit_security/quota_manager.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/quota_manager.py) · [`social_daemon.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/social_daemon.py) |
+| X drivers | [`src/orbit_security/x_driver.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/x_driver.py) · [`desktop_x_bridge.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/desktop_x_bridge.py) |
+| Guardrails | [`src/orbit_security/circuit_breaker.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/circuit_breaker.py) (RATE_LIMIT / CAPTCHA → QUARANTINE, 1 h cooldown) |
+| Outreach scripts | [`scripts/launch_cohort_10.py`](file:///C:/AgyHut/projects/orbit-security/scripts/launch_cohort_10.py) · [`scripts/recover_bounced_cohorts_7_8.py`](file:///C:/AgyHut/projects/orbit-security/scripts/recover_bounced_cohorts_7_8.py) · [`scripts/launch_x_thread.py`](file:///C:/AgyHut/projects/orbit-security/scripts/launch_x_thread.py) |
+| Page-engineering scripts | [`scripts/upgrade_github_pages_all_4.py`](file:///C:/AgyHut/projects/orbit-security/scripts/upgrade_github_pages_all_4.py) (46 KB) · [`scripts/capture_orbit_pages_audit.py`](file:///C:/AgyHut/projects/orbit-security/scripts/capture_orbit_pages_audit.py) |
 | **Untracked (need commit decision)** | `scripts/post_boast_and_roast_x.py` · `scripts/post_video_boast_roast_x.py` · `scripts/finish_video_post_x.py` · `scripts/post_x_thread_continuation.py` · `scripts/get_top_tweet.py` · `scripts/check_x_profile_scroll.py` |
 
 ---
@@ -338,7 +338,7 @@ The backup fleet (both `system/drive_watchdog.py` and `system/run_dual_backup.py
 
 **Mitigation steps.**
 1. Add `--tpslimit 8 --tpslimit-burst 1` (and consider `--max-backlog 10`) to both rclone invocations — `system/drive_watchdog.py` (~line 85–95) and `system/run_dual_backup.py` (~line 73).
-2. Exclude browser-test artefacts and `node_modules` from the Drive sync (the `.rcloneignore` at `A:\.rcloneignore` exists and is already wired — verify it covers `.mg_browser_out`).
+2. Exclude browser-test artefacts and `node_modules` from the Drive sync (the `.rcloneignore` at `C:\AgyHut\.rcloneignore` exists and is already wired — verify it covers `.mg_browser_out`).
 3. Add exponential backoff + retry on `403`/`429` in the backup wrapper, and mark the run `QUOTA_DEFERRED` rather than `FAILED` so the watchdog does not page on a transient quota rejection.
 4. Request a quota increase via the URL in the error payload (`cloud.google.com/docs/quotas/help/request_increase`) if sustained > 500 MB/day of new objects.
 5. **Stale-state fix:** `system/logs/backup_status.json` still shows `work.projects = RUNNING` since `2026-10-14T17:30:48Z` (8 days). The watchdog is not reconciling a finished-or-aborted run. Force a status reconcile and alert when a job reports `RUNNING` for > 24 h.
@@ -466,20 +466,20 @@ The backup fleet (both `system/drive_watchdog.py` and `system/run_dual_backup.py
 
 ```powershell
 # Repo + state
-cd A:\projects\orbit-security
-git -C A:\projects\orbit-security log --oneline -5
-git -C A:\projects\orbit-security status --short
+cd C:\AgyHut\projects\orbit-security
+git -C C:\AgyHut\projects\orbit-security log --oneline -5
+git -C C:\AgyHut\projects\orbit-security status --short
 
 # Ecosystem health
-python A:\system\scripts\orbit_daemon.py status
-python A:\system\scripts\drive_watchdog.py status
+python C:\AgyHut\system\scripts\orbit_daemon.py status
+python C:\AgyHut\system\scripts\drive_watchdog.py status
 
 # Outreach
-A:\projects\orbit-security\.venv\Scripts\python.exe A:\projects\orbit-security\scripts\run_inbox_agent.py --once
-A:\projects\orbit-security\.venv\Scripts\python.exe A:\projects\orbit-security\scripts\run_bounty_radar.py --status
+C:\AgyHut\projects\orbit-security\.venv\Scripts\python.exe C:\AgyHut\projects\orbit-security\scripts\run_inbox_agent.py --once
+C:\AgyHut\projects\orbit-security\.venv\Scripts\python.exe C:\AgyHut\projects\orbit-security\scripts\run_bounty_radar.py --status
 
 # Tests
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 .venv\Scripts\python.exe -m pytest -q
 
 # Live-surface smoke test (repeat after every Pages deploy)
@@ -500,12 +500,12 @@ foreach ($p in $urls) { try { "{0} {1}" -f $p,(Invoke-WebRequest "https://cmfh00
 | Edge TTS 403 | `data/social_daemon.log` 2026-10-20 05:36 & 06:18 |
 | Drive `403 Quota exceeded` | `system/logs/work_projects_rclone.log` 2026-10-14 05:32 (2 occurrences); `system/drive_watchdog.py` (~L85-95), `system/run_dual_backup.py` (~L73) |
 | Bounce suppression (46) / delivery 90 % | `data/bounced_agencies.json`; `daily_briefings/briefing_cohort6_triage_2026-10-21.md` |
-| Daemon health / PIDs | `python A:\system\scripts\orbit_daemon.py status` (2026-10-22 04:27 MST) |
+| Daemon health / PIDs | `python C:\AgyHut\system\scripts\orbit_daemon.py status` (2026-10-22 04:27 MST) |
 | Radar scope & counts | `data/bounty_radar_state.json` (120 sweeps, 3,094 findings), `data/bounty_programs.json` (27 programs), `daily_briefings/briefing_cohort6_triage_2026-10-21.md` (27 programs, 121 new findings) |
 | Cohort 10 grades / dispatch | `data/cohort_10_matrix.md` (2026-10-22 03:22:49) |
 | Revenue telemetry | `daily_briefings/briefing_2026-10-21.md` (balance $0, 0 subscriptions, 145 dispatched) |
 | Live-site status codes | Direct HTTP HEAD against `cmfh009.github.io/Orbit-Security/*` on 2026-10-22 |
-| Recent commits | `git log` in `A:\projects\orbit-security` — `7a9affc`, `d7c5c8b`, `7f0c76e`, `cbc81cf`, `15cee84`, `0215f12`, `3260432`, `1bdc3bc` |
+| Recent commits | `git log` in `C:\AgyHut\projects\orbit-security` — `7a9affc`, `d7c5c8b`, `7f0c76e`, `cbc81cf`, `15cee84`, `0215f12`, `3260432`, `1bdc3bc` |
 | Test result (513 passed / 1 failed) | `pytest -q` run 2026-10-22 04:2x MST, 111.44 s; failure at `tests/test_disclose_unit.py:58` with `"Sweep would execute"` — window logic at `src/orbit_security/cli.py:226-227` |
 | `pip install orbit-security` not resolvable | `https://pypi.org/pypi/orbit-security/json` → **404** (2026-10-22) vs. the instruction in `scripts/post_x_thread_continuation.py:42`, `scripts/post_x_vulnerability_thread.py:40`, `src/orbit_security/content_queue.py:165`, `marketing/social_growth_playbook.md:96`, `scripts/stage_x_thread.py:116` |
 | Thread liveness unverifiable headlessly | `cdn.syndication.twimg.com/tweet-result?id=…` returns `{}` for every ID tested in this environment (including known-good control IDs) — requires an authenticated browser check |
@@ -514,7 +514,7 @@ foreach ($p in $urls) { try { "{0} {1}" -f $p,(Invoke-WebRequest "https://cmfh00
 
 ## 8. Execution Update — 2026-10-22 (roadmap kickoff cycle)
 
-A roadmap kickoff cycle ran one coordinator + six parallel agents with exclusive file ownership (see [`ROADMAP.md`](file:///A:/projects/orbit-security/ROADMAP.md) §3). Two measurement scripts were added to make the gates falsifiable: `scripts/outreach_metrics.py` (read-only) and `scripts/validate_x_post_lengths.py`.
+A roadmap kickoff cycle ran one coordinator + six parallel agents with exclusive file ownership (see [`ROADMAP.md`](file:///C:/AgyHut/projects/orbit-security/ROADMAP.md) §3). Two measurement scripts were added to make the gates falsifiable: `scripts/outreach_metrics.py` (read-only) and `scripts/validate_x_post_lengths.py`.
 
 ### 8.1 The measurement changed the plan
 
@@ -554,9 +554,9 @@ A roadmap kickoff cycle ran one coordinator + six parallel agents with exclusive
 | **T38** | Decide the lead-data exposure of a public repo | Operator | P1 | This repository is public and now contains prospect contact data: `data/bounced_agencies.json` (46 addresses, pre-existing), `data/cohort_*.json` (pre-existing), and now `data/remediation/` (13 agencies with addresses + correction notes) and `data/contact_verification/` (43 agencies with guessed, published and replacement addresses). Every one of those addresses is published by the agency on its own website, so the sensitivity is low — but the pattern is wrong, and a lead list in a public repo is a real risk if the repo is ever transferred, forked or indexed. Options: make the repo private, move the lead data to a gitignored path, or purge history. Decide deliberately rather than by accumulation. |
 | **T39** | Structured data for the remaining 14 HTML pages | Operator | P2 | Measured: **7 of 21** pages carry JSON-LD — the 7 core product pages. Still bare: 4 legal pages (`privacy`, `terms`, `refunds`, `disclaimer`), per-agency client portals (`docs/portals/*.html`) and `docs/stealthbridge/index.html`. The agency portals are client-facing landing pages, one per agency client, and each is a citation surface for that agency's brand — they should carry the agency's own `Organization` node with the shared `Organization @id` pattern applied per agency. The legal pages should carry a minimal `WebPage` + `BreadcrumbList`. |
 | **T40** | CI & Test Suite Hermetic Isolation | Engineering | P0 | **DONE (2026-11-01)**: Added `[project.optional-dependencies].dev` with `pytest-asyncio>=0.23.0` in `pyproject.toml`; guarded `test_dry_run_generate_integration` when `gemini-api` binary is absent and removed the dead `gemini-api-cli` install script from `.github/workflows/orbit-ci.yml` and `.github/workflows/orbit-247-autonomous-sentinel.yml`; isolated `test_bounty_sweep_cli_execution_quick` with `tmp_path` and mocked `sweep_program` so `pytest` no longer runs a 26s live Shopify sweep; removed import-time `setup_daemon_logging()` from `social_daemon.py`; added UTF-8 stream reconfiguration to `ast_sentinel.py`, `run_bounty_radar.py`, and `stage_fleet_pilot.py`. |
-| **T41** | Portal Hygiene, Subst-Drive Fix & Missing `SENT` Portals | Engineering | P1 | **DONE (2026-11-01)**: Fixed `A:\` vs `C:\AgyHut` `.resolve()` comparison and subproject `landing/portals` path handling in `RetainerDealDeskConcierge`; generated missing portals for the 4 `SENT` Fleet Pilot agencies (`absolute_web.html`, `akqa.html`, `august_ash.html`, `astound_commerce.html`), synced `10up.html` and `palantirnet.html`, and purged 15 adversarial fuzzing test files from `docs/portals/` and `landing/portals/` (95/95 shared files byte-identical). |
+| **T41** | Portal Hygiene, Subst-Drive Fix & Missing `SENT` Portals | Engineering | P1 | **DONE (2026-11-01)**: Fixed `C:\AgyHut\` vs `C:\AgyHut` `.resolve()` comparison and subproject `landing/portals` path handling in `RetainerDealDeskConcierge`; generated missing portals for the 4 `SENT` Fleet Pilot agencies (`absolute_web.html`, `akqa.html`, `august_ash.html`, `astound_commerce.html`), synced `10up.html` and `palantirnet.html`, and purged 15 adversarial fuzzing test files from `docs/portals/` and `landing/portals/` (95/95 shared files byte-identical). |
 | **T42** | Outreach Follow-up Guardrails & MX False-Positive Fix | Engineering | P2 | **DONE (2026-11-01)**: Hardened `scripts/stage_fleet_pilot.py --followup` to filter strictly by `dispatch_status == "SENT"` and attach RFC 5322 `Message-ID`, `In-Reply-To`, and `References` headers via `EmailDispatcher.export_eml`; removed TCP port-80 `socket.getaddrinfo` fallback when `mx_records` is empty in `ExecutiveOSINTVerifier.verify_domain_mx`; reconciled `KNOWN_LEADERSHIP_OSINT` with all 12 verified addresses from `data/contact_verification/recovery_plan.md`. |
-| **T43** | Daemon Status Live Port & `hut-daemon` Reconciliation | Engineering | P3 | **DONE (2026-11-01)**: Updated `print_status()` (`cmd_status`) in `A:\system\scripts\orbit_daemon.py` to probe live TCP sockets, `netstat -ano` / `psutil.net_connections`, process command-line anchors, and `hut-daemon` ecosystem ports (`:9000`–`:9010`, `:8765`, `:9090`) instead of falsely reporting running services as `STOPPED` when `supervisor_pid` in `orbit_daemon_state.json` is stale. |
+| **T43** | Daemon Status Live Port & `hut-daemon` Reconciliation | Engineering | P3 | **DONE (2026-11-01)**: Updated `print_status()` (`cmd_status`) in `C:\AgyHut\system\scripts\orbit_daemon.py` to probe live TCP sockets, `netstat -ano` / `psutil.net_connections`, process command-line anchors, and `hut-daemon` ecosystem ports (`:9000`–`:9010`, `:8765`, `:9090`) instead of falsely reporting running services as `STOPPED` when `supervisor_pid` in `orbit_daemon_state.json` is stale. |
 
 ### 8.4 Publish runbook — the roast thread
 
@@ -564,7 +564,7 @@ The copy is written, length-validated, guarded, and staged. **Publishing require
 
 ```powershell
 # 1. preflight (read-only): confirm an authenticated Chrome + X tab
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 .\.venv\Scripts\python.exe scripts\post_x_roast_f_grades.py --check-session
 
 # 2. dry run: prints what WOULD be posted, writes an audit line, posts nothing
@@ -619,7 +619,7 @@ The new pipeline failed four times before it passed. Each failure was a genuine 
 | 2 | Tests failed | `test_check_stripe_payments` needed `STRIPE_API_KEY`, which only exists in a developer's `.env` — the Stripe poller short-circuited and the test saw zero payments. | The test supplies its own key. |
 | 3 | Tests failed | `test_scoring_agency_target_client` scored against the **gitignored** `prospects.json` / `agency_x_profiles.json` registries, so author and domain scores differed on a clean checkout. | The fixture builds a minimal registry in a temp project root, so the assertions still fail if the scoring changes. |
 | 4 | Tests failed | `psutil` was imported behind a `try/except` and never declared, so on the runner the governor silently lost CPU affinity and priority control and the affinity test failed. | `psutil` + `pyperclip` declared; the affinity test skips when psutil is genuinely unavailable; browser stack moved to an optional `browser` extra. |
-| 5 | Collection error | Four test modules import `orbit_daemon` / `nova_email_daemon` from the **sibling AgyHut repo** (`A:\system\scripts`); on CI they cannot be imported and the ImportError aborted collection for the whole suite. | `conftest.py` skips exactly those four modules when the sibling repo is absent (23 tests still run locally). |
+| 5 | Collection error | Four test modules import `orbit_daemon` / `nova_email_daemon` from the **sibling AgyHut repo** (`C:\AgyHut\system\scripts`); on CI they cannot be imported and the ImportError aborted collection for the whole suite. | `conftest.py` skips exactly those four modules when the sibling repo is absent (23 tests still run locally). |
 | 6 | Tests failed | The video, DSP and media-alternation tests shell out to **ffmpeg**, which the Windows runner image does not ship. | CI installs ffmpeg via chocolatey so those tests really run; each skips cleanly when ffmpeg is absent. |
 | 7 | Tests failed (product bug) | `find_x_window()` matched the string `"Orbit Security"` — which is exactly how the **marketing site** is titled. With that tab open the driver returned it as the X window, and the publishing automation drives whatever window it is handed: a post could have been pasted into the wrong tab. | Site title removed from the pattern list; a deterministic regression test asserts a site-only Chrome tab resolves to `None` and that the real X tab wins when both are open. |
 
@@ -634,9 +634,9 @@ The new pipeline failed four times before it passed. Each failure was a genuine 
 ### 8.8 Cycle 2 Ground-Truth Update (2026-11-01)
 
 - **CI & Test Isolation (`T40`):** Removed dead `gemini-api-cli` install script from `.github/workflows/orbit-ci.yml` and `.github/workflows/orbit-247-autonomous-sentinel.yml`; guarded `test_dry_run_generate_integration` when `gemini-api` is not installed; added `[project.optional-dependencies].dev` (`pytest>=9.1.1`, `pytest-asyncio>=0.23.0`, `pyyaml>=6.0.3`); isolated `test_bounty_sweep_cli_execution_quick` from live network/repo state; deferred `setup_daemon_logging()` in `social_daemon.py` to runtime loop entrypoints; added UTF-8 stream reconfiguration to `ast_sentinel.py`, `run_bounty_radar.py`, and `stage_fleet_pilot.py`; tracked `tests/test_m1_adversarial_verify_landing.py` and `tests/test_outreach_and_portal_hygiene.py`.
-- **Portal Hygiene & Subst-Drive Fix (`T41`):** Fixed `RetainerDealDeskConcierge` `.resolve()` path comparison between `A:\` and `C:\AgyHut`; generated the 4 missing `SENT` Fleet Pilot portals (`absolute_web.html`, `akqa.html`, `august_ash.html`, `astound_commerce.html`), synced `10up.html` and `palantirnet.html`, and purged 15 adversarial fuzzing test files from `docs/portals/` and `landing/portals/` (95/95 shared files byte-identical).
+- **Portal Hygiene & Subst-Drive Fix (`T41`):** Fixed `RetainerDealDeskConcierge` `.resolve()` path comparison between `C:\AgyHut\` and `C:\AgyHut`; generated the 4 missing `SENT` Fleet Pilot portals (`absolute_web.html`, `akqa.html`, `august_ash.html`, `astound_commerce.html`), synced `10up.html` and `palantirnet.html`, and purged 15 adversarial fuzzing test files from `docs/portals/` and `landing/portals/` (95/95 shared files byte-identical).
 - **Outreach Pipeline Hardening (`T42`):** Updated `EmailDispatcher.export_eml` and `scripts/stage_fleet_pilot.py` to stamp RFC 5322 `Message-ID`, `In-Reply-To`, and `References` headers on follow-up drafts and filter `--followup` strictly to `dispatch_status == "SENT"` leads; removed the false-positive TCP port-80 `socket.getaddrinfo` fallback in `ExecutiveOSINTVerifier.verify_domain_mx` when `mx_records` is empty; reconciled `KNOWN_LEADERSHIP_OSINT` with all 12 verified addresses from `data/contact_verification/recovery_plan.md`.
-- **Supervisor Status Reconciliation (`T43`):** Updated `print_status()` (`cmd_status`) in `A:\system\scripts\orbit_daemon.py` to probe live TCP sockets, `netstat -ano`, process command lines, and `hut-daemon` ecosystem ports (`:9000`–`:9010`, `:8765`, `:9090`) instead of relying solely on stale `supervisor_pid` values.
+- **Supervisor Status Reconciliation (`T43`):** Updated `print_status()` (`cmd_status`) in `C:\AgyHut\system\scripts\orbit_daemon.py` to probe live TCP sockets, `netstat -ano`, process command lines, and `hut-daemon` ecosystem ports (`:9000`–`:9010`, `:8765`, `:9090`) instead of relying solely on stale `supervisor_pid` values.
 
 ---
 

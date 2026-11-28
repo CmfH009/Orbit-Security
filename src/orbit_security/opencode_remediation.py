@@ -39,7 +39,7 @@ from orbit_security.blackboard import (
 
 logger = logging.getLogger("orbit_security.opencode_remediation")
 
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
 PATCHES_DIR = DATA_DIR / "remediation" / "patches"

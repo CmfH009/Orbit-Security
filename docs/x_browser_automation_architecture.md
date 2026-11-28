@@ -9,13 +9,13 @@ This architectural specification provides the production blueprint for Orbit Sec
 
 | Script | Mechanism | Fatal Flaws & Vulnerabilities | Verdict |
 | :--- | :--- | :--- | :--- |
-| [`interact_x.py`](file:///A:/projects/orbit-security/scratch/interact_x.py) | `win32gui.SetForegroundWindow(15992538)` + `pyperclip` paste JS snippet into DevTools console | Hardcoded HWND; hijacks OS clipboard; requires DevTools console open; crashes on window blur/lock. | **Deprecate** |
-| [`harvest_feed.py`](file:///A:/projects/orbit-security/scratch/harvest_feed.py) | DevTools console JS injection in 6-scroll loop via `pyautogui` | Blocks user mouse/keyboard; clipboard race conditions; cannot run headless; fails when screen sleeps. | **Deprecate** |
-| [`reply_suntimes.py`](file:///A:/projects/orbit-security/scratch/reply_suntimes.py) | Hardcoded screen click `(1120, 835)` + `ctrl+v` + `ctrl+enter` | Broken by resolution change, DPI scaling (125%/150%), or tweet height delta; clicks blind coords. | **Deprecate** |
-| [`do_repost_exact.py`](file:///A:/projects/orbit-security/scratch/do_repost_exact.py) | Hardcoded screen click `(1255, 718)` | Any UI reflow or scroll offset causes click to hit dead space or wrong button. | **Deprecate** |
-| [`x_campaign_engine.py`](file:///A:/projects/orbit-security/scripts/x_campaign_engine.py) | NumPy pixel matching on `#eff3f4` column 530 + `desktop_automation.py` | Color matching fails across light/dark mode, anti-aliasing, and Windows zoom levels; blocks UI. | **Deprecate** |
-| [`test_click_file_input.py`](file:///A:/projects/orbit-security/scratch/test_click_file_input.py) | Console JS click on `input[data-testid="fileInput"]` + Win32 `#32770` dialog hunt | OS Open Dialog hunting is notoriously fragile, subject to focus loss, modal blocking, and path typos. | **Deprecate** |
-| [`post_master_ad.py`](file:///A:/projects/orbit-security/scratch/post_master_ad.py) | Click `(1161, 255)` + Win32 Open dialog + 15s blind sleep + `ctrl+v` | High risk of failed upload; blind 15s sleep fails on large videos or network congestion. | **Deprecate** |
+| [`interact_x.py`](file:///C:/AgyHut/projects/orbit-security/scratch/interact_x.py) | `win32gui.SetForegroundWindow(15992538)` + `pyperclip` paste JS snippet into DevTools console | Hardcoded HWND; hijacks OS clipboard; requires DevTools console open; crashes on window blur/lock. | **Deprecate** |
+| [`harvest_feed.py`](file:///C:/AgyHut/projects/orbit-security/scratch/harvest_feed.py) | DevTools console JS injection in 6-scroll loop via `pyautogui` | Blocks user mouse/keyboard; clipboard race conditions; cannot run headless; fails when screen sleeps. | **Deprecate** |
+| [`reply_suntimes.py`](file:///C:/AgyHut/projects/orbit-security/scratch/reply_suntimes.py) | Hardcoded screen click `(1120, 835)` + `ctrl+v` + `ctrl+enter` | Broken by resolution change, DPI scaling (125%/150%), or tweet height delta; clicks blind coords. | **Deprecate** |
+| [`do_repost_exact.py`](file:///C:/AgyHut/projects/orbit-security/scratch/do_repost_exact.py) | Hardcoded screen click `(1255, 718)` | Any UI reflow or scroll offset causes click to hit dead space or wrong button. | **Deprecate** |
+| [`x_campaign_engine.py`](file:///C:/AgyHut/projects/orbit-security/scripts/x_campaign_engine.py) | NumPy pixel matching on `#eff3f4` column 530 + `desktop_automation.py` | Color matching fails across light/dark mode, anti-aliasing, and Windows zoom levels; blocks UI. | **Deprecate** |
+| [`test_click_file_input.py`](file:///C:/AgyHut/projects/orbit-security/scratch/test_click_file_input.py) | Console JS click on `input[data-testid="fileInput"]` + Win32 `#32770` dialog hunt | OS Open Dialog hunting is notoriously fragile, subject to focus loss, modal blocking, and path typos. | **Deprecate** |
+| [`post_master_ad.py`](file:///C:/AgyHut/projects/orbit-security/scratch/post_master_ad.py) | Click `(1161, 255)` + Win32 Open dialog + 15s blind sleep + `ctrl+v` | High risk of failed upload; blind 15s sleep fails on large videos or network congestion. | **Deprecate** |
 
 ---
 
@@ -154,6 +154,6 @@ If X displays an Arkose challenge, account verification lock, or 429 rate limit:
 ---
 
 ## 6. Implementation Checklist & Migration Path
-1. **Core Driver**: Implemented at [`src/orbit_security/x_driver.py`](file:///A:/projects/orbit-security/src/orbit_security/x_driver.py).
-2. **Daemon Wire-up**: Replace simulated dispatch lines 166–177 in [`src/orbit_security/social_daemon.py`](file:///A:/projects/orbit-security/src/orbit_security/social_daemon.py) with `OrbitXDriver` calls.
+1. **Core Driver**: Implemented at [`src/orbit_security/x_driver.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/x_driver.py).
+2. **Daemon Wire-up**: Replace simulated dispatch lines 166–177 in [`src/orbit_security/social_daemon.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/social_daemon.py) with `OrbitXDriver` calls.
 3. **Decommission**: Archive scratch files (`interact_x.py`, `harvest_feed.py`, `reply_suntimes.py`, `post_master_ad.py`).

@@ -15,12 +15,12 @@ never aborts the whole batch.
 Windows Task Scheduler registration (run from an elevated command prompt):
 
     schtasks.exe /Create /TN "OrbitClientMonthlyScan" ^
-        /TR "python A:\projects\orbit-security\scripts\run_client_scan_schedule.py" ^
+        /TR "python C:\AgyHut\projects\orbit-security\scripts\run_client_scan_schedule.py" ^
         /SC monthly /MO 1 /D 1 /RU "%USERNAME%" /RL HIGHEST /F
 
 Equivalent PowerShell one-liner:
 
-    schtasks.exe /Create /TN "OrbitClientMonthlyScan" /TR "python A:\projects\orbit-security\scripts\run_client_scan_schedule.py" /SC monthly /MO 1 /D 1 /RU "$env:USERNAME" /RL HIGHEST /F
+    schtasks.exe /Create /TN "OrbitClientMonthlyScan" /TR "python C:\AgyHut\projects\orbit-security\scripts\run_client_scan_schedule.py" /SC monthly /MO 1 /D 1 /RU "$env:USERNAME" /RL HIGHEST /F
 
 CLI:
     --limit N        Max clients to process (default: all active clients)

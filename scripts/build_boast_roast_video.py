@@ -11,12 +11,12 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, r"A:\projects\orbit-security\src")
+sys.path.insert(0, r"C:\AgyHut\projects\orbit-security\src")
 from orbit_security.voice_model import CatVoiceEngine, VoiceProfile
 
 ARTIFACT_DIR = Path(r"C:\Users\purav\.gemini\antigravity-cli\brain\9dad3157-5599-43d5-afaf-94bd85ec1bc9")
-DOCS_ASSETS = Path(r"A:\projects\orbit-security\docs\assets")
-LANDING_ASSETS = Path(r"A:\projects\orbit-security\landing\assets")
+DOCS_ASSETS = Path(r"C:\AgyHut\projects\orbit-security\docs\assets")
+LANDING_ASSETS = Path(r"C:\AgyHut\projects\orbit-security\landing\assets")
 
 def get_font(size: int, bold: bool = True) -> ImageFont.ImageFont:
     candidates = [

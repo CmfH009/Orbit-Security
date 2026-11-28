@@ -59,7 +59,7 @@ TWEETS: List[Dict[str, Optional[str]]] = [
         "num": 1,
         "title": "Tweet 1: The Hook",
         "description": "How an abandoned $15/mo Unbounce landing page compromises a $50M Shopify Plus brand.",
-        "attachment": r"A:\projects\orbit-security\docs\assets\fleet_arena_preview.png",
+        "attachment": r"C:\AgyHut\projects\orbit-security\docs\assets\fleet_arena_preview.png",
         "text": """How an abandoned $15/mo Unbounce landing page can compromise a $50M Shopify Plus brand:
 
 The hidden anatomy of Dangling CNAME Subdomain Takeovers — and how open-source reconnaissance catches them in 800ms. 🧵👇"""

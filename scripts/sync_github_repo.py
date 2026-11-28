@@ -66,7 +66,7 @@ def main():
     print("[*] Pushing main branch to GitHub...")
     proc = subprocess.run(
         ["git", "push", "-u", remote_url, "main:main", "--force"],
-        cwd="A:\\projects\\orbit-security",
+        cwd="C:\\AgyHut\\projects\\orbit-security",
         capture_output=True,
         text=True
     )

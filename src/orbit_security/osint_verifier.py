@@ -24,7 +24,7 @@ except ImportError:
     dns = None
     DNS_AVAILABLE = False
 
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 PILOT_MANIFEST_PATH = WORKSPACE_ROOT / "projects" / "orbit-security" / "data" / "outreach_fleet_pilot" / "pilot_manifest.json"
 
 RFC5322_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")

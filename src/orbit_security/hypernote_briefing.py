@@ -37,7 +37,7 @@ except ImportError:
 logger = logging.getLogger("orbit_security.hypernote_briefing")
 
 DEFAULT_BRIEFINGS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "briefings"
-DEFAULT_SUPERVISOR_STATE = Path("A:/system/state/orbit_daemon_state.json") if Path("A:/system/state").exists() else Path(r"C:\AgyHut\system\state\orbit_daemon_state.json")
+DEFAULT_SUPERVISOR_STATE = Path("C:/AgyHut/system/state/orbit_daemon_state.json") if Path("C:/AgyHut/system/state").exists() else Path(r"C:\AgyHut\system\state\orbit_daemon_state.json")
 DEFAULT_NOVA_BRAIN_URL = "http://127.0.0.1:8200"
 
 
@@ -375,9 +375,9 @@ class HyperNoteBriefingEngine:
 def _ensure_ecosystem_paths() -> None:
     """Ensure local hypernote and raven_matrix packages are importable cleanly."""
     candidates = [
-        Path("A:/projects/hypernote"),
+        Path("C:/AgyHut/projects/hypernote"),
         Path(r"C:\AgyHut\projects\hypernote"),
-        Path("A:/system"),
+        Path("C:/AgyHut/system"),
         Path(r"C:\AgyHut\system"),
     ]
     for p in candidates:

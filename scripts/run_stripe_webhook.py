@@ -24,7 +24,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 try:
-    _sys_scripts = Path("A:/system/scripts")
+    _sys_scripts = Path("C:/AgyHut/system/scripts")
     if _sys_scripts.exists() and str(_sys_scripts) not in sys.path:
         sys.path.insert(0, str(_sys_scripts))
     import win_console

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv("A:/projects/orbit-security/.env")
+load_dotenv("C:/AgyHut/projects/orbit-security/.env")
 
 user = os.getenv("SMTP_USER")
 pwd = os.getenv("SMTP_PASSWORD")
@@ -80,8 +80,8 @@ for k, v in sorted(bounced.items()):
     print(f"  - {k} (Date: {v['date']})")
 
 # Cross reference with prospects.json and dispatched_campaigns.json
-prospects_file = Path("A:/projects/orbit-security/data/prospects.json")
-dispatched_file = Path("A:/projects/orbit-security/data/dispatched_campaigns.json")
+prospects_file = Path("C:/AgyHut/projects/orbit-security/data/prospects.json")
+dispatched_file = Path("C:/AgyHut/projects/orbit-security/data/dispatched_campaigns.json")
 
 prospects = json.loads(prospects_file.read_text(encoding="utf-8")) if prospects_file.exists() else []
 dispatched = json.loads(dispatched_file.read_text(encoding="utf-8")) if dispatched_file.exists() else {}
@@ -105,6 +105,6 @@ for dom, info in matched_bounces.items():
     print(f"  - {dom} ({info['agency_name']}) -> {info['bounced_email']}")
 
 # Save report
-out_path = Path("A:/projects/orbit-security/data/bounced_agencies.json")
+out_path = Path("C:/AgyHut/projects/orbit-security/data/bounced_agencies.json")
 out_path.write_text(json.dumps(matched_bounces, indent=2), encoding="utf-8")
 print(f"\n[✔] Saved matched bounces to {out_path}")

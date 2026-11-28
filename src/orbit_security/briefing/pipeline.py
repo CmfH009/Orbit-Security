@@ -663,6 +663,8 @@ def build_agenda_items(
         critic_res=critic_res,
         master_briefing=snapshot.master_briefing,
         sys_telem=snapshot.system_telemetry or {},
+        proj_radar=snapshot.projects_radar or {},
+        cal_tasks=snapshot.calendar_tasks or {},
     )
 
 
@@ -678,6 +680,8 @@ def _build_agenda_items(
     critic_res: Optional[Dict[str, Any]] = None,
     master_briefing: Optional[Dict[str, Any]] = None,
     sys_telem: Optional[Dict[str, Any]] = None,
+    proj_radar: Optional[Dict[str, Any]] = None,
+    cal_tasks: Optional[Dict[str, Any]] = None,
 ) -> List[str]:
     """Derives prioritized engineering, VDP/career SLA, and multi-repo CI agenda items."""
     state_ts = daemon.get("state_timestamp") or "unknown"
@@ -732,7 +736,22 @@ def _build_agenda_items(
             f"Restart `OrbitMasterSupervisor` daemon if 24/7 background monitoring is desired (state stale since `{state_ts}`)."
         )
     if inbox_q.get("failed", 0) > 0:
-        agenda_items.append(f"Inspect {inbox_q['failed']} failed task(s) in `A:\\inbox\\failed`.")
+        agenda_items.append(f"Inspect {inbox_q['failed']} failed task(s) in `C:\\AgyHut\\inbox\\failed`.")
+
+    cal = cal_tasks if isinstance(cal_tasks, dict) else {}
+    upcoming_events = list(cal.get("events_today") or []) + list(cal.get("events_week") or [])
+    if upcoming_events:
+        first_ev = str(upcoming_events[0]).lstrip("📅🗓️📩 ").strip()
+        agenda_items.append(f"Upcoming calendar: {first_ev}")
+
+    radar = proj_radar if isinstance(proj_radar, dict) else {}
+    core_repos = radar.get("core_repos") or []
+    dirty_repos = [r for r in core_repos if int(r.get("dirty_count", 0) or 0) > 0]
+    total_dirty = sum(int(r.get("dirty_count", 0) or 0) for r in dirty_repos)
+    if total_dirty >= 10:
+        top_dirty = ", ".join(f"`{r.get('name')}` ({r.get('dirty_count')})" for r in dirty_repos[:3])
+        agenda_items.append(f"Repo hygiene: {total_dirty} uncommitted files across {len(dirty_repos)} core repos ({top_dirty}).")
+
     if not agenda_items:
         agenda_items.append("Run `orbit_readiness_audit.py --verify-cutover` and advance active workspace sprint.")
     return agenda_items
@@ -910,7 +929,7 @@ def render_markdown(
         sentinel_banner = "🔴 STOPPED"
 
     drives_telem = sys_telem.get("drives", {})
-    drive_notes = {"A:\\": " (Mapped to C:\\AgyHut)", "G:\\": " (Google Drive Mirror)"}
+    drive_notes = {"C:\\AgyHut\\": " (Mapped to C:\\AgyHut)", "G:\\": " (Google Drive Mirror)"}
     drive_lines = []
     for d_letter, d_info in drives_telem.items():
         note = drive_notes.get(d_letter, "")
@@ -1024,15 +1043,31 @@ def render_markdown(
     auto_hygiene_cnt = email_hygiene.get("auto_hygiene_candidates", 0)
     master_briefing_block = render_master_briefing_block(master_brief)
 
+    resolved_ci_repos: set[str] = set()
+    for cline in (critic_reconciled or {}).get("summary_lines", []) or []:
+        if "[RESOLVED_ON_HEAD]" in cline or "[LOCALLY_SUPERSEDED]" in cline:
+            for part in cline.split("`"):
+                if part.startswith("CI:"):
+                    resolved_ci_repos.add(part[3:].lower())
+
     delta_lines: List[str] = []
+    suppressed_ci_count = 0
     for label_title, bucket_key in (
         ("Orbit/CI-CD (Post-Briefing)", "ci_cd_delta"),
         ("Work / Career (Post-Briefing)", "work_delta"),
     ):
         for entry in post_delta.get(bucket_key, []) or []:
+            subj = str(entry.get("subject") or "")
+            if bucket_key == "ci_cd_delta" and any(repo in subj.lower() for repo in resolved_ci_repos):
+                suppressed_ci_count += 1
+                continue
             delta_lines.append(
-                f"  - **{label_title}:** {entry.get('subject')} — `{entry.get('sender')}` *({entry.get('date')})*"
+                f"  - **{label_title}:** {subj} — `{entry.get('sender')}` *({entry.get('date')})*"
             )
+    if suppressed_ci_count > 0:
+        delta_lines.append(
+            f"  - *({suppressed_ci_count} resolved/locally-superseded CI alert(s) collapsed — see Section 5)*"
+        )
     if not delta_lines:
         delta_lines.append(
             "  - 0 new high-priority messages arrived in `Orbit/CI-CD` or `Work` after Gemini's briefing timestamp."
@@ -1136,7 +1171,11 @@ def render_markdown(
         "\n".join([f"  - ✉️ {u}" for u in unread_list]) if unread_list else "  - No unread non-CI messages."
     )
 
-    tier_1_str = ", ".join(option_c.get("tier_1_items", [])) or "None"
+    outreach_history_block = (
+        ""
+        if campaigns.get("frozen", True)
+        else f"\n- **Historical Outreach Registry (Recent):**\n{recent_str}"
+    )
     tier_2_str = ", ".join(option_c.get("tier_2_items", [])) or "None"
     outreach_freeze_label = (
         "❄️ FROZEN (Option C Guardrail — 0 active blasts)"
@@ -1151,7 +1190,7 @@ def render_markdown(
     sched_label = (
         "09:00 MST (Early Morning Mode)"
         if str(schedule_mode).lower().startswith("early")
-        else "10:15 MST (Default +45m Buffer)"
+        else "13:30 MST (Post-Gemini Sync)"
     )
     critic_log_str = "\n".join((critic_reconciled or {}).get("summary_lines", []))
 
@@ -1186,8 +1225,8 @@ def render_markdown(
 - **Open-Port Delta Triage:** {ports_status}
 
 ### 2.3 Multi-Repo 48h Velocity & Dirty-Tree Status (`C:\\AgyHut`)
-- **Total Workspace Projects:** {proj_radar.get("total_projects", 0)} repositories in `A:\\projects` | **Root Uncommitted Files:** `{proj_radar.get("workspace_dirty_count", 0)}`
-- **`A:\\inbox` Autonomous Queues:** {inbox_q_line}
+- **Total Workspace Projects:** {proj_radar.get("total_projects", 0)} repositories in `C:\\AgyHut\\projects` | **Root Uncommitted Files:** `{proj_radar.get("workspace_dirty_count", 0)}`
+- **`C:\\AgyHut\\inbox` Autonomous Queues:** {inbox_q_line}
 - **Core Active Repos (48h Commits & Dirty Tree):**
 {core_repos_str}
 - **Root Workspace (`C:\\AgyHut`) 48h Velocity:**
@@ -1202,9 +1241,7 @@ def render_markdown(
 - **Stripe Live Checkout Ready:** `{option_c.get("stripe_live_checkout_ready")}` | **Available:** ${stripe.get("available_usd", 0.0):.2f} USD | **Pending:** ${stripe.get("pending_usd", 0.0):.2f} USD | **Paid Subs:** {option_c.get("paid_subscribers", 0)} ({stripe.get("active_subscriptions", 0)} Stripe)
 - **Inbound Deals & Lead Pipeline (`Orbit/Deal-Desk`):** {deal_count} deals | {inbox.get("total_threads", 0)} threads tracked ({inbox.get("escalations", 0)} escalations)
 {deals_summary_str}
-- **Cold Email Outreach Status:** {outreach_freeze_label} ({campaigns.get("dispatched_count", 0)} historical dispatches)
-- **Historical Outreach Registry (Recent):**
-{recent_str}
+- **Cold Email Outreach Status:** {outreach_freeze_label} ({campaigns.get("dispatched_count", 0)} historical dispatches){outreach_history_block}
 - **GEO Visibility & AI Citation Panel (`data/geo_panels.jsonl`):**
 {geo_section_body}
 - **Mailbox Hygiene (`carsonmail009@gmail.com`):**
@@ -1258,6 +1295,21 @@ def render_markdown(
 """
 
 
+def _time_of_day_greeting(generated_at: Optional[str] = None) -> str:
+    """Returns Morning, Afternoon, or Evening based on generated_at or local time."""
+    hour = datetime.datetime.now().hour
+    if generated_at:
+        try:
+            hour = datetime.datetime.strptime(generated_at.strip()[:16], "%Y-%m-%d %H:%M").hour
+        except Exception:
+            pass
+    if hour < 12:
+        return "Morning"
+    if hour < 17:
+        return "Afternoon"
+    return "Evening"
+
+
 def render_spoken_summary(
     snapshot: TelemetrySnapshot,
     *,
@@ -1270,11 +1322,11 @@ def render_spoken_summary(
     proj_radar = snapshot.projects_radar or {}
     intel_news = snapshot.intel_news or {}
     option_c = snapshot.option_c or {}
+    cal_tasks = snapshot.calendar_tasks or {}
     master_brief = snapshot.master_briefing
 
-    sen_pid = daemon.get("sentinel_pid")
     if daemon.get("live_verified_active") and daemon.get("sentinel_live_verified"):
-        daemon_spoken = f"Supervisor and Sentinel are green on PID {sen_pid}"
+        daemon_spoken = "Supervisor and Sentinel are green"
     elif daemon.get("supervisor_active"):
         daemon_spoken = "Heads up, Orbit Supervisor and Sentinel look offline"
     else:
@@ -1291,6 +1343,8 @@ def render_spoken_summary(
         else "with zero new urgent emergencies"
     )
     ci_note = ci_reconciled.get("spoken_note", "all CI test runs are green")
+    if " on HEAD " in ci_note:
+        ci_note = ci_note.split(" on HEAD ")[0]
     temp_c = sys_telem.get("temp_c", 52.0)
     temp_spoken = f"{temp_c} degrees"
     ram_spoken = f"{sys_telem.get('ram_pct', 55.0)} percent"
@@ -1306,6 +1360,7 @@ def render_spoken_summary(
     top_world = world_list[0].split(" - ")[0].strip() if world_list else "macro news quiet"
     paid_subs = int(option_c.get("paid_subscribers", 0) or 0)
     track_b_note = "Track B checkout ready" if option_c.get("track_b_ready") else "Track B in progress"
+    subs_note = f", {paid_subs} paid subscribers" if paid_subs > 0 else ""
     gemini_note = (
         "Gemini Master Briefing synced cleanly"
         if isinstance(master_brief, dict) and master_brief.get("found")
@@ -1315,13 +1370,20 @@ def render_spoken_summary(
     unexp_cnt = len(port_triage.get("unexpected_listeners", []) or [])
     port_spoken = f"{unexp_cnt} unexpected listeners" if unexp_cnt > 0 else "zero unexpected open ports"
 
+    cal_events = list(cal_tasks.get("events_today") or []) + list(cal_tasks.get("events_week") or [])
+    cal_spoken = ""
+    if cal_events:
+        first_ev = str(cal_events[0]).lstrip("📅🗓️📩 ").strip()
+        cal_spoken = f" Calendar ahead: {first_ev}."
+
+    greeting = _time_of_day_greeting(getattr(snapshot, "generated_at", None))
     return (
-        f"[chuckle] Morning Carson. Nova here with your synced morning briefing. "
+        f"[chuckle] {greeting} Carson. Nova here with your synced daily briefing. "
         f"Hardware pulse: CPU is running cool at {temp_spoken}, RAM is at {ram_spoken}, with {port_spoken}. "
         f"{daemon_spoken}. Over on GitHub, {ci_note}. {gemini_note}. "
-        f"Orbit Security funnel: {track_b_note}, {paid_subs} paid subscribers. "
+        f"Orbit Security funnel: {track_b_note}{subs_note}. "
         f"In your workspace, {projs_spoken}. "
-        f"Mailbox has {unread_str}, {urgent_spoken}. "
+        f"Mailbox has {unread_str}, {urgent_spoken}.{cal_spoken} "
         f"On the AI radar: {top_ai}. World headline: {top_world}. "
         f"Let's knock out the priority queue."
     )

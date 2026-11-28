@@ -379,7 +379,7 @@ class JsRouteExtractor:
 class PublicAPIsIntelHarvester:
     """Passive OSINT intelligence from the public-apis directory catalog.
 
-    Queries the curated ``A:\\reference\\public-apis\\db\\resources.json``
+    Queries the curated ``C:\\AgyHut\\reference\\public-apis\\db\\resources.json``
     catalog (1,600+ public APIs) for security/OSINT-relevant endpoints related
     to a target domain, supporting passive recon and attack-surface pivoting
     without sending a single packet to the target itself.

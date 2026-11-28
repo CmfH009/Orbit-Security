@@ -47,7 +47,7 @@ That installs three entry points: `orbit-security` (full CLI), `orbit-recon` (st
 
 ### 1. Installation (development)
 ```powershell
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 uv sync
 ```
 
@@ -265,7 +265,7 @@ Each audit includes the agency's name, support email, and website in the report 
 
 ## 🕵️ Passive OSINT Intelligence
 
-Every `orbit-security scan` now cross-references the target against the curated public-apis catalog (`A:\reference\public-apis\db\resources.json`, 1,690+ APIs). The OSINT section in the terminal, Markdown, and PDF reports shows:
+Every `orbit-security scan` now cross-references the target against the curated public-apis catalog (`C:\AgyHut\reference\public-apis\db\resources.json`, 1,690+ APIs). The OSINT section in the terminal, Markdown, and PDF reports shows:
 
 - **Catalog APIs indexed** and **security/OSINT endpoints** count
 - **Domain matches**: catalog APIs whose name/domain/link mention the target

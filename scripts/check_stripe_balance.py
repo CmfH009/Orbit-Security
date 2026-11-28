@@ -4,7 +4,7 @@ import json
 import base64
 from dotenv import load_dotenv
 
-load_dotenv(r"A:\projects\orbit-security\.env")
+load_dotenv(r"C:\AgyHut\projects\orbit-security\.env")
 
 api_key = os.getenv("STRIPE_API_KEY") or os.getenv("STRIPE_SECRET_KEY")
 if not api_key:

@@ -2,7 +2,7 @@
 
 **System Component:** Autonomous Social Daemon (`orbit_social_daemon`)  
 **Target Platform:** Windows 10/11 / Windows Server (Native Win32 + Python 3.13 / `uv`)  
-**Supervisor Integration:** Project ORBIT Master Supervisor (`A:\system\scripts\orbit_daemon.py`)  
+**Supervisor Integration:** Project ORBIT Master Supervisor (`C:\AgyHut\system\scripts\orbit_daemon.py`)  
 **Design Authority:** Pipeline Daemon Architect, Orbit Security  
 **Version:** 1.0.0-PROD  
 **Timestamp:** 2026-09-30  
@@ -27,7 +27,7 @@ To operate autonomously around the clock on Windows without manual intervention,
 
 ```mermaid
 flowchart TD
-    subgraph HostSystem ["Windows Host Environment (A:\\)"]
+    subgraph HostSystem ["Windows Host Environment (C:\\AgyHut\\)"]
         OMS["Orbit Master Supervisor<br/>(orbit_daemon.py)"]
         SCH["Windows Task Scheduler<br/>(OrbitMasterSupervisor onlogon)"]
         DNT["Dynamic Hardware & Memory Governor<br/>(CPU < 70%, RAM Compaction)"]
@@ -40,7 +40,7 @@ flowchart TD
         ENG["Execution Engine<br/>(Pacing, Jitter, Inter-action Delays)"]
     end
 
-    subgraph StatePersistence ["State & Telemetry Store (A:\\projects\\orbit-security\\data)"]
+    subgraph StatePersistence ["State & Telemetry Store (C:\\AgyHut\\projects\\orbit-security\\data)"]
         SQL["SQLite State DB (WAL Mode)<br/>orbit_social.db"]
         JSON_EXP["Telemetry Mirror<br/>social_history.json"]
         DEDUP["Tweet Deduplication Cache<br/>(In-Memory Set + SQL Indexed)"]
@@ -345,13 +345,13 @@ In addition to the kernel mutex, the daemon maintains a state heartbeat in `<REP
 
 ## 8. Integration with Orbit Master Supervisor (`orbit_daemon.py`)
 
-The social daemon is designed to live as a first-class citizen inside the existing `OrbitMasterSupervisor` infrastructure (`A:\system\scripts\orbit_daemon.py`).
+The social daemon is designed to live as a first-class citizen inside the existing `OrbitMasterSupervisor` infrastructure (`C:\AgyHut\system\scripts\orbit_daemon.py`).
 
 ### 8.1 Registering in `OrbitMasterSupervisor.services`
 Add the following entry to `self.services` in `orbit_daemon.py`:
 
 ```python
-# A:\system\scripts\orbit_daemon.py inside OrbitMasterSupervisor.__init__()
+# C:\AgyHut\system\scripts\orbit_daemon.py inside OrbitMasterSupervisor.__init__()
 
 orbit_social_script = orbit_sec_dir / "scripts" / "run_social_daemon.py"
 

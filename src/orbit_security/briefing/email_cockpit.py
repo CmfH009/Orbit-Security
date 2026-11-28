@@ -24,7 +24,7 @@ from ._sanitize import (
     sanitize_inbound_text,
 )
 
-_EMAIL_ORG_FALLBACK_DIR = Path(r"A:\projects\email-organizer")
+_EMAIL_ORG_FALLBACK_DIR = Path(r"C:\AgyHut\projects\email-organizer")
 _MASTER_BRIEFING_PREFIX = "combined daily master briefing"
 
 MASTER_BRIEFING_GMAIL_QUERY = (
@@ -160,7 +160,7 @@ def _email_organizer_candidates() -> Tuple[Path, Path]:
 
 
 def _ensure_email_organizer_on_path() -> bool:
-    """Adds A:\\projects\\email-organizer (or sibling repo) to sys.path when available."""
+    """Adds C:\\AgyHut\\projects\\email-organizer (or sibling repo) to sys.path when available."""
     for candidate in _email_organizer_candidates():
         if candidate.is_dir():
             cand_str = str(candidate)
@@ -2151,7 +2151,14 @@ def query_google_calendar(
                 dtstart = ""
                 for line in _unfold_ical_lines(block):
                     if line.startswith("SUMMARY:"):
-                        summary = line[8:].strip()
+                        raw_summary = line[8:].strip()
+                        summary = (
+                            raw_summary.replace("\\,", ",")
+                            .replace("\\;", ";")
+                            .replace("\\n", " ")
+                            .replace("\\N", " ")
+                            .replace("\\\\", "\\")
+                        )
                     elif line.startswith("DTSTART"):
                         dtstart = line.split(":", 1)[-1].strip()
 
@@ -2159,12 +2166,30 @@ def query_google_calendar(
                 is_birthday = "birthday" in summary.lower()
                 is_today = bool(today_str in dtstart or dt_token == today_str)
 
+                when_label = dtstart[:8]
+                if dt_token and len(dt_token) == 8 and dt_token.isdigit():
+                    try:
+                        ev_dt = datetime.datetime.strptime(dt_token, "%Y%m%d").date()
+                        now_dt = datetime.datetime.strptime(today_str, "%Y%m%d").date()
+                        delta_days = (ev_dt - now_dt).days
+                        day_str = ev_dt.strftime("%a %b %d").replace(" 0", " ")
+                        if delta_days == 0:
+                            when_label = f"{day_str}, today"
+                        elif delta_days == 1:
+                            when_label = f"{day_str}, tomorrow"
+                        elif delta_days > 1:
+                            when_label = f"{day_str}, in {delta_days}d"
+                        else:
+                            when_label = day_str
+                    except Exception:
+                        pass
+
                 if is_birthday:
                     birthdays.append(f"🎂 {summary}")
                 elif is_today:
                     events_today.append(f"📅 {summary}")
                 elif dtstart:
-                    events_week.append(f"🗓️ {summary} ({dtstart[:8]})")
+                    events_week.append(f"🗓️ {summary} ({when_label})")
 
                 structured_events.append(
                     {

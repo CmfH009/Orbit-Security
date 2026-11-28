@@ -20,11 +20,11 @@ from unittest.mock import patch, MagicMock
 import pytest
 
 # Ensure skills script and src are importable
-SKILL_SCRIPT_DIR = Path("A:/.agents/skills/orbit-orchestrator/scripts")
+SKILL_SCRIPT_DIR = Path("C:/AgyHut/.agents/skills/orbit-orchestrator/scripts")
 if not SKILL_SCRIPT_DIR.exists():
     SKILL_SCRIPT_DIR = Path(r"C:\AgyHut\.agents\skills\orbit-orchestrator\scripts")
 
-SYSTEM_SCRIPTS_DIR = Path("A:/system/scripts")
+SYSTEM_SCRIPTS_DIR = Path("C:/AgyHut/system/scripts")
 if not SYSTEM_SCRIPTS_DIR.exists():
     SYSTEM_SCRIPTS_DIR = Path(r"C:\AgyHut\system\scripts")
 

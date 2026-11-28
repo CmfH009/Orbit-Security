@@ -3,7 +3,7 @@
 **Date:** 2026-11-01  
 **Author:** Nova (`en-US-AvaNeural`) & Antigravity Systems Architect  
 **Predecessor Session:** `b7754e76-776a-4e23-9497-67e881c2afec`  
-**Primary Workspaces:** `A:\projects\orbit-security` & `A:\` (Physical: `C:\AgyHut`)  
+**Primary Workspaces:** `C:\AgyHut\projects\orbit-security` & `C:\AgyHut\` (Physical: `C:\AgyHut`)  
 **Git State:** `main` at commit `fecc9fe` (76/76 unit & integration tests green)  
 
 ---
@@ -48,7 +48,7 @@ flowchart TD
 ## 2. Fleet Inventory & Current Ground Truth
 
 ### Track 1: GitHub Actions Ephemeral Cloud Sentinel
-- **Workflow File:** [`.github/workflows/orbit-247-autonomous-sentinel.yml`](file:///A:/projects/orbit-security/.github/workflows/orbit-247-autonomous-sentinel.yml)
+- **Workflow File:** [`.github/workflows/orbit-247-autonomous-sentinel.yml`](file:///C:/AgyHut/projects/orbit-security/.github/workflows/orbit-247-autonomous-sentinel.yml)
 - **Status:** Configured on cron `0 */4 * * *`.
 - **Current Blocker:** Local branch `main` has 5 hardening commits (`be080b4..fecc9fe`) that have not yet been pushed to `origin/main` (`https://github.com/CmfH009/Orbit-Security.git`).
 - **Target Actions:**
@@ -58,10 +58,10 @@ flowchart TD
 
 ### Track 2: Multi-Cloud Zero-Trust Mesh & Oracle Always Free Node
 - **Infrastructure Specs:**
-  - Config: [`infra/cloud_init_multi_cloud_matrix.yaml`](file:///A:/projects/orbit-security/infra/cloud_init_multi_cloud_matrix.yaml)
-  - Oracle Spec: [`infra/cloud_init_oracle_free.yaml`](file:///A:/projects/orbit-security/infra/cloud_init_oracle_free.yaml)
-  - Replication: [`infra/litestream.yml`](file:///A:/projects/orbit-security/infra/litestream.yml)
-  - Zero-Trust Provisioner: [`infra/provision_zero_trust_node.sh`](file:///A:/projects/orbit-security/infra/provision_zero_trust_node.sh)
+  - Config: [`infra/cloud_init_multi_cloud_matrix.yaml`](file:///C:/AgyHut/projects/orbit-security/infra/cloud_init_multi_cloud_matrix.yaml)
+  - Oracle Spec: [`infra/cloud_init_oracle_free.yaml`](file:///C:/AgyHut/projects/orbit-security/infra/cloud_init_oracle_free.yaml)
+  - Replication: [`infra/litestream.yml`](file:///C:/AgyHut/projects/orbit-security/infra/litestream.yml)
+  - Zero-Trust Provisioner: [`infra/provision_zero_trust_node.sh`](file:///C:/AgyHut/projects/orbit-security/infra/provision_zero_trust_node.sh)
 - **Status:** Provisioning manifests exist. Tailscale client is currently not installed/running on the local Windows workstation.
 - **Target Actions:**
   1. Audit deployment status of Oracle Always Free / AWS Graviton instance.
@@ -69,7 +69,7 @@ flowchart TD
   3. Verify Litestream continuous SQLite WAL replication for the Blackboard.
 
 ### Track 3: Cloud Perimeter & Misconfiguration Sentinels
-- **Source Module:** [`src/orbit_security/cloud_sentinels.py`](file:///A:/projects/orbit-security/src/orbit_security/cloud_sentinels.py) (802 lines)
+- **Source Module:** [`src/orbit_security/cloud_sentinels.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/cloud_sentinels.py) (802 lines)
 - **Sentinels:**
   - `CloudBucketTakeoverSentinel`: Identifies unallocated AWS S3, GCS, Azure Blob storage buckets referenced by DNS.
   - `GraphQLIntrospectionSentinel`: Probes for exposed production GraphQL schemas.
@@ -99,9 +99,9 @@ flowchart TD
 
 ### Track 5: Orbit Security Local Daemon Fleet & Web Cockpit HUD
 - **Daemons:**
-  - [`scripts/run_inbox_agent.py`](file:///A:/projects/orbit-security/scripts/run_inbox_agent.py): Autonomous IMAP Inbox & Deal Desk daemon (single-instance mutex `Global\OrbitSecurityInboxDaemon`).
-  - [`scripts/run_social_daemon.py`](file:///A:/projects/orbit-security/scripts/run_social_daemon.py): X social agent & thought leadership daemon.
-  - [`src/orbit_security/bounty_rolling_daemon.py`](file:///A:/projects/orbit-security/src/orbit_security/bounty_rolling_daemon.py): Bug bounty program tracker.
+  - [`scripts/run_inbox_agent.py`](file:///C:/AgyHut/projects/orbit-security/scripts/run_inbox_agent.py): Autonomous IMAP Inbox & Deal Desk daemon (single-instance mutex `Global\OrbitSecurityInboxDaemon`).
+  - [`scripts/run_social_daemon.py`](file:///C:/AgyHut/projects/orbit-security/scripts/run_social_daemon.py): X social agent & thought leadership daemon.
+  - [`src/orbit_security/bounty_rolling_daemon.py`](file:///C:/AgyHut/projects/orbit-security/src/orbit_security/bounty_rolling_daemon.py): Bug bounty program tracker.
   - Web Cockpit HUD: Port 9090 telemetry monitor.
 - **Status:** Hardened with newly merged 4-layer guardrails on `main`. Not currently running in background.
 - **Target Actions:**
@@ -116,7 +116,7 @@ When opening the new conversation, execute this verification protocol immediatel
 
 ```powershell
 # 1. Verify working directory and git status
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 git status
 git log -n 3 --oneline
 
@@ -137,7 +137,7 @@ Copy and paste this prompt to kick off the new conversation:
 /boost Let's work on the Cloud Workers & Daemon Ecosystem for Orbit Security and AgyHut.
 
 Please read the handoff file first:
-A:\projects\orbit-security\HANDOFF_CLOUD_WORKERS_AND_DAEMON_ECOSYSTEM.md
+C:\AgyHut\projects\orbit-security\HANDOFF_CLOUD_WORKERS_AND_DAEMON_ECOSYSTEM.md
 
 We have 5 tracks ready to activate:
 1. GitHub Actions Cloud Sentinel (push local main fecc9fe to origin and verify CI/cron runs)

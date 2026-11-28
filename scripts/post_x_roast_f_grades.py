@@ -102,7 +102,7 @@ def require_desktop_automation() -> Any:
         raise RuntimeError(
             "desktop_automation is unavailable "
             f"({VALIDATOR_IMPORT_ERROR or DA_IMPORT_ERROR}). "
-            "Run with the project venv: A:\\projects\\orbit-security\\.venv\\Scripts\\python.exe"
+            "Run with the project venv: C:\\AgyHut\\projects\\orbit-security\\.venv\\Scripts\\python.exe"
         )
     return da
 

@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 import pytest
 
-WORKSPACE_ROOT = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 SYSTEM_DIR = WORKSPACE_ROOT / "system"
 SCRIPTS_DIR = SYSTEM_DIR / "scripts"
 ORBIT_SRC = WORKSPACE_ROOT / "projects" / "orbit-security" / "src"

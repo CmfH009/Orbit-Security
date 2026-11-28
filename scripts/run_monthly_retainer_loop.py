@@ -15,7 +15,7 @@ never aborts the whole batch.
 
 Windows Task Scheduler registration (run from an elevated PowerShell prompt):
 
-    schtasks.exe /Create /TN "OrbitMonthlyRetainerLoop" /TR "python A:\projects\orbit-security\scripts\run_monthly_retainer_loop.py" /SC monthly /MO 1 /D 1 /RU "$env:USERNAME" /RL HIGHEST /F
+    schtasks.exe /Create /TN "OrbitMonthlyRetainerLoop" /TR "python C:\AgyHut\projects\orbit-security\scripts\run_monthly_retainer_loop.py" /SC monthly /MO 1 /D 1 /RU "$env:USERNAME" /RL HIGHEST /F
 
 CLI:
     --limit N           Max clients to process (default: all active clients)

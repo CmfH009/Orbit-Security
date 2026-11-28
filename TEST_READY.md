@@ -10,7 +10,7 @@
 
 ## 1. Test Suite Summary
 
-The Orbit Security Phase 4 E2E test suite provides rigorous opaque-box validation of requirements R1 through R5 as specified in `ORIGINAL_REQUEST.md` (lines 787–840) and `A:\.agents\teamwork\orchestrator_13\PROJECT.md`. The suite adheres to the 4-tier testing methodology, covering feature verification, boundary & corner cases, cross-feature interactions, and real-world system simulations.
+The Orbit Security Phase 4 E2E test suite provides rigorous opaque-box validation of requirements R1 through R5 as specified in `ORIGINAL_REQUEST.md` (lines 787–840) and `C:\AgyHut\.agents\teamwork\orchestrator_13\PROJECT.md`. The suite adheres to the 4-tier testing methodology, covering feature verification, boundary & corner cases, cross-feature interactions, and real-world system simulations.
 
 All tests are isolated, independent, deterministic, and self-contained, utilizing scoped SQLite WAL databases and in-process streaming fixtures.
 
@@ -73,7 +73,7 @@ All tests are isolated, independent, deterministic, and self-contained, utilizin
    - `test_t1_blackboard_wal_checkpoint_and_persistence`: Confirms events persist in SQLite WAL database across reconnects.
 
 6. **Task Pruning Verification & GraphRAG Memory Hygiene (R3)** (5 Tests)
-   - `test_t1_task_inbox_redundant_intercom_purged`: Verifies duplicate `task-intercom-*` files are pruned from `A:\inbox\pending`.
+   - `test_t1_task_inbox_redundant_intercom_purged`: Verifies duplicate `task-intercom-*` files are pruned from `C:\AgyHut\inbox\pending`.
    - `test_t1_task_inbox_redundant_invariant_tasks_purged`: Verifies redundant invariant verification tasks are purged from pending.
    - `test_t1_ecosystem_memory_capabilities_registered`: Asserts `orbit_blackboard_wal`, `orbit_quadrant_sentinels`, `orbit_sse_event_stream` are registered in ecosystem memory.
    - `test_t1_raven_memory_ground_truth_sync`: Asserts ground truth synchronization in `raven_memory.json`.
@@ -117,17 +117,17 @@ All tests are isolated, independent, deterministic, and self-contained, utilizin
 
 ## 3. How to Run the Test Suite
 
-Execute the test suite from the repository root (`A:\projects\orbit-security`):
+Execute the test suite from the repository root (`C:\AgyHut\projects\orbit-security`):
 
 ### Standard Pytest Execution
 ```powershell
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 pytest tests/e2e/test_orbit_phase4_e2e.py -v
 ```
 
 ### Virtualenv Execution
 ```powershell
-cd A:\projects\orbit-security
+cd C:\AgyHut\projects\orbit-security
 .venv\Scripts\pytest tests/e2e/test_orbit_phase4_e2e.py -v
 ```
 
@@ -154,7 +154,7 @@ pytest tests/e2e/test_orbit_phase4_e2e.py -k "test_t4" -v
 ============================= test session starts =============================
 platform win32 -- Python 3.14.6, pytest-8.2.2, pluggy-1.6.0 -- C:\Python314\python.exe
 cachedir: .pytest_cache
-rootdir: A:\projects\orbit-security
+rootdir: C:\AgyHut\projects\orbit-security
 configfile: pyproject.toml
 plugins: anyio-4.14.2, jaxtyping-0.3.11, cov-7.1.0
 collected 50 items

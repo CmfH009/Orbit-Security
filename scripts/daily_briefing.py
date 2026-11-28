@@ -378,7 +378,7 @@ def main() -> None:
         "--schedule-mode",
         choices=["default", "early"],
         default=os.environ.get("ORBIT_BRIEFING_SCHEDULE_MODE", "default"),
-        help="Schedule alignment mode: default (10:15 MST) or early (09:00 MST)",
+        help="Schedule alignment mode: default (13:30 MST) or early (09:00 MST)",
     )
     parser.add_argument(
         "--max-retries",

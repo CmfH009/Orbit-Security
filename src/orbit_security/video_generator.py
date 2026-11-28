@@ -137,7 +137,7 @@ class VideoGenerator:
                 final_audio = raw_audio
 
             # 3. Mux image and audio into MP4 using ffmpeg
-            unique_hash = hashlib.md5(f"{script_text}_{title}".encode()).hexdigest()[:8]
+            unique_hash = hashlib.md5(f"{script_text}_{title}".encode(), usedforsecurity=False).hexdigest()[:8]
             output_mp4 = self.output_dir / f"{title}_{unique_hash}.mp4"
 
             # ffmpeg command:

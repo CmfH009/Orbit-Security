@@ -41,7 +41,7 @@ _WT_SETTINGS_PATH = (
     / "LocalState"
     / "settings.json"
 )
-_VIEWER_TITLE = "Orbit Morning Briefing"
+_VIEWER_TITLE = "Orbit Daily Briefing"
 
 _ORBIT_THEME = Theme(
     {
@@ -198,12 +198,14 @@ def _load_latest_spoken_summary(briefings_dir: Path = _BRIEFINGS_DIR) -> str:
 
 def _synthesize_fallback_spoken_summary(markdown_text: str) -> str:
     """Extracts top priority highlights into a concise spoken fallback if no cached spoken summary exists."""
+    hour = time.localtime().tm_hour
+    greeting = "Morning" if hour < 12 else ("Afternoon" if hour < 17 else "Evening")
     lines = [ln.strip() for ln in (markdown_text or "").splitlines() if ln.strip()]
     actions = [ln for ln in lines if ln[:2] in ("1.", "2.", "3.")][:3]
     joined = " ".join(a.replace("`", "") for a in actions)
     if joined:
-        return f"[chuckle] Morning Carson. Nova here with your morning briefing. Top priorities today: {joined}"
-    return "[chuckle] Morning Carson. Your unified morning briefing is up on screen whenever you're ready."
+        return f"[chuckle] {greeting} Carson. Nova here with your daily briefing. Top priorities today: {joined}"
+    return f"[chuckle] {greeting} Carson. Your unified daily briefing is up on screen whenever you're ready."
 
 
 def _resolve_voice_python() -> str:
@@ -261,7 +263,7 @@ def _synthesize_briefing_audio_file(
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     synth_code = (
         "import json, os, sys; "
-        "sys.path.insert(0, r'A:\\system\\scripts'); "
+        "sys.path.insert(0, r'C:\\AgyHut\\system\\scripts'); "
         "sys.path.insert(0, r'C:\\Users\\purav\\.gemini\\config\\scripts'); "
         "from nova_voice.cli import clean_for_speech, detect_operational_state; "
         "from nova_voice.core.engine import AudioEngineRouter; "
@@ -1076,10 +1078,10 @@ def show_briefing_tui(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Display Orbit Security Morning Briefing in a persistent Windows Terminal tab."
+        description="Display Orbit Security Daily Briefing in a persistent Windows Terminal tab."
     )
     parser.add_argument("--file", type=str, default=None, help="Path to briefing markdown file (defaults to newest)")
-    parser.add_argument("--speak", action="store_true", help="Speak the morning debrief aloud on launch")
+    parser.add_argument("--speak", action="store_true", help="Speak the daily debrief aloud on launch")
     parser.add_argument("--speak-text", type=str, default=None, help="Explicit spoken summary text")
     parser.add_argument(
         "--viewer",

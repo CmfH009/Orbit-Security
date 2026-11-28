@@ -476,7 +476,7 @@ def test_generate_briefing_dry_run_skips_email_and_imap_mutation(tmp_path, monke
     monkeypatch.setattr(db, "query_live_email_telemetry", lambda: {"scanned": 10, "unread": 2, "unread_non_ci_count": 1, "unread_list": ["Hello (a@b.com)"], "urgent": 0, "urgent_list": [], "historical_alerts_count": 0, "ci_alerts": ["Run failed"], "deal_threads": [], "email_hygiene": {"received_24h": 4, "read_or_cleared_24h": 3, "auto_hygiene_candidates": 1, "master_briefing": {"found": False, "subject": "", "date": "", "highlights": []}}})
     monkeypatch.setattr(db, "query_live_github_ci_status", lambda: {"status": "ok", "head_sha": "abc1234", "all_green": True, "failing_workflows": [], "passing_workflows": ["CI"]})
     monkeypatch.setattr(db, "query_geo_panel_telemetry", lambda: {"has_data": True, "total_records": 12, "latest": {"citation_rate_pct": 16.7, "mention_rate_pct": 16.7, "composite_authority_score": 16.7}, "summary_markdown": "- **GEO:** ok"})
-    monkeypatch.setattr(db, "query_system_telemetry", lambda: {"temp_c": 42.0, "ram_pct": 50.0, "drives": {"A:\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5}}})
+    monkeypatch.setattr(db, "query_system_telemetry", lambda: {"temp_c": 42.0, "ram_pct": 50.0, "drives": {"C:\\AgyHut\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5}}})
     monkeypatch.setattr(db, "query_projects_radar", lambda: {"total_projects": 1, "recently_active": [], "workspace_root_commits_48h": [], "inbox_queues": {}})
     monkeypatch.setattr(db, "query_calendar_and_tasks", lambda: {"configured": True, "feed_status": "EMPTY_ICAL_FEED (0 VEVENTs, 189 bytes)", "fallback_used": True, "fallback_events_count": 0, "events": [], "events_today": [], "events_week": [], "birthdays": []})
     monkeypatch.setattr(db, "query_intel_and_world_news", lambda: {"ai_innovations": ["Test AI"], "tech_and_security": ["Test Sec"], "world_news": ["Test World"], "ai_takeaway": "AI matters.", "world_takeaway": "World matters."})
@@ -961,7 +961,7 @@ def test_generate_briefing_accepts_injected_briefing_engine_in_memory(tmp_path, 
 
     monkeypatch.setattr(db, "DEFAULT_BRIEFINGS_DIR", tmp_path)
     adapters = CollectorAdapters.in_memory(
-        system_telemetry={"temp_c": 41.0, "ram_pct": 48.0, "drives": {"A:\\": {"free_gb": 140.0, "total_gb": 443.2, "pct_free": 31.6}}},
+        system_telemetry={"temp_c": 41.0, "ram_pct": 48.0, "drives": {"C:\\AgyHut\\": {"free_gb": 140.0, "total_gb": 443.2, "pct_free": 31.6}}},
         daemon_health={"live_verified_active": True, "supervisor_pid": 111, "sentinel_live_verified": True, "sentinel_pid": 222, "services_live_active": 2, "services_total": 2, "sentinel_restarts": 0},
         github_ci={"status": "ok", "head_sha": "deadbee", "all_green": True, "failing_workflows": [], "passing_workflows": ["CI"]},
         option_c_readiness={"kyc_payout_status": "PENDING_PHYSICAL_ID", "staged_reports": 10, "tier_1_items": ["Spotify"], "tier_2_items": []},

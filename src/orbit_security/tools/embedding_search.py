@@ -1,7 +1,7 @@
 r"""On-Device EmbeddingGemma 2 Local Code Search.
 
 Implements an instant, offline semantic search pipeline across symbols and documentation:
-- Indexes workspace repositories in `A:\projects` into a local SQLite/vector cache.
+- Indexes workspace repositories in `C:\AgyHut\projects` into a local SQLite/vector cache.
 - Generates dense normalized vector embeddings (384-dim) on-device with zero external API dependencies.
 - Sub-10ms semantic code and doc search using vectorized cosine similarity.
 - Incremental file tracking using SHA-256 digests.
@@ -24,7 +24,7 @@ import numpy as np
 
 logger = logging.getLogger("orbit_security.embedding_search")
 
-DEFAULT_DB_PATH = Path("A:/knowledge/code_embedding_cache.db")
+DEFAULT_DB_PATH = Path("C:/AgyHut/knowledge/code_embedding_cache.db")
 
 
 @dataclass
@@ -97,7 +97,7 @@ class EmbeddingGemmaEngine:
             vec = np.zeros(self.dimension, dtype=np.float32)
             for j, word in enumerate(cluster):
                 # Hash word to dimension range
-                h = int(hashlib.md5(word.encode("utf-8")).hexdigest(), 16)
+                h = int(hashlib.md5(word.encode("utf-8"), usedforsecurity=False).hexdigest(), 16)
                 idx = h % self.dimension
                 sign = 1.0 if ((h >> 4) & 1) else -1.0
                 vec[idx] += sign * (1.0 / (j + 1.0))
@@ -129,7 +129,7 @@ class EmbeddingGemmaEngine:
             if len(word) >= 4:
                 for k in range(len(word) - 2):
                     sub = word[k : k + 3]
-                    sh = int(hashlib.md5(sub.encode("utf-8")).hexdigest(), 16)
+                    sh = int(hashlib.md5(sub.encode("utf-8"), usedforsecurity=False).hexdigest(), 16)
                     s_idx = sh % self.dimension
                     s_sign = 1.0 if ((sh >> 2) & 1) else -1.0
                     vec[s_idx] += s_sign * (weight * 0.4)

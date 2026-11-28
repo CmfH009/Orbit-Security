@@ -58,7 +58,7 @@ def setup_daemon_logging():
             pass
 
     # System log file
-    sys_log = Path("A:/system/logs/orbit_social.log")
+    sys_log = Path("C:/AgyHut/system/logs/orbit_social.log")
     if sys_log.parent.exists() and not any(getattr(h, "baseFilename", None) == str(sys_log) for h in root_log.handlers):
         try:
             srfh = RotatingFileHandler(str(sys_log), maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8")
@@ -212,7 +212,7 @@ class SocialDaemon:
                 return False
 
             # Query Orbit Master Supervisor hardware governor telemetry
-            workspace_root = Path("A:/") if Path("A:/").exists() else Path("C:/AgyHut")
+            workspace_root = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
             state_file = workspace_root / "system" / "state" / "orbit_daemon_state.json"
             if not state_file.exists():
                 state_file = self.base_dir / "data" / "orbit_daemon_state.json"

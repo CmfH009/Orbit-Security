@@ -4,7 +4,7 @@
   "generated_utc": "2026-10-22T12:15:51Z",
   "started_utc": "2026-10-22T12:07:46Z",
   "duration_s": 484.86,
-  "command_line": "A:\\projects\\orbit-security\\.venv\\Scripts\\python.exe scripts/run_benchmark.py --repeat 5 --out docs\\benchmark\\benchmark_results.json",
+  "command_line": "C:\\AgyHut\\projects\\orbit-security\\.venv\\Scripts\\python.exe scripts/run_benchmark.py --repeat 5 --out docs\\benchmark\\benchmark_results.json",
   "argv": [
     "scripts\\run_benchmark.py",
     "--repeat",
@@ -44,7 +44,7 @@
     "cpu_count": 8,
     "python_version": "3.13.13",
     "python_implementation": "CPython",
-    "python_executable": "A:\\projects\\orbit-security\\.venv\\Scripts\\python.exe",
+    "python_executable": "C:\\AgyHut\\projects\\orbit-security\\.venv\\Scripts\\python.exe",
     "httpx_version": "0.28.1",
     "dnspython_version": "2.8.0",
     "dns_resolvers": [

@@ -37,7 +37,7 @@ advisory = """        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center rel
 
             <!-- High-Impact Eyebrow Badge (CRO & Value Proposition) -->"""
 
-for path in ['A:/projects/orbit-security/docs/index.html', 'A:/projects/orbit-security/landing/index.html']:
+for path in ['C:/AgyHut/projects/orbit-security/docs/index.html', 'C:/AgyHut/projects/orbit-security/landing/index.html']:
     with open(path, 'r', encoding='utf-8') as f:
         content = f.read()
 

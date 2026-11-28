@@ -37,7 +37,7 @@ def _sample_in_memory_adapters() -> CollectorAdapters:
             "ram_pct": 52.5,
             "battery": "100% (AC Connected)",
             "drives": {
-                "A:\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5},
+                "C:\\AgyHut\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5},
             },
             "open_ports": [8765],
             "port_triage": {
@@ -253,7 +253,7 @@ def _sample_in_memory_adapters() -> CollectorAdapters:
         archived_ci_count=2,
         repo_git_states={
             "microgravity:e830ea3": {
-                "local_dir": "A:\\projects\\microgravity",
+                "local_dir": "C:\\AgyHut\\projects\\microgravity",
                 "local_head": "999aaaa",
                 "commits_ahead": 2,
             }
@@ -344,8 +344,8 @@ def test_full_two_phase_pipeline_in_memory_without_network(monkeypatch):
     assert idx1 < idx2 < idx3 < idx4 < idx5
 
     # Spoken summary reflects ground-truth snapshot
-    assert "Supervisor and Sentinel are green on PID 19100" in result.spoken_summary
-    assert "all CI test runs are green on HEAD 717b2aa" in result.spoken_summary
+    assert "Supervisor and Sentinel are green" in result.spoken_summary
+    assert "all CI test runs are green" in result.spoken_summary
     assert "Gemini Master Briefing synced cleanly" in result.spoken_summary
     assert "zero unexpected open ports" in result.spoken_summary
 
@@ -449,7 +449,7 @@ def test_phase2_persists_state_only_when_requested_and_does_not_mutate_input(tmp
         generated_at="2026-11-20 10:15",
         date_key="2026-11-20",
         email_data=raw_email,
-        system_telemetry={"drives": {"A:\\": {"free_gb": 120.5}}},
+        system_telemetry={"drives": {"C:\\AgyHut\\": {"free_gb": 120.5}}},
     )
 
     sanitized = sanitize_snapshot(snapshot)

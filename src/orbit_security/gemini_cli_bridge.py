@@ -39,7 +39,7 @@ DEFAULT_BINARY_CANDIDATES = [
     "gemini-api",
     "gemini-api.exe",
     r"C:\Users\purav\AppData\Local\agy\bin\gemini-api.exe",
-    r"A:\system\bin\gemini-api.exe",
+    r"C:\AgyHut\system\bin\gemini-api.exe",
 ]
 
 T = TypeVar("T")

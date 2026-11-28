@@ -3,8 +3,8 @@
 **Session Timestamp:** 2026-09-27 04:42 MST  
 **Author:** Carson Haynes (`@_arsoncode`), Founder & Systems Architect  
 **Co-Pilot:** Nova (`en-US-AvaNeural`)  
-**Workspace Root:** `A:\projects\orbit-security` (`C:\AgyHut\projects\orbit-security`)  
-**Virtual Environment:** `A:\projects\orbit-security\.venv\Scripts\python.exe`  
+**Workspace Root:** `C:\AgyHut\projects\orbit-security` (`C:\AgyHut\projects\orbit-security`)  
+**Virtual Environment:** `C:\AgyHut\projects\orbit-security\.venv\Scripts\python.exe`  
 **Current Git Commit:** `afe3a24` (Pushed to GitHub `main`)  
 **Live Production Portal:** [https://cmfh009.github.io/Orbit-Security/](https://cmfh009.github.io/Orbit-Security/)  
 **Fleet Command Center:** [https://cmfh009.github.io/Orbit-Security/fleet.html](https://cmfh009.github.io/Orbit-Security/fleet.html)  

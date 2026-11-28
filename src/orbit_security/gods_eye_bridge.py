@@ -5,7 +5,7 @@ topology payloads compatible with `BountyAttackGraph` and local HUD/Cockpit
 visualization listeners (`127.0.0.1:9090` or configurable loopback sink).
 
 Architecture Note:
-  Sibling repository `A:\\projects\\gods-eye-view` is a 3D Cesium geospatial
+  Sibling repository `C:\\AgyHut\\projects\\gods-eye-view` is a 3D Cesium geospatial
   globe for aircraft, vessels, satellites, and CCTV without a cyber topology
   ingestion API. This bridge therefore structures cyber-graph node/edge updates
   natively for Orbit's attack-surface graph and Cockpit telemetry stream while

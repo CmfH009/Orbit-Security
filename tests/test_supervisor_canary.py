@@ -26,7 +26,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 # Ensure system scripts directory is in sys.path
-SYSTEM_SCRIPTS = Path("A:/system/scripts") if Path("A:/system/scripts").exists() else Path(r"C:\AgyHut\system\scripts")
+SYSTEM_SCRIPTS = Path("C:/AgyHut/system/scripts") if Path("C:/AgyHut/system/scripts").exists() else Path(r"C:\AgyHut\system\scripts")
 if str(SYSTEM_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SYSTEM_SCRIPTS))
 

@@ -11,8 +11,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-HYPERNOTE_ROOT = Path("A:/projects/hypernote") if Path("A:/projects/hypernote").exists() else Path(r"C:\AgyHut\projects\hypernote")
-SYSTEM_ROOT = Path("A:/system") if Path("A:/system").exists() else Path(r"C:\AgyHut\system")
+HYPERNOTE_ROOT = Path("C:/AgyHut/projects/hypernote") if Path("C:/AgyHut/projects/hypernote").exists() else Path(r"C:\AgyHut\projects\hypernote")
+SYSTEM_ROOT = Path("C:/AgyHut/system") if Path("C:/AgyHut/system").exists() else Path(r"C:\AgyHut\system")
 SYSTEM_SCRIPTS = SYSTEM_ROOT / "scripts"
 for p in (HYPERNOTE_ROOT, SYSTEM_ROOT, SYSTEM_SCRIPTS):
     if p.exists() and str(p) not in sys.path:
@@ -192,7 +192,7 @@ def test_daily_briefing_dry_run_vs_live_store_ingestion(monkeypatch, tmp_path):
     monkeypatch.setattr(db, "query_option_c_readiness", lambda: {"kyc_payout_status": "PENDING_PHYSICAL_ID", "tier_1_items": ["Spotify"], "tier_2_items": []})
     monkeypatch.setattr(db, "query_live_github_ci_status", lambda: {"status": "ok", "head_sha": "abc1234", "all_green": True, "failing_workflows": [], "passing_workflows": ["CI"]})
     monkeypatch.setattr(db, "query_geo_panel_telemetry", lambda: {"has_data": True, "total_records": 12, "latest": {"citation_rate_pct": 16.7, "mention_rate_pct": 16.7, "composite_authority_score": 16.7}, "summary_markdown": "- **GEO:** ok"})
-    monkeypatch.setattr(db, "query_system_telemetry", lambda: {"temp_c": 42.0, "ram_pct": 50.0, "drives": {"A:\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5}}})
+    monkeypatch.setattr(db, "query_system_telemetry", lambda: {"temp_c": 42.0, "ram_pct": 50.0, "drives": {"C:\\AgyHut\\": {"free_gb": 135.2, "total_gb": 443.2, "pct_free": 30.5}}})
     monkeypatch.setattr(db, "query_projects_radar", lambda: {"recently_active": [], "workspace_root_commits_48h": [], "inbox_queues": {}})
     monkeypatch.setattr(db, "query_calendar_and_tasks", lambda: {"configured": True, "feed_status": "OK", "fallback_used": False, "fallback_events_count": 0, "events": [], "events_today": [], "events_week": [], "birthdays": []})
     monkeypatch.setattr(db, "query_intel_and_world_news", lambda: {"ai_innovations": ["Test AI"], "tech_and_security": [], "world_news": [], "ai_takeaway": "", "world_takeaway": ""})

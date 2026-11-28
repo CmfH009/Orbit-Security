@@ -28,8 +28,8 @@ def main():
             "drift": 0
         },
         "asset_ingestion_manifest": {
-            "cockpit_template": "A:/system/cockpit/templates/cockpit.html",
-            "cockpit_client_js": "A:/system/cockpit/static/js/cockpit.js",
+            "cockpit_template": "C:/AgyHut/system/cockpit/templates/cockpit.html",
+            "cockpit_client_js": "C:/AgyHut/system/cockpit/static/js/cockpit.js",
             "lean_cockpit_ui": True
         },
         "zero_backend_api_dependencies": True,

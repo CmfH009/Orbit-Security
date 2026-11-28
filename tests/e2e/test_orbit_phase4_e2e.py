@@ -16,8 +16,8 @@ Covers requirements R1-R5 using the strict 4-tier testing methodology:
 - Tier 4: Real-World Scenarios (Full Agency Recovery Loop & Threat Disclosure Simulation)
 
 Derived Authoritatively from:
-- A:\.agents\teamwork\ORIGINAL_REQUEST.md (Lines 787-840)
-- A:\.agents\teamwork\orchestrator_13\PROJECT.md
+- C:\AgyHut\.agents\teamwork\ORIGINAL_REQUEST.md (Lines 787-840)
+- C:\AgyHut\.agents\teamwork\orchestrator_13\PROJECT.md
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ import pytest
 # Ensure repository root and sibling system libraries are importable
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _SRC_DIR = _REPO_ROOT / "src"
-_SYSTEM_DIR = Path("A:/system") if Path("A:/system").exists() else Path("C:/AgyHut/system")
+_SYSTEM_DIR = Path("C:/AgyHut/system") if Path("C:/AgyHut/system").exists() else Path("C:/AgyHut/system")
 _SYSTEM_SCRIPTS = _SYSTEM_DIR / "scripts"
 _SYSTEM_COCKPIT = _SYSTEM_DIR / "cockpit"
 
@@ -596,10 +596,10 @@ def test_t1_blackboard_wal_checkpoint_and_persistence(isolated_blackboard):
 # --- Feature 6: Task Pruning Verification & GraphRAG Memory Hygiene (R3) ---
 
 def test_t1_task_inbox_redundant_intercom_purged():
-    """R3: Verify duplicate probe tasks are pruned from A:\\inbox\\pending."""
-    inbox_pending = Path("A:/inbox/pending")
+    """R3: Verify duplicate probe tasks are pruned from C:\\AgyHut\\inbox\\pending."""
+    inbox_pending = Path("C:/AgyHut/inbox/pending")
     if not inbox_pending.exists():
-        pytest.skip("A:/inbox/pending path not accessible in this environment")
+        pytest.skip("C:/AgyHut/inbox/pending path not accessible in this environment")
 
     intercom_tasks = list(inbox_pending.glob("task-intercom-*.md"))
     # Acceptance criteria: Stale probe duplicates pruned, pending count kept strictly minimal
@@ -608,9 +608,9 @@ def test_t1_task_inbox_redundant_intercom_purged():
 
 def test_t1_task_inbox_redundant_invariant_tasks_purged():
     """R3: Verify redundant invariant verification tasks are purged from pending."""
-    inbox_pending = Path("A:/inbox/pending")
+    inbox_pending = Path("C:/AgyHut/inbox/pending")
     if not inbox_pending.exists():
-        pytest.skip("A:/inbox/pending path not accessible in this environment")
+        pytest.skip("C:/AgyHut/inbox/pending path not accessible in this environment")
 
     invariant_tasks = list(inbox_pending.glob("task_*verify_ecosystem_invariants*.json"))
     assert len(invariant_tasks) == 0, f"Redundant invariant tasks found in pending: {invariant_tasks}"
@@ -630,7 +630,7 @@ def test_t1_ecosystem_memory_capabilities_registered():
 
 def test_t1_raven_memory_ground_truth_sync():
     """R3: Verify Raven memory contains verified capability anchors."""
-    raven_file = Path("A:/knowledge/raven_memory.json")
+    raven_file = Path("C:/AgyHut/knowledge/raven_memory.json")
     if not raven_file.exists():
         pytest.skip("raven_memory.json does not exist")
 
@@ -644,7 +644,7 @@ def test_t1_raven_memory_ground_truth_sync():
 
 def test_t1_graphrag_ast_indexing_nodes():
     """R3: Verify GraphRAG AST incremental indexer runs within the <300ms SLA on a single file."""
-    indexer_path = Path("A:/system/scripts/orbit_incremental_graphrag.py")
+    indexer_path = Path("C:/AgyHut/system/scripts/orbit_incremental_graphrag.py")
     if not indexer_path.exists():
         pytest.skip("orbit_incremental_graphrag.py not present")
 
