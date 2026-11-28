@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cmfh009.github.io; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com;">
+  <title>Orbit Security vs Legacy Attack Surface Management Scanners | Orbit Security</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <meta name="description" content="Compare Orbit Security with legacy enterprise ASM scanners: passive RFC-8484 DoH verification, BIND/Terraform fixpacks, white-label agency PDFs, and transparent $29-$99/mo pricing.">
+  <link rel="canonical" href="https://cmfh009.github.io/Orbit-Security/guides/orbit-vs-legacy-asm.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Orbit Security">
+  <meta property="og:url" content="https://cmfh009.github.io/Orbit-Security/guides/orbit-vs-legacy-asm.html">
+  <meta property="og:title" content="Orbit Security vs Legacy Attack Surface Management Scanners">
+  <meta property="og:description" content="Why web agencies choose passive browser-local DoH checks and white-label fixpacks over five-figure enterprise ASM contracts.">
+  <meta property="og:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@_arsoncode">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Orbit Security vs Legacy Attack Surface Management Scanners",
+    "author": { "@type": "Person", "name": "Carson Haynes" },
+    "publisher": { "@type": "Organization", "name": "Orbit Security", "url": "https://cmfh009.github.io/Orbit-Security/" },
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "description": "Architecture, pricing, and workflow comparison between Orbit Security and legacy enterprise ASM platforms for web agencies."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does Orbit Security differ from legacy enterprise attack surface management scanners?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Orbit Security is built for web development agencies rather than Fortune 500 SOCs. It runs strictly passive RFC-8484 DNS-over-HTTPS verification, exports client-ready white-label PDFs and BIND/Terraform fixpacks, publishes reproducible benchmarks, and costs $29 to $99 per month instead of $15,000+ annual contracts."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Orbit Security perform intrusive port scanning or exploit dangling subdomains?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Collection is strictly passive using public DNS, Certificate Transparency logs, and HTTP response headers. It never claims a dangling asset or runs intrusive exploitation."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #070b14; color: #e2e8f0; line-height: 1.65; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #10b981; color: #022c22; padding: 0.75rem 1rem; font-weight: 700; }
+    .skip-link:focus { left: 1rem; top: 1rem; z-index: 100; border-radius: 6px; }
+    main { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+    a { color: #38bdf8; }
+    a:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 4px; }
+    h1, h2 { color: #f8fafc; line-height: 1.25; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 0.85rem 1rem; border-bottom: 1px solid #1e293b; vertical-align: top; }
+    th { background: #111c33; color: #f8fafc; font-weight: 700; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.25rem 0; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.75rem 1.25rem; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    .btn-primary { background: #10b981; color: #022c22; }
+    .btn-secondary { border: 1px solid #38bdf8; color: #e0f2fe; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#comparison">Skip to comparison</a>
+  <main id="comparison">
+    <nav aria-label="Breadcrumb"><p><a href="../index.html">&larr; Orbit Security Home</a></p></nav>
+    <h1>Orbit Security vs Legacy Attack Surface Management Scanners</h1>
+    <p class="meta">Updated 2026-11-28 &middot; Objective Comparison for Shopify, WordPress &amp; Web Agencies</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Orbit Security</th>
+          <th>Legacy Enterprise ASM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pricing Model</td>
+          <td>Self-serve $29 / $59 / $99 per month</td>
+          <td>$15,000 to $60,000+ annual sales-gated contracts</td>
+        </tr>
+        <tr>
+          <td>Collection Method</td>
+          <td>Strictly passive RFC-8484 DoH, CT logs, HTTP headers</td>
+          <td>Often mixes active port sweeps that trigger client WAF alerts</td>
+        </tr>
+        <tr>
+          <td>Agency Deliverables</td>
+          <td>Co-branded PDFs compiled in RAM plus BIND and Terraform fixpacks</td>
+          <td>Raw SOC alert queues requiring manual analyst translation</td>
+        </tr>
+        <tr>
+          <td>Open Benchmarks</td>
+          <td>Reproducible dataset and 52-provider signature table published openly</td>
+          <td>Closed marketing claims with no public test harness</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card">
+      <h2>When Legacy ASM Makes Sense</h2>
+      <p>Large enterprises with dedicated SOC teams, internal network agents, and cloud-account IAM integrations still need full enterprise ASM suites. Orbit Security focuses strictly on external client perimeter hygiene for small teams and web agencies.</p>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../audit.html">Test a Client Domain Free (DoH) &rarr;</a>
+      <a class="btn btn-secondary" href="../benchmark/index.html">Inspect Open Benchmarks</a>
+      <a class="btn btn-secondary" href="https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800">Start Growth Plan ($59/mo)</a>
+    </div>
+  </main>
+</body>
+</html>
