@@ -3,7 +3,7 @@
 
 import pytest
 from unittest.mock import patch
-from orbit_security.circuit_breaker import BreakerState
+from orbit_security.social_state import BreakerState
 from orbit_security.social_daemon import SocialDaemon
 
 

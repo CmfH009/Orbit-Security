@@ -5,7 +5,7 @@ import datetime
 import pytest
 from unittest.mock import MagicMock, patch
 
-from orbit_security.quota_manager import QuotaBudget, SocialQuotaManager
+from orbit_security.social_state import QuotaBudget, SocialQuotaManager, SocialStateManager
 from orbit_security.social_daemon import SocialDaemon
 from orbit_security.social_state import SocialStateManager
 

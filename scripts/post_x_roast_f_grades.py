@@ -199,7 +199,7 @@ def load_quota_policy() -> Dict[str, Any]:
     }
     try:
         sys.path.insert(0, str(REPO_ROOT / "src"))
-        from orbit_security.quota_manager import QuotaBudget  # noqa: WPS433
+        from orbit_security.social_state import QuotaBudget  # noqa: WPS433
 
         budget = QuotaBudget()
         policy.update(

@@ -27,7 +27,6 @@ from orbit_security.desktop_x_bridge import (
     DesktopXBridge,
 )
 from orbit_security.social_daemon import SocialDaemon
-from orbit_security.x_driver import DriverConfig, OrbitXDriver
 
 
 class MockAutomationEngine:
@@ -438,42 +437,6 @@ def test_headless_no_window_behavior():
     assert driver.like_tweet("https://x.com/test/status/1") is False
     assert driver.reply_to_tweet("https://x.com/test/status/1", "Reply") is False
     assert driver.repost_tweet("https://x.com/test/status/1") is False
-
-
-# =========================================================================
-# 7. OrbitXDriver Integration Tests
-# =========================================================================
-
-def test_orbit_x_driver_desktop_mode():
-    config = DriverConfig(use_desktop_driver=True)
-    driver = OrbitXDriver(config=config)
-    # Inject mock desktop driver to avoid real GUI clicks during pytest
-    mock_desktop = DesktopAutomationDriver(mock_mode=True)
-    driver.desktop_driver = mock_desktop
-    driver.start()
-
-    assert driver.is_authenticated is True
-    assert driver.post_tweet("Integration tweet") is True
-    assert driver.like_tweet("https://x.com/test/status/1") is True
-    assert driver.reply_to_tweet("https://x.com/test/status/1", "Integration reply") is False
-    assert driver.repost_tweet("https://x.com/test/status/1") is True
-
-    driver.close()
-    assert len(mock_desktop.action_history) >= 3
-
-
-def test_orbit_x_driver_desktop_fallback():
-    """When browser page is None, OrbitXDriver falls back to desktop driver."""
-    config = DriverConfig(desktop_fallback=True)
-    driver = OrbitXDriver(config=config)
-    mock_desktop = DesktopAutomationDriver(mock_mode=True)
-    driver.desktop_driver = mock_desktop
-    driver.page = None
-
-    assert driver.post_tweet("Fallback tweet") is True
-    assert driver.like_tweet("https://x.com/test/status/2") is True
-    assert driver.reply_to_tweet("https://x.com/test/status/2", "Fallback reply") is False
-    assert driver.repost_tweet("https://x.com/test/status/2") is True
 
 
 # =========================================================================

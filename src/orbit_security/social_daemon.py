@@ -18,14 +18,12 @@ import random
 import signal
 import sys
 import time
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Protocol, Union, runtime_checkable
 
-from orbit_security.circuit_breaker import BreakerState, SocialCircuitBreaker, TriggerType
 from orbit_security.content_queue import ContentQueue
 from orbit_security.feed_harvester import FeedHarvester
 from orbit_security.ground_truth_gate import GroundTruthGate
 from orbit_security.models import DomainAuditResult
-from orbit_security.quota_manager import SocialQuotaManager
 from orbit_security.relevance_engine import (
     ActionDecision,
     ActionType,
@@ -33,6 +31,30 @@ from orbit_security.relevance_engine import (
     RelevanceEngine,
 )
 from orbit_security.scanner import OrbitSecurityScanner
+from orbit_security.social_state import (
+    BreakerState,
+    SocialCircuitBreaker,
+    SocialQuotaManager,
+    SocialStateManager,
+    TriggerType,
+)
+
+
+@runtime_checkable
+class SocialPublisherAdapter(Protocol):
+    """Seam interface for active taskbar X publishing (ADR-002 Browser Sovereignty)."""
+
+    def is_available(self) -> bool:
+        ...
+
+    def post_tweet(self, text: str, media_path: Optional[str] = None) -> bool:
+        ...
+
+    def like_tweet(self, tweet_url: str) -> bool:
+        ...
+
+    def repost_tweet(self, tweet_url: str) -> bool:
+        ...
 from orbit_security.social_state import SocialStateManager
 
 logger = logging.getLogger("orbit_security.social_daemon")
@@ -78,7 +100,7 @@ class SocialDaemon:
         nominal_interval_seconds: int = 7200,
         dry_run: bool = False,
         driver: Optional[Any] = None,
-        driver_mode: str = "headless",
+        driver_mode: str = "desktop",
         state_file: Optional[Union[str, Path]] = None,
         state_manager: Optional[SocialStateManager] = None,
     ):
@@ -145,38 +167,8 @@ class SocialDaemon:
                 logger.warning("Existing driver disconnected or target closed. Recycling driver.")
                 self.close_driver()
 
-        # 1. Default: Pure Headless Stealth Patchright via Multi-Adapter Proxy
-        if self.driver_mode in ("headless", "auto"):
-            try:
-                from orbit_security.x_driver import OrbitXDriver, DriverConfig
-                config = DriverConfig(
-                    headless=True,
-                    proxy={"server": "http://127.0.0.1:8989"},
-                    use_desktop_driver=False,
-                    desktop_fallback=False,
-                )
-                drv = OrbitXDriver(config=config)
-                drv.start()
-                if drv.is_authenticated:
-                    self.driver = drv
-                    self._auth_failed = False
-                    logger.info("Initialized headless OrbitXDriver (stealth Patchright via proxy).")
-                    if hasattr(self, "harvester") and self.harvester:
-                        self.harvester.driver = self.driver
-                    return self.driver
-                else:
-                    # The browser is running but the X session is logged out. Keeping it
-                    # alive would leak this process's sync Playwright loop, and every
-                    # later launch in the same process then fails with
-                    # "Playwright Sync API inside the asyncio loop".
-                    logger.warning("Headless OrbitXDriver started but authentication check was false.")
-                    self._auth_failed = True
-                    drv.close()
-            except Exception as e:
-                logger.warning(f"Could not initialize headless OrbitXDriver: {e}")
-
-        # 2. Desktop driver if explicitly requested or as fallback when headless session is logged out
-        if self.driver_mode in ("desktop", "auto") or (self.driver_mode == "headless" and self._auth_failed):
+        # Active Taskbar Browser Sovereignty (ADR-002): use DesktopAutomationDriver only
+        if self.driver_mode in ("desktop", "auto", "headless"):
             try:
                 from orbit_security.desktop_x_bridge import DesktopAutomationDriver
                 desktop_drv = DesktopAutomationDriver()

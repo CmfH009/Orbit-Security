@@ -781,10 +781,8 @@ def main():
     if args.command == "scan":
         asyncio.run(run_scan(args))
     elif args.command == "social":
-        from orbit_security.circuit_breaker import SocialCircuitBreaker
-        from orbit_security.quota_manager import SocialQuotaManager
         from orbit_security.social_daemon import SocialDaemon
-        from orbit_security.social_state import SocialStateManager
+        from orbit_security.social_state import SocialCircuitBreaker, SocialQuotaManager, SocialStateManager
 
         if args.reset_circuit:
             state_mgr = SocialStateManager()
