@@ -20,7 +20,7 @@ from orbit_security.cert_transparency import (
     BUILTIN_CT_FALLBACK,
     CertificateTransparencyMonitor,
 )
-from orbit_security.cname_takeover import PassiveTakeoverDetector
+from orbit_security.scanner import PassiveTakeoverDetector
 from orbit_security.epss import BUILTIN_EPSS_FALLBACK, EpssCorrelator
 
 

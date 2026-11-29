@@ -5,7 +5,9 @@ import logging
 import re
 import socket
 import ssl
-from typing import Any, Dict, List, Optional, Set
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Protocol, Set, Tuple, runtime_checkable
+import time
 from urllib.parse import urlparse
 import dns.asyncresolver
 import dns.exception
@@ -20,7 +22,11 @@ from orbit_security.egress_guard import (
     create_guarded_async_httpx_client,
     enforce_egress_or_raise,
 )
-from orbit_security.signatures import SAAS_TAKEOVER_SIGNATURES, is_ambiguous_cloudfront_error
+from orbit_security.signatures import (
+    SAAS_TAKEOVER_SIGNATURES,
+    SaasSignature,
+    is_ambiguous_cloudfront_error,
+)
 from orbit_security.dns_cache import get_orbit_async_resolver
 from orbit_security.network_bonding import create_bonded_http_client
 from orbit_security.scoring import STATIC_HOST_SUFFIXES
@@ -217,10 +223,376 @@ async def async_is_safe_host(hostname: str) -> bool:
         return False
 
 
-class OrbitSecurityScanner:
-    def __init__(self, timeout: float = 8.0):
+@dataclass
+class TakeoverFinding:
+    domain: str
+    provider: str
+    cname_target: str
+    fingerprint_matched: str
+    remediation: str
+    severity: str = "CRITICAL"
+    timestamp: float = 0.0
+
+
+class PassiveTakeoverDetector:
+    """Evaluates DNS CNAME configurations for dangling cloud tenant vulnerabilities."""
+
+    def __init__(self, signatures: Optional[List[SaasSignature]] = None):
+        self.signatures = signatures or SAAS_TAKEOVER_SIGNATURES
+
+    def evaluate_cname(
+        self,
+        domain: str,
+        cname_target: str,
+        body_snippet: Optional[str] = None,
+        is_nxdomain: bool = False,
+        blackboard: Any = None,
+    ) -> Optional[TakeoverFinding]:
+        """Passively evaluates a single CNAME target against SaaS takeover patterns."""
+        if not cname_target or not domain:
+            return None
+
+        clean_domain = domain.strip().lower()
+        clean_cname = cname_target.strip().lower().rstrip(".")
+        clean_body = (body_snippet or "").lower()
+
+        for sig in self.signatures:
+            matches_pattern = False
+            for p in sig.cname_patterns:
+                p_clean = p.lower().lstrip(".")
+                if clean_cname == p_clean or clean_cname.endswith(f".{p_clean}"):
+                    matches_pattern = True
+                    break
+            if not matches_pattern:
+                continue
+
+            if sig.nxdomain and is_nxdomain:
+                finding = TakeoverFinding(
+                    domain=clean_domain,
+                    provider=sig.name,
+                    cname_target=clean_cname,
+                    fingerprint_matched="NXDOMAIN (Dangling Service Endpoint)",
+                    remediation=sig.remediation,
+                    severity="CRITICAL",
+                    timestamp=time.time(),
+                )
+                self._publish_if_connected(finding, blackboard)
+                return finding
+
+            if clean_body:
+                for fp in sig.fingerprints:
+                    if fp.lower() in clean_body:
+                        if is_ambiguous_cloudfront_error(sig.name, clean_cname, body_snippet):
+                            continue
+                        finding = TakeoverFinding(
+                            domain=clean_domain,
+                            provider=sig.name,
+                            cname_target=clean_cname,
+                            fingerprint_matched=fp,
+                            remediation=sig.remediation,
+                            severity="CRITICAL",
+                            timestamp=time.time(),
+                        )
+                        self._publish_if_connected(finding, blackboard)
+                        return finding
+
+        return None
+
+    def evaluate_dns_records(
+        self,
+        domain: str,
+        records: Dict[str, List[str]],
+        body_snippet: Optional[str] = None,
+        is_nxdomain: bool = False,
+        blackboard: Any = None,
+    ) -> List[TakeoverFinding]:
+        """Evaluates DNS record mapping (CNAME, A, etc.) for domain."""
+        findings: List[TakeoverFinding] = []
+        cnames = (
+            records.get("CNAME")
+            or records.get("cname")
+            or records.get("cnames")
+            or records.get("CNAMES")
+            or []
+        )
+        if isinstance(cnames, str):
+            cnames = [cnames]
+
+        for cname in cnames:
+            f = self.evaluate_cname(
+                domain=domain,
+                cname_target=cname,
+                body_snippet=body_snippet,
+                is_nxdomain=is_nxdomain,
+                blackboard=blackboard,
+            )
+            if f:
+                findings.append(f)
+
+        return findings
+
+    def _publish_if_connected(self, finding: TakeoverFinding, blackboard: Any):
+        """Dispatches finding to SQLite WAL Blackboard if connected."""
+        if not blackboard:
+            return
+        try:
+            blackboard.publish(
+                event_type="SUBDOMAIN_TAKEOVER_DETECTED",
+                payload={
+                    "domain": finding.domain,
+                    "service": finding.provider,
+                    "cname_target": finding.cname_target,
+                    "evidence": finding.fingerprint_matched,
+                    "remediation": finding.remediation,
+                    "severity": finding.severity,
+                },
+                source="cname_takeover_detector",
+                topic="perimeter",
+            )
+        except Exception as ex:
+            logger.debug(f"Failed to publish takeover blackboard event: {ex}")
+
+    def export_playground_presets(self) -> List[Dict[str, Any]]:
+        """Returns canonical Subdomain Takeover PoC Playground presets (Project #7)."""
+        return [
+            {
+                "id": "aws_s3",
+                "label": "AWS S3 Orphaned Bucket",
+                "domain": "media.client-store.com",
+                "cname_target": "orphaned-client-media.s3.amazonaws.com",
+                "http_response_body": "<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist</Message></Error>",
+                "is_nxdomain": False,
+                "provider": "AWS S3",
+            },
+            {
+                "id": "github_pages",
+                "label": "GitHub Pages Unclaimed Repo",
+                "domain": "docs.agency-client.io",
+                "cname_target": "legacy-org.github.io",
+                "http_response_body": "There isn't a GitHub Pages site here.",
+                "is_nxdomain": False,
+                "provider": "GitHub Pages",
+            },
+            {
+                "id": "vercel",
+                "label": "Vercel Deleted Deployment",
+                "domain": "preview.brand-campaign.com",
+                "cname_target": "cname.vercel-dns.com",
+                "http_response_body": "The deployment could not be found on Vercel. DEPLOYMENT_NOT_FOUND",
+                "is_nxdomain": False,
+                "provider": "Vercel",
+            },
+            {
+                "id": "shopify",
+                "label": "Shopify Expired Storefront",
+                "domain": "outlet.dtc-retailer.com",
+                "cname_target": "shops.myshopify.com",
+                "http_response_body": "Sorry, this shop is currently unavailable.",
+                "is_nxdomain": False,
+                "provider": "Shopify",
+            },
+            {
+                "id": "azure_nxdomain",
+                "label": "Azure App Service NXDOMAIN",
+                "domain": "portal.enterprise-client.net",
+                "cname_target": "retired-app-prod.azurewebsites.net",
+                "http_response_body": "",
+                "is_nxdomain": True,
+                "provider": "Microsoft Azure",
+            },
+        ]
+
+    def simulate_poc_scenario(
+        self,
+        domain: str,
+        cname_target: str,
+        http_response_body: str = "",
+        is_nxdomain: bool = False,
+    ) -> Dict[str, Any]:
+        """Simulates a non-destructive Subdomain Takeover Proof-of-Concept trace (Project #7)."""
+        clean_domain = (domain or "sub.example.com").strip().lower()
+        clean_cname = (cname_target or "").strip().lower().rstrip(".")
+
+        finding = self.evaluate_cname(
+            domain=clean_domain,
+            cname_target=clean_cname,
+            body_snippet=http_response_body,
+            is_nxdomain=is_nxdomain,
+            blackboard=None,
+        )
+
+        dig_cmd = f"dig +short CNAME {clean_domain}"
+        curl_cmd = f"curl -sIL https://{clean_domain} | head -n 20"
+
+        if finding:
+            return {
+                "vulnerable": True,
+                "domain": clean_domain,
+                "cname_target": clean_cname,
+                "provider": finding.provider,
+                "severity": finding.severity,
+                "cvss_score": 8.2,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:H/A:N",
+                "fingerprint_matched": finding.fingerprint_matched,
+                "dig_command": dig_cmd,
+                "curl_command": curl_cmd,
+                "remediation": finding.remediation,
+                "remediation_steps": [
+                    f"1. Immediate DNS Lockdown: Delete the dangling CNAME record `{clean_domain} -> {clean_cname}` in your DNS zone (Cloudflare / Route53).",
+                    f"2. Vendor Tenant Claim: {finding.remediation}",
+                    f"3. Verification: Run `{dig_cmd}` and confirm empty response before closing incident ticket.",
+                ],
+                "safe_harbor_notice": "100% Passive Simulation — Zero third-party cloud buckets or tenants were registered.",
+            }
+
+        return {
+            "vulnerable": False,
+            "domain": clean_domain,
+            "cname_target": clean_cname,
+            "provider": "None / Protected",
+            "severity": "SAFE",
+            "cvss_score": 0.0,
+            "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+            "fingerprint_matched": "No unclaimed cloud tenant signature detected",
+            "dig_command": dig_cmd,
+            "curl_command": curl_cmd,
+            "remediation": "No action required. Target CNAME resolves to an active or non-vulnerable endpoint.",
+            "remediation_steps": [
+                f"1. Verified `{clean_domain} -> {clean_cname}` does not match unclaimed SaaS takeover signatures.",
+                "2. Continue automated 24/7 CT log and CNAME drift surveillance.",
+            ],
+            "safe_harbor_notice": "100% Passive Simulation — Zero third-party cloud buckets or tenants were registered.",
+        }
+
+
+@runtime_checkable
+class PerimeterProbeAdapter(Protocol):
+    """Seam interface for Perimeter Audit DNS, HTTP, and CT-log probing."""
+
+    async def resolve_records(self, qname: str, rdtype: str) -> Any:
+        ...
+
+    def create_http_client(
+        self, verify_ssl: bool = True, use_proxy: Optional[bool] = None
+    ) -> Any:
+        ...
+
+    async def fetch_ct_subdomains(self, domain: str) -> Optional[List[str]]:
+        ...
+
+
+class _ProbeResolverShim:
+    """Adapts a PerimeterProbeAdapter to the asyncresolver.resolve() surface."""
+
+    def __init__(self, probe: PerimeterProbeAdapter):
+        self._probe = probe
+
+    async def resolve(self, qname: str, rdtype: str = "A") -> Any:
+        return await self._probe.resolve_records(qname, rdtype)
+
+
+class LivePerimeterProbeAdapter:
+    """Production Perimeter Audit probe backed by dns_cache, network_bonding, and egress_guard."""
+
+    def __init__(
+        self,
+        timeout: float = 8.0,
+        resolver: Optional[Any] = None,
+        redirect_hook: Optional[Any] = None,
+    ):
         self.timeout = timeout
-        self.resolver = get_orbit_async_resolver(timeout=timeout)
+        self.resolver = resolver or get_orbit_async_resolver(timeout=timeout)
+        self.redirect_hook = redirect_hook
+
+    async def resolve_records(self, qname: str, rdtype: str) -> Any:
+        return await self.resolver.resolve(qname, rdtype)
+
+    def create_http_client(
+        self, verify_ssl: bool = True, use_proxy: Optional[bool] = None
+    ) -> httpx.AsyncClient:
+        hooks = {"response": [self.redirect_hook]} if self.redirect_hook else None
+        return create_bonded_http_client(
+            timeout=self.timeout,
+            verify_ssl=verify_ssl,
+            use_proxy=use_proxy,
+            event_hooks=hooks,
+        )
+
+    async def fetch_ct_subdomains(self, domain: str) -> Optional[List[str]]:
+        return None
+
+
+class _InMemoryRdata:
+    """Minimal dnspython rdata-compatible record for InMemoryProbeAdapter."""
+
+    def __init__(self, value: str, rdtype: str):
+        self._value = value
+        self._rdtype = rdtype.upper()
+        self.strings = [value.encode("utf-8")]
+        if self._rdtype == "CNAME":
+            self.target = self
+        if self._rdtype == "MX":
+            parts = value.split(None, 1)
+            self.preference = int(parts[0]) if len(parts) == 2 and parts[0].isdigit() else 10
+            self.exchange = _InMemoryRdata(parts[1] if len(parts) == 2 else value, "CNAME")
+
+    def to_text(self) -> str:
+        return self._value
+
+
+class InMemoryProbeAdapter:
+    """Deterministic in-memory Perimeter Audit probe adapter for tests."""
+
+    def __init__(
+        self,
+        dns_records: Optional[Dict[Tuple[str, str], List[str]]] = None,
+        http_responses: Optional[Dict[str, Tuple[int, str, Dict[str, str]]]] = None,
+        ct_subdomains: Optional[Dict[str, List[str]]] = None,
+    ):
+        self.dns_records: Dict[Tuple[str, str], List[str]] = {
+            (q.lower().rstrip("."), r.upper()): list(vals)
+            for (q, r), vals in (dns_records or {}).items()
+        }
+        self.http_responses: Dict[str, Tuple[int, str, Dict[str, str]]] = dict(http_responses or {})
+        self.ct_subdomains: Dict[str, List[str]] = dict(ct_subdomains or {})
+
+    async def resolve_records(self, qname: str, rdtype: str) -> List[_InMemoryRdata]:
+        key = (qname.lower().rstrip("."), rdtype.upper())
+        if key not in self.dns_records:
+            raise dns.resolver.NXDOMAIN(qname=qname)
+        return [_InMemoryRdata(val, rdtype) for val in self.dns_records[key]]
+
+    def create_http_client(
+        self, verify_ssl: bool = True, use_proxy: Optional[bool] = None
+    ) -> httpx.AsyncClient:
+        responses = self.http_responses
+
+        def _handler(request: httpx.Request) -> httpx.Response:
+            url_str = str(request.url)
+            if url_str in responses:
+                status, body, headers = responses[url_str]
+                return httpx.Response(status_code=status, text=body, headers=headers)
+            return httpx.Response(status_code=404, text="Not Found")
+
+        return httpx.AsyncClient(transport=httpx.MockTransport(_handler))
+
+    async def fetch_ct_subdomains(self, domain: str) -> Optional[List[str]]:
+        return list(self.ct_subdomains.get(domain.lower().rstrip("."), []))
+
+
+class OrbitSecurityScanner:
+    def __init__(self, timeout: float = 8.0, probe: Optional[PerimeterProbeAdapter] = None):
+        self.timeout = timeout
+        if probe is None:
+            self.resolver = get_orbit_async_resolver(timeout=timeout)
+            self.probe: PerimeterProbeAdapter = LivePerimeterProbeAdapter(
+                timeout=timeout,
+                resolver=self.resolver,
+                redirect_hook=self._check_redirect_ssrf,
+            )
+        else:
+            self.probe = probe
+            self.resolver = _ProbeResolverShim(probe)
 
     @staticmethod
     async def _check_redirect_ssrf(response: httpx.Response):
@@ -237,21 +609,9 @@ class OrbitSecurityScanner:
 
     def create_http_client(
         self, verify_ssl: bool = True, use_proxy: Optional[bool] = None
-    ) -> httpx.AsyncClient:
-        """Creates a hardened, pooled AsyncClient with SSRF redirect guards and multi-adapter bonding.
-
-        Args:
-            verify_ssl: Whether to verify SSL/TLS certificates. Defaults to True for security
-                        hygiene. Callers conducting exploratory probes can set False if explicitly needed.
-            use_proxy: Explicitly enable or disable Multi-Adapter proxy routing (:8989). If None,
-                       auto-detects if proxy is active.
-        """
-        return create_bonded_http_client(
-            timeout=self.timeout,
-            verify_ssl=verify_ssl,
-            use_proxy=use_proxy,
-            event_hooks={"response": [self._check_redirect_ssrf]},
-        )
+    ) -> Any:
+        """Creates an HTTP client through the configured PerimeterProbeAdapter seam."""
+        return self.probe.create_http_client(verify_ssl=verify_ssl, use_proxy=use_proxy)
 
     async def fetch_subdomains_from_crtsh(
         self, domain: str, client: Optional[httpx.AsyncClient] = None
@@ -259,6 +619,11 @@ class OrbitSecurityScanner:
         """Discovers all subdomains registered via Certificate Transparency logs (crt.sh)."""
         if not await async_is_safe_host(domain):
             return []
+
+        if client is None:
+            probe_subdomains = await self.probe.fetch_ct_subdomains(domain)
+            if probe_subdomains is not None:
+                return sorted(set(probe_subdomains))
 
         discovered: Set[str] = set()
         url = f"https://crt.sh/?q=%.{domain}&output=json"

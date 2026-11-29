@@ -42,7 +42,7 @@ from orbit_security.remediation import DnsRemediationGenerator
 from orbit_security.input_sanitizer import sanitize_domain, SecurityValidationError
 from orbit_security.cisa_kev import CisaKevCatalog
 from orbit_security.epss import EpssCorrelator
-from orbit_security.cname_takeover import PassiveTakeoverDetector
+from orbit_security.scanner import PassiveTakeoverDetector
 from orbit_security.scoring import (
     MISSING_HEADER_TITLES,
     TAKEOVER_CLASS_KEY,

@@ -315,7 +315,7 @@ class CtStreamDaemon:
         )
         self.blackboard = blackboard
         if takeover_detector is None:
-            from orbit_security.cname_takeover import PassiveTakeoverDetector
+            from orbit_security.scanner import PassiveTakeoverDetector
             self.takeover_detector = PassiveTakeoverDetector()
         else:
             self.takeover_detector = takeover_detector

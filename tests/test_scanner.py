@@ -2,7 +2,7 @@ import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from orbit_security.models import DomainAuditResult, Finding, Severity, AgencyBranding
 from orbit_security.signatures import SAAS_TAKEOVER_SIGNATURES
-from orbit_security.scanner import OrbitSecurityScanner, AgencySentryScanner
+from orbit_security.scanner import OrbitSecurityScanner, AgencySentryScanner, InMemoryProbeAdapter
 
 
 def test_score_and_grade_calculation():
@@ -115,3 +115,32 @@ async def test_subdomain_takeover_detection():
         assert finding is not None
         assert finding.severity == Severity.CRITICAL
         assert "Unbounce" in finding.title
+
+
+@pytest.mark.asyncio
+async def test_scanner_in_memory_probe_adapter_end_to_end():
+    probe = InMemoryProbeAdapter(
+        dns_records={
+            ("_dmarc.example.com", "TXT"): ["v=DMARC1; p=none; rua=mailto:dmarc@example.com"],
+            ("promo.example.com", "CNAME"): ["unbouncepages.com."],
+        },
+        http_responses={
+            "https://promo.example.com": (404, "The requested URL was not found on this server", {}),
+            "http://promo.example.com": (404, "The requested URL was not found on this server", {}),
+        },
+        ct_subdomains={"example.com": ["promo.example.com", "www.example.com"]},
+    )
+    scanner = OrbitSecurityScanner(probe=probe)
+
+    dmarc = await scanner.audit_dmarc("example.com")
+    assert dmarc is not None
+    assert dmarc.severity == Severity.MEDIUM
+
+    subdomains = await scanner.fetch_subdomains_from_crtsh("example.com")
+    assert subdomains == ["promo.example.com", "www.example.com"]
+
+    async with scanner.create_http_client() as client:
+        takeover = await scanner.check_subdomain_takeover("promo.example.com", client=client)
+        assert takeover is not None
+        assert takeover.severity == Severity.CRITICAL
+        assert "Unbounce" in takeover.title
