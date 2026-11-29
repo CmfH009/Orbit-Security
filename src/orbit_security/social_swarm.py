@@ -41,24 +41,14 @@ try:
         EVENT_COMMUNITY_ENGAGEMENT_QUEUED,
     )
 except ImportError:
-    try:
-        from blackboard import (
-            publish_event,
-            get_blackboard,
-            TOPIC_SOCIAL,
-            EVENT_ROAST_STAGED,
-            EVENT_VIRAL_THREAD_COMPOSED,
-            EVENT_COMMUNITY_ENGAGEMENT_QUEUED,
-        )
-    except ImportError:
-        def publish_event(event_type: str, payload: Dict[str, Any], source: str = "social_swarm", topic: str = "social") -> int:
-            return 1
-        def get_blackboard(db_path: Optional[Path] = None) -> Any:
-            return None
-        TOPIC_SOCIAL = "social"
-        EVENT_ROAST_STAGED = "ROAST_STAGED"
-        EVENT_VIRAL_THREAD_COMPOSED = "VIRAL_THREAD_COMPOSED"
-        EVENT_COMMUNITY_ENGAGEMENT_QUEUED = "COMMUNITY_ENGAGEMENT_QUEUED"
+    def publish_event(event_type: str, payload: Dict[str, Any], source: str = "social_swarm", topic: str = "social") -> int:
+        return 1
+    def get_blackboard(db_path: Optional[Path] = None) -> Any:
+        return None
+    TOPIC_SOCIAL = "social"
+    EVENT_ROAST_STAGED = "ROAST_STAGED"
+    EVENT_VIRAL_THREAD_COMPOSED = "VIRAL_THREAD_COMPOSED"
+    EVENT_COMMUNITY_ENGAGEMENT_QUEUED = "COMMUNITY_ENGAGEMENT_QUEUED"
 
 WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else Path("C:/AgyHut")
 STATE_DIR = WORKSPACE_ROOT / "system" / "state"

@@ -38,37 +38,6 @@ _BRIEFING_CI_LINE_RE = re.compile(
     r"\[(?P<repo>[^\]]+)\]\s*Run\s+(?:failed|cancelled|timed out)\s*:\s*(?P<workflow>.+?)\s*-\s*(?P<branch>[^\s(]+)\s*\((?P<sha>[0-9a-fA-F]{6,40})\)",
     re.IGNORECASE,
 )
-_CLOSED_VDP_REPORT_IDS = frozenset({"4204024", "4204160"})
-_CLOSED_VDP_ADVISORY_STATES = frozenset({"not-applicable", "informative", "resolved", "duplicate", "spam"})
-
-
-def _closed_vdp_report_ids() -> frozenset[str]:
-    """Return known closed/withdrawn HackerOne VDP report IDs from constants and local advisory ledger."""
-    closed = set(_CLOSED_VDP_REPORT_IDS)
-    advisories_path = _REPO_ROOT / "data" / "dispatched_security_advisories.json"
-    if advisories_path.exists():
-        try:
-            payload = json.loads(advisories_path.read_text(encoding="utf-8"))
-            if isinstance(payload, dict):
-                for entry in payload.values():
-                    if not isinstance(entry, dict):
-                        continue
-                    rid = str(entry.get("report_id") or "").strip()
-                    state = str(entry.get("state") or "").strip().lower()
-                    status = str(entry.get("status") or "").strip().upper()
-                    if rid and (state in _CLOSED_VDP_ADVISORY_STATES or status.startswith("CLOSED_")):
-                        closed.add(rid)
-        except Exception:
-            pass
-    return frozenset(closed)
-
-
-def _is_closed_vdp_subject(subject: str, closed_ids: Optional[frozenset[str]] = None) -> bool:
-    """Return True when a VDP email subject references a closed/withdrawn report ID."""
-    ids = closed_ids if closed_ids is not None else _closed_vdp_report_ids()
-    return any(f"#{rid}" in subject for rid in ids)
-
-
 def sanitize_snapshot(snapshot: TelemetrySnapshot) -> TelemetrySnapshot:
     """Returns a new TelemetrySnapshot with all untrusted external payloads scrubbed via PromptInjectionSanitizer."""
     clean_email = sanitize_email_data(snapshot.email_data or {})

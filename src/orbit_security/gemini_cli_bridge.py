@@ -30,8 +30,16 @@ import sys
 from typing import Any, Callable, Dict, List, Optional, Tuple, Type, TypeVar, Union, TYPE_CHECKING
 from dataclasses import dataclass, field
 
-if TYPE_CHECKING:
-    from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+class TriageRemediationSpec(BaseModel):
+    """Schema-constrained vulnerability triage and remediation specification."""
+    cve_id: str = Field(description="Target CVE identifier or Vulnerability Token")
+    threat_level: str = Field(description="Triaged threat level: CRITICAL, HIGH, MEDIUM, LOW")
+    cvss_score: float = Field(ge=0.0, le=10.0, description="Calculated CVSS v3.1 base score")
+    attack_vector: str = Field(description="Primary attack vector: NETWORK, ADJACENT, LOCAL, PHYSICAL")
+    remediation_patch: str = Field(description="Actionable configuration change or code patch to mitigate")
+    executive_summary: str = Field(description="Concise 1-2 sentence executive briefing for operators")
 
 logger = logging.getLogger("orbit_security.gemini_cli_bridge")
 
@@ -559,7 +567,6 @@ class GeminiCLIBridge:
             return cli_res.data, cli_res
 
         if cli_res.success and not cli_res.dry_run and cli_res.data:
-            from orbit_security.triage_agent import TriageRemediationSpec
             try:
                 # If data is a dict
                 if isinstance(cli_res.data, dict):

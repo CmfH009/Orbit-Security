@@ -38,24 +38,14 @@ try:
         EVENT_PR_AUDIT_COMPLETED,
     )
 except ImportError:
-    try:
-        from blackboard import (
-            publish_event,
-            get_blackboard,
-            TOPIC_DEVOPS,
-            EVENT_GITHUB_RELEASE_READY,
-            EVENT_SHOWCASE_UPDATED,
-            EVENT_PR_AUDIT_COMPLETED,
-        )
-    except ImportError:
-        def publish_event(event_type: str, payload: Dict[str, Any], source: str = "github_sentinel", topic: str = "devops") -> int:
-            return 1
-        def get_blackboard(db_path: Optional[Path] = None) -> Any:
-            return None
-        TOPIC_DEVOPS = "devops"
-        EVENT_GITHUB_RELEASE_READY = "GITHUB_RELEASE_READY"
-        EVENT_SHOWCASE_UPDATED = "SHOWCASE_UPDATED"
-        EVENT_PR_AUDIT_COMPLETED = "PR_AUDIT_COMPLETED"
+    def publish_event(event_type: str, payload: Dict[str, Any], source: str = "github_sentinel", topic: str = "devops") -> int:
+        return 1
+    def get_blackboard(db_path: Optional[Path] = None) -> Any:
+        return None
+    TOPIC_DEVOPS = "devops"
+    EVENT_GITHUB_RELEASE_READY = "GITHUB_RELEASE_READY"
+    EVENT_SHOWCASE_UPDATED = "SHOWCASE_UPDATED"
+    EVENT_PR_AUDIT_COMPLETED = "PR_AUDIT_COMPLETED"
 
 
 def get_dynamic_test_count(repo_root: Optional[Path] = None) -> int:

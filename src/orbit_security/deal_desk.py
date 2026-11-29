@@ -45,7 +45,7 @@ RETAINER_PRICING_TIERS = {
     "enterprise": {
         "tier_name": "Enterprise Autonomous Fleet",
         "monthly_usd": 1500,
-        "features": ["Unlimited Client Domains", "24/7 Bounty Radar Integration", "Dedicated IP Pool", "Same-Day Incident Response", "Executive Brief with Principal Architect"],
+        "features": ["Unlimited Client Domains", "24/7 Perimeter Drift Sentinel", "Dedicated IP Pool", "Same-Day Incident Response", "Executive Brief with Principal Architect"],
         "stripe_price_id": os.getenv("STRIPE_PRICE_ENTERPRISE", "price_1USR86AP6kIX0ollj35zlEqI"),
         "checkout_url": os.getenv("STRIPE_ENTERPRISE_LINK", "https://buy.stripe.com/5kQ14mbg0bnt716a4Qcs802")
     }

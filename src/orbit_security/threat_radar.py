@@ -33,20 +33,12 @@ try:
         EVENT_THREAT_INTEL_DISCOVERED,
     )
 except ImportError:
-    try:
-        from blackboard import (
-            publish_event,
-            get_blackboard,
-            TOPIC_THREAT_INTEL,
-            EVENT_THREAT_INTEL_DISCOVERED,
-        )
-    except ImportError:
-        def publish_event(event_type: str, payload: Dict[str, Any], source: str = "threat_radar", topic: str = "threat_intel") -> int:
-            return 1
-        def get_blackboard(db_path: Optional[Path] = None) -> Any:
-            return None
-        TOPIC_THREAT_INTEL = "threat_intel"
-        EVENT_THREAT_INTEL_DISCOVERED = "THREAT_INTEL_DISCOVERED"
+    def publish_event(event_type: str, payload: Dict[str, Any], source: str = "threat_radar", topic: str = "threat_intel") -> int:
+        return 1
+    def get_blackboard(db_path: Optional[Path] = None) -> Any:
+        return None
+    TOPIC_THREAT_INTEL = "threat_intel"
+    EVENT_THREAT_INTEL_DISCOVERED = "THREAT_INTEL_DISCOVERED"
 
 
 ORBIT_INTEGRITY_KEY_ID = "0xORBIT9F2A71BC"

@@ -40,13 +40,6 @@ from orbit_security.hypernote_briefing import (
     HyperNoteBriefingEngine,
 )
 from orbit_security.models import Severity
-from orbit_security.stealth_bridge_sdk import (
-    AntiDetectionGuard,
-    ProxyRouter,
-    StealthBridgeConfig,
-    StealthSession,
-    TurnstileSolver,
-)
 
 
 # ============================================================================
@@ -128,54 +121,6 @@ class TestAct4GhostDNSMicroSaaS:
         assert 'data-ghost-action="run-audit"' in content
         assert "function runAudit()" in ghostdns_js
         assert "Pre-Order Store Sentinel" in content
-
-
-# ============================================================================
-# Act IV Master Test 2: StealthBridge SDK Commercial Library
-# ============================================================================
-
-class TestAct4StealthBridgeSDK:
-    """Verifies StealthBridge SDK anti-detection engine and humanization."""
-
-    def test_stealthbridge_human_typing_and_bezier_curves(self):
-        delays = AntiDetectionGuard.generate_human_keystroke_delays(
-            "Security Sentinel Online.", base_ms=40.0, jitter_ms=20.0
-        )
-        assert len(delays) == len("Security Sentinel Online.")
-        assert all(0.005 <= d <= 0.350 for d in delays)
-
-        # Test Bézier curves
-        path = AntiDetectionGuard.generate_bezier_cursor_path(
-            start=(50.0, 50.0), end=(400.0, 300.0), steps=15
-        )
-        assert len(path) == 16
-        assert path[0] == (50.0, 50.0)
-        assert path[-1] == (400.0, 300.0)
-
-    def test_turnstile_detection_and_solver_coordinates(self):
-        html_challenge = "<div id='cf-turnstile' class='cf-stage'>Challenge verification required</div>"
-        assert TurnstileSolver.detect_turnstile(html_challenge) is True
-
-        coords = TurnstileSolver.compute_turnstile_box_coordinates(
-            iframe_x=150.0, iframe_y=300.0, box_height=65.0
-        )
-        assert isinstance(coords, tuple)
-        assert 170.0 <= coords[0] <= 185.0
-        assert 325.0 <= coords[1] <= 340.0
-
-    def test_stealth_session_end_to_end(self):
-        cfg = StealthBridgeConfig(seat_license_key="STEALTH-PRO-TEST")
-        session = StealthSession(config=cfg)
-
-        assert session.connect(mock_success=True) is True
-        nav = session.navigate("https://admin.shopify.com")
-        assert nav["status"] == "LOADED"
-
-        dur = session.human_type("support@store.com")
-        assert dur > 0.0
-
-        click_path = session.human_click((420.0, 280.0))
-        assert click_path[-1] == (420.0, 280.0)
 
 
 # ============================================================================

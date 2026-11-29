@@ -146,7 +146,7 @@ class TestBlackboardNovaBrainBridge:
     def test_high_signal_classifier(self):
         assert is_high_signal_nova_event("ROE_REDIRECT_BLOCKED", "egress_guard", {}) is True
         assert is_high_signal_nova_event("ROE_BOGON_BLOCKED", "egress_guard", {}) is True
-        assert is_high_signal_nova_event("BOUNTY_VULN_VERIFIED", "bounty_prober", {}) is True
+        assert is_high_signal_nova_event("REPORT_CRITIC_RECEIPT", "scanner", {}) is True
         assert is_high_signal_nova_event("REPORT_CRITIC_VERIFIED", "ReportCriticVerifier", {}) is True
         assert is_high_signal_nova_event("ANY_EVENT", "ReportCriticVerifier", {}) is True
         assert is_high_signal_nova_event(
@@ -166,10 +166,10 @@ class TestBlackboardNovaBrainBridge:
             topic="security",
         )
         ev2 = bb.publish(
-            event_type="BOUNTY_VULN_VERIFIED",
-            payload={"target_domain": "vuln.example.com", "flaw_type": "subdomain_takeover"},
-            source="bounty_active_prober",
-            topic="bounty_radar",
+            event_type="ROE_BOGON_BLOCKED",
+            payload={"target_domain": "vuln.example.com", "flaw_type": "ssrf_bogon"},
+            source="egress_guard",
+            topic="security",
         )
         ev3 = bb.publish(
             event_type="REPORT_CRITIC_RECEIPT",

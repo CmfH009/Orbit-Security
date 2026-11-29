@@ -36,20 +36,6 @@ _LAZY_IMPORTS = {
     "CloudBucketTakeoverSentinel": ("orbit_security.cloud_sentinels", "CloudBucketTakeoverSentinel"),
     "GraphQLIntrospectionSentinel": ("orbit_security.cloud_sentinels", "GraphQLIntrospectionSentinel"),
     "CorsMisconfigurationSentinel": ("orbit_security.cloud_sentinels", "CorsMisconfigurationSentinel"),
-    "HttpRequestSmugglingSentinel": ("orbit_security.smuggling_sentinel", "HttpRequestSmugglingSentinel"),
-    "SmugglingFinding": ("orbit_security.smuggling_sentinel", "SmugglingFinding"),
-    "SmugglingFlawType": ("orbit_security.smuggling_sentinel", "SmugglingFlawType"),
-    "OAuthFlowSentinel": ("orbit_security.oauth_sentinel", "OAuthFlowSentinel"),
-    "OAuthFinding": ("orbit_security.oauth_sentinel", "OAuthFinding"),
-    "OAuthFlawType": ("orbit_security.oauth_sentinel", "OAuthFlawType"),
-    "DependencyConfusionSentinel": ("orbit_security.dependency_sentinel", "DependencyConfusionSentinel"),
-    "DependencyFinding": ("orbit_security.dependency_sentinel", "DependencyFinding"),
-    "DependencyStatus": ("orbit_security.dependency_sentinel", "DependencyStatus"),
-    "OperatorExploitSandbox": ("orbit_security.exploit_sandbox", "OperatorExploitSandbox"),
-    "ScriptGenerator": ("orbit_security.exploit_sandbox", "ScriptGenerator"),
-    "SandboxExecutionHarness": ("orbit_security.exploit_sandbox", "SandboxExecutionHarness"),
-    "EvidenceComparator": ("orbit_security.exploit_sandbox", "EvidenceComparator"),
-    "SandboxVerificationReport": ("orbit_security.exploit_sandbox", "SandboxVerificationReport"),
     "EventShuttleSender": ("orbit_security.event_shuttle", "EventShuttleSender"),
     "EventShuttleReceiver": ("orbit_security.event_shuttle", "EventShuttleReceiver"),
     "ShuttleAuth": ("orbit_security.event_shuttle", "ShuttleAuth"),
@@ -64,7 +50,7 @@ _LAZY_IMPORTS = {
     "CriticVerificationResult": ("orbit_security.report_verifier", "CriticVerificationResult"),
 }
 
-__all__ = list(_LAZY_IMPORTS.keys()) + ["hello"]
+__all__ = list(_LAZY_IMPORTS.keys())
 
 
 def __getattr__(name: str) -> Any:
@@ -75,7 +61,3 @@ def __getattr__(name: str) -> Any:
         globals()[name] = val
         return val
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
-def hello() -> str:
-    return "Hello from orbit-security!"

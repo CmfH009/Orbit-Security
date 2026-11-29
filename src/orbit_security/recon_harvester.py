@@ -27,7 +27,7 @@ from orbit_security.scanner import PublicHostOnlyRoE, is_safe_host
 # is on sys.path (tests/dev), but optional so the recon module still loads in
 # a strictly installed src-layout production context.
 try:  # noqa: WPS501
-    from orbit.recon.public_apis_osint import (
+    from orbit_security.public_apis_osint import (
         PublicApisOsintBridge,
         ApiEndpoint,
         SECURITY_OSINT_CATEGORIES,

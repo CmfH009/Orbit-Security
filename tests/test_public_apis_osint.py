@@ -3,7 +3,7 @@
 import json
 import pytest
 from pathlib import Path
-from orbit.recon.public_apis_osint import PublicApisOsintBridge, ApiEndpoint, SECURITY_OSINT_CATEGORIES
+from orbit_security.public_apis_osint import PublicApisOsintBridge, ApiEndpoint, SECURITY_OSINT_CATEGORIES
 
 MOCK_RESOURCES = {
     "count": 4,

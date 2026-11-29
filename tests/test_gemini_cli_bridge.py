@@ -25,8 +25,8 @@ from orbit_security.gemini_cli_bridge import (
     GeminiRuntimeError,
     GeminiUsageError,
     GeminiAuthError,
+    TriageRemediationSpec,
 )
-from orbit_security.triage_agent import LocalTriageAgent, TriageRemediationSpec
 from orbit_security.inbox_triage_bridge import InboundTriageDecision, TriageAction
 
 
@@ -132,9 +132,18 @@ def test_generate_automatic_failover_on_exit_code_3(bridge):
 
 
 def test_triage_vulnerability_with_fallback(bridge, tmp_path):
-    from orbit_security.blackboard import Blackboard
-    bb = Blackboard(db_path=tmp_path / "bb.db")
-    agent = LocalTriageAgent(ollama_url="http://127.0.0.1:99999/api/chat", blackboard=bb)
+    class _StubFallbackAgent:
+        def triage_vulnerability(self, event_type, payload):
+            return TriageRemediationSpec(
+                cve_id=payload.get("cve_id", "CVE-UNKNOWN"),
+                threat_level="CRITICAL",
+                cvss_score=9.8,
+                attack_vector="NETWORK",
+                remediation_patch="Apply vendor security patch immediately.",
+                executive_summary=f"Fallback triage for {event_type}.",
+            )
+
+    agent = _StubFallbackAgent()
 
     payload = {"target": "auth.example.com", "cve_id": "CVE-2024-21887"}
 

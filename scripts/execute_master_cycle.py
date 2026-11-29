@@ -126,7 +126,7 @@ class DualBlackboardEventBus:
 
         # Also push to central Blackboard if available for live subscriber broadcast
         try:
-            from blackboard import get_blackboard
+            from orbit_security.blackboard import get_blackboard
             bb = get_blackboard()
             bb.publish(event_type=event_type, payload=payload, source=source, topic=topic)
         except Exception:

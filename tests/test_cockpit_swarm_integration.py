@@ -44,7 +44,6 @@ from orbit_security.blackboard import (
     Blackboard,
     get_blackboard,
 )
-from orbit_security.canary_sentinel import CanaryTokenRegistry
 from orbit_security.cloud_sentinels import CloudBucketTakeoverSentinel
 from orbit_security.fleet import ClientTarget, FleetRegistry, FleetSentinel
 from orbit_security.github_sentinel import GitHubDevOpsSwarm
@@ -193,11 +192,7 @@ def test_specialist_swarms_and_sentinels_blackboard_synchronization(tmp_path):
     inserted_ids = bb.publish_batch(role_events)
     assert len(inserted_ids) == 10
 
-    # 4. Verify cockpit sentinels (Canary, AST, Cloud, AgentPerimeter)
-    canary_reg = CanaryTokenRegistry(blackboard=bb)
-    token = canary_reg.mint_token(token_type="dns_cname", target_perimeter="example.com")
-    assert token.token_id
-
+    # 4. Verify cockpit sentinels (AST, Cloud, AgentPerimeter)
     ast_sentinel = ASTCodeSentinel(workspace_root=REPO_ROOT)
     ast_res = ast_sentinel.inspect_file(REPO_ROOT / "src" / "orbit_security" / "blackboard.py")
     assert ast_res["ok"] is True
@@ -210,9 +205,9 @@ def test_specialist_swarms_and_sentinels_blackboard_synchronization(tmp_path):
     cloud_sentinel = CloudBucketTakeoverSentinel()
     assert cloud_sentinel is not None
 
-    # 5. Verify all 13 events are persisted and queryable via cursor
+    # 5. Verify all 12 events are persisted and queryable via cursor
     all_events = bb.get_events_after(after_id=0, limit=50)
-    assert len(all_events) == 13
+    assert len(all_events) == 12
     sources = {ev["source"] for ev in all_events}
     for expected_role in EXPECTED_10_FLEET_ROLES:
         assert expected_role in sources

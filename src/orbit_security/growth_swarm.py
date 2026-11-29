@@ -32,20 +32,11 @@ try:
         EVENT_PORTAL_CONVERSION,
     )
 except ImportError:
-    # Fallback to local import if inside src
-    try:
-        from blackboard import (
-            publish_event,
-            TOPIC_GROWTH,
-            EVENT_MARKETING_CAMPAIGN_STAGED,
-            EVENT_PORTAL_CONVERSION,
-        )
-    except ImportError:
-        def publish_event(event_type: str, payload: Dict[str, Any], source: str = "growth_swarm", topic: str = "growth") -> int:
-            return 1
-        TOPIC_GROWTH = "growth"
-        EVENT_MARKETING_CAMPAIGN_STAGED = "MARKETING_CAMPAIGN_STAGED"
-        EVENT_PORTAL_CONVERSION = "PORTAL_CONVERSION"
+    def publish_event(event_type: str, payload: Dict[str, Any], source: str = "growth_swarm", topic: str = "growth") -> int:
+        return 1
+    TOPIC_GROWTH = "growth"
+    EVENT_MARKETING_CAMPAIGN_STAGED = "MARKETING_CAMPAIGN_STAGED"
+    EVENT_PORTAL_CONVERSION = "PORTAL_CONVERSION"
 
 
 GROWTH_PRICING_TIERS = {

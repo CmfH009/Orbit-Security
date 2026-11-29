@@ -38,7 +38,6 @@ from urllib.parse import urlsplit
 HIGH_SIGNAL_NOVA_BRAIN_EVENTS = frozenset({
     "ROE_REDIRECT_BLOCKED",
     "ROE_BOGON_BLOCKED",
-    "BOUNTY_VULN_VERIFIED",
     "REPORT_CRITIC_RECEIPT",
     "REPORT_CRITIC_VERIFIED",
 })

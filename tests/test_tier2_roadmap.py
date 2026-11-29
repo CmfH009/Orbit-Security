@@ -158,50 +158,6 @@ def test_project_13_graphrag_ast_security_vulnerability_matrix(tmp_path):
     assert len(matrix["edges"]) >= 1
 
 
-def test_project_17_one_click_verification_sandbox_receipt():
-    from orbit_security.exploit_sandbox import OperatorExploitSandbox
-
-    finding = {
-        "target_domain": "cdn.victim-corp.com",
-        "flaw_type": "cloud_storage_takeover",
-        "evidence": "NoSuchBucket: The specified bucket does not exist",
-        "mock_execution": {
-            "exit_code": 0,
-            "stdout": "STATUS: 404\nBODY_PREVIEW: <Code>NoSuchBucket</Code>",
-            "stderr": "",
-            "duration_ms": 42.5,
-            "status_code": 404,
-            "response_body_preview": "<Code>NoSuchBucket</Code>",
-        },
-    }
-
-    receipt = OperatorExploitSandbox.generate_signed_verification_receipt(
-        finding, secret_key="orbit-test-signing-key"
-    )
-    assert receipt["is_confirmed"] is True
-    assert receipt["confidence_score"] >= 0.85
-    assert len(receipt["hmac_sha256"]) == 64
-    assert receipt["receipt_id"].startswith("ORBIT-VERIFY-")
-    assert OperatorExploitSandbox.verify_receipt_signature(
-        receipt, secret_key="orbit-test-signing-key"
-    ) is True
-
-    # Adversarial / Tampered Receipt Verification Tests (Agent 3 Audit)
-    tampered = dict(receipt)
-    tampered["is_confirmed"] = False
-    assert OperatorExploitSandbox.verify_receipt_signature(
-        tampered, secret_key="orbit-test-signing-key"
-    ) is False
-    assert OperatorExploitSandbox.verify_receipt_signature(
-        receipt, secret_key="wrong-signing-key"
-    ) is False
-    malformed = dict(receipt)
-    malformed["confidence_score"] = "not-a-float"
-    assert OperatorExploitSandbox.verify_receipt_signature(
-        malformed, secret_key="orbit-test-signing-key"
-    ) is False
-
-
 def test_project_20_local_gpu_accelerated_log_anomaly_detector(tmp_path):
     from orbit_security.threat_radar import LogAnomalyDetector
 

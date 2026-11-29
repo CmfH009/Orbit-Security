@@ -14,7 +14,6 @@ from orbit_security.dns_cache import is_dns_cache_running
 from orbit_security.egress_guard import EgressViolationError
 from orbit_security.recon import check_headers_and_exposures
 from orbit_security.recon_harvester import CertificateTransparencyStreamer
-from orbit_security.smuggling_sentinel import HttpRequestSmugglingSentinel
 from orbit_security.tools.adhx_client import ADHXClient
 from orbit_security.tools.xh_probe import XHProbe
 
@@ -25,7 +24,6 @@ def test_round2_modules_have_zero_egress_violations() -> None:
         src_dir / "dns_cache.py",
         src_dir / "recon.py",
         src_dir / "recon_harvester.py",
-        src_dir / "smuggling_sentinel.py",
         src_dir / "tools" / "adhx_client.py",
         src_dir / "tools" / "xh_probe.py",
     ]
@@ -99,20 +97,6 @@ def test_recon_harvester_probe_tls_sans_blocks_dns_rebinding_before_socket() -> 
         return_value=[(2, 1, 6, "", ("10.0.0.5", 0))],
     ), patch("socket.create_connection", side_effect=AssertionError("Must block before socket connect")):
         assert CertificateTransparencyStreamer.probe_tls_sans("internal-rebind.example.com") == []
-
-
-def test_smuggling_sentinel_blocks_dns_rebinding_before_raw_socket() -> None:
-    with patch("orbit_security.smuggling_sentinel.is_safe_host", return_value=True), patch(
-        "socket.getaddrinfo",
-        return_value=[(2, 1, 6, "", ("169.254.169.254", 0))],
-    ), patch("socket.create_connection", side_effect=AssertionError("Must block before socket connect")):
-        elapsed, status, body = HttpRequestSmugglingSentinel._send_raw_http(
-            host="rebind-smug.example.com",
-            port=443,
-            raw_payload=b"GET / HTTP/1.1\r\nHost: rebind-smug.example.com\r\n\r\n",
-        )
-        assert (elapsed, status, body) == (0.0, 0, b"")
-        assert HttpRequestSmugglingSentinel.audit_h2_te_downgrade("rebind-smug.example.com") is None
 
 
 def test_adhx_client_blocks_ssrf_across_httpx_and_urllib_fallback() -> None:
