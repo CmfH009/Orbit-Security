@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from typing import Optional
 
-from briefing_tui import (
+from orbit_security.briefing.tui import (
     _BRIEFINGS_DIR,
     _HOOK_SCRIPT,
     _find_latest_briefing_file,

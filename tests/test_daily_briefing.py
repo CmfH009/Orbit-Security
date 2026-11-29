@@ -1007,7 +1007,7 @@ def test_deliver_existing_briefing_missing_returns_false(tmp_path):
 def test_deliver_existing_briefing_opens_tui_and_writes_marker(tmp_path, monkeypatch):
     import json
     import scripts.daily_briefing as db
-    import scripts.briefing_tui as bt
+    import orbit_security.briefing.tui as bt
 
     dk = "2026-11-24"
     (tmp_path / f"briefing_{dk}.md").write_text("# Daily Briefing\nAll systems green.", encoding="utf-8")

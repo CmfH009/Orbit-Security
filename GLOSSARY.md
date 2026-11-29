@@ -28,6 +28,14 @@ _Avoid_: web root, static site
 The generated GitHub Pages mirror under `docs/` synced strictly from **Landing Source** via `npm run sync:docs` and verified by `npm run check:landing`.
 _Avoid_: editable site, docs source
 
+**Commercial Catalog**:
+The single canonical pricing and tier policy module (`src/orbit_security/billing_onboarding.py`) governing Managed Agency Cloud, White-Label Retainers, Deal Desk, and Inbound Guardrails.
+_Avoid_: price table, tier dict
+
+**Probe Adapter**:
+The network/DNS/CT-log seam (`PerimeterProbeAdapter` in `src/orbit_security/scanner.py`) with `LivePerimeterProbeAdapter` for production and `InMemoryProbeAdapter` for deterministic tests.
+_Avoid_: mock resolver, http wrapper
+
 ## Relationships
 
 - A **Perimeter Audit** publishes findings onto the **Blackboard**.

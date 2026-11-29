@@ -10,6 +10,15 @@ import tempfile
 from typing import Optional
 
 
+DEFAULT_NOVA_VOICE_HOOK_PATH = Path(r"C:\Users\purav\.gemini\config\scripts\nova_voice_hook.py")
+
+
+def resolve_nova_voice_hook_path() -> Path:
+    """Resolve the Nova Kokoro voice hook script path from env or default."""
+    override = os.environ.get("ORBIT_NOVA_VOICE_HOOK", "").strip()
+    return Path(override) if override else DEFAULT_NOVA_VOICE_HOOK_PATH
+
+
 def is_pytest_active() -> bool:
     """Returns True when code executes inside pytest."""
     return "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules

@@ -10,6 +10,8 @@ import subprocess
 import sys
 from typing import Optional
 
+from orbit_security._runtime_paths import resolve_nova_voice_hook_path
+
 from .pipeline import DEFAULT_BRIEFINGS_DIR
 
 
@@ -31,7 +33,7 @@ def write_delivery_marker(date_key: str, briefings_dir: Optional[Path] = None) -
 
 def speak_via_nova_hook(spoken_summary: str) -> None:
     """Speaks the briefing summary aloud using Nova's local Kokoro voice hook."""
-    hook_script = r"C:\Users\purav\.gemini\config\scripts\nova_voice_hook.py"
+    hook_script = str(resolve_nova_voice_hook_path())
     if os.path.exists(hook_script):
         py314 = r"C:\Python314\python.exe"
         voice_exe = py314 if os.path.exists(py314) else sys.executable
@@ -68,10 +70,7 @@ def deliver_existing_briefing(
 
     if tui:
         try:
-            try:
-                from scripts.briefing_tui import show_briefing_tui
-            except ImportError:
-                from briefing_tui import show_briefing_tui  # type: ignore[import-not-found]
+            from .tui import show_briefing_tui
 
             wt_pid = show_briefing_tui(
                 content=report,
@@ -92,10 +91,7 @@ def deliver_existing_briefing(
 
     if pause:
         try:
-            try:
-                from scripts.briefing_tui import run_briefing_viewer
-            except ImportError:
-                from briefing_tui import run_briefing_viewer  # type: ignore[import-not-found]
+            from .tui import run_briefing_viewer
 
             run_briefing_viewer(
                 briefing_file=report_path,

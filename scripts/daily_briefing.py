@@ -290,10 +290,7 @@ def generate_briefing(
 
     if tui or gui:
         try:
-            try:
-                from scripts.briefing_tui import show_briefing_tui
-            except ImportError:
-                from briefing_tui import show_briefing_tui  # type: ignore[import-not-found]
+            from orbit_security.briefing.tui import show_briefing_tui
 
             wt_pid = show_briefing_tui(
                 content=report,
@@ -317,10 +314,7 @@ def generate_briefing(
 
     if pause:
         try:
-            try:
-                from scripts.briefing_tui import run_briefing_viewer
-            except ImportError:
-                from briefing_tui import run_briefing_viewer  # type: ignore[import-not-found]
+            from orbit_security.briefing.tui import run_briefing_viewer
 
             run_briefing_viewer(
                 briefing_file=report_path,
