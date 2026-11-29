@@ -288,12 +288,12 @@ def test_thermal_guard_circuit_breaker(tmp_path):
         assert "critical" in guard_critical["reason"]
 
 
-def test_bounty_programs_active_and_wired_transitions(tmp_path):
-    """Verifies bounty_programs_active reads from bounty_programs.json and wired transitions execute."""
+def test_wired_transitions_execute(tmp_path):
+    """Verifies pipeline state assessment and wired orchestrator transitions execute."""
     orch = OrbitRecursiveOrchestrator(max_depth=3, dry_run=False)
     state = orch.assess_pipeline_state()
-    assert "bounty_programs_active" in state
-    assert state["bounty_programs_active"] == 0
+    assert isinstance(state, dict)
+    assert "bounty_programs_active" not in state
 
     # Isolate PROJECT_ROOT to tmp_path so wired transitions don't mutate live pilot_manifest.json
     (tmp_path / "data").mkdir(parents=True, exist_ok=True)
