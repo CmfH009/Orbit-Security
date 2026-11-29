@@ -323,6 +323,25 @@ class ASTCodeSentinel:
                         "reason": f"Module '{loaded_mod}' accessed at line {lineno} without import."
                     })
 
+        # Enforce package-boundary hygiene inside src/orbit_security/
+        is_src_pkg = "src" in path.parts and "orbit_security" in path.parts
+        if is_src_pkg:
+            for imp in sorted(visitor.imports):
+                if (imp == "scripts" or imp.startswith("scripts.")) and imp != "scripts.orbit_readiness_audit":
+                    missing_imports.append({
+                        "module": imp,
+                        "symbol": imp,
+                        "lineno": 1,
+                        "reason": f"Package-to-script inversion '{imp}' prohibited inside src/orbit_security/.",
+                    })
+                elif imp == "blackboard":
+                    missing_imports.append({
+                        "module": imp,
+                        "symbol": imp,
+                        "lineno": 1,
+                        "reason": "Bare root 'blackboard' import prohibited inside src/orbit_security/; use 'orbit_security.blackboard'.",
+                    })
+
         # Deduplicate
         seen = set()
         unique_missing = []

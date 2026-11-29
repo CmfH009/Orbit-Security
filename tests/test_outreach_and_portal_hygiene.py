@@ -234,3 +234,34 @@ class TestDealDeskSubstDrivePortalSync:
         assert not (REPO_ROOT / "landing" / "portals" / "isolated_fuzz_portal_check.html").exists()
         assert not (REPO_ROOT / "docs" / "portals" / "isolated_fuzz_portal_check.html").exists()
 
+
+
+class TestArchitectureRetroGuardrails:
+    """Deterministic invariants guarding Landing Source writes and package-boundary hygiene."""
+
+    def test_no_default_portal_output_dir_targets_docs_portals(self):
+        from orbit_security import agency_retainer, deal_desk
+        from orbit_security.reporting import client_portal
+
+        assert "docs" not in Path(deal_desk.PORTALS_OUTPUT_DIR).parts
+        assert "docs" not in Path(agency_retainer.DEFAULT_PORTALS_OUTPUT_DIR).parts
+        assert "docs" not in Path(client_portal.DEFAULT_PORTALS_LANDING_DIR).parts
+        assert Path(deal_desk.PORTALS_OUTPUT_DIR).parts[-2:] == ("landing", "portals")
+        assert Path(agency_retainer.DEFAULT_PORTALS_OUTPUT_DIR).parts[-2:] == ("landing", "portals")
+        assert Path(client_portal.DEFAULT_PORTALS_LANDING_DIR).parts[-2:] == ("landing", "portals")
+
+    def test_ast_sentinel_blocks_script_inversion_and_bare_blackboard(self, tmp_path):
+        from orbit_security.ast_sentinel import ASTCodeSentinel
+
+        pkg_dir = tmp_path / "src" / "orbit_security"
+        pkg_dir.mkdir(parents=True)
+        bad_file = pkg_dir / "bad_mod.py"
+        bad_file.write_text(
+            "from scripts.briefing_tui import show_briefing_tui\nimport blackboard\n",
+            encoding="utf-8",
+        )
+        res = ASTCodeSentinel(workspace_root=tmp_path).inspect_file(bad_file)
+        assert res["ok"] is False
+        reasons = " ".join(m["reason"] for m in res["missing_imports"])
+        assert "Package-to-script inversion" in reasons
+        assert "Bare root 'blackboard'" in reasons

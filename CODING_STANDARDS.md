@@ -4,6 +4,7 @@
 
 ## Architecture & State
 - **Single-Writer SQLite Discipline**: Route cross-module state transitions through `Blackboard` (`src/orbit_security/blackboard.py`) rather than opening ad-hoc SQLite connections to the same database file.
+- **Single Commercial Catalog**: Reject any hardcoded pricing or tier dictionary outside `COMMERCIAL_PRICING_CATALOG` in `src/orbit_security/billing_onboarding.py`, and verify any commercial tier change matches `landing/index.html` and `README.md`.
 - **One-Way Landing Sync**: Every marketing site edit lands in `landing/` first and flows into `docs/` strictly via `npm run build:css` + `npm run sync:docs`. Reject direct edits to `docs/` with no corresponding `landing/` source change.
 - **No Silent Error Masking**: Never catch broad `Exception` blocks in scanners, audit scoring, or remediation pipelines to return fake-healthy defaults; surface structured failure records on the **Blackboard** or propagate.
 
@@ -14,7 +15,7 @@
 - **Live Caller Verification for State Overwrites**: Before classifying a state-overwrite or dead-write bug as security-impacting in an audit report, trace at least one live consumer/reader path that actually reads the overwritten key or state.
 
 ## Test Seams
-- Test audit scoring and remediation at public module seams (`tests/test_audit_scoring.py`, `tests/test_opencode_remediation.py`) using realistic payloads rather than asserting internal private helper call counts.
+- Test audit scoring, scanning, outreach, and remediation at public module seams (`tests/test_audit_scoring.py`, `tests/test_opencode_remediation.py`) by injecting adapters (`InMemoryProbeAdapter`, fake `dispatcher`, fake `triage_bridge`) rather than patching third-party resolver/HTTP internals or asserting internal private helper call counts.
 - **No Silent Capture/Test Polyfills**: Never monkey-patch missing production globals (e.g. `window.normalizeDomain`) inside QA, capture, or test scripts to force an interaction to pass; surface the missing symbol and fix `landing/`.
 
 ## Landing UI & Fixed Overlays
