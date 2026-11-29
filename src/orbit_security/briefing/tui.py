@@ -613,8 +613,8 @@ def build_header_panel(meta: Dict[str, str], briefing_path: Optional[Path] = Non
 
     return Panel(
         Group(*parts),
-        title=f"[bold #38BDF8]âš¡ {title}[/]",
-        subtitle="[#94A3B8]Hotkeys: [bold #FFFFFF]R[/] Replay  â”‚  [bold #FFFFFF]P/Space[/] Pause/Resume  â”‚  [bold #FFFFFF]S[/] Stop Voice  â”‚  [bold #FFFFFF]L[/] Refresh  â”‚  [bold #FFFFFF]Q / Ctrl+W[/] Dismiss[/]",
+        title=f"[bold #38BDF8]⚡ {title}[/]",
+        subtitle="[#94A3B8]Hotkeys: [bold #FFFFFF]R[/] Replay  │  [bold #FFFFFF]P/Space[/] Pause/Resume  │  [bold #FFFFFF]S[/] Stop Voice  │  [bold #FFFFFF]L[/] Refresh  │  [bold #FFFFFF]Q / Ctrl+W[/] Dismiss[/]",
         border_style="#38BDF8",
         expand=True,
         padding=(1, 2),
@@ -655,42 +655,42 @@ def _build_action_bar_text(audio_state: str = "idle") -> Text:
     """Builds the bottom interactive hotkey legend text for the active audio state."""
     txt = Text()
     if audio_state == "synthesizing":
-        txt.append(" ðŸŽ™ï¸ Preparing Kokoro Nova voice... ", style="bold #0F172A on #FACC15")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append(" 🎙️ Preparing Kokoro Nova voice... ", style="bold #0F172A on #FACC15")
+        txt.append("   │   ", style="#64748B")
         txt.append("[S] ", style="bold #F87171")
         txt.append("Stop", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
     elif audio_state == "playing":
-        txt.append(" ðŸ”Š Speaking Nova Briefing ", style="bold #0F172A on #4ADE80")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append(" 🔊 Speaking Nova Briefing ", style="bold #0F172A on #4ADE80")
+        txt.append("   │   ", style="#64748B")
         txt.append("[P / Space] ", style="bold #FACC15")
         txt.append("Pause", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
         txt.append("[S] ", style="bold #F87171")
         txt.append("Stop", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
         txt.append("[R] ", style="bold #38BDF8")
         txt.append("Restart", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
     elif audio_state == "paused":
-        txt.append(" â¸ï¸ Voice Paused ", style="bold #0F172A on #FACC15")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append(" ⏸️ Voice Paused ", style="bold #0F172A on #FACC15")
+        txt.append("   │   ", style="#64748B")
         txt.append("[P / Space] ", style="bold #4ADE80")
         txt.append("Resume", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
         txt.append("[S] ", style="bold #F87171")
         txt.append("Stop", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
         txt.append("[R] ", style="bold #38BDF8")
         txt.append("Restart", style="#E6EDF3")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
     else:
         txt.append(" [R] ", style="bold #0F172A on #38BDF8")
         txt.append(" Replay Voice Briefing", style="bold #FFFFFF")
-        txt.append("   â”‚   ", style="#64748B")
+        txt.append("   │   ", style="#64748B")
     txt.append("[L] ", style="bold #C084FC")
     txt.append("Refresh View", style="#E6EDF3")
-    txt.append("   â”‚   ", style="#64748B")
+    txt.append("   │   ", style="#64748B")
     txt.append("[Q / Ctrl+W] ", style="bold #F87171")
     txt.append("Dismiss Tab", style="#E6EDF3")
     return txt
