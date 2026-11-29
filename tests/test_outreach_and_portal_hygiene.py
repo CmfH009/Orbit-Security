@@ -217,11 +217,8 @@ class TestDealDeskSubstDrivePortalSync:
             primary_client_domain="absoluteweb.com",
         )
         assert res["ok"] is True
-        assert (docs_portals / "absolute_web.html").exists()
         assert (landing_portals / "absolute_web.html").exists()
-        assert (docs_portals / "absolute_web.html").read_text(encoding="utf-8") == (
-            landing_portals / "absolute_web.html"
-        ).read_text(encoding="utf-8")
+        assert not (docs_portals / "absolute_web.html").exists()
 
     def test_generate_portal_with_custom_portals_dir_does_not_leak_to_repo_landing(self, tmp_path):
         from orbit_security.deal_desk import REPO_ROOT

@@ -88,6 +88,103 @@ DEAL_DESK_TIER_KEYS: Dict[RetainerTier, str] = {
     RetainerTier.ENTERPRISE: "enterprise",
 }
 
+COMMERCIAL_PRICING_CATALOG: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "cloud_saas": {
+        "starter": {
+            "tier_name": "Starter",
+            "monthly": 29,
+            "annual": 290,
+            "features": ["Self-serve continuous DNS/SPF/DMARC monitoring", "Single domain coverage"],
+        },
+        "growth": {
+            "tier_name": "Growth",
+            "monthly": 59,
+            "annual": 590,
+            "features": ["Continuous DNS/Header/SARIF monitoring", "Automated DNS Fix Pack exports"],
+        },
+        "pro": {
+            "tier_name": "Pro",
+            "monthly": 99,
+            "annual": 990,
+            "features": ["Multi-domain agency fleet radar", "White-label client portal & SLA certificate"],
+        },
+    },
+    "deal_desk": {
+        "monitoring": {
+            "tier_name": "Perimeter Monitoring",
+            "monthly_usd": 59,
+            "features": ["Continuous DNS/CNAME/SPF Sentinel", "Weekly Attack Surface Scan", "0-Day Disclosure Alerts"],
+            "stripe_price_env": "STRIPE_PRICE_STARTER",
+            "default_price_id": "price_1USR84AP6kIX0ollNh7k7SNM",
+            "checkout_url_env": "STRIPE_MONITORING_LINK",
+            "default_checkout_url": "https://buy.stripe.com/8x29ASgAk3V15X2el6cs801",
+        },
+        "remediation": {
+            "tier_name": "Remediation Retainer (Scale)",
+            "monthly_usd": 250,
+            "features": ["Up to 15 Client Domains", "Subdomain Takeover Auto-Remediation", "White-Label Co-Branded Portal", "Monthly Security Brief"],
+            "stripe_price_env": "STRIPE_PRICE_SCALE",
+            "default_price_id": "price_1USR85AP6kIX0ollRMyjmKJT",
+            "checkout_url_env": "STRIPE_PAYMENT_LINK",
+            "default_checkout_url": "https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800",
+        },
+        "enterprise": {
+            "tier_name": "Enterprise Autonomous Fleet",
+            "monthly_usd": 1500,
+            "features": ["Unlimited Client Domains", "24/7 Perimeter Drift Sentinel", "Dedicated IP Pool", "Same-Day Incident Response", "Executive Brief with Principal Architect"],
+            "stripe_price_env": "STRIPE_PRICE_ENTERPRISE",
+            "default_price_id": "price_1USR86AP6kIX0ollj35zlEqI",
+            "checkout_url_env": "STRIPE_ENTERPRISE_LINK",
+            "default_checkout_url": "https://buy.stripe.com/5kQ14mbg0bnt716a4Qcs802",
+        },
+    },
+    "concierge_retainer": {
+        "monitoring": {
+            "monthly": 499,
+            "annual": 4990,
+            "features": ["Continuous DNS radar", "DMARC/SPF monitor", "Subdomain takeover watcher", "Daily diffs"],
+        },
+        "remediation": {
+            "monthly": 1499,
+            "annual": 14990,
+            "features": ["Active patching", "Direct DNS takeover mitigation", "DMARC alignment hands-on", "Monthly pentest audit"],
+        },
+        "enterprise": {
+            "monthly": 4999,
+            "features": ["Up to 25 agency client domains", "White-label client portals", "Dedicated Slack/email channel", "4-hour SLA"],
+        },
+    },
+}
+
+
+def get_deal_desk_pricing_tiers() -> Dict[str, Dict[str, Any]]:
+    """Derive deal-desk retainer pricing tiers from the canonical commercial catalog."""
+    tiers: Dict[str, Dict[str, Any]] = {}
+    for key, spec in COMMERCIAL_PRICING_CATALOG["deal_desk"].items():
+        tiers[key] = {
+            "tier_name": spec["tier_name"],
+            "monthly_usd": spec["monthly_usd"],
+            "features": list(spec["features"]),
+            "stripe_price_id": os.getenv(spec["stripe_price_env"], spec["default_price_id"]),
+            "checkout_url": os.getenv(spec["checkout_url_env"], spec["default_checkout_url"]),
+        }
+    return tiers
+
+
+def get_guardrail_canonical_pricing() -> Dict[str, Dict[str, Any]]:
+    """Derive inbound guardrail pricing allowlist from the canonical commercial catalog."""
+    pricing: Dict[str, Dict[str, Any]] = {}
+    for group in ("cloud_saas", "concierge_retainer"):
+        for key, spec in COMMERCIAL_PRICING_CATALOG[group].items():
+            entry: Dict[str, Any] = {
+                "monthly": spec["monthly"],
+                "features": list(spec["features"]),
+            }
+            if "annual" in spec:
+                entry["annual"] = spec["annual"]
+            pricing[key] = entry
+    return pricing
+
 
 def resolve_retainer_tier(
     raw_tier: Any,

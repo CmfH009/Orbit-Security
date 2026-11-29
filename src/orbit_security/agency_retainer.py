@@ -22,8 +22,8 @@ from orbit_security.models import AgencyBranding, DomainAuditResult, Severity
 logger = logging.getLogger("orbit_security.agency_retainer")
 
 DEFAULT_RETAINERS_DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "agency_retainers.json"
-DEFAULT_PORTALS_OUTPUT_DIR = Path(__file__).resolve().parent.parent.parent / "docs" / "portals"
 DEFAULT_LANDING_PORTALS_DIR = Path(__file__).resolve().parent.parent.parent / "landing" / "portals"
+DEFAULT_PORTALS_OUTPUT_DIR = DEFAULT_LANDING_PORTALS_DIR
 
 
 class RetainerTier(str, Enum):

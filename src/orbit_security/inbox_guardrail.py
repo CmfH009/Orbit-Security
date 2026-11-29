@@ -7,37 +7,9 @@ import time
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
-CANONICAL_PRICING: Dict[str, Dict[str, Any]] = {
-    "starter": {
-        "monthly": 29,
-        "annual": 290,
-        "features": ["Self-serve continuous DNS/SPF/DMARC monitoring", "Single domain coverage"],
-    },
-    "growth": {
-        "monthly": 59,
-        "annual": 590,
-        "features": ["Continuous DNS/Header/SARIF monitoring", "Automated DNS Fix Pack exports"],
-    },
-    "pro": {
-        "monthly": 99,
-        "annual": 990,
-        "features": ["Multi-domain agency fleet radar", "White-label client portal & SLA certificate"],
-    },
-    "monitoring": {
-        "monthly": 499,
-        "annual": 4990,
-        "features": ["Continuous DNS radar", "DMARC/SPF monitor", "Subdomain takeover watcher", "Daily diffs"]
-    },
-    "remediation": {
-        "monthly": 1499,
-        "annual": 14990,
-        "features": ["Active patching", "Direct DNS takeover mitigation", "DMARC alignment hands-on", "Monthly pentest audit"]
-    },
-    "enterprise": {
-        "monthly": 4999,
-        "features": ["Up to 25 agency client domains", "White-label client portals", "Dedicated Slack/email channel", "4-hour SLA"]
-    }
-}
+from orbit_security.billing_onboarding import get_guardrail_canonical_pricing
+
+CANONICAL_PRICING: Dict[str, Dict[str, Any]] = get_guardrail_canonical_pricing()
 
 CANONICAL_URLS: Dict[str, str] = {
     "booking": "https://cal.com/orbit-security",

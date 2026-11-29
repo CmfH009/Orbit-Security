@@ -22,6 +22,8 @@ from dataclasses import dataclass, field, asdict, fields
 from typing import Dict, List, Any, Optional, Union
 from enum import Enum
 
+from orbit_security.models import Severity
+from orbit_security.scoring import grade_from_score
 from orbit_security.tools.attack_tree import (
     AttackTree,
     AttackTreeBuilder,
@@ -32,13 +34,23 @@ from orbit_security.tools.attack_tree import (
 )
 from orbit_security.tools.duckdb_analytics import DuckDBEngine
 
+DEFAULT_PORTALS_LANDING_DIR = Path(__file__).resolve().parent.parent.parent.parent / "landing" / "portals"
 
-class SeverityLevel(str, Enum):
-    CRITICAL = "CRITICAL"
-    HIGH = "HIGH"
-    MEDIUM = "MEDIUM"
-    LOW = "LOW"
-    INFO = "INFO"
+# Canonical severity enum from orbit_security.models (alias kept for compatibility)
+SeverityLevel = Severity
+
+
+def write_portal_html(
+    html_content: str,
+    filename: str,
+    output_dir: Optional[Path] = None,
+) -> Path:
+    """Write rendered portal HTML exclusively to Landing Source (landing/portals/) or an injected directory."""
+    target_dir = Path(output_dir) if output_dir is not None else DEFAULT_PORTALS_LANDING_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target_path = target_dir / filename
+    target_path.write_text(html_content, encoding="utf-8")
+    return target_path
 
 
 @dataclass
@@ -90,18 +102,7 @@ class ClientThreatPortalExporter:
 
     @staticmethod
     def _calculate_grade(score: int) -> str:
-        if score >= 90:
-            return "A"
-        elif score >= 80:
-            return "B+"
-        elif score >= 70:
-            return "B"
-        elif score >= 60:
-            return "C"
-        elif score >= 50:
-            return "D"
-        else:
-            return "F"
+        return grade_from_score(score)
 
     def compile_from_audit(
         self,

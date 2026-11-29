@@ -23,33 +23,13 @@ from orbit_security.billing_onboarding import resolve_deal_desk_tier_key
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else REPO_ROOT.parent
 ORBIT_SEC_DIR = REPO_ROOT
-PORTALS_OUTPUT_DIR = REPO_ROOT / "docs" / "portals"
+PORTALS_OUTPUT_DIR = REPO_ROOT / "landing" / "portals"
 PORTALS_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Standard Orbit Retainer Pricing Tiers (wired to live production Stripe links)
-RETAINER_PRICING_TIERS = {
-    "monitoring": {
-        "tier_name": "Perimeter Monitoring",
-        "monthly_usd": 59,
-        "features": ["Continuous DNS/CNAME/SPF Sentinel", "Weekly Attack Surface Scan", "0-Day Disclosure Alerts"],
-        "stripe_price_id": os.getenv("STRIPE_PRICE_STARTER", "price_1USR84AP6kIX0ollNh7k7SNM"),
-        "checkout_url": os.getenv("STRIPE_MONITORING_LINK", "https://buy.stripe.com/8x29ASgAk3V15X2el6cs801")
-    },
-    "remediation": {
-        "tier_name": "Remediation Retainer (Scale)",
-        "monthly_usd": 250,
-        "features": ["Up to 15 Client Domains", "Subdomain Takeover Auto-Remediation", "White-Label Co-Branded Portal", "Monthly Security Brief"],
-        "stripe_price_id": os.getenv("STRIPE_PRICE_SCALE", "price_1USR85AP6kIX0ollRMyjmKJT"),
-        "checkout_url": os.getenv("STRIPE_PAYMENT_LINK", "https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800")
-    },
-    "enterprise": {
-        "tier_name": "Enterprise Autonomous Fleet",
-        "monthly_usd": 1500,
-        "features": ["Unlimited Client Domains", "24/7 Perimeter Drift Sentinel", "Dedicated IP Pool", "Same-Day Incident Response", "Executive Brief with Principal Architect"],
-        "stripe_price_id": os.getenv("STRIPE_PRICE_ENTERPRISE", "price_1USR86AP6kIX0ollj35zlEqI"),
-        "checkout_url": os.getenv("STRIPE_ENTERPRISE_LINK", "https://buy.stripe.com/5kQ14mbg0bnt716a4Qcs802")
-    }
-}
+from orbit_security.billing_onboarding import get_deal_desk_pricing_tiers
+
+# Standard Orbit Retainer Pricing Tiers (derived from canonical billing_onboarding catalog)
+RETAINER_PRICING_TIERS = get_deal_desk_pricing_tiers()
 
 
 class RetainerDealDeskConcierge:
@@ -65,12 +45,12 @@ class RetainerDealDeskConcierge:
         self._event_publisher = event_publisher
         if workspace_root:
             self.workspace_root = Path(workspace_root)
-            if (self.workspace_root / "docs" / "portals").exists() or (self.workspace_root / "src" / "orbit_security").exists():
-                self.portals_dir = portals_dir or (self.workspace_root / "docs" / "portals")
+            if (self.workspace_root / "landing" / "portals").exists() or (self.workspace_root / "src" / "orbit_security").exists():
+                self.portals_dir = portals_dir or (self.workspace_root / "landing" / "portals")
                 self.bundles_dir = bundles_dir or (self.workspace_root / "data" / "client_bundles")
                 self._is_repo_workspace = True
             else:
-                self.portals_dir = portals_dir or (self.workspace_root / "projects" / "orbit-security" / "docs" / "portals")
+                self.portals_dir = portals_dir or (self.workspace_root / "projects" / "orbit-security" / "landing" / "portals")
                 self.bundles_dir = bundles_dir or (self.workspace_root / "projects" / "orbit-security" / "data" / "client_bundles")
                 self._is_repo_workspace = False
         else:
@@ -368,19 +348,8 @@ class RetainerDealDeskConcierge:
 </body>
 </html>
 """
-        portal_file.write_text(portal_html, encoding="utf-8")
-        if self.portals_dir.resolve() == PORTALS_OUTPUT_DIR.resolve():
-            landing_portal_file = REPO_ROOT / "landing" / "portals" / portal_file.name
-            if landing_portal_file.parent.exists():
-                landing_portal_file.write_text(portal_html, encoding="utf-8")
-        elif self.workspace_root and self.workspace_root.resolve() != REPO_ROOT.resolve():
-            subproject_landing = self.workspace_root / "projects" / "orbit-security" / "landing" / "portals"
-            if subproject_landing.exists():
-                landing_portal_file = subproject_landing / portal_file.name
-            else:
-                landing_portal_file = self.workspace_root / "landing" / "portals" / portal_file.name
-            if landing_portal_file.parent.exists():
-                landing_portal_file.write_text(portal_html, encoding="utf-8")
+        from orbit_security.reporting.client_portal import write_portal_html
+        write_portal_html(portal_html, portal_file.name, output_dir=self.portals_dir)
 
         # Publish event to blackboard (or injected event_publisher)
         self._emit_event(
