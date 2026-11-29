@@ -42,7 +42,7 @@ from reportlab.platypus import (
 
 from orbit_security._runtime_paths import resolve_isolated_data_path
 from orbit_security.agency_retainer import AgencyRetainerManager, RetainerTier
-from orbit_security.dns_fixpack_optimizer import DnsFixpackOptimizer
+from orbit_security.remediation import DnsFixpackOptimizer
 from orbit_security.fleet import ClientTarget, FleetRegistry
 
 logger = logging.getLogger("orbit_security.billing_onboarding")

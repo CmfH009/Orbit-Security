@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from orbit_security.dns_fixpack_optimizer import DnsFixpackOptimizer, DnsFixpackBundle
+from orbit_security.remediation import DnsFixpackOptimizer, DnsFixpackBundle
 
 
 def test_flatten_spf_record():

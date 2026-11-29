@@ -52,7 +52,7 @@ TRACK_B_REQUIRED_MODULES = (
     "src/orbit_security/stripe_webhook.py",
     "src/orbit_security/agency_retainer.py",
     "src/orbit_security/client_bundle_exporter.py",
-    "src/orbit_security/dns_fixpack_optimizer.py",
+    "src/orbit_security/remediation.py",
 )
 
 TRACK_B_REQUIRED_WEB_PAGES = (

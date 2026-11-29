@@ -1256,7 +1256,7 @@ class RadarTelemetryService:
 
     def generate_dns_fixpack(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generates a ready-to-apply DNS/SPF remediation fixpack for a validated public domain."""
-        from orbit_security.dns_fixpack_optimizer import DnsFixpackOptimizer
+        from orbit_security.remediation import DnsFixpackOptimizer
 
         payload = data if isinstance(data, dict) else {}
         clean_domain = self.normalize_domain(str(payload.get("domain") or ""))
