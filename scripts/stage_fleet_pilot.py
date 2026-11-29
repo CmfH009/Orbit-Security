@@ -515,7 +515,7 @@ def _load_verification_cache() -> tuple[dict[str, str], bool]:
 
 def check_outreach_preflight() -> dict[str, Any]:
     """Reads freeze state, historical bounce stats, and verification cache status before dispatch."""
-    from orbit_security import deliverability, private_alerting
+    from orbit_security import mailer as deliverability, private_alerting
 
     sent, _bounced, rate = deliverability.bounce_stats()
     _cached, cache_loaded = _load_verification_cache()

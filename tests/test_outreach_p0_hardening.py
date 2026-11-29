@@ -99,7 +99,7 @@ class TestStageFleetPilotVerificationAndPreflight:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import scripts.stage_fleet_pilot as sfp
-        from orbit_security import deliverability, private_alerting
+        from orbit_security import mailer as deliverability, private_alerting
 
         monkeypatch.setattr(sfp, "REPO_ROOT", tmp_path)
         monkeypatch.setattr(private_alerting, "COMMERCIAL_OUTREACH_FROZEN", True)

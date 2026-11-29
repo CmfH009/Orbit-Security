@@ -295,3 +295,25 @@ def test_process_inbound_lead_provisions_portal_and_blackboard():
 
 
 
+
+
+def test_inbox_agent_constructor_injection(tmp_path):
+    class _FakeDispatcher:
+        def send_email(self, *args, **kwargs):
+            return True
+
+    class _FakeTriage:
+        pass
+
+    events = []
+    fake_disp = _FakeDispatcher()
+    fake_triage = _FakeTriage()
+    agent = InboxAgent(
+        state_file=str(tmp_path / "leads.json"),
+        triage_bridge=fake_triage,
+        dispatcher=fake_disp,
+        event_publisher=lambda *a, **kw: events.append((a, kw)),
+    )
+    assert agent.dispatcher is fake_disp
+    assert agent.triage_bridge is fake_triage
+    assert callable(agent._event_publisher)

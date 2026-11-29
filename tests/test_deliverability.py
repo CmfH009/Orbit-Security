@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from orbit_security.deliverability import (
+from orbit_security.mailer import (
     DeliverabilityBlocked,
     assert_deliverable,
     bounce_stats,

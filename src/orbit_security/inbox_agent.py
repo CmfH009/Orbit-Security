@@ -99,14 +99,17 @@ class InboxAgent:
         operator_email: str = "carsonmail009@gmail.com",
         guardrail: Optional[AutonomousReplyGuardrail] = None,
         triage_bridge: Optional[InboxTriageBridge] = None,
+        dispatcher: Optional[Any] = None,
+        event_publisher: Optional[Any] = None,
     ):
         self.state_file = state_file or os.path.join(
             os.path.dirname(__file__), "..", "..", "data", "leads_state.json"
         )
         self.operator_email = operator_email
-        self.dispatcher = EmailDispatcher()
+        self.dispatcher = dispatcher if dispatcher is not None else EmailDispatcher()
         self.guardrail = guardrail or AutonomousReplyGuardrail()
         self.triage_bridge = triage_bridge or InboxTriageBridge()
+        self._event_publisher = event_publisher
         self.state = self._load_state()
         if not isinstance(self.state, dict):
             self.state = {}
