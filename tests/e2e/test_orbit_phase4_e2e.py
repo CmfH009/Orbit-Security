@@ -311,7 +311,7 @@ def test_t1_inbound_lead_request_human(deal_desk_concierge):
 
 def test_t1_inbound_lead_blackboard_event_published(deal_desk_concierge, isolated_blackboard):
     """R1: Verify lead negotiation publishes LEAD_NEGOTIATION_STAGED event to blackboard."""
-    with patch("blackboard.get_blackboard", return_value=isolated_blackboard):
+    with patch("orbit_security.blackboard.get_blackboard", return_value=isolated_blackboard):
         with patch("orbit_security.blackboard.publish_event", side_effect=isolated_blackboard.publish):
             lead = {
                 "sender": "nick@activetheory.net",
@@ -402,7 +402,7 @@ def test_t1_portal_tier_selection_pricing_match(deal_desk_concierge):
 
 def test_t1_portal_publishes_portal_generated_event(deal_desk_concierge, isolated_blackboard):
     """R1: Verify portal generation publishes PORTAL_GENERATED to blackboard."""
-    with patch("blackboard.get_blackboard", return_value=isolated_blackboard):
+    with patch("orbit_security.blackboard.get_blackboard", return_value=isolated_blackboard):
         with patch("orbit_security.blackboard.publish_event", side_effect=isolated_blackboard.publish):
             res = deal_desk_concierge.generate_portal_for_agency(
                 agency_id="ask_phill",
@@ -857,7 +857,7 @@ def test_t3_bounce_to_recovery_dispatch_flow(osint_verifier, isolated_blackboard
 
 def test_t3_inbound_lead_to_portal_generation_flow(deal_desk_concierge, isolated_blackboard):
     """Tier 3: Inbound positive lead triggers Deal Desk, provisions portal, and publishes PORTAL_GENERATED."""
-    with patch("blackboard.get_blackboard", return_value=isolated_blackboard):
+    with patch("orbit_security.blackboard.get_blackboard", return_value=isolated_blackboard):
         with patch("orbit_security.blackboard.publish_event", side_effect=isolated_blackboard.publish):
             lead = {
                 "sender": "nirav@anatta.io",
@@ -967,7 +967,7 @@ def test_t4_full_agency_outreach_recovery_and_retainer_conversion(deal_desk_conc
         {"id": "active_theory", "domain": "activetheory.net", "name": "Active Theory", "tier": "enterprise"},
     ]
 
-    with patch("blackboard.get_blackboard", return_value=isolated_blackboard):
+    with patch("orbit_security.blackboard.get_blackboard", return_value=isolated_blackboard):
         with patch("orbit_security.blackboard.publish_event", side_effect=isolated_blackboard.publish):
             for ag in bounced_agencies:
                 # 1. OSINT Resolve
@@ -1068,7 +1068,7 @@ def test_t4_high_volume_multi_channel_stress_scenario(deal_desk_concierge, osint
     """Tier 4: Simultaneous high-volume stress mixing 20 bounce resolutions, 20 leads, and 20 bounty alerts."""
     sub = isolated_blackboard.subscribe()
     try:
-        with patch("blackboard.get_blackboard", return_value=isolated_blackboard):
+        with patch("orbit_security.blackboard.get_blackboard", return_value=isolated_blackboard):
             with patch("orbit_security.blackboard.publish_event", side_effect=isolated_blackboard.publish):
                 for i in range(20):
                     # Bounce
