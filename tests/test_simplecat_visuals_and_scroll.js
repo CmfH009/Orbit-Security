@@ -597,6 +597,78 @@ test('5-feature upgrade: CVE drawer, unified Tour beacons across all 8 pages, ma
     }
 });
 
+test('Astro-Cat reactToScan avoids false Dangling CNAME alerts on clean A+ scans and reads category/desc', () => {
+    const vm = require('vm');
+    assert(docsCatJs.includes("audit.cnameStatus === 'critical'"), 'reactToScan must check cnameStatus === critical');
+    assert(docsCatJs.includes('f.category') && docsCatJs.includes('f.desc'), 'reactToScan must inspect finding category and desc');
+    assert(docsCatJs.includes("f.status === 'FAIL' || f.status === 'WARN'"), 'reactToScan must only flag FAIL/WARN findings');
+
+    const startIdx = docsCatJs.indexOf('function reactToScan(audit) {');
+    const endIdx = docsCatJs.indexOf('\n    function toggleLaserChase()', startIdx);
+    assert(startIdx > 0 && endIdx > startIdx, 'Could not locate reactToScan function body');
+    const reactSrc = docsCatJs.slice(startIdx, endIdx);
+
+    let lastBubble = null;
+    const decodeBtn = { attrs: {}, textContent: '', setAttribute(k, v) { this.attrs[k] = v; } };
+    const reactionControls = { classList: { remove() {} } };
+    const sandbox = {
+        copilot: { x: 0, y: 0, state: 'idle' },
+        defenseState: { active: false },
+        resetIdleSleepTimer: () => {},
+        setVisorMood: () => {},
+        spawnSparks: () => {},
+        showSpeechBubble: (msg, _dur, _p, title) => { lastBubble = { msg, title }; },
+        document: {
+            getElementById: (id) => (id === 'bubble-decode-finding-btn' ? decodeBtn : (id === 'astro-reaction-controls' ? reactionControls : null))
+        }
+    };
+    vm.runInNewContext(`${reactSrc}\nthis.reactToScan = reactToScan;`, sandbox);
+
+    // 1. Clean A+ scan with non-empty takeoverWarning string & N/A finding
+    sandbox.reactToScan({
+        domain: 'cmfh009.github.io',
+        grade: 'A+',
+        score: 100,
+        cnameStatus: 'pass',
+        takeoverWarning: 'Perimeter verified: Protected Anycast Static Edge (github.io). Zero orphaned pointers.',
+        findings: [
+            { category: 'SUBDOMAIN TAKEOVER SENTINEL', desc: '16 perimeter SaaS routes audited.', status: 'PASS' },
+            { category: 'SENSITIVE EXPOSURE SENTINEL', desc: 'Passive DoH reconnaissance only.', status: 'N/A' }
+        ]
+    });
+    assert(lastBubble.msg.includes('cleared Grade A+ (100/100)'), `Clean A+ must show happy message (got: ${lastBubble.msg})`);
+    assert(!lastBubble.msg.includes('Dangling CNAME'), 'Clean A+ must not mention Dangling CNAME');
+    assert(decodeBtn.attrs['data-term'] === 'doh', `Clean A+ decode term should be doh (got: ${decodeBtn.attrs['data-term']})`);
+
+    // 2. Missing DMARC FAIL with clean cnameStatus
+    sandbox.reactToScan({
+        domain: 'example.com',
+        grade: 'C',
+        score: 60,
+        cnameStatus: 'pass',
+        takeoverWarning: 'Perimeter clean: 16 subdomains probed.',
+        findings: [
+            { category: 'EMAIL SPOOFING PROTECTION (DMARC)', desc: 'No RFC 7489 DMARC policy found.', status: 'FAIL' }
+        ]
+    });
+    assert(lastBubble.msg.includes('Top exposure: DMARC'), `Missing DMARC must report DMARC exposure (got: ${lastBubble.msg})`);
+    assert(decodeBtn.attrs['data-term'] === 'dmarc', `Missing DMARC decode term should be dmarc (got: ${decodeBtn.attrs['data-term']})`);
+
+    // 3. Confirmed Dangling CNAME critical
+    sandbox.reactToScan({
+        domain: 'vulnerable.com',
+        grade: 'F',
+        score: 75,
+        cnameStatus: 'critical',
+        takeoverWarning: 'Dangling pointer detected!',
+        findings: [
+            { category: 'SUBDOMAIN TAKEOVER SENTINEL', desc: 'Dangling pointer detected!', status: 'FAIL' }
+        ]
+    });
+    assert(lastBubble.msg.includes('Top exposure: Dangling CNAME'), `Critical CNAME must report Dangling CNAME (got: ${lastBubble.msg})`);
+    assert(decodeBtn.attrs['data-term'] === 'cname', `Critical CNAME decode term should be cname (got: ${decodeBtn.attrs['data-term']})`);
+});
+
 console.log('========================================');
 console.log(`ALL ${testCount}/${testCount} SIMPLECAT VISUAL & SCROLL TESTS PASSED!`);
 console.log('========================================');

@@ -2855,24 +2855,30 @@
         const hasFail = findings.some(f => f.status === 'FAIL');
         const hasWarn = findings.some(f => f.status === 'WARN');
 
+        const hasTakeoverIssue = audit.cnameStatus === 'critical' || audit.cnameStatus === 'warn' || (
+            !audit.cnameStatus && Boolean(audit.takeoverWarning)
+        );
+        const findingText = (f) => `${f.category || ''} ${f.title || ''} ${f.desc || ''} ${f.detail || ''}`;
+        const isIssueStatus = (f) => f.status === 'FAIL' || f.status === 'WARN';
+
         let termKey = 'doh';
         let termLabel = 'DoH';
-        if (audit.takeoverWarning || findings.some(f => f.status !== 'PASS' && /cname|takeover/i.test(`${f.title || ''} ${f.detail || ''}`))) {
+        if (hasTakeoverIssue || findings.some(f => isIssueStatus(f) && /cname|takeover/i.test(findingText(f)))) {
             termKey = 'cname';
             termLabel = 'Dangling CNAME';
-        } else if (findings.some(f => f.status !== 'PASS' && /dmarc/i.test(`${f.title || ''} ${f.detail || ''}`))) {
+        } else if (findings.some(f => isIssueStatus(f) && /dmarc/i.test(findingText(f)))) {
             termKey = 'dmarc';
             termLabel = 'DMARC';
-        } else if (findings.some(f => f.status !== 'PASS' && /spf/i.test(`${f.title || ''} ${f.detail || ''}`))) {
+        } else if (findings.some(f => isIssueStatus(f) && /spf/i.test(findingText(f)))) {
             termKey = 'spf';
             termLabel = 'SPF';
-        } else if (findings.some(f => f.status !== 'PASS' && /\bmx\b/i.test(`${f.title || ''} ${f.detail || ''}`))) {
+        } else if (findings.some(f => isIssueStatus(f) && /\bmx\b/i.test(findingText(f)))) {
             termKey = 'mx';
             termLabel = 'MX Records';
         }
 
-        const isCritical = grade === 'F' || Boolean(audit.takeoverWarning) || hasFail;
-        const isModerate = !isCritical && (grade === 'C' || grade === 'D' || hasWarn);
+        const isCritical = grade === 'F' || audit.cnameStatus === 'critical' || (!audit.cnameStatus && Boolean(audit.takeoverWarning)) || hasFail;
+        const isModerate = !isCritical && (grade === 'C' || grade === 'D' || audit.cnameStatus === 'warn' || hasWarn);
 
         let message;
         if (isCritical) {
