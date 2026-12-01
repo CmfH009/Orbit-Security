@@ -1,0 +1,5 @@
+*.min.css
+*.min.js
+.venv/
+node_modules/
+__pycache__/

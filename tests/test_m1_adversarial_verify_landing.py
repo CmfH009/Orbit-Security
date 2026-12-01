@@ -430,6 +430,61 @@ class TestVerifyLandingPagesEncodingStress(unittest.TestCase):
         )
         self.assertIn("INDEX_CTA_ATTRIBUTION_OK", proc.stdout)
 
+    def test_landing_provider_count_matches_benchmark(self):
+        """Ensure landing/assets/orbit_labs.js takeover provider count matches benchmark_results.json."""
+        import json
+
+        bench_path = REPO_ROOT / "landing" / "benchmark" / "benchmark_results.json"
+        bench = json.loads(bench_path.read_text(encoding="utf-8"))
+        providers = bench["measurements"]["signature_coverage"]["providers"]
+        provider_count = len(providers)
+        labs_js = (REPO_ROOT / "landing" / "assets" / "orbit_labs.js").read_text(encoding="utf-8")
+        self.assertIn(f"{provider_count} Cloud SaaS", labs_js)
+        self.assertNotIn("35 Cloud SaaS", labs_js)
+
+    def test_audit_hud_quadrant_cards_prevent_text_overflow(self):
+        """Ensure the 4 #auditHUD overview cards enforce min-w-0, overflow-hidden, and word-safe wrapping."""
+        radar_js = (REPO_ROOT / "landing" / "assets" / "orbit_radar.js").read_text(encoding="utf-8")
+        start = radar_js.index('id="tabPane-overview"')
+        end = radar_js.index("</div>\n                    </div>", start)
+        overview_block = radar_js[start:end]
+
+        self.assertEqual(overview_block.count("min-w-0 overflow-hidden"), 4)
+        self.assertNotIn("break-all", overview_block)
+        self.assertGreaterEqual(overview_block.count("overflow-wrap:anywhere"), 5)
+
+    def test_explainer_capture_selectors_exist_in_landing(self):
+        """Verify scripts/explainer/capture_beats.py uses live data-* selectors present in landing/."""
+        capture_src = (REPO_ROOT / "scripts" / "explainer" / "capture_beats.py").read_text(encoding="utf-8")
+        self.assertNotIn("onclick*=", capture_src)
+
+        index_html = (REPO_ROOT / "landing" / "index.html").read_text(encoding="utf-8")
+        labs_html = (REPO_ROOT / "landing" / "labs.html").read_text(encoding="utf-8")
+        radar_js = (REPO_ROOT / "landing" / "assets" / "orbit_radar.js").read_text(encoding="utf-8")
+        combined = index_html + "\n" + labs_html + "\n" + radar_js
+
+        for token in (
+            "audit-terminal",
+            "targetDomain",
+            "scanBtn",
+            "auditHUD",
+            "pdfFlipbookModal",
+            "kev-epss-radar",
+            "kevRadarKevCount",
+            "kevRadarSearchInput",
+            "kevRadarDetailPanel",
+            "visualAttackTreeContainer",
+            "takeover-poc-playground",
+            "pocVerdictBadge",
+            "open-source-proof",
+            "zk-agency-scorecard",
+            "btnRunZkScorecard",
+            "zkFleetGradeBadge",
+            "load-takeover-preset",
+            "attack-tree-step",
+        ):
+            self.assertIn(token, combined, f"Explainer capture target missing from landing: {token}")
+
 
 if __name__ == "__main__":
     unittest.main()

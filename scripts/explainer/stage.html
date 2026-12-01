@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>Orbit Security Motion Compositor v5 (Single-Timeline)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #030712;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #030712;
+  }
+
+  #bgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 0;
+  }
+
+  /* Minimal Top Bar */
+  .top-rail-track {
+    position: absolute;
+    top: 14px;
+    left: 48px;
+    right: 48px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+    z-index: 30;
+  }
+
+  .top-rail-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981 0%, #06b6d4 70%, #67e8f9 100%);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+  }
+
+  .top-header-row {
+    position: absolute;
+    top: 26px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(7, 13, 27, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #e2e8f0;
+  }
+
+  .chapter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  .chapter-label-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chapter-code {
+    color: #34d399;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-weight: 700;
+  }
+
+  .url-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(7, 13, 27, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #94a3b8;
+  }
+
+  .url-badge-lock {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #06b6d4;
+  }
+
+  /* Safe-zone Browser Stage: top 64px, bottom 148px -> height 868px */
+  .browser-stage {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    bottom: 148px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    perspective: 1800px;
+  }
+
+  /* 1312x858 outer => 1312x820 viewport (exact 1:1 with 1.5x Retina 1968x1230 captures) + 38px chrome */
+  .browser-window {
+    position: relative;
+    width: 1312px;
+    height: 858px;
+    border-radius: 16px;
+    background: rgba(10, 17, 32, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 36px 90px -12px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(16, 185, 129, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+
+  .browser-chrome {
+    height: 38px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, rgba(22, 31, 52, 0.96) 0%, rgba(13, 20, 36, 0.96) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 80px;
+  }
+
+  .tl {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  }
+  .tl-red { background: #ff5f57; }
+  .tl-yellow { background: #febc2e; }
+  .tl-green { background: #28c840; }
+
+  .chrome-url-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 18px;
+    min-width: 340px;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(3, 7, 18, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+    font-weight: 500;
+    color: #cbd5e1;
+    letter-spacing: 0.01em;
+  }
+
+  .chrome-url-shield {
+    color: #10b981;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .chrome-right-spacer {
+    width: 80px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 11px;
+    color: #64748b;
+    font-family: "JetBrains Mono", Consolas, monospace;
+  }
+
+  .browser-viewport {
+    position: relative;
+    width: 1312px;
+    height: 820px;
+    overflow: hidden;
+    background: #060b16;
+  }
+
+  /* Dual-layer in-stage crossfade containers */
+  .capture-layer {
+    position: absolute;
+    inset: 0;
+    width: 1312px;
+    height: 820px;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  .capture-img {
+    display: block;
+    width: 1312px;
+    height: 820px;
+    object-fit: cover;
+  }
+
+  /* Animated Cursor + Click Ripples */
+  .cursor-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  #cursorEl {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    margin-left: -4px;
+    margin-top: -3px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(16, 185, 129, 0.45));
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .click-ripple {
+    position: absolute;
+    border-radius: 50%;
+    border: 2.5px solid rgba(52, 211, 153, 0.9);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(6, 182, 212, 0.0) 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Floating Stat Callout Pill */
+  .stat-pill {
+    position: absolute;
+    right: 36px;
+    bottom: 152px;
+    z-index: 28;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    background: rgba(7, 13, 27, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #ecfdf5;
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    will-change: transform, opacity;
+  }
+
+  .stat-pill-badge {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+  }
+
+  /* Frosted-Glass Kinetic Caption Pill (Bottom-Center, bottom: 24px) */
+  .caption-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 35;
+    pointer-events: none;
+  }
+
+  .caption-pill {
+    max-width: 1460px;
+    padding: 14px 30px;
+    border-radius: 18px;
+    background: rgba(7, 13, 27, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    font-size: 33px;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    text-align: center;
+    color: rgba(241, 245, 249, 0.72);
+    opacity: 0;
+  }
+
+  .cap-word {
+    display: inline-block;
+    margin: 0 4.5px;
+    transition: none;
+  }
+
+  .cap-word.spoken {
+    color: #f8fafc;
+  }
+
+  .cap-word.active {
+    color: #34d399;
+    text-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    transform: translateY(-1px) scale(1.03);
+  }
+
+  /* Beat 07 Studio End Card */
+  .end-card-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 70px;
+    background: radial-gradient(circle at 50% 44%, rgba(16, 185, 129, 0.14) 0%, rgba(3, 7, 18, 0.94) 68%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .end-card-emblem {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.18) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    box-shadow: 0 0 40px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    margin-bottom: 24px;
+  }
+
+  .end-card-brand {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #ffffff 15%, #a7f3d0 65%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+
+  .end-card-tagline {
+    font-size: 26px;
+    font-weight: 500;
+    color: #cbd5e1;
+    letter-spacing: 0.01em;
+    margin-bottom: 34px;
+  }
+
+  .end-card-url-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 34px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.22) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 36px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    font-size: 28px;
+    font-weight: 700;
+    color: #ecfdf5;
+    letter-spacing: 0.01em;
+    margin-bottom: 24px;
+  }
+
+  .end-card-sub {
+    font-size: 19px;
+    font-weight: 600;
+    color: #34d399;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bgCanvas" width="1920" height="1080"></canvas>
+
+  <div class="top-rail-track">
+    <div class="top-rail-fill" id="topRailFill"></div>
+  </div>
+
+  <div class="top-header-row">
+    <div class="chapter-pill">
+      <span class="chapter-dot"></span>
+      <span class="chapter-label-group" id="chapterLabelGroup">
+        <span class="chapter-code" id="chapterCode">01</span>
+        <span>//</span>
+        <span id="chapterTitle">LOCAL STAKES · Zero Cloud Lock-In</span>
+      </span>
+    </div>
+    <div class="url-badge">
+      <span class="url-badge-lock"></span>
+      <span>cmfh009.github.io/Orbit-Security</span>
+    </div>
+  </div>
+
+  <div class="browser-stage">
+    <div class="browser-window" id="browserWindow">
+      <div class="browser-chrome">
+        <div class="traffic-lights">
+          <span class="tl tl-red"></span>
+          <span class="tl tl-yellow"></span>
+          <span class="tl tl-green"></span>
+        </div>
+        <div class="chrome-url-pill">
+          <span class="chrome-url-shield">SSL</span>
+          <span id="chromeUrlText">cmfh009.github.io/Orbit-Security</span>
+        </div>
+        <div class="chrome-right-spacer" id="chromeTimer">00:00</div>
+      </div>
+
+      <div class="browser-viewport">
+        <div class="capture-layer" id="captureLayerA">
+          <img class="capture-img" id="captureImgA" alt="" />
+        </div>
+        <div class="capture-layer" id="captureLayerB" style="opacity: 0;">
+          <img class="capture-img" id="captureImgB" alt="" />
+        </div>
+        <div class="cursor-overlay" id="cursorOverlay">
+          <svg id="cursorEl" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 3.5L24.5 14.5L15.8 16.9L12.4 25.5L5.5 3.5Z" fill="#FFFFFF" stroke="#030712" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-pill" id="statPill">
+    <span class="stat-pill-badge"></span>
+    <span id="statPillText">$0 Cloud Lock-In · 100% Client-Side</span>
+  </div>
+
+  <div class="end-card-overlay" id="endCardOverlay">
+    <div class="end-card-emblem">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="24" cy="24" r="10" stroke="#06b6d4" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="4" fill="#34d399"/>
+        <circle cx="38" cy="14" r="3.5" fill="#67e8f9"/>
+      </svg>
+    </div>
+    <div class="end-card-brand">Orbit Security</div>
+    <div class="end-card-tagline">Passive Perimeter Security · Zero Cloud Lock-In</div>
+    <div class="end-card-url-pill">cmfh009.github.io/Orbit-Security</div>
+    <div class="end-card-sub">Built in Montana · Free 5-Second Browser Audit</div>
+  </div>
+
+  <div class="caption-wrap">
+    <div class="caption-pill" id="captionPill"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const bgCanvas = document.getElementById('bgCanvas');
+  const ctx = bgCanvas.getContext('2d');
+  const topRailFill = document.getElementById('topRailFill');
+  const chapterLabelGroup = document.getElementById('chapterLabelGroup');
+  const chapterCode = document.getElementById('chapterCode');
+  const chapterTitle = document.getElementById('chapterTitle');
+  const chromeUrlText = document.getElementById('chromeUrlText');
+  const chromeTimer = document.getElementById('chromeTimer');
+  const browserWindow = document.getElementById('browserWindow');
+  const captureLayerA = document.getElementById('captureLayerA');
+  const captureImgA = document.getElementById('captureImgA');
+  const captureLayerB = document.getElementById('captureLayerB');
+  const captureImgB = document.getElementById('captureImgB');
+  const cursorOverlay = document.getElementById('cursorOverlay');
+  const cursorEl = document.getElementById('cursorEl');
+  const statPill = document.getElementById('statPill');
+  const statPillText = document.getElementById('statPillText');
+  const endCardOverlay = document.getElementById('endCardOverlay');
+  const captionPill = document.getElementById('captionPill');
+
+  let timeline = {
+    fps: 30,
+    xfade_sec: 0.30,
+    total_frames: 2150,
+    total_duration: 71.67,
+    beats: []
+  };
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function easeInOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function easeOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  // Precomputed static integer-snapped dot grid + static 8x8 ordered Bayer dither overlay
+  let staticDotPattern = null;
+  let staticDitherPattern = null;
+
+  function ensureStaticPatterns() {
+    if (!staticDotPattern) {
+      const tile = document.createElement('canvas');
+      tile.width = 48;
+      tile.height = 48;
+      const tctx = tile.getContext('2d');
+      tctx.fillStyle = 'rgba(148, 163, 184, 0.06)';
+      tctx.fillRect(24, 24, 2, 2);
+      staticDotPattern = ctx.createPattern(tile, 'repeat');
+    }
+    if (!staticDitherPattern) {
+      const bayer8 = [
+        [ 0,32, 8,40, 2,34,10,42],
+        [48,16,56,24,50,18,58,26],
+        [12,44, 4,36,14,46, 6,38],
+        [60,28,52,20,62,30,54,22],
+        [ 3,35,11,43, 1,33, 9,41],
+        [51,19,59,27,49,17,57,25],
+        [15,47, 7,39,13,45, 5,37],
+        [63,31,55,23,61,29,53,21]
+      ];
+      const dtile = document.createElement('canvas');
+      dtile.width = 8;
+      dtile.height = 8;
+      const dctx = dtile.getContext('2d');
+      const imgData = dctx.createImageData(8, 8);
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const idx = (y * 8 + x) * 4;
+          const v = bayer8[y][x] / 64.0;
+          // 1-LSB subtle dither: half positive white micro-lift, half transparent
+          if (v > 0.5) {
+            imgData.data[idx] = 255;
+            imgData.data[idx + 1] = 255;
+            imgData.data[idx + 2] = 255;
+            imgData.data[idx + 3] = 2;
+          } else {
+            imgData.data[idx] = 0;
+            imgData.data[idx + 1] = 0;
+            imgData.data[idx + 2] = 0;
+            imgData.data[idx + 3] = 2;
+          }
+        }
+      }
+      dctx.putImageData(imgData, 0, 0);
+      staticDitherPattern = ctx.createPattern(dtile, 'repeat');
+    }
+  }
+
+  function drawBackground(globalT) {
+    ensureStaticPatterns();
+    ctx.fillStyle = '#030712';
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // Smooth radial emerald & cyan mesh
+    const eX = 480 + Math.sin(globalT * 0.22) * 130;
+    const eY = 260 + Math.cos(globalT * 0.18) * 85;
+    const g1 = ctx.createRadialGradient(eX, eY, 20, eX, eY, 780);
+    g1.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+    g1.addColorStop(0.5, 'rgba(16, 185, 129, 0.04)');
+    g1.addColorStop(1, 'rgba(3, 7, 18, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    const cX = 1480 + Math.cos(globalT * 0.20) * 150;
+    const cY = 780 + Math.sin(globalT * 0.16) * 100;
+    const g2 = ctx.createRadialGradient(cX, cY, 20, cX, cY, 820);
+    g2.addColorStop(0, 'rgba(6, 182, 212, 0.13)');
+    g2.addColorStop(0.55, 'rgba(6, 182, 212, 0.035)');
+    g2.addColorStop(1, 'rgba(3, 7, 18, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // Integer-snapped static dot grid (zero sub-pixel shimmer)
+    ctx.fillStyle = staticDotPattern;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // Static 1-LSB ordered Bayer dither (prevents 8-bit dark banding with zero temporal noise)
+    ctx.fillStyle = staticDitherPattern;
+    ctx.fillRect(0, 0, 1920, 1080);
+  }
+
+  function computeZoom(beat, t) {
+    let zoom = 1.0;
+    let cx = 0.5;
+    let cy = 0.5;
+    for (const ev of (beat.zoom_events || [])) {
+      const start = ev.start ?? 0;
+      const end = ev.end ?? 0;
+      if (t >= start && t <= end) {
+        const rampIn = ev.ramp_in ?? 0.55;
+        const rampOut = ev.ramp_out ?? 0.65;
+        let w = 1.0;
+        if (t < start + rampIn) {
+          w = easeInOutCubic((t - start) / rampIn);
+        } else if (t > end - rampOut) {
+          w = easeInOutCubic((end - t) / rampOut);
+        }
+        const targetZoom = ev.zoom ?? 1.22;
+        zoom = lerp(1.0, targetZoom, w);
+        cx = ev.cx ?? 0.5;
+        cy = ev.cy ?? 0.5;
+        break;
+      }
+    }
+    return { zoom, cx, cy };
+  }
+
+  function computeCursor(beat, t) {
+    const wps = beat.cursor_waypoints || [];
+    if (wps.length === 0) return { visible: false, x: 0.5, y: 0.5 };
+    if (t < wps[0].t - 0.15) return { visible: false, x: wps[0].x, y: wps[0].y };
+    if (t >= wps[wps.length - 1].t) {
+      const last = wps[wps.length - 1];
+      return { visible: true, x: last.x, y: last.y };
+    }
+    for (let i = 0; i < wps.length - 1; i++) {
+      const a = wps[i];
+      const b = wps[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const span = Math.max(0.001, b.t - a.t);
+        const u = easeInOutCubic((t - a.t) / span);
+        return {
+          visible: true,
+          x: lerp(a.x, b.x, u),
+          y: lerp(a.y, b.y, u)
+        };
+      }
+    }
+    return { visible: true, x: wps[0].x, y: wps[0].y };
+  }
+
+  function renderClickRipples(beat, t, zoomState) {
+    const existing = cursorOverlay.querySelectorAll('.click-ripple');
+    existing.forEach(el => el.remove());
+
+    const vw = 1312;
+    const vh = 820;
+    for (const clk of (beat.click_events || [])) {
+      const dt = t - clk.t;
+      if (dt >= 0 && dt <= 0.65) {
+        const p = dt / 0.65;
+        const px = (clk.x - zoomState.cx) * zoomState.zoom + zoomState.cx;
+        const py = (clk.y - zoomState.cy) * zoomState.zoom + zoomState.cy;
+        const screenX = px * vw;
+        const screenY = py * vh;
+
+        for (let ring = 0; ring < 2; ring++) {
+          const rp = clamp(p - ring * 0.15, 0, 1);
+          if (rp <= 0) continue;
+          const rEase = easeOutCubic(rp);
+          const size = 14 + rEase * (ring === 0 ? 74 : 52);
+          const div = document.createElement('div');
+          div.className = 'click-ripple';
+          div.style.left = `${screenX}px`;
+          div.style.top = `${screenY}px`;
+          div.style.width = `${size}px`;
+          div.style.height = `${size}px`;
+          div.style.opacity = `${(1 - rp) * (ring === 0 ? 0.95 : 0.65)}`;
+          cursorOverlay.appendChild(div);
+        }
+      }
+    }
+  }
+
+  function renderCaptions(beat, t) {
+    const chunks = beat.caption_chunks || [];
+    let activeChunk = null;
+    for (const ch of chunks) {
+      if (t >= ch.start - 0.08 && t <= ch.end + 0.12) {
+        activeChunk = ch;
+        break;
+      }
+    }
+    if (!activeChunk || !activeChunk.words || activeChunk.words.length === 0) {
+      captionPill.style.opacity = '0';
+      captionPill.innerHTML = '';
+      return;
+    }
+
+    captionPill.style.opacity = '1';
+    const html = activeChunk.words.map(w => {
+      let cls = 'cap-word';
+      if (t >= w.start && t <= w.end + 0.05) {
+        cls += ' active';
+      } else if (t > w.end + 0.05) {
+        cls += ' spoken';
+      }
+      return `<span class="${cls}">${w.text}</span>`;
+    }).join(' ');
+    captionPill.innerHTML = html;
+  }
+
+  async function setLayerFrame(imgEl, beat, localT) {
+    const files = beat.frame_files || [];
+    if (files.length === 0) return;
+    const fps = timeline.fps || 30;
+    const idx = clamp(Math.floor(localT * fps), 0, files.length - 1);
+    const src = `${beat.frame_base_url}/${files[idx]}`;
+    if (imgEl.getAttribute('src') !== src) {
+      imgEl.setAttribute('src', src);
+      try {
+        await imgEl.decode();
+      } catch (e) {
+        // Ignore edge decode error
+      }
+    }
+  }
+
+  window.initTimeline = (cfg) => {
+    timeline = Object.assign({}, timeline, cfg);
+  };
+
+  window.renderFrame = async (frameIdx) => {
+    const fps = timeline.fps || 30;
+    const xfade = timeline.xfade_sec || 0.30;
+    const globalT = frameIdx / fps;
+    const totalDur = Math.max(0.1, timeline.total_duration || 70.0);
+    const beats = timeline.beats || [];
+    if (beats.length === 0) return;
+
+    // Determine active beat(s): beatA is primary, beatB is incoming during [bB.offset, bB.offset + xfade]
+    let idxA = 0;
+    let idxB = -1;
+    let alpha = 0.0;
+
+    for (let i = 0; i < beats.length; i++) {
+      const b = beats[i];
+      if (globalT >= b.offset) {
+        idxA = i;
+      }
+    }
+    // Check if we are in the xfade overlap between idxA - 1 and idxA
+    if (idxA > 0) {
+      const bCur = beats[idxA];
+      const dt = globalT - bCur.offset;
+      if (dt >= 0 && dt < xfade) {
+        idxB = idxA;
+        idxA = idxA - 1;
+        alpha = easeInOutCubic(dt / xfade);
+      }
+    }
+
+    const beatA = beats[idxA];
+    const tA = globalT - beatA.offset;
+
+    // 1. Background canvas (single continuous timeline)
+    drawBackground(globalT);
+
+    // 2. Top progress rail & timer
+    const progressPct = clamp((globalT / totalDur) * 100, 0, 100);
+    topRailFill.style.width = `${progressPct.toFixed(3)}%`;
+    const mins = Math.floor(globalT / 60);
+    const secs = Math.floor(globalT % 60);
+    chromeTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    // 3. Smooth 3D browser tilt (max ±0.9deg Y, ±0.45deg X) + Beat 01 entrance ONLY
+    const enterP = globalT < 0.45 ? easeOutCubic(globalT / 0.45) : 1.0;
+    const scaleIn = lerp(0.965, 1.0, enterP);
+    const rotY = Math.sin(globalT * 0.40) * 0.90;
+    const rotX = Math.cos(globalT * 0.32) * 0.45;
+    browserWindow.style.opacity = `${enterP.toFixed(3)}`;
+    browserWindow.style.transform = `scale(${scaleIn.toFixed(4)}) rotateY(${rotY.toFixed(3)}deg) rotateX(${rotX.toFixed(3)}deg)`;
+
+    // 4. Viewport image(s) + zoom-punch + dual-layer in-stage crossfade
+    await setLayerFrame(captureImgA, beatA, tA);
+    const zA = computeZoom(beatA, tA);
+    captureLayerA.style.transformOrigin = `${(zA.cx * 100).toFixed(2)}% ${(zA.cy * 100).toFixed(2)}%`;
+    captureLayerA.style.transform = `scale(${zA.zoom.toFixed(4)})`;
+
+    let activeBeat = beatA;
+    let activeT = tA;
+    let activeZ = zA;
+
+    if (idxB >= 0) {
+      const beatB = beats[idxB];
+      const tB = globalT - beatB.offset;
+      await setLayerFrame(captureImgB, beatB, tB);
+      const zB = computeZoom(beatB, tB);
+      captureLayerB.style.transformOrigin = `${(zB.cx * 100).toFixed(2)}% ${(zB.cy * 100).toFixed(2)}%`;
+      captureLayerB.style.transform = `scale(${zB.zoom.toFixed(4)})`;
+      captureLayerA.style.opacity = `${(1 - alpha).toFixed(4)}`;
+      captureLayerB.style.opacity = `${alpha.toFixed(4)}`;
+
+      // Smoothly fade chapter pill label during crossfade
+      const labelFade = Math.abs(alpha - 0.5) * 2.0;
+      chapterLabelGroup.style.opacity = `${clamp(labelFade, 0.15, 1).toFixed(3)}`;
+      if (alpha >= 0.5) {
+        activeBeat = beatB;
+        activeT = tB;
+        activeZ = zB;
+      }
+    } else {
+      captureLayerA.style.opacity = '1';
+      captureLayerB.style.opacity = '0';
+      chapterLabelGroup.style.opacity = '1';
+    }
+
+    chapterCode.textContent = activeBeat.chapter_code;
+    chapterTitle.textContent = activeBeat.chapter_title;
+    const activeUrl = (activeBeat.url_switch_t != null && activeBeat.chrome_url_after && activeT >= activeBeat.url_switch_t)
+      ? activeBeat.chrome_url_after
+      : activeBeat.chrome_url;
+    chromeUrlText.textContent = activeUrl;
+
+    // 5. Cursor + click ripples (driven by active beat, faded during crossfade)
+    const cur = computeCursor(activeBeat, activeT);
+    if (cur.visible && idxB < 0) {
+      const px = (cur.x - activeZ.cx) * activeZ.zoom + activeZ.cx;
+      const py = (cur.y - activeZ.cy) * activeZ.zoom + activeZ.cy;
+      const sx = px * 1312;
+      const sy = py * 820;
+      cursorEl.style.opacity = '1';
+      cursorEl.style.transform = `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px)`;
+    } else {
+      cursorEl.style.opacity = '0';
+    }
+    renderClickRipples(activeBeat, activeT, activeZ);
+
+    // 6. Floating Stat Callout Pill
+    const sStart = activeBeat.stat_start ?? 1.2;
+    const sEnd = activeBeat.stat_end ?? 5.0;
+    statPillText.textContent = activeBeat.stat_text || '';
+    if (activeBeat.stat_text && activeT >= sStart && activeT <= sEnd && idxB < 0) {
+      let sp = 1.0;
+      if (activeT < sStart + 0.35) sp = easeOutCubic((activeT - sStart) / 0.35);
+      else if (activeT > sEnd - 0.35) sp = easeInOutCubic((sEnd - activeT) / 0.35);
+      statPill.style.opacity = `${sp.toFixed(3)}`;
+      statPill.style.transform = `translateY(${lerp(14, 0, sp).toFixed(2)}px) scale(${lerp(0.96, 1.0, sp).toFixed(4)})`;
+    } else {
+      statPill.style.opacity = '0';
+    }
+
+    // 7. Beat 07 Studio End Card
+    const lastBeat = beats[beats.length - 1];
+    const tLast = globalT - lastBeat.offset;
+    if (lastBeat.show_end_card && tLast >= lastBeat.end_card_start) {
+      const ep = easeInOutCubic(clamp((tLast - lastBeat.end_card_start) / 0.75, 0, 1));
+      endCardOverlay.style.opacity = `${ep.toFixed(3)}`;
+      browserWindow.style.opacity = `${(1 - ep * 0.85).toFixed(3)}`;
+    } else {
+      endCardOverlay.style.opacity = '0';
+    }
+
+    // 8. Kinetic Caption Pill
+    renderCaptions(activeBeat, activeT);
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+})();
+</script>
+</body>
+</html>
