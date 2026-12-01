@@ -55,3 +55,113 @@ def test_pdf_report_generation():
         ReportGenerator.generate_pdf(audit, pdf_path)
         assert os.path.exists(pdf_path)
         assert os.path.getsize(pdf_path) > 1000  # Non-trivial PDF generated
+
+
+def test_pdf_white_label_emblem_and_pillar_summary_helpers(tmp_path):
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.platypus import Image as RLImage
+    from orbit_security.reporter import (
+        _agency_initials,
+        _build_agency_emblem,
+        _format_count,
+        _summarize_security_pillars,
+    )
+
+    assert _format_count(0, "item") == "0 items"
+    assert _format_count(1, "item") == "1 item"
+    assert _format_count(3, "endpoint") == "3 endpoints"
+
+    assert _agency_initials("Apex Digital Studio") == "AD"
+    assert _agency_initials("Orbit") == "OR"
+
+    # Without logo_path, a white-label vector monogram Drawing is generated (never leaking vendor logo)
+    emblem = _build_agency_emblem(
+        AgencyBranding(agency_name="Quantum Web Agency", primary_color="#0F172A"),
+    )
+    assert isinstance(emblem, Drawing)
+
+    # With an explicit existing logo_path, an RLImage is used
+    from PIL import Image as PILImage
+    custom_logo = tmp_path / "agency.png"
+    PILImage.new("RGB", (64, 64), color=(15, 23, 42)).save(custom_logo)
+    img_emblem = _build_agency_emblem(
+        AgencyBranding(agency_name="Quantum Web Agency", logo_path=str(custom_logo)),
+    )
+    assert isinstance(img_emblem, RLImage)
+
+    findings = [
+        Finding(
+            title="Missing HSTS Header",
+            severity=Severity.MEDIUM,
+            category="Transport Security",
+            description="No HSTS header",
+            remediation="Add HSTS",
+            target="https://clientcorp.com",
+        ),
+        Finding(
+            title="DMARC Policy p=none",
+            severity=Severity.HIGH,
+            category="Email Authentication",
+            description="Monitoring only",
+            remediation="Set p=quarantine",
+            target="_dmarc.clientcorp.com",
+        ),
+    ]
+    pillars = dict(_summarize_security_pillars(findings))
+    assert pillars["DNS Takeover"] == "PASS"
+    assert pillars["Email Auth"] == "HIGH"
+    assert pillars["Transport & TLS"] == "MEDIUM"
+    assert pillars["SSL Certificate"] == "PASS"
+    assert pillars["Exposed Paths"] == "PASS"
+
+
+def test_pdf_contains_pinned_footer_and_pillar_matrix(tmp_path):
+    import base64
+    import re
+    import zlib
+
+    audit = DomainAuditResult(
+        domain="example.com",
+        subdomains_scanned=["www.example.com"],
+        agency_branding=AgencyBranding(agency_name="Northstar Digital"),
+    )
+    audit.findings.append(
+        Finding(
+            title="Missing HSTS Header",
+            severity=Severity.MEDIUM,
+            category="Transport Security",
+            description="Strict-Transport-Security header not set.",
+            remediation="Add Strict-Transport-Security header.",
+            target="https://example.com",
+        )
+    )
+    audit.calculate_grade_and_score()
+
+    pdf_path = tmp_path / "layout_check.pdf"
+    ReportGenerator.generate_pdf(audit, str(pdf_path))
+    raw = pdf_path.read_bytes()
+
+    # Decode ReportLab ASCII85 + FlateDecode content streams to inspect rendered text
+    chunks = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", raw, re.DOTALL):
+        stream_bytes = m.group(1).strip()
+        a85_payload = stream_bytes[:-2] if stream_bytes.endswith(b"~>") else stream_bytes
+        try:
+            decoded = base64.a85decode(a85_payload, adobe=False, ignorechars=b" \r\n\t")
+            chunks.append(zlib.decompress(decoded).decode("latin1", errors="ignore"))
+            continue
+        except Exception:
+            pass
+        try:
+            chunks.append(zlib.decompress(stream_bytes).decode("latin1", errors="ignore"))
+        except Exception:
+            pass
+    rendered = "\n".join(chunks)
+
+    assert "1 endpoint" in rendered
+    assert "1 item" in rendered
+    assert "1 items" not in rendered
+    assert "Page 1" in rendered
+    assert "DNS Takeover" in rendered
+    assert "Email Auth" in rendered
+    assert "Northstar Digital" in rendered

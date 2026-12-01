@@ -1,5 +1,8 @@
 import html
 import os
+from typing import Iterable, List, Optional, Tuple
+
+from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -14,7 +17,171 @@ from reportlab.platypus import (
     Image as RLImage
 )
 
-from orbit_security.models import DomainAuditResult, Severity
+from orbit_security.models import DomainAuditResult, Finding, Severity
+
+
+_PILLAR_DEFINITIONS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    ("DNS Takeover", ("dns", "cname", "takeover", "subdomain", "caa")),
+    ("Email Auth", ("email", "dmarc", "spf", "dkim", "bimi", "mta-sts", "spoof")),
+    ("Transport & TLS", ("transport", "hsts", "tls", "https", "redirect", "cors", "header")),
+    ("SSL Certificate", ("ssl", "cert", "expir")),
+    ("Exposed Paths", ("secret", ".env", ".git", "exposed", "backup", "actuator", "bucket", "storage")),
+)
+
+_SEVERITY_RANK = {
+    Severity.CRITICAL: 4,
+    Severity.HIGH: 3,
+    Severity.MEDIUM: 2,
+    Severity.LOW: 1,
+    Severity.INFO: 0,
+}
+
+
+def _format_count(count: int, singular: str, plural: Optional[str] = None) -> str:
+    """Return a grammatically accurate singular/plural count phrase."""
+    label = singular if count == 1 else (plural or f"{singular}s")
+    return f"{count} {label}"
+
+
+def _normalize_hex_color(raw: Optional[str], fallback: str) -> colors.Color:
+    """Parse a hex color string safely with fallback."""
+    val = (raw or fallback).strip()
+    if not val.startswith("#"):
+        val = f"#{val}"
+    try:
+        return colors.HexColor(val)
+    except Exception:
+        return colors.HexColor(fallback)
+
+
+def _agency_initials(agency_name: str) -> str:
+    """Derive a clean two-letter monogram from an agency name."""
+    words = [w for w in (agency_name or "").strip().split() if w and w[0].isalnum()]
+    if len(words) >= 2:
+        return f"{words[0][0]}{words[1][0]}".upper()
+    if len(words) == 1:
+        cleaned = "".join(ch for ch in words[0] if ch.isalnum())
+        return (cleaned[:2] or "OR").upper()
+    return "OR"
+
+
+def _build_agency_emblem(branding: object) -> RLImage | Drawing:
+    """Build a custom agency logo image or a white-label vector monogram badge."""
+    logo_path = getattr(branding, "logo_path", None)
+    if logo_path and os.path.isfile(str(logo_path)):
+        return RLImage(str(logo_path), width=36, height=36)
+
+    agency_name = str(getattr(branding, "agency_name", "Orbit Security"))
+    primary_col = _normalize_hex_color(getattr(branding, "primary_color", "#0F172A"), "#0F172A")
+    accent_col = _normalize_hex_color(getattr(branding, "accent_color", "#2563EB"), "#2563EB")
+
+    drawing = Drawing(36, 36)
+    drawing.add(Rect(0, 0, 36, 36, rx=7, ry=7, fillColor=primary_col, strokeColor=accent_col, strokeWidth=1))
+    drawing.add(
+        String(
+            18,
+            13,
+            _agency_initials(agency_name),
+            textAnchor="middle",
+            fontName="Helvetica-Bold",
+            fontSize=13,
+            fillColor=colors.white,
+        )
+    )
+    return drawing
+
+
+def _summarize_security_pillars(findings: Iterable[Finding]) -> List[Tuple[str, str]]:
+    """Map findings onto core perimeter pillars, returning PASS or highest severity per pillar."""
+    worst: dict[str, Tuple[int, str]] = {}
+    for finding in findings:
+        haystack = f"{finding.category} {finding.title}".lower()
+        rank = _SEVERITY_RANK.get(finding.severity, 0)
+        sev_label = finding.severity.value
+        for pillar_name, keywords in _PILLAR_DEFINITIONS:
+            if any(kw in haystack for kw in keywords):
+                prev = worst.get(pillar_name)
+                if prev is None or rank > prev[0]:
+                    worst[pillar_name] = (rank, sev_label)
+    return [(name, worst[name][1] if name in worst else "PASS") for name, _ in _PILLAR_DEFINITIONS]
+
+
+def _build_page_footer_drawer(footer_text: str):
+    """Return a ReportLab canvas callback that pins a hairline footer and page number."""
+    def _draw_footer(canvas, doc) -> None:
+        canvas.saveState()
+        page_width = doc.pagesize[0]
+        left_x = doc.leftMargin
+        right_x = page_width - doc.rightMargin
+        canvas.setStrokeColor(colors.HexColor("#CBD5E1"))
+        canvas.setLineWidth(0.6)
+        canvas.line(left_x, 34, right_x, 34)
+        canvas.setFillColor(colors.HexColor("#64748B"))
+        canvas.setFont("Helvetica", 7.5)
+        canvas.drawString(left_x, 22, footer_text[:115])
+        canvas.drawRightString(right_x, 22, f"Page {doc.page}")
+        canvas.restoreState()
+
+    return _draw_footer
+
+
+def _build_report_header(
+    agency_name: str,
+    agency_tagline: str,
+    right_title: str,
+    right_subtitle: str,
+    emblem: RLImage | Drawing,
+    primary_col: colors.Color,
+    accent_col: colors.Color,
+) -> Table:
+    """Build a crisp white-label header row prioritizing sender brand on the left."""
+    agency_style = ParagraphStyle(
+        "HeaderAgency",
+        fontName="Helvetica-Bold",
+        fontSize=12,
+        leading=15,
+        textColor=primary_col,
+    )
+    tagline_style = ParagraphStyle(
+        "HeaderTagline",
+        fontName="Helvetica",
+        fontSize=8.5,
+        leading=11,
+        textColor=colors.HexColor("#64748B"),
+    )
+    right_title_style = ParagraphStyle(
+        "HeaderRightTitle",
+        fontName="Helvetica-Bold",
+        fontSize=8.5,
+        leading=11,
+        alignment=2,
+        textColor=accent_col,
+    )
+    right_sub_style = ParagraphStyle(
+        "HeaderRightSub",
+        fontName="Helvetica",
+        fontSize=8,
+        leading=11,
+        alignment=2,
+        textColor=colors.HexColor("#64748B"),
+    )
+
+    header_data = [
+        [
+            emblem,
+            [Paragraph(agency_name, agency_style), Paragraph(agency_tagline, tagline_style)],
+            [Paragraph(right_title, right_title_style), Paragraph(right_subtitle, right_sub_style)],
+        ]
+    ]
+    t_header = Table(header_data, colWidths=[46, 264, 230])
+    t_header.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (0, 0), 0),
+        ("RIGHTPADDING", (-1, 0), (-1, 0), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+    ]))
+    return t_header
 
 
 class ReportGenerator:
@@ -121,42 +288,39 @@ class ReportGenerator:
             rightMargin=36,
             leftMargin=36,
             topMargin=36,
-            bottomMargin=36,
+            bottomMargin=48,
         )
 
         styles = getSampleStyleSheet()
 
-        # Custom typography styles
-        primary_hex = b.primary_color if b.primary_color.startswith("#") else f"#{b.primary_color}"
-        accent_hex = b.accent_color if b.accent_color.startswith("#") else f"#{b.accent_color}"
-        primary_col = colors.HexColor(primary_hex)
-        accent_col = colors.HexColor(accent_hex)
+        primary_col = _normalize_hex_color(b.primary_color, "#0F172A")
+        accent_col = _normalize_hex_color(b.accent_color, "#2563EB")
 
         title_style = ParagraphStyle(
             "DocTitle",
             parent=styles["Heading1"],
-            fontSize=22,
-            leading=26,
+            fontSize=21,
+            leading=25,
             textColor=primary_col,
             fontName="Helvetica-Bold",
         )
         subtitle_style = ParagraphStyle(
             "DocSubTitle",
             parent=styles["Normal"],
-            fontSize=10,
-            leading=14,
+            fontSize=9.5,
+            leading=13,
             textColor=colors.HexColor("#64748B"),
             fontName="Helvetica",
         )
         h2_style = ParagraphStyle(
             "H2Style",
             parent=styles["Heading2"],
-            fontSize=14,
-            leading=18,
+            fontSize=13,
+            leading=17,
             textColor=primary_col,
             fontName="Helvetica-Bold",
             spaceBefore=12,
-            spaceAfter=6,
+            spaceAfter=5,
         )
         body_style = ParagraphStyle(
             "Body",
@@ -169,80 +333,128 @@ class ReportGenerator:
         finding_title_style = ParagraphStyle(
             "FindingTitle",
             parent=styles["Heading3"],
-            fontSize=11,
+            fontSize=10.5,
             leading=14,
             fontName="Helvetica-Bold",
             textColor=colors.HexColor("#0F172A"),
         )
-        remed_style = ParagraphStyle(
-            "Remediation",
-            parent=styles["Normal"],
-            fontSize=8.5,
-            leading=12,
-            textColor=colors.HexColor("#0F766E"),
-            fontName="Helvetica-Oblique",
-        )
 
         story = []
 
-        # Header Block with Astro-Cat Sentinel Brand Badge
-        logo_path = os.path.join(
-            os.path.dirname(__file__), "..", "..", "landing", "assets", "orbit_cats_square.jpg"
-        )
-        logo_cell = ""
-        if os.path.exists(logo_path):
-            logo_cell = RLImage(logo_path, width=38, height=38)
+        safe_agency = html.escape(str(b.agency_name))
+        safe_tagline = html.escape(str(b.agency_tagline))
+        safe_domain = html.escape(str(audit.domain))
+        safe_email = html.escape(str(b.support_email))
+        safe_website = html.escape(str(b.website))
 
-        header_data = [
-            [
-                logo_cell if logo_cell else "",
-                Paragraph(f"<b>{b.agency_name}</b><br/>{b.agency_tagline}", subtitle_style),
-                Paragraph("<b>MONTHLY DOMAIN & SECURITY AUDIT</b>", ParagraphStyle(
-                    "RightAlign", parent=subtitle_style, alignment=2, textColor=accent_col
-                )),
-            ]
-        ]
-        t_header = Table(header_data, colWidths=[46, 264, 230] if logo_cell else [300, 240])
-        t_header.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        emblem = _build_agency_emblem(b)
+        t_header = _build_report_header(
+            agency_name=safe_agency,
+            agency_tagline=safe_tagline,
+            right_title="MONTHLY DOMAIN &amp; SECURITY AUDIT",
+            right_subtitle="Confidential Client Deliverable",
+            emblem=emblem,
+            primary_col=primary_col,
+            accent_col=accent_col,
+        )
         story.append(t_header)
-        story.append(HRFlowable(width="100%", thickness=1.5, color=primary_col, spaceBefore=6, spaceAfter=14))
+        story.append(HRFlowable(width="100%", thickness=1.5, color=primary_col, spaceBefore=8, spaceAfter=12))
 
         # Title & Target Box
-        story.append(Paragraph(f"Perimeter Health Audit: {audit.domain}", title_style))
-        story.append(Paragraph(f"Generated on {audit.timestamp.strftime('%B %d, %Y at %H:%M UTC')} | Confidential Client Report", subtitle_style))
-        story.append(Spacer(1, 12))
+        story.append(Paragraph(f"Perimeter Health Audit: {safe_domain}", title_style))
+        story.append(
+            Paragraph(
+                f"Generated on {audit.timestamp.strftime('%B %d, %Y at %H:%M UTC')} | Confidential Client Report",
+                subtitle_style,
+            )
+        )
+        story.append(Spacer(1, 10))
 
         # Scorecard Banner
         grade_bg = colors.HexColor("#10B981") if audit.score >= 88 else (
             colors.HexColor("#F59E0B") if audit.score >= 70 else colors.HexColor("#EF4444")
         )
-        
+        endpoints_label = _format_count(len(audit.subdomains_scanned), "endpoint")
+        findings_label = _format_count(len(audit.findings), "item")
+
         score_data = [
             [
-                Paragraph(f"<font size=28 color='white'><b>{audit.grade}</b></font><br/><font size=8 color='white'>OVERALL GRADE</font>", ParagraphStyle("GradeCell", alignment=1)),
-                Paragraph(f"<b>Security Hygiene Score:</b> {audit.score} / 100<br/>"
-                          f"<b>Monitored Apex:</b> {audit.domain}<br/>"
-                          f"<b>Subdomains Scanned:</b> {len(audit.subdomains_scanned)} endpoints<br/>"
-                          f"<b>Identified Vulnerabilities:</b> {len(audit.findings)} items", body_style),
-                Paragraph(f"<b>Retainer Status:</b> Active Protection<br/>"
-                          f"<b>Next Audit:</b> 1st of Next Month<br/>"
-                          f"<b>Support:</b> {b.support_email}<br/>"
-                          f"<b>Web:</b> {b.website}", body_style)
+                [
+                    Paragraph(
+                        f"<font size=28 color='white'><b>{html.escape(str(audit.grade))}</b></font>",
+                        ParagraphStyle("GradeNum", alignment=1, leading=32),
+                    ),
+                    Paragraph(
+                        "<font size=7.5 color='white'><b>OVERALL GRADE</b></font>",
+                        ParagraphStyle("GradeCap", alignment=1, leading=10),
+                    ),
+                ],
+                Paragraph(
+                    f"<b>Security Hygiene Score:</b> {audit.score} / 100<br/>"
+                    f"<b>Monitored Apex:</b> {safe_domain}<br/>"
+                    f"<b>Subdomains Scanned:</b> {endpoints_label}<br/>"
+                    f"<b>Identified Findings:</b> {findings_label}",
+                    body_style,
+                ),
+                Paragraph(
+                    f"<b>Retainer Status:</b> Active Protection<br/>"
+                    f"<b>Next Audit:</b> 1st of Next Month<br/>"
+                    f"<b>Support:</b> {safe_email}<br/>"
+                    f"<b>Web:</b> {safe_website}",
+                    body_style,
+                ),
             ]
         ]
-        t_score = Table(score_data, colWidths=[100, 240, 200])
+        t_score = Table(score_data, colWidths=[100, 230, 210])
         t_score.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (0, 0), grade_bg),
             ("BACKGROUND", (1, 0), (-1, 0), colors.HexColor("#F8FAFC")),
-            ("BOX", (0, 0), (-1, 0), 1, colors.HexColor("#E2E8F0")),
+            ("BOX", (0, 0), (-1, 0), 0.75, colors.HexColor("#CBD5E1")),
+            ("LINEAFTER", (1, 0), (1, 0), 0.75, colors.HexColor("#E2E8F0")),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("PADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
         ]))
         story.append(t_score)
-        story.append(Spacer(1, 14))
+        story.append(Spacer(1, 10))
+
+        # Coverage Proof Strip across 5 core perimeter pillars
+        pillars = _summarize_security_pillars(audit.findings)
+        pillar_label_style = ParagraphStyle(
+            "PillarLbl", fontName="Helvetica-Bold", fontSize=7.5, leading=10, alignment=1, textColor=colors.HexColor("#475569")
+        )
+        pillar_cells = []
+        pillar_styles = [
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]
+        for col_idx, (p_name, p_status) in enumerate(pillars):
+            if p_status == "PASS":
+                bg_hex, fg_hex = "#ECFDF5", "#047857"
+            elif p_status in ("CRITICAL", "HIGH"):
+                bg_hex, fg_hex = "#FEF2F2", "#B91C1C"
+            else:
+                bg_hex, fg_hex = "#FFFBEB", "#B45309"
+            status_style = ParagraphStyle(
+                f"PillarSt{col_idx}",
+                fontName="Helvetica-Bold",
+                fontSize=8,
+                leading=11,
+                alignment=1,
+                textColor=colors.HexColor(fg_hex),
+            )
+            pillar_cells.append([Paragraph(p_name, pillar_label_style), Paragraph(p_status, status_style)])
+            pillar_styles.append(("BACKGROUND", (col_idx, 0), (col_idx, 0), colors.HexColor(bg_hex)))
+
+        t_pillars = Table([pillar_cells], colWidths=[108, 108, 108, 108, 108])
+        t_pillars.setStyle(TableStyle(pillar_styles))
+        story.append(t_pillars)
+        story.append(Spacer(1, 12))
 
         # Section: Findings
         story.append(Paragraph("Perimeter Findings & Remediation Items", h2_style))
@@ -267,27 +479,42 @@ class ReportGenerator:
                 safe_evidence = html.escape(str(f.evidence)) if f.evidence else ""
                 safe_remediation = html.escape(str(f.remediation))
 
+                detail_html = (
+                    f"<b>Target:</b> <font face='Courier'>{safe_target}</font><br/>"
+                    f"<b>Details:</b> {safe_desc}<br/>"
+                    f"{f'<b>Evidence:</b> <font face=\"Courier\">{safe_evidence}</font><br/>' if safe_evidence else ''}"
+                    f"<b>Remediation:</b> {safe_remediation}"
+                )
                 item_table_data = [
                     [
-                        Paragraph(f"<font color='white'><b>{f.severity.value}</b></font>", ParagraphStyle("SevBadge", alignment=1, fontSize=8)),
-                        Paragraph(f"<b>{idx}. {safe_title}</b> — <font color='#64748B'>[{safe_category}]</font>", finding_title_style),
+                        Paragraph(
+                            f"<font color='white'><b>{f.severity.value}</b></font>",
+                            ParagraphStyle("SevBadge", alignment=1, fontSize=8, leading=11),
+                        ),
+                        Paragraph(f"<b>{idx}. {safe_title}</b> <font color='#64748B'>[{safe_category}]</font>", finding_title_style),
                     ],
                     [
-                        Paragraph("", body_style),
-                        Paragraph(f"<b>Target:</b> <font face='Courier'>{safe_target}</font><br/>"
-                                  f"<b>Details:</b> {safe_desc}<br/>"
-                                  f"{f'<b>Evidence:</b> <font face=\"Courier\">{safe_evidence}</font><br/>' if safe_evidence else ''}"
-                                  f"<b>Remediation:</b> {safe_remediation}", body_style)
-                    ]
+                        Paragraph(detail_html, body_style),
+                        "",
+                    ],
                 ]
 
-                t_finding = Table(item_table_data, colWidths=[70, 470])
+                t_finding = Table(item_table_data, colWidths=[72, 468])
                 t_finding.setStyle(TableStyle([
                     ("BACKGROUND", (0, 0), (0, 0), sev_color),
-                    ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#F8FAFC")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
-                    ("PADDING", (0, 0), (-1, -1), 6),
+                    ("BACKGROUND", (1, 0), (1, 0), colors.HexColor("#F1F5F9")),
+                    ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#FFFFFF")),
+                    ("SPAN", (0, 1), (1, 1)),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
+                    ("LINEABOVE", (0, 1), (-1, 1), 0.5, colors.HexColor("#E2E8F0")),
+                    ("LINEBEFORE", (0, 0), (0, -1), 3, sev_color),
+                    ("TOPPADDING", (0, 0), (-1, 0), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                    ("TOPPADDING", (0, 1), (-1, 1), 7),
+                    ("BOTTOMPADDING", (0, 1), (-1, 1), 8),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 9),
                 ]))
 
                 story.append(KeepTogether([t_finding, Spacer(1, 8)]))
@@ -343,17 +570,11 @@ class ReportGenerator:
                 story.append(Paragraph(pivot_text, body_style))
 
         # Retainer & Infrastructure Care Plan Recommendations
-        story.append(Spacer(1, 10))
-        story.append(Paragraph("Retainer & Infrastructure Care Plan Recommendations", h2_style))
-        story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor("#CBD5E1"), spaceBefore=2, spaceAfter=8))
-
         care_plan_intro = Paragraph(
-            f"As part of managed web operations with <b>{b.agency_name}</b>, we recommend enrolling in the "
-            "Continuous Security & Infrastructure Care Plan covering:",
-            body_style
+            f"As part of managed web operations with <b>{safe_agency}</b>, we recommend enrolling in the "
+            "Continuous Security &amp; Infrastructure Care Plan covering:",
+            body_style,
         )
-        story.append(care_plan_intro)
-        story.append(Spacer(1, 6))
 
         care_plan_items = [
             ("Continuous Subdomain Sentinel", "Automated monitoring preventing dangling DNS takeovers as SaaS trials (Unbounce, Webflow, Shopify, Azure) expire."),
@@ -363,28 +584,46 @@ class ReportGenerator:
             ("BIMI & Brand Trust Verification", "Publishing BIMI (RFC 8617) to display verified brand logos directly in Gmail, Yahoo, and Apple Mail client inboxes.")
         ]
 
-        care_rows = []
-        for c_title, c_desc in care_plan_items:
-            care_rows.append([
-                Paragraph(f"<b>• {c_title}</b>", ParagraphStyle("CareH", fontName="Helvetica-Bold", fontSize=8.5, leading=11, textColor=primary_col)),
-                Paragraph(c_desc, body_style)
-            ])
+        care_title_style = ParagraphStyle(
+            "CareH", fontName="Helvetica-Bold", fontSize=8.2, leading=10.5, textColor=primary_col
+        )
+        care_desc_style = ParagraphStyle(
+            "CareDesc", parent=body_style, fontSize=8.2, leading=10.5
+        )
+        care_rows = [
+            [
+                Paragraph(f"• {html.escape(c_title)}", care_title_style),
+                Paragraph(html.escape(c_desc), care_desc_style),
+            ]
+            for c_title, c_desc in care_plan_items
+        ]
 
-        t_care = Table(care_rows, colWidths=[180, 360])
+        t_care = Table(care_rows, colWidths=[175, 365])
         t_care.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
             ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#E2E8F0")),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("PADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ]))
-        story.append(KeepTogether([t_care]))
+        story.append(
+            KeepTogether([
+                Spacer(1, 6),
+                Paragraph("Retainer &amp; Infrastructure Care Plan Recommendations", h2_style),
+                HRFlowable(width="100%", thickness=0.75, color=colors.HexColor("#CBD5E1"), spaceBefore=2, spaceAfter=6),
+                care_plan_intro,
+                Spacer(1, 5),
+                t_care,
+            ])
+        )
 
-        story.append(Spacer(1, 12))
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#CBD5E1"), spaceBefore=8, spaceAfter=8))
-        story.append(Paragraph(f"Confidential Report compiled by {b.agency_name} for client records. Powered by Orbit Security Labs. Questions? Contact {b.support_email}.", subtitle_style))
-
-        doc.build(story)
+        footer_drawer = _build_page_footer_drawer(
+            f"Confidential Report compiled by {b.agency_name} for client records. Questions? Contact {b.support_email}."
+        )
+        doc.build(story, onFirstPage=footer_drawer, onLaterPages=footer_drawer)
         return output_path
 
     @staticmethod
@@ -403,16 +642,12 @@ class ReportGenerator:
             rightMargin=36,
             leftMargin=36,
             topMargin=36,
-            bottomMargin=36,
+            bottomMargin=48,
         )
 
         styles = getSampleStyleSheet()
-        raw_primary = getattr(agency, "primary_color", "#0B132B") or "#0B132B"
-        raw_accent = getattr(agency, "accent_color", "#48CAE4") or "#48CAE4"
-        primary_hex = raw_primary if raw_primary.startswith("#") else f"#{raw_primary}"
-        accent_hex = raw_accent if raw_accent.startswith("#") else f"#{raw_accent}"
-        primary_col = colors.HexColor(primary_hex)
-        accent_col = colors.HexColor(accent_hex)
+        primary_col = _normalize_hex_color(getattr(agency, "primary_color", "#0B132B"), "#0B132B")
+        accent_col = _normalize_hex_color(getattr(agency, "accent_color", "#48CAE4"), "#48CAE4")
 
         agency_name = html.escape(str(getattr(agency, "agency_name", "Agency Partner")))
         agency_tagline = html.escape(str(getattr(agency, "agency_tagline", "Managed Web & Security Operations")))
@@ -467,28 +702,18 @@ class ReportGenerator:
 
         story = []
 
-        logo_path = os.path.join(
-            os.path.dirname(__file__), "..", "..", "landing", "assets", "orbit_cats_square.jpg"
+        emblem = _build_agency_emblem(agency)
+        t_header = _build_report_header(
+            agency_name=agency_name,
+            agency_tagline=agency_tagline,
+            right_title="WHITE-LABEL FLEET POSTURE BRIEF",
+            right_subtitle=f"{tier_label} Retainer Tier",
+            emblem=emblem,
+            primary_col=primary_col,
+            accent_col=accent_col,
         )
-        logo_cell = RLImage(logo_path, width=36, height=36) if os.path.exists(logo_path) else ""
-
-        header_data = [
-            [
-                logo_cell if logo_cell else "",
-                Paragraph(f"<b>{agency_name}</b><br/>{agency_tagline}", subtitle_style),
-                Paragraph(
-                    f"<b>WHITE-LABEL FLEET POSTURE BRIEF</b><br/><font size=8>{tier_label} Retainer Tier</font>",
-                    ParagraphStyle("FleetRight", parent=subtitle_style, alignment=2, textColor=accent_col),
-                ),
-            ]
-        ]
-        t_header = Table(header_data, colWidths=[46, 264, 230] if logo_cell else [300, 240])
-        t_header.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
         story.append(t_header)
-        story.append(HRFlowable(width="100%", thickness=1.5, color=primary_col, spaceBefore=6, spaceAfter=12))
+        story.append(HRFlowable(width="100%", thickness=1.5, color=primary_col, spaceBefore=8, spaceAfter=12))
 
         now_str = _dt.datetime.now(_dt.timezone.utc).strftime("%B %d, %Y at %H:%M UTC")
         story.append(Paragraph(f"Executive Multi-Domain Security Posture: {agency_name}", title_style))
@@ -622,11 +847,8 @@ class ReportGenerator:
             story.append(t_kev)
             story.append(Spacer(1, 12))
 
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#CBD5E1"), spaceBefore=6, spaceAfter=6))
-        story.append(Paragraph(
-            f"Confidential White-Label Executive Deliverable compiled by {agency_name} ({support_email}).",
-            subtitle_style,
-        ))
-
-        doc.build(story)
+        footer_drawer = _build_page_footer_drawer(
+            f"Confidential White-Label Executive Deliverable compiled by {getattr(agency, 'agency_name', 'Agency Partner')} ({getattr(agency, 'support_email', 'security@agency.example.com')})."
+        )
+        doc.build(story, onFirstPage=footer_drawer, onLaterPages=footer_drawer)
         return output_path

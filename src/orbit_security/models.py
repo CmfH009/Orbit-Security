@@ -33,6 +33,7 @@ class AgencyBranding(BaseModel):
     accent_color: str = "#2563EB"
     support_email: str = "ops@apexdigital.io"
     website: str = "https://apexdigital.io"
+    logo_path: Optional[str] = None
 
 
 class DomainAuditResult(BaseModel):
