@@ -485,6 +485,20 @@ class TestVerifyLandingPagesEncodingStress(unittest.TestCase):
         ):
             self.assertIn(token, combined, f"Explainer capture target missing from landing: {token}")
 
+    def test_hero_contact_email_placeholder_fits_desktop_without_clipping(self):
+        """Ensure #contactEmail placeholder is <=32 chars so it does not truncate on desktop."""
+        import re
+
+        index_html = (REPO_ROOT / "landing" / "index.html").read_text(encoding="utf-8")
+        match = re.search(r'<input[^>]*id="contactEmail"[^>]*placeholder="([^"]+)"', index_html, re.S)
+        self.assertIsNotNone(match, "#contactEmail placeholder not found in landing/index.html")
+        placeholder = match.group(1)
+        self.assertLessEqual(
+            len(placeholder),
+            32,
+            f"#contactEmail placeholder too long ({len(placeholder)} chars): {placeholder!r}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
