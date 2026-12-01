@@ -182,3 +182,39 @@ def test_cisa_kev_still_blocks_added_cve_in_requirements_diff(tmp_path: Path):
     )
     assert report["passed"] is False
     assert "CVE-2021-44228" in report["cisa_kev_hits"]
+
+
+def test_secrets_gate_ignores_ui_status_and_metadata_strings_while_catching_real_secrets(tmp_path: Path):
+    clean_dir = tmp_path / "ui_labels"
+    clean_dir.mkdir()
+    (clean_dir / "status_ui.py").write_text(
+        "\n".join([
+            'secrets_status = "✓ Leaked Secrets: ZERO"',
+            'api_key_header = "X-Custom-Api-Key-Header"',
+            'token_endpoint = "https://auth.example.com/oauth/token"',
+            'password_placeholder = "Enter your password here"',
+        ]) + "\n",
+        encoding="utf-8",
+    )
+
+    clean_report = run_ci_security_gate(
+        target_path=clean_dir,
+        scan_types=["secrets"],
+        diff_text="",
+    )
+    assert clean_report["passed"] is True
+    assert clean_report["vuln_graph_findings"] == []
+
+    dirty_dir = tmp_path / "leaked_keys"
+    dirty_dir.mkdir()
+    (dirty_dir / "creds.py").write_text(
+        'AWS_SECRET_KEY = "AKIAIOSFODNN7EXAMPLEKEY999999"\n',
+        encoding="utf-8",
+    )
+    dirty_report = run_ci_security_gate(
+        target_path=dirty_dir,
+        scan_types=["secrets"],
+        diff_text="",
+    )
+    assert dirty_report["passed"] is False
+    assert any(f["cwe"] == "CWE-798" and f["symbol"] == "AWS_SECRET_KEY" for f in dirty_report["vuln_graph_findings"])

@@ -14,6 +14,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -38,6 +39,22 @@ CRITICAL_STDLIB_SYMBOLS = {
 }
 
 PYTHON_BUILTINS = set(dir(builtins))
+
+_SECRET_VAR_RE = re.compile(r"(secret|api_key|token|password|aws_secret)", re.IGNORECASE)
+_NON_SECRET_VAR_SUFFIX_RE = re.compile(
+    r"_(status|label|msg|message|title|header|name|path|file|dir|url|uri|endpoint|env|env_var|var|field|col|column|prefix|suffix|type|format|pattern|regex|hint|placeholder|description|help)$",
+    re.IGNORECASE,
+)
+
+
+def _is_likely_hardcoded_secret_assignment(var_name: str, literal_value: str) -> bool:
+    """Return True when an assignment resembles an actual hardcoded secret rather than UI/config metadata."""
+    if not _SECRET_VAR_RE.search(var_name) or _NON_SECRET_VAR_SUFFIX_RE.search(var_name):
+        return False
+    val = literal_value.strip()
+    if len(val) < 12 or any(ch.isspace() for ch in val):
+        return False
+    return not val.startswith(("http://", "https://", "<", "/"))
 
 
 @dataclass(frozen=True)
@@ -460,14 +477,11 @@ class ASTCodeSentinel:
 
     def build_security_vulnerability_matrix(self, dir_path: Path, max_files: int = 200) -> Dict[str, Any]:
         """Builds a GraphRAG-compatible AST Security Vulnerability Matrix across a directory (Project #13)."""
-        import re as _re
-
         dir_p = Path(dir_path)
         py_files = [dir_p] if dir_p.is_file() else list(dir_p.rglob("*.py"))[:max_files]
         nodes: List[Dict[str, Any]] = []
         edges: List[Dict[str, Any]] = []
         findings: List[Dict[str, Any]] = []
-        secret_var_re = _re.compile(r"(secret|api_key|token|password|aws_secret)", _re.IGNORECASE)
 
         for f in py_files:
             if any(part.startswith(".") or part in ("__pycache__", "venv", "node_modules") for part in f.parts):
@@ -541,9 +555,11 @@ class ASTCodeSentinel:
                 # 2. Hardcoded Secret Assignments
                 elif isinstance(node, ast.Assign):
                     lineno = getattr(node, "lineno", 0)
-                    if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str) and len(node.value.value) >= 12:
+                    if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
                         for target in node.targets:
-                            if isinstance(target, ast.Name) and secret_var_re.search(target.id):
+                            if isinstance(target, ast.Name) and _is_likely_hardcoded_secret_assignment(
+                                target.id, node.value.value
+                            ):
                                 vuln_id = f"vuln:{f.name}:{lineno}:hardcoded_secret"
                                 finding = {
                                     "id": vuln_id,
