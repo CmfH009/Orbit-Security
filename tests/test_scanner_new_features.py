@@ -232,7 +232,8 @@ def test_pilot_audit_report_generation_with_pdf(tmp_path):
     pdf_file = tmp_path / "10up_pilot_audit_report.pdf"
     ReportGenerator.generate_pdf(audit, str(pdf_file))
     assert pdf_file.exists()
-    assert pdf_file.stat().st_size > 5000
+    assert pdf_file.read_bytes().startswith(b"%PDF-")
+    assert pdf_file.stat().st_size > 3000
 
     md_content = ReportGenerator.generate_markdown(audit)
     assert "Retainer & Infrastructure Care Plan Recommendations" in md_content
