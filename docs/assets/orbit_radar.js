@@ -2410,7 +2410,7 @@ ${agency}`;
                     <div id="tabPane-overview" class="hud-tab-pane space-y-3 font-mono">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <!-- Quadrant 1: Perimeter & Subdomains -->
-                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
+                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between min-w-0 overflow-hidden">
                                 <div>
                                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
                                         <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
@@ -2418,7 +2418,7 @@ ${agency}`;
                                         </div>
                                         ${badge(audit.cnameStatus)}
                                     </div>
-                                    <div class="text-[11px] text-slate-300 mt-2 break-all leading-relaxed">${safeTakeoverWarning}</div>
+                                    <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeTakeoverWarning}</div>
                                     <div class="text-[10px] text-slate-500 mt-1">16 subdomains probed via RFC 8484 DoH</div>
                                 </div>
                                 <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
@@ -2432,7 +2432,7 @@ ${agency}`;
                             </div>
 
                             <!-- Quadrant 2: DMARC Spoofing Protection -->
-                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
+                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between min-w-0 overflow-hidden">
                                 <div>
                                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
                                         <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
@@ -2440,10 +2440,10 @@ ${agency}`;
                                         </div>
                                         ${badge(audit.dmarcStatus)}
                                     </div>
-                                    <div class="text-[11px] text-slate-300 mt-2 break-all leading-relaxed">${safeDmarcPolicy}</div>
-                                    <div class="text-[10px] text-slate-500 mt-1">
-                                        RUA: ${audit.dmarcParsed?.rua ? escapeHtml(audit.dmarcParsed.rua) : 'None'} • 
-                                        ${audit.dmarcParsed && (audit.dmarcParsed.p === 'reject' || audit.dmarcParsed.p === 'quarantine') ? '<span class="text-emerald-400">2024 Bulk Sender Mandate Pass</span>' : '<span class="text-amber-400">2024 Sender Mandate At Risk</span>'}
+                                    <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeDmarcPolicy}</div>
+                                    <div class="text-[10px] text-slate-500 mt-1" style="overflow-wrap:anywhere;word-break:normal">
+                                        <div>RUA: ${audit.dmarcParsed?.rua ? escapeHtml(audit.dmarcParsed.rua) : 'None'}</div>
+                                        <div class="mt-0.5">${audit.dmarcParsed && (audit.dmarcParsed.p === 'reject' || audit.dmarcParsed.p === 'quarantine') ? '<span class="text-emerald-400">2024 Bulk Sender Mandate Pass</span>' : '<span class="text-amber-400">2024 Sender Mandate At Risk</span>'}</div>
                                     </div>
                                 </div>
                                 <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
@@ -2457,7 +2457,7 @@ ${agency}`;
                             </div>
 
                             <!-- Quadrant 3: SPF Sender Authentication -->
-                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
+                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between min-w-0 overflow-hidden">
                                 <div>
                                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
                                         <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
@@ -2465,7 +2465,7 @@ ${agency}`;
                                         </div>
                                         ${badge(audit.spfStatus)}
                                     </div>
-                                    <div class="text-[11px] text-slate-300 mt-2 break-all leading-relaxed">${safeSpfPolicy}</div>
+                                    <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeSpfPolicy}</div>
                                     <div class="text-[10px] text-slate-500 mt-1">
                                         RFC 7208 Lookup Tree: ${audit.spfTree ? audit.spfTree.lookupCount + '/10 DNS lookups' : (audit.spfResult?.raw ? 'Active' : 'Missing')}
                                     </div>
@@ -2481,7 +2481,7 @@ ${agency}`;
                             </div>
 
                             <!-- Quadrant 4: Mail Exchange & Inbound Delivery -->
-                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between">
+                            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between min-w-0 overflow-hidden">
                                 <div>
                                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800">
                                         <div class="font-bold text-slate-200 text-xs flex items-center gap-1.5">
@@ -2489,7 +2489,7 @@ ${agency}`;
                                         </div>
                                         ${badge(audit.mxStatus)}
                                     </div>
-                                    <div class="text-[11px] text-slate-300 mt-2 break-all leading-relaxed">${safeMxPolicy}</div>
+                                    <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeMxPolicy}</div>
                                     <div class="text-[10px] text-slate-500 mt-1">
                                         ${audit.isNullMx ? '<span class="text-cyan-300">RFC 7505 Null-MX Verified (Zero Inbound Mail Delivery)</span>' : (audit.hasValidMx ? `${audit.mxExchanges.length} MX Gateway${audit.mxExchanges.length === 1 ? '' : 's'} Active` : 'RFC 5321 §5.1 Fallback to Apex Web Host')}
                                     </div>

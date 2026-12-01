@@ -636,7 +636,7 @@
 
         const sentinels = [
             { name: 'CT Log Stream Watermark Daemon', scope: 'crt.sh SAN Delta Monitor', status: '99.98% UP', badge: 'ACTIVE' },
-            { name: 'Passive Dangling CNAME Detector', scope: '35 Cloud SaaS Signatures', status: '100% PASSIVE', badge: 'SAFE HARBOR' },
+            { name: 'Passive Dangling CNAME Detector', scope: '52 Cloud SaaS Providers · 76 Fingerprints', status: '100% PASSIVE', badge: 'SAFE HARBOR' },
             { name: 'Public BBP Wildcard Scope Coverage', scope: '27 Programs (Shopify, GitHub, Cloudflare)', status: 'SYNCHRONIZED', badge: 'CASH TIER' },
             { name: 'Tailscale Event Shuttle (:9090)', scope: 'HMAC-SHA256 Replay Guard', status: 'ENCRYPTED P2P', badge: 'VERIFIED' },
             { name: 'Commercial Outreach Safety Gate', scope: 'COMMERCIAL_OUTREACH_FROZEN = True', status: 'STRICTLY FROZEN', badge: 'LOCKED' }
