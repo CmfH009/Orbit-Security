@@ -123,6 +123,18 @@ def test_shuttle_auth_none_or_missing_inputs():
         ShuttleAuth.sign_payload(payload, secret="", timestamp=now)
 
 
+def test_shuttle_auth_requires_env_secret_when_unset(monkeypatch, tmp_path):
+    monkeypatch.delenv("ORBIT_SHUTTLE_SECRET", raising=False)
+    with pytest.raises(ValueError, match="ORBIT_SHUTTLE_SECRET"):
+        ShuttleAuth.get_secret()
+
+    bb = Blackboard(db_path=tmp_path / "unset_secret_bb.db")
+    with pytest.raises(ValueError, match="ORBIT_SHUTTLE_SECRET"):
+        EventShuttleSender(blackboard=bb)
+    with pytest.raises(ValueError, match="ORBIT_SHUTTLE_SECRET"):
+        EventShuttleReceiver(blackboard=bb)
+
+
 def test_shuttle_sender_cursor_and_batch_compilation(tmp_path):
     db_path = tmp_path / "sender_bb.db"
     cursor_file = tmp_path / "cursor.json"
@@ -135,6 +147,7 @@ def test_shuttle_sender_cursor_and_batch_compilation(tmp_path):
 
     sender = EventShuttleSender(
         blackboard=bb,
+        secret="test-shuttle-secret",
         cursor_file=cursor_file,
         batch_size=2,
         node_id="oracle-cloud-arm64",
@@ -316,11 +329,11 @@ def test_shuttle_sender_env_target_url_resolution(monkeypatch, tmp_path):
 
     monkeypatch.setenv("ORBIT_COCKPIT_TAILSCALE_IP", "100.101.102.103")
     monkeypatch.delenv("ORBIT_SHUTTLE_TARGET_URL", raising=False)
-    sender1 = EventShuttleSender(blackboard=bb)
+    sender1 = EventShuttleSender(blackboard=bb, secret="test-shuttle-secret")
     assert sender1.target_url == "http://100.101.102.103:9090/api/orbit/blackboard/shuttle"
 
     monkeypatch.setenv("ORBIT_SHUTTLE_TARGET_URL", "http://100.64.0.9:9090/api/orbit/blackboard/shuttle/")
-    sender2 = EventShuttleSender(blackboard=bb)
+    sender2 = EventShuttleSender(blackboard=bb, secret="test-shuttle-secret")
     assert sender2.target_url == "http://100.64.0.9:9090/api/orbit/blackboard/shuttle"
 
 

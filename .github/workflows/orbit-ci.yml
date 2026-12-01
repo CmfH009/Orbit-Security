@@ -72,6 +72,9 @@ jobs:
   parity:
     name: Landing / Docs Parity
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -93,12 +96,19 @@ jobs:
       - name: Verify Landing & Docs Pages
         run: python scripts/verify_landing_pages.py
 
-      - name: AST Code Sentinel & CISA KEV PR Security Gate
+      - name: AST Code Sentinel, Secret & CISA KEV PR Security Gate
         run: |
           python scripts/github_action_entrypoint.py \
             --target-path src/orbit_security \
-            --scan-types ast,cisa-kev \
+            --scan-types ast,secrets,cisa-kev \
             --sarif-output orbit-security.sarif
+
+      - name: Upload Orbit Security SARIF to GitHub Code Scanning
+        if: always() && hashFiles('orbit-security.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: orbit-security.sarif
+          category: orbit-security-ast-secrets-kev
 
   post-assets:
     name: Public Asset Availability
@@ -177,33 +187,3 @@ jobs:
 
           print("All required public URLs returned HTTP 200.")
           PY
-
-  release:
-    name: Ensure v1.1.0 GitHub Release
-    needs: [tests, parity]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Create or Update v1.1.0 GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if ! gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release create v1.1.0 \
-              --title "Orbit Security v1.1.0 — SARIF 2.1.0 CI/CD Gate, Bounty Vault Compiler & Anti-Bounce Deliverability Gate" \
-              --notes "### Shipped in Orbit Security v1.1.0
-          - **Composite GitHub Action (\`CmfH009/Orbit-Security@v1\`) & SARIF 2.1.0 Exporter**: Static AST Code Sentinel, CISA KEV Dependency & PR Auditor, Static Secret Gate, and GitHub Code Scanning compliant SARIF 2.1.0 output (\`--sarif-output\`).
-          - **Pre-KYC Bounty Remediation Vault Compiler (\`scripts/bounty_vault_generator.py\`)**: Deduplicates and consolidates passive reconnaissance findings into CWE/CVSS v3.1 disclosure dossiers.
-          - **Anti-Bounce Contact Deliverability Gate (\`scripts/verify_contacts.py --preflight\`)**: De-obfuscates HTML entities and \`[at]\`/\`[dot]\` patterns, filters retina image filenames, and enforces a preflight deliverability threshold.
-          - **Live GitHub Actions HEAD Reconciliation (\`scripts/daily_briefing.py\`)**: Reconciles historical CI alert emails against live workflow run conclusions on \`HEAD\`.
-          - **1,250+ Deterministic Tests**: 100% passing across Python 3.13." \
-              --verify-tag || true
-          else
-            echo "GitHub Release v1.1.0 already published."
-          fi

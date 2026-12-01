@@ -34,7 +34,6 @@ logger = logging.getLogger("orbit_security.event_shuttle")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_CURSOR_FILE = REPO_ROOT / "data" / "shuttle_cursor.json"
-DEFAULT_SHUTTLE_SECRET = "orbit-zero-trust-mesh-secret-v1"
 
 HEADER_SIGNATURE = "X-Orbit-Signature"
 HEADER_TIMESTAMP = "X-Orbit-Timestamp"
@@ -48,7 +47,13 @@ class ShuttleAuth:
 
     @staticmethod
     def get_secret() -> str:
-        return os.environ.get("ORBIT_SHUTTLE_SECRET", DEFAULT_SHUTTLE_SECRET).strip()
+        """Return ORBIT_SHUTTLE_SECRET from the environment or fail closed."""
+        secret = os.environ.get("ORBIT_SHUTTLE_SECRET", "").strip()
+        if not secret:
+            raise ValueError(
+                "ORBIT_SHUTTLE_SECRET environment variable must be set (or pass secret= explicitly)"
+            )
+        return secret
 
     @staticmethod
     def sign_payload(payload_bytes: bytes, secret: str, timestamp: float) -> str:

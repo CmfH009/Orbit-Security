@@ -22,7 +22,7 @@ jobs:
 
       - name: Approve minor and patch updates
         if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr review --approve "$PR_URL"
+        run: gh pr review --approve "$PR_URL" || echo "Skipping PR approval (GitHub Actions approval permission disabled)"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

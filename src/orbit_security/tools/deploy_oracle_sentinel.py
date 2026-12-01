@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import secrets
 import socket
 import subprocess
 import sys
@@ -63,7 +64,9 @@ def render_oracle_cloud_init(
 ) -> Dict[str, Any]:
     """Compiles a ready-to-launch Oracle Always Free ARM64 cloud-init configuration."""
     host = (cockpit_host or detect_tailscale_ip()).strip()
-    secret = (shuttle_secret or ShuttleAuth.get_secret()).strip()
+    secret = (shuttle_secret if shuttle_secret is not None else os.environ.get("ORBIT_SHUTTLE_SECRET", "")).strip()
+    if not secret:
+        secret = secrets.token_hex(32)
     authkey = (tailscale_authkey if tailscale_authkey is not None else os.environ.get("TAILSCALE_AUTHKEY", "")).strip()
     target_url = f"http://{host}:{cockpit_port}/api/orbit/blackboard/shuttle"
 
@@ -124,8 +127,11 @@ def verify_cockpit_shuttle_handshake(
     except OSError:
         cockpit_live = False
 
+    env_secret = os.environ.get("ORBIT_SHUTTLE_SECRET", "").strip()
+    handshake_secret = env_secret or (ShuttleAuth.get_secret() if cockpit_live else secrets.token_hex(32))
+
     receiver_bb = get_blackboard()
-    receiver = EventShuttleReceiver(blackboard=receiver_bb)
+    receiver = EventShuttleReceiver(blackboard=receiver_bb, secret=handshake_secret)
 
     if not cockpit_live:
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -195,6 +201,7 @@ def verify_cockpit_shuttle_handshake(
             sender = EventShuttleSender(
                 blackboard=sender_bb,
                 target_url=target_url,
+                secret=handshake_secret,
                 node_id=node_id,
                 cursor_file=cursor_path,
             )
