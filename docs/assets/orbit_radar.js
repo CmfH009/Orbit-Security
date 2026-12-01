@@ -2443,7 +2443,7 @@ ${agency}`;
                                     <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeDmarcPolicy}</div>
                                     <div class="text-[10px] text-slate-500 mt-1" style="overflow-wrap:anywhere;word-break:normal">
                                         <div>RUA: ${audit.dmarcParsed?.rua ? escapeHtml(audit.dmarcParsed.rua) : 'None'}</div>
-                                        <div class="mt-0.5">${audit.dmarcParsed && (audit.dmarcParsed.p === 'reject' || audit.dmarcParsed.p === 'quarantine') ? '<span class="text-emerald-400">2024 Bulk Sender Mandate Pass</span>' : '<span class="text-amber-400">2024 Sender Mandate At Risk</span>'}</div>
+                                        <div class="mt-0.5">${audit.dmarcParsed && (audit.dmarcParsed.p === 'reject' || audit.dmarcParsed.p === 'quarantine') ? '<span class="text-emerald-400">2024 Bulk Sender Mandate Pass</span>' : (audit.dmarcStatus === 'pass' && audit.isStaticHost ? '<span class="text-emerald-400">Non-Sending Static Edge (Exempt)</span>' : '<span class="text-amber-400">2024 Sender Mandate At Risk</span>')}</div>
                                     </div>
                                 </div>
                                 <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
@@ -2491,7 +2491,7 @@ ${agency}`;
                                     </div>
                                     <div class="text-[11px] text-slate-300 mt-2 leading-relaxed" style="overflow-wrap:anywhere;word-break:normal">${safeMxPolicy}</div>
                                     <div class="text-[10px] text-slate-500 mt-1">
-                                        ${audit.isNullMx ? '<span class="text-cyan-300">RFC 7505 Null-MX Verified (Zero Inbound Mail Delivery)</span>' : (audit.hasValidMx ? `${audit.mxExchanges.length} MX Gateway${audit.mxExchanges.length === 1 ? '' : 's'} Active` : 'RFC 5321 §5.1 Fallback to Apex Web Host')}
+                                        ${audit.isNullMx ? '<span class="text-cyan-300">RFC 7505 Null-MX Verified (Zero Inbound Mail Delivery)</span>' : (audit.hasValidMx ? `${audit.mxExchanges.length} MX Gateway${audit.mxExchanges.length === 1 ? '' : 's'} Active` : (audit.isStaticHost ? `<span class="text-emerald-400">Managed Static Edge (${escapeHtml(audit.orgDomain)}) — Non-Mail Host</span>` : 'RFC 5321 §5.1 Fallback to Apex Web Host'))}
                                     </div>
                                 </div>
                                 <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
@@ -2508,7 +2508,7 @@ ${agency}`;
                     <div id="tabPane-email" class="hud-tab-pane hidden space-y-2.5 font-mono">
                         <div class="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
                             <span class="text-slate-400 block mb-1">DMARC Record (RFC 7489 / RFC 7505):</span>
-                            <code class="text-emerald-400 break-all">${audit.dmarcParsed ? escapeHtml(audit.dmarcParsed.raw) : (audit.dmarcStatus === 'pass' ? `RFC 7505 Non-Sending Host (Spoof Isolated via ${escapeHtml(audit.orgDomain)} Parent -all)` : 'No DMARC record found')}</code>
+                            <code class="text-emerald-400 break-all">${audit.dmarcParsed ? escapeHtml(audit.dmarcParsed.raw) : (audit.dmarcStatus === 'pass' ? (audit.isNullMx ? `RFC 7505 Non-Sending Host (Spoof Isolated via ${escapeHtml(audit.orgDomain)} Parent -all)` : `Managed Static Edge (${escapeHtml(audit.orgDomain)}) — Non-Mail Hosting Perimeter`) : 'No DMARC record found')}</code>
                         </div>
                         <div class="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
                             <span class="text-slate-400 block mb-1">SPF Mechanism Query:</span>
@@ -3391,6 +3391,10 @@ ${payload.url}`;
             mxStatus = 'pass';
             mxScore = 15;
             mxPolicy = `Verified Inbound Mail Route: ${mxExchanges.slice(0, 3).join(', ')}`;
+        } else if (isStaticHost) {
+            mxStatus = 'pass';
+            mxScore = 15;
+            mxPolicy = `Protected Static Edge (${orgDomain}) — Non-Mail Hosting Perimeter (zero SMTP listener).`;
         } else if (isApexResolvable) {
             mxStatus = 'warn';
             mxScore = 5;
@@ -3493,6 +3497,10 @@ ${payload.url}`;
         } else if (isStaticHost && isNullMx) {
             dmarcStatus = 'pass';
             dmarcPolicy = `Protected: Non-Sending Static Perimeter (RFC 7505 Null-MX Isolation)`;
+            dmarcScore = 30;
+        } else if (isStaticHost) {
+            dmarcStatus = 'pass';
+            dmarcPolicy = `Protected: Managed Static Edge (${orgDomain}) — Non-Mail Hosting Perimeter`;
             dmarcScore = 30;
         }
 

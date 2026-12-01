@@ -1191,6 +1191,58 @@ async function runTests() {
     assert(shareUrl.includes('domain=shopify.com') && shareUrl.includes('agency=Apex'), 'buildShareableRadarUrl builds shareable ?domain=&agency= URL');
     assert(typeof sandbox.window.applyKevDeepLinkFromUrl === 'function', 'applyKevDeepLinkFromUrl is exposed on window');
 
+    // 31. Static Host Parity (cmfh009.github.io) vs Non-Static Custom Domain Regression
+    console.log('\nTesting Scenario 31: Static Host Parity & Custom Domain Regression');
+    DoHService.query = async (name, type) => {
+        if (name === 'cmfh009.github.io' && type === 1) {
+            return { success: true, status: 0, answer: [{ type: 1, data: '185.199.108.153' }] };
+        }
+        if (name.startsWith('orbit-wc-check-') && name.endsWith('.cmfh009.github.io') && type === 1) {
+            return { success: true, status: 0, answer: [{ type: 1, data: '185.199.108.153' }] };
+        }
+        if (name === 'github.io' && type === 16) {
+            return { success: true, status: 0, answer: [{ type: 16, data: '"v=spf1 a -all"' }] };
+        }
+        if ((name === '_dmarc.cmfh009.github.io' || name === '_dmarc.github.io') && type === 16) {
+            return { success: true, status: 0, answer: [] };
+        }
+        if (name === 'cmfh009.github.io' && type === 15) {
+            return { success: true, status: 0, answer: [] };
+        }
+        return { success: true, status: 0, answer: [] };
+    };
+
+    const auditStaticGh = await performClientDohAudit('cmfh009.github.io');
+    assert(auditStaticGh.isStaticHost === true, 'cmfh009.github.io detected as static host');
+    assert(auditStaticGh.dmarcStatus === 'pass' && auditStaticGh.dmarcScore === 30, `Static host DMARC pass awards 30 pts (got ${auditStaticGh.dmarcScore})`);
+    assert(auditStaticGh.spfStatus === 'pass' && auditStaticGh.spfScore === 30, `Static host SPF pass awards 30 pts (got ${auditStaticGh.spfScore})`);
+    assert(auditStaticGh.mxStatus === 'pass' && auditStaticGh.mxScore === 15, `Static host MX pass awards 15 pts (got ${auditStaticGh.mxScore})`);
+    assert(auditStaticGh.cnameStatus === 'pass' && auditStaticGh.cnameScore === 25, `Static host CNAME pass awards 25 pts (got ${auditStaticGh.cnameScore})`);
+    assert(auditStaticGh.score === 100 && auditStaticGh.grade === 'A+' && auditStaticGh.riskLabel === 'HARDENED', `cmfh009.github.io scores 100 A+ HARDENED (got ${auditStaticGh.score} ${auditStaticGh.grade})`);
+
+    mockDoc.getElementById('targetDomain').value = 'cmfh009.github.io';
+    await handleAuditRequest({ preventDefault: () => {} });
+    const staticHudHtml = mockDoc.getElementById('auditHUD').innerHTML;
+    assert(staticHudHtml.includes('Non-Sending Static Edge (Exempt)'), 'Static host HUD shows Non-Sending Static Edge (Exempt)');
+    assert(staticHudHtml.includes('Managed Static Edge (github.io)'), 'Static host HUD shows Managed Static Edge (github.io)');
+    assert(!staticHudHtml.includes('2024 Sender Mandate At Risk'), 'Static host HUD does not show 2024 Sender Mandate At Risk');
+    assert(!staticHudHtml.includes('RFC 5321 §5.1 Fallback to Apex Web Host'), 'Static host HUD does not show RFC 5321 §5.1 Fallback');
+
+    DoHService.query = async (name, type) => {
+        if (name === 'nomail-custom.com' && type === 1) {
+            return { success: true, status: 0, answer: [{ type: 1, data: '203.0.113.55' }] };
+        }
+        if (name === 'nomail-custom.com' && type === 16) {
+            return { success: true, status: 0, answer: [{ type: 16, data: '"v=spf1 -all"' }] };
+        }
+        return { success: true, status: 0, answer: [] };
+    };
+    const auditCustomNoMail = await performClientDohAudit('nomail-custom.com');
+    assert(auditCustomNoMail.isStaticHost === false, 'nomail-custom.com is not treated as a static host');
+    assert(auditCustomNoMail.dmarcScore === 0, `Custom domain without DMARC gets 0 pts (got ${auditCustomNoMail.dmarcScore})`);
+    assert(auditCustomNoMail.mxScore === 5, `Custom domain without MX gets 5 pts fallback (got ${auditCustomNoMail.mxScore})`);
+    assert(auditCustomNoMail.score === 60 && auditCustomNoMail.grade === 'C', `Custom domain without DMARC/MX scores 60 C (got ${auditCustomNoMail.score} ${auditCustomNoMail.grade})`);
+
     console.log(`\n========================================`);
     console.log(`ALL ${passed}/${total} AUDIT ENGINE & PDF PARITY TESTS PASSED!`);
     console.log(`========================================`);
