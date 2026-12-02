@@ -10,6 +10,14 @@
     // =========================================================================
     const _CAT_DATA = (typeof window !== 'undefined' && window.OrbitSimpleCatData) || {};
     const DICTIONARY = _CAT_DATA.DICTIONARY || {};
+    const DICTIONARY_CATEGORIES = _CAT_DATA.DICTIONARY_CATEGORIES || [
+        { id: 'all', label: 'All Topics' },
+        { id: 'email', label: 'Email & Spoofing' },
+        { id: 'dns', label: 'DNS & Takeovers' },
+        { id: 'web', label: 'Web & Threat Intel' },
+        { id: 'agency', label: 'Agency & CI/CD' }
+    ];
+    const DICTIONARY_ALIASES = _CAT_DATA.DICTIONARY_ALIASES || {};
 
     // =========================================================================
     // 2. RETRO 8-BIT WEB AUDIO SYNTHESIZER
@@ -609,13 +617,286 @@
     }
 
     // =========================================================================
-    // 4. MULTI-TAB IN-DEPTH DIALOGUE MODAL
+    // 4. MULTI-TAB IN-DEPTH DIALOGUE MODAL & INLINE LANDING DECODER
     // =========================================================================
     let currentActiveTab = 'story';
     let currentTermKey = 'dmarc';
     let lastFocusedElement = null;
+    let latestScanContext = null;
+    let activeModalScanContext = null;
+    let inlineState = {
+        termKey: 'dmarc',
+        tab: 'story',
+        category: 'all',
+        query: ''
+    };
+
+    const _copyTimers = new WeakMap();
+    let _lastCopyAnnouncement = '';
+
+    function escapeCatHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function resolveTermKey(rawKey) {
+        if (!rawKey || typeof rawKey !== 'string') return 'dmarc';
+        const norm = rawKey.toLowerCase().trim();
+        if (DICTIONARY[norm]) return norm;
+        const aliased = DICTIONARY_ALIASES[norm];
+        if (aliased && DICTIONARY[aliased]) return aliased;
+        return 'dmarc';
+    }
+
+    function formatForDomain(text, domain) {
+        const cleanDomain = (domain && String(domain).trim()) || 'yourdomain.com';
+        return String(text || '').replace(/\{\{domain\}\}/g, cleanDomain);
+    }
+
+    function filterDictionaryKeys(query = '', category = 'all') {
+        const q = String(query || '').toLowerCase().trim();
+        const cat = String(category || 'all').toLowerCase();
+        const keys = Object.keys(DICTIONARY);
+        return keys.filter((key) => {
+            const entry = DICTIONARY[key];
+            if (!entry) return false;
+            if (cat !== 'all' && entry.category !== cat) return false;
+            if (!q) return true;
+            if (DICTIONARY_ALIASES[q] === key) return true;
+            const breakdownText = Array.isArray(entry.acronymBreakdown)
+                ? entry.acronymBreakdown.map(b => `${b.term} ${b.meaning}`).join(' ')
+                : '';
+            const kwText = Array.isArray(entry.keywords) ? entry.keywords.join(' ') : '';
+            const haystack = [
+                key,
+                entry.shortLabel || '',
+                entry.title || '',
+                entry.tag || '',
+                entry.acronym || '',
+                kwText,
+                entry.analogy || '',
+                entry.walletRisk || '',
+                entry.howToFix || '',
+                entry.clientPitch || '',
+                breakdownText
+            ].join(' ').toLowerCase();
+            return haystack.includes(q);
+        });
+    }
+
+    function buildScanStatusNote(termKey, ctx) {
+        if (!ctx || !ctx.domain) return null;
+        const domain = ctx.domain;
+        const grade = ctx.grade ? `Grade ${ctx.grade}` : 'Live Scan';
+        const scorePart = typeof ctx.score === 'number' ? ` (${ctx.score}/100)` : '';
+        const findings = Array.isArray(ctx.findings) ? ctx.findings : [];
+        const findMatch = (rx) => findings.find(f => rx.test(`${f.category || ''} ${f.title || ''} ${f.desc || ''}`));
+
+        if (termKey === 'dmarc') {
+            if (ctx.dmarcStatus === 'pass') {
+                return { tone: 'emerald', headline: `Live Scan for ${domain}: DMARC Enforced`, detail: `${grade}${scorePart} — Your email bouncer is active (${ctx.dmarcPolicy || ctx.dmarcResult?.raw || 'policy enforced'}).` };
+            }
+            if (ctx.dmarcStatus === 'warn') {
+                return { tone: 'amber', headline: `Live Scan for ${domain}: DMARC Monitoring Only`, detail: `${grade}${scorePart} — DMARC exists but does not reject forged mail yet. Upgrade p=none to p=quarantine or p=reject.` };
+            }
+            return { tone: 'red', headline: `Live Scan for ${domain}: DMARC Missing`, detail: `${grade}${scorePart} — No enforced DMARC policy was detected. Use the pre-filled record below for ${domain}.` };
+        }
+        if (termKey === 'spf' || termKey === 'spf_permerror') {
+            const lookups = ctx.spfTree && typeof ctx.spfTree.lookupCount === 'number' ? ctx.spfTree.lookupCount : null;
+            if (lookups !== null && lookups > 10) {
+                return { tone: 'red', headline: `Live Scan for ${domain}: SPF PermError (${lookups}/10 lookups)`, detail: `${grade}${scorePart} — Exceeds the RFC 7208 10-lookup ceiling. Prune retired marketing includes immediately.` };
+            }
+            if (ctx.spfStatus === 'pass') {
+                return { tone: 'emerald', headline: `Live Scan for ${domain}: SPF Verified${lookups !== null ? ` (${lookups}/10 lookups)` : ''}`, detail: `${grade}${scorePart} — Authorized mail senders are published cleanly.` };
+            }
+            return { tone: 'red', headline: `Live Scan for ${domain}: SPF Attention Needed`, detail: `${grade}${scorePart} — Missing or permissive SPF increases spam placement. Copy the fix snippet for ${domain}.` };
+        }
+        if (termKey === 'cname' || termKey === 'subdomain' || termKey === 'drift') {
+            if (ctx.cnameStatus === 'critical') {
+                return { tone: 'red', headline: `Live Scan for ${domain}: Dangling CNAME Flagged`, detail: ctx.takeoverWarning || `${grade}${scorePart} — Orphaned SaaS pointer detected.` };
+            }
+            if (ctx.cnameStatus === 'warn') {
+                return { tone: 'amber', headline: `Live Scan for ${domain}: Multi-Tenant SaaS Route`, detail: ctx.takeoverWarning || `${grade}${scorePart} — Verify every active SaaS subdomain remains claimed.` };
+            }
+            return { tone: 'emerald', headline: `Live Scan for ${domain}: Zero Dangling Pointers`, detail: ctx.takeoverWarning || `${grade}${scorePart} — 16 perimeter SaaS routes checked cleanly via DoH.` };
+        }
+        if (termKey === 'mx' || termKey === 'null_mx') {
+            if (ctx.isNullMx) {
+                return { tone: 'cyan', headline: `Live Scan for ${domain}: RFC 7505 Null-MX Verified`, detail: `${grade}${scorePart} — Explicitly refuses inbound mail delivery to prevent fallback abuse.` };
+            }
+            if (ctx.mxStatus === 'pass') {
+                const count = Array.isArray(ctx.mxExchanges) ? ctx.mxExchanges.length : 1;
+                return { tone: 'emerald', headline: `Live Scan for ${domain}: ${count} Active MX Gateway${count === 1 ? '' : 's'}`, detail: `${grade}${scorePart} — Inbound mail routing verified.` };
+            }
+            return { tone: 'amber', headline: `Live Scan for ${domain}: MX Fallback Warning`, detail: `${grade}${scorePart} — No explicit MX or Null-MX record found.` };
+        }
+        const matched = findMatch(new RegExp(termKey.replace('_', '|'), 'i'));
+        return {
+            tone: ctx.grade === 'F' ? 'red' : (ctx.grade === 'A+' || ctx.grade === 'A' ? 'emerald' : 'cyan'),
+            headline: `Live Scan Context: ${domain} — ${grade}${scorePart}`,
+            detail: matched && matched.desc ? matched.desc : `Copy buttons and DNS fix snippets below are automatically customized for ${domain}.`
+        };
+    }
+
+    function renderScanBannerHtml(note) {
+        if (!note) return '';
+        const palettes = {
+            emerald: 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200',
+            amber: 'bg-amber-500/10 border-amber-500/40 text-amber-200',
+            red: 'bg-rose-500/10 border-rose-500/40 text-rose-200',
+            cyan: 'bg-cyan-500/10 border-cyan-500/40 text-cyan-200'
+        };
+        const cls = palettes[note.tone] || palettes.cyan;
+        return `
+            <div class="p-2.5 rounded-xl border ${cls} text-xs font-mono leading-relaxed">
+                <div class="font-bold">${escapeCatHtml(note.headline)}</div>
+                <div class="text-[11px] opacity-90 mt-0.5 font-sans">${escapeCatHtml(note.detail)}</div>
+            </div>
+        `;
+    }
+
+    function legacyCopyText(text) {
+        const previousFocus = document.activeElement;
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(field);
+        field.select();
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (e) {
+            ok = false;
+        } finally {
+            field.remove();
+            if (previousFocus && typeof previousFocus.focus === 'function') {
+                try { previousFocus.focus({ preventScroll: true }); } catch (e) {}
+            }
+        }
+        return ok;
+    }
+
+    function reportCopyStatus(button, statusEl, ok, successMsg = 'Copied') {
+        if (!button) return;
+        const prevTimer = _copyTimers.get(button);
+        if (prevTimer) clearTimeout(prevTimer);
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? successMsg : 'Copy failed';
+        if (message === _lastCopyAnnouncement) message += '\u00A0';
+        _lastCopyAnnouncement = message;
+        if (statusEl) statusEl.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (statusEl) {
+            requestAnimationFrame(() => { statusEl.textContent = message; });
+        }
+        const timer = setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            if (statusEl) statusEl.textContent = '';
+        }, 2200);
+        _copyTimers.set(button, timer);
+    }
+
+    async function copyTextWithFeedback(button, statusEl, text, successMsg = 'Copied') {
+        if (!text) return;
+        let ok = false;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+            } else {
+                ok = legacyCopyText(text);
+            }
+        } catch (e) {
+            ok = legacyCopyText(text);
+        }
+        if (ok) playCoin();
+        reportCopyStatus(button, statusEl, ok, successMsg);
+    }
+
+    function getDeepLinkUrl(termKey) {
+        const key = resolveTermKey(termKey);
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('decode');
+            url.hash = `decode=${encodeURIComponent(key)}`;
+            return url.toString();
+        } catch (e) {
+            return `#decode=${encodeURIComponent(key)}`;
+        }
+    }
+
+    function getClientCopyPayload(termKey, ctx) {
+        const key = resolveTermKey(termKey);
+        const data = DICTIONARY[key] || DICTIONARY['dmarc'];
+        const domain = ctx && ctx.domain ? ctx.domain : 'yourdomain.com';
+        const pitch = formatForDomain(data.clientPitch || data.analogy, domain);
+        const fix = formatForDomain(data.fixTemplate || data.howToFix, domain);
+        return `${data.title}\n\n${pitch}\n\nRecommended Fix:\n${fix}`;
+    }
+
+    function getChipHoverAccent(accent) {
+        if (accent === 'cyan') return 'hover:text-cyan-400 hover:border-cyan-500/50';
+        if (accent === 'purple') return 'hover:text-purple-400 hover:border-purple-500/50';
+        if (accent === 'amber') return 'hover:text-amber-400 hover:border-amber-500/50';
+        return 'hover:text-emerald-400 hover:border-emerald-500/50';
+    }
+
+    function buildSelectOptionsHtml() {
+        return Object.keys(DICTIONARY).map((key) => {
+            const entry = DICTIONARY[key];
+            return `<option value="${escapeCatHtml(key)}">${escapeCatHtml(entry.title)}</option>`;
+        }).join('');
+    }
+
+    function buildModalChipsHtml(keys = Object.keys(DICTIONARY), activeKey = currentTermKey) {
+        if (!keys.length) {
+            return `<span id="cat-search-empty" class="text-[11px] font-mono text-amber-300 px-2 py-2">No matching security topics found. Try "spoofing", "spam", "shopify", or "10 lookups".</span>`;
+        }
+        return keys.map((key) => {
+            const entry = DICTIONARY[key];
+            const isActive = key === activeKey;
+            const hoverCls = getChipHoverAccent(entry.accent);
+            const cls = isActive
+                ? 'chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-emerald-500 border border-emerald-400 text-slate-950 font-bold cursor-pointer flex-shrink-0 flex items-center justify-center gap-1'
+                : `chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 ${hoverCls} cursor-pointer flex-shrink-0 flex items-center justify-center gap-1`;
+            return `<button type="button" data-sc-action="explain" class="${cls}" data-chip="${escapeCatHtml(key)}" aria-pressed="${isActive ? 'true' : 'false'}">${escapeCatHtml(entry.shortLabel || key.toUpperCase())}</button>`;
+        }).join('');
+    }
+
+    function bindTablistKeyboard(tablistEl, onSelectTab) {
+        if (!tablistEl || tablistEl._scTabKeyBound) return;
+        tablistEl._scTabKeyBound = true;
+        tablistEl.addEventListener('keydown', (e) => {
+            const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+            if (!tabs.length) return;
+            const idx = tabs.indexOf(document.activeElement);
+            if (idx === -1) return;
+            let nextIdx = idx;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            else return;
+
+            e.preventDefault();
+            const targetTab = tabs[nextIdx];
+            targetTab.focus();
+            try { targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
+            const tabKey = targetTab.dataset.scTab || targetTab.dataset.inlineTab;
+            if (tabKey && typeof onSelectTab === 'function') onSelectTab(tabKey);
+        });
+    }
 
     function buildModalHtml() {
+        const termCount = Object.keys(DICTIONARY).length;
         return `
         <div id="simple-cat-modal" 
              class="hidden"
@@ -631,73 +912,55 @@
                  tabindex="0">
                 
                 <!-- Close Button matching flipbook modal arcade button (38x38px) -->
-                <button id="cat-close-btn" 
+                <button type="button" id="cat-close-btn" 
                         class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 text-slate-400 hover:text-white font-arcade text-xs min-w-[38px] min-h-[38px] px-2.5 py-1.5 flex items-center justify-center border border-slate-700 hover:border-emerald-400 rounded bg-slate-900 transition-colors cursor-pointer shadow-sm z-10" 
                         title="Close (Esc)" 
                         aria-label="Close Simple Cat Decoder dialog">✕</button>
 
                 <!-- Header with pixel cat avatar and quick term switcher -->
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800">
+                <div class="flex flex-col gap-3 pb-3.5 border-b border-slate-800">
                     <div class="flex items-center gap-3 pr-12 sm:pr-0">
                         <div id="cat-avatar-box" class="p-2 bg-slate-950 border border-emerald-500/40 rounded-xl flex-shrink-0">
                             ${getPixelCatSVG(44)}
                         </div>
-                        <div>
+                        <div class="min-w-0 sm:pr-12">
                             <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[9px] font-bold uppercase tracking-wider mb-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span id="cat-badge-tag">SIMPLE CAT // LEVEL 99 DECODER</span>
                             </div>
-                            <h3 id="cat-dialog-title" class="text-lg sm:text-xl font-extrabold text-white font-mono tracking-tight">Security Term</h3>
+                            <h3 id="cat-dialog-title" class="text-lg sm:text-xl font-extrabold text-white font-mono tracking-tight leading-snug">Security Term</h3>
                         </div>
                     </div>
 
                     <!-- Glossary Search & Term Dropdown Cluster -->
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
-                        <input type="text" 
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+                        <label for="cat-glossary-search" class="sr-only">Search security terms or symptoms</label>
+                        <input type="search" 
                                id="cat-glossary-search" 
-                               placeholder="🔍 Search 12+ terms..." 
-                               class="bg-slate-950 border border-emerald-500/40 text-emerald-300 font-mono text-xs rounded px-2.5 py-1.5 focus:outline-none focus:border-emerald-400 w-full sm:w-44 placeholder-slate-500" 
+                               placeholder="🔍 Search ${termCount} terms or symptoms (spam, shopify, 10 lookups)..." 
+                               class="bg-slate-950 border border-emerald-500/40 text-emerald-300 font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-400 w-full flex-1 placeholder-slate-500" 
                                role="searchbox" 
-                               aria-label="Search security terms" />
+                               aria-label="Search security terms or symptoms" />
+                        <label for="cat-term-select" class="sr-only">Select security topic</label>
                         <select id="cat-term-select" 
-                                class="bg-slate-950 border border-emerald-500/40 text-emerald-300 font-mono text-xs rounded px-2 py-1.5 focus:outline-none focus:border-emerald-400 cursor-pointer hidden sm:block"
+                                class="bg-slate-950 border border-emerald-500/40 text-emerald-300 font-mono text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400 cursor-pointer hidden sm:block sm:w-56 flex-shrink-0"
                                 aria-label="Select security topic">
-                            <option value="dmarc">DMARC (The Bouncer)</option>
-                            <option value="spf">SPF (The Guest List)</option>
-                            <option value="dkim">DKIM (The Wax Seal)</option>
-                            <option value="dnssec">DNSSEC (The Notary)</option>
-                            <option value="cname">CNAME Takeover (The Locker)</option>
-                            <option value="subdomain">Subdomain Hijack (Squatter)</option>
-                            <option value="doh">DoH (The Secret Envelope)</option>
-                            <option value="mx">MX Records (Post Office)</option>
-                            <option value="hsts">HSTS (The Armored Truck)</option>
-                            <option value="csp">CSP (The House Rules)</option>
-                            <option value="headers">OWASP Headers (Deadbolts)</option>
-                            <option value="drift">Perimeter Drift (Forgotten Promo)</option>
-                            <option value="bimi">BIMI (The Verified Badge)</option>
-                            <option value="mta_sts">MTA-STS (The Tunnel Shield)</option>
-                            <option value="audit">Retainer Audit (Monthly Proof)</option>
+                            ${buildSelectOptionsHtml()}
                         </select>
                     </div>
                 </div>
 
-                <!-- Quick-Jump Term Chips Row -->
+                <!-- Quick-Jump Term Chips Row (dynamically generated from DICTIONARY) -->
                 <div id="cat-quick-chips" class="flex items-center gap-1.5 py-2.5 overflow-x-auto border-b border-slate-800 text-[10px] font-mono no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x" style="-webkit-overflow-scrolling: touch;">
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="dmarc">DMARC</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="spf">SPF</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="dkim">DKIM</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="dnssec">DNSSEC</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="cname">CNAME</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-purple-400 hover:border-purple-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="subdomain">Subdomain</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="doh">DoH</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-purple-400 hover:border-purple-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="mx">MX</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="hsts">HSTS</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-purple-400 hover:border-purple-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="drift">Drift</button>
-                    <button type="button" data-sc-action="explain" class="chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center" data-chip="audit">Retainer</button>
+                    ${buildModalChipsHtml(Object.keys(DICTIONARY), currentTermKey)}
                 </div>
 
+                <!-- Optional Live Scan Context Banner -->
+                <div id="cat-scan-context-banner" class="hidden pt-2.5"></div>
+
                 <!-- Navigation Tabs with ARIA Tablist Semantics -->
-                <div class="flex items-center gap-1.5 pt-3 pb-2 border-b border-slate-800 overflow-x-auto text-xs font-mono no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x" 
+                <div id="cat-modal-tablist"
+                     class="flex items-center gap-1.5 pt-3 pb-2 border-b border-slate-800 overflow-x-auto text-xs font-mono no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x" 
                      role="tablist" 
                      aria-label="Security Term Breakdown Tabs"
                      style="-webkit-overflow-scrolling: touch;">
@@ -705,44 +968,40 @@
                             id="cat-tab-story" 
                             role="tab" 
                             aria-selected="true" 
-                            aria-controls="pane-story" 
                             tabindex="0"
                             data-sc-action="switch-tab"
                             data-sc-tab="story"
-                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center">
+                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center whitespace-nowrap flex-shrink-0">
                         🐱 1. Layman Story
                     </button>
                     <button type="button" 
                             id="cat-tab-acronym" 
                             role="tab" 
                             aria-selected="false" 
-                            aria-controls="pane-acronym" 
                             tabindex="-1"
                             data-sc-action="switch-tab"
                             data-sc-tab="acronym"
-                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center">
+                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0">
                         🔤 2. Letters Decoded
                     </button>
                     <button type="button" 
                             id="cat-tab-risk" 
                             role="tab" 
                             aria-selected="false" 
-                            aria-controls="pane-risk" 
                             tabindex="-1"
                             data-sc-action="switch-tab"
                             data-sc-tab="risk"
-                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center">
+                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0">
                         💥 3. Wallet Risk
                     </button>
                     <button type="button" 
                             id="cat-tab-fix" 
                             role="tab" 
                             aria-selected="false" 
-                            aria-controls="pane-fix" 
                             tabindex="-1"
                             data-sc-action="switch-tab"
                             data-sc-tab="fix"
-                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center">
+                            class="min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0">
                         🛠️ 4. The 2-Min Fix
                     </button>
                 </div>
@@ -751,17 +1010,25 @@
                 <div class="py-4 overflow-y-auto flex-1 text-sm text-slate-300 leading-relaxed font-sans pr-1 scroll-cyber-x" style="-webkit-overflow-scrolling: touch;">
                     
                     <!-- Tab 1: Layman Story -->
-                    <div id="pane-story" role="tabpanel" aria-labelledby="cat-tab-story" tabindex="0" class="space-y-3">
-                        <div class="p-3.5 bg-slate-950/80 rounded-xl border border-emerald-500/20">
-                            <div class="text-xs font-mono text-emerald-400 uppercase tracking-widest mb-1.5 font-bold">
-                                📖 The 5-Year-Old Explanation:
+                    <div id="pane-story" role="tabpanel" aria-labelledby="cat-tab-story" tabindex="0">
+                        <div class="space-y-3">
+                            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-emerald-500/20">
+                                <div class="text-xs font-mono text-emerald-400 uppercase tracking-widest mb-1.5 font-bold">
+                                    📖 The 5-Year-Old Explanation:
+                                </div>
+                                <p id="cat-dialog-analogy" class="text-slate-200 leading-relaxed"></p>
                             </div>
-                            <p id="cat-dialog-analogy" class="text-slate-200 leading-relaxed"></p>
+                            <div class="p-3 bg-slate-950/60 rounded-xl border border-cyan-500/20">
+                                <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider mb-1 font-bold">
+                                    💬 Ready-to-Send Client Blurb:
+                                </div>
+                                <p id="cat-dialog-client-pitch" class="text-xs text-slate-300 leading-relaxed"></p>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Tab 2: Letters Decoded -->
-                    <div id="pane-acronym" role="tabpanel" aria-labelledby="cat-tab-acronym" tabindex="0" class="space-y-3" style="display: none;">
+                    <div id="pane-acronym" role="tabpanel" aria-labelledby="cat-tab-acronym" hidden>
                         <div class="p-3 bg-slate-950/80 rounded-xl border border-cyan-500/20">
                             <div class="text-xs font-mono text-cyan-400 uppercase tracking-widest mb-1 font-bold">
                                 🔤 What the Crazy Acronym Stands For:
@@ -772,7 +1039,7 @@
                     </div>
 
                     <!-- Tab 3: Wallet Risk -->
-                    <div id="pane-risk" role="tabpanel" aria-labelledby="cat-tab-risk" tabindex="0" class="space-y-3" style="display: none;">
+                    <div id="pane-risk" role="tabpanel" aria-labelledby="cat-tab-risk" hidden>
                         <div class="p-3.5 bg-slate-950/80 rounded-xl border border-red-500/30">
                             <div class="text-xs font-mono text-red-400 uppercase tracking-widest mb-1.5 font-bold flex items-center gap-1.5">
                                 <span>⚠️ Real-World Danger & Financial Loss:</span>
@@ -782,21 +1049,43 @@
                     </div>
 
                     <!-- Tab 4: Fix -->
-                    <div id="pane-fix" role="tabpanel" aria-labelledby="cat-tab-fix" tabindex="0" class="space-y-3" style="display: none;">
-                        <div class="p-3.5 bg-slate-950/80 rounded-xl border border-emerald-500/30">
-                            <div class="text-xs font-mono text-emerald-400 uppercase tracking-widest mb-1.5 font-bold flex items-center gap-1.5">
-                                <span>⚡ How It Gets Fixed in 2 Minutes:</span>
+                    <div id="pane-fix" role="tabpanel" aria-labelledby="cat-tab-fix" hidden>
+                        <div class="space-y-3">
+                            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-emerald-500/30">
+                                <div class="text-xs font-mono text-emerald-400 uppercase tracking-widest mb-1.5 font-bold flex items-center gap-1.5">
+                                    <span>⚡ How It Gets Fixed in 2 Minutes:</span>
+                                </div>
+                                <p id="cat-dialog-fix" class="text-slate-200 leading-relaxed"></p>
                             </div>
-                            <p id="cat-dialog-fix" class="text-slate-200 leading-relaxed"></p>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider font-bold">DNS / Config Snippet</span>
+                                    <span class="inline-flex items-center gap-2">
+                                        <button type="button" id="cat-copy-fix-btn" class="min-h-[32px] px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 text-[11px] font-mono text-cyan-300 cursor-pointer transition-colors">Copy Fix</button>
+                                        <span id="cat-copy-fix-status" role="status" class="text-[11px] font-mono text-emerald-400 min-w-[44px]"></span>
+                                    </span>
+                                </div>
+                                <pre class="text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all"><code id="cat-dialog-fix-code"></code></pre>
+                            </div>
                         </div>
                     </div>
 
                 </div>
 
                 <!-- Footer Controls -->
-                <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
-                    <span class="text-[11px] text-slate-500 hidden sm:inline">"Security explained so your creative clients actually get it."</span>
-                    <button id="cat-got-it-btn" 
+                <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="cat-copy-client-btn"
+                                class="min-h-[44px] px-3.5 py-2 bg-slate-950 hover:bg-slate-800 border border-emerald-500/50 hover:border-emerald-400 text-emerald-300 font-bold rounded-lg text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            📋 Copy for Client
+                        </button>
+                        <button type="button" id="cat-copy-link-btn"
+                                class="min-h-[44px] px-3 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-cyan-300 font-bold rounded-lg text-xs transition-all cursor-pointer flex items-center justify-center gap-1">
+                            🔗 Link
+                        </button>
+                        <span id="cat-copy-status" role="status" class="text-[11px] font-mono text-emerald-400"></span>
+                    </div>
+                    <button type="button" id="cat-got-it-btn" 
                             class="min-h-[48px] px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] cursor-pointer pixel-btn flex items-center justify-center"
                             aria-label="Confirm and close dialog">
                         Got it! (Close)
@@ -816,50 +1105,71 @@
             if (!btn || !pane) return;
 
             if (tab === currentActiveTab) {
-                btn.className = "min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center";
+                btn.className = "min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center whitespace-nowrap flex-shrink-0";
                 btn.setAttribute("aria-selected", "true");
                 btn.tabIndex = 0;
+                pane.hidden = false;
                 pane.style.display = 'block';
+                pane.tabIndex = 0;
+                try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
             } else {
-                btn.className = "min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center";
+                btn.className = "min-h-[48px] px-4 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0";
                 btn.setAttribute("aria-selected", "false");
                 btn.tabIndex = -1;
+                pane.hidden = true;
                 pane.style.display = 'none';
+                pane.removeAttribute('tabindex');
             }
         });
     }
 
-    function populateModalContent(termKey) {
-        const ALIASES = {
-            'takeover': 'cname',
-            'takeovers': 'cname',
-            'subdomains': 'subdomain',
-            'subdomain_hijack': 'subdomain',
-            'hijack': 'subdomain',
-            'hijacking': 'subdomain',
-            'mail': 'mx',
-            'email': 'dmarc',
-            'retainer': 'audit',
-            'reports': 'audit'
-        };
-        const resolvedKey = ALIASES[termKey.toLowerCase()] || termKey.toLowerCase();
+    function populateModalContent(termKey, scanCtxOverride) {
+        const resolvedKey = resolveTermKey(termKey);
         currentTermKey = resolvedKey;
+        if (scanCtxOverride !== undefined) {
+            activeModalScanContext = scanCtxOverride;
+        }
+        const ctx = activeModalScanContext || latestScanContext;
+        const domain = ctx && ctx.domain ? ctx.domain : 'yourdomain.com';
         const data = DICTIONARY[resolvedKey] || DICTIONARY['dmarc'];
 
-        document.getElementById("cat-badge-tag").innerText = `SIMPLE CAT // ${data.tag}`;
-        document.getElementById("cat-dialog-title").innerText = data.title;
-        document.getElementById("cat-dialog-analogy").innerText = data.analogy;
-        document.getElementById("cat-dialog-full-acronym").innerText = data.acronym;
-        document.getElementById("cat-dialog-risk").innerText = data.walletRisk;
-        document.getElementById("cat-dialog-fix").innerText = data.howToFix;
+        const badgeEl = document.getElementById("cat-badge-tag");
+        if (badgeEl) badgeEl.innerText = `SIMPLE CAT // ${data.tag}`;
+        const titleEl = document.getElementById("cat-dialog-title");
+        if (titleEl) titleEl.innerText = data.title;
+        const analogyEl = document.getElementById("cat-dialog-analogy");
+        if (analogyEl) analogyEl.innerText = formatForDomain(data.analogy, domain);
+        const pitchEl = document.getElementById("cat-dialog-client-pitch");
+        if (pitchEl) pitchEl.innerText = formatForDomain(data.clientPitch || data.analogy, domain);
+        const acronymEl = document.getElementById("cat-dialog-full-acronym");
+        if (acronymEl) acronymEl.innerText = data.acronym;
+        const riskEl = document.getElementById("cat-dialog-risk");
+        if (riskEl) riskEl.innerText = formatForDomain(data.walletRisk, domain);
+        const fixEl = document.getElementById("cat-dialog-fix");
+        if (fixEl) fixEl.innerText = formatForDomain(data.howToFix, domain);
+        const fixCodeEl = document.getElementById("cat-dialog-fix-code");
+        if (fixCodeEl) fixCodeEl.innerText = formatForDomain(data.fixTemplate || data.howToFix, domain);
 
-        // Render acronym breakdown list
+        // Scan-aware banner
+        const bannerEl = document.getElementById("cat-scan-context-banner");
+        if (bannerEl) {
+            const note = buildScanStatusNote(resolvedKey, ctx);
+            if (note) {
+                bannerEl.innerHTML = renderScanBannerHtml(note);
+                bannerEl.classList.remove('hidden');
+            } else {
+                bannerEl.innerHTML = '';
+                bannerEl.classList.add('hidden');
+            }
+        }
+
+        // Render acronym breakdown list safely
         const listEl = document.getElementById("cat-dialog-acronym-list");
         if (listEl) {
-            listEl.innerHTML = data.acronymBreakdown.map(item => `
+            listEl.innerHTML = (data.acronymBreakdown || []).map(item => `
                 <div class="p-2 rounded bg-slate-900 border border-slate-800">
-                    <span class="text-emerald-400 font-bold">${item.term}:</span>
-                    <span class="text-slate-300 ml-1 font-sans">${item.meaning}</span>
+                    <span class="text-emerald-400 font-bold">${escapeCatHtml(item.term)}:</span>
+                    <span class="text-slate-300 ml-1 font-sans">${escapeCatHtml(item.meaning)}</span>
                 </div>
             `).join("");
         }
@@ -869,21 +1179,30 @@
             selector.value = currentTermKey;
         }
 
-        // Highlight active chip
-        document.querySelectorAll("#cat-quick-chips button").forEach(b => {
-            if (b.dataset.chip === currentTermKey) {
-                b.className = "chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-emerald-500 border border-emerald-400 text-slate-950 font-bold cursor-pointer flex-shrink-0 flex items-center justify-center";
-            } else {
-                b.className = "chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/50 cursor-pointer flex-shrink-0 flex items-center justify-center";
-            }
-        });
+        // Highlight active chip and scroll it into view
+        const chipsContainer = document.getElementById("cat-quick-chips");
+        if (chipsContainer) {
+            chipsContainer.querySelectorAll("button[data-chip]").forEach(b => {
+                const isActive = b.dataset.chip === currentTermKey;
+                const entry = DICTIONARY[b.dataset.chip] || {};
+                b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                if (isActive) {
+                    b.className = "chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-emerald-500 border border-emerald-400 text-slate-950 font-bold cursor-pointer flex-shrink-0 flex items-center justify-center gap-1";
+                    try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
+                } else {
+                    b.className = `chip-item min-h-[48px] px-3.5 py-2 rounded-md bg-slate-950 border border-slate-800 text-slate-300 ${getChipHoverAccent(entry.accent)} cursor-pointer flex-shrink-0 flex items-center justify-center gap-1`;
+                }
+            });
+            updateScrollMask(chipsContainer);
+        }
 
         renderActiveTab();
     }
 
-    function showSimpleCatDialog(termKey = 'dmarc') {
+    function showSimpleCatDialog(termKey = 'dmarc', scanCtxOverride) {
         playChirp();
         lastFocusedElement = document.activeElement;
+        activeModalScanContext = scanCtxOverride || latestScanContext;
 
         let modal = document.getElementById("simple-cat-modal");
         if (!modal) {
@@ -901,26 +1220,56 @@
                 });
             }
 
-            // Live Glossary Search Handler
+            const tablistEl = document.getElementById("cat-modal-tablist");
+            bindTablistKeyboard(tablistEl, (tabKey) => switchTab(tabKey));
+
+            const copyClientBtn = document.getElementById("cat-copy-client-btn");
+            const copyStatusEl = document.getElementById("cat-copy-status");
+            if (copyClientBtn) {
+                copyClientBtn.addEventListener("click", () => {
+                    copyTextWithFeedback(copyClientBtn, copyStatusEl, getClientCopyPayload(currentTermKey, activeModalScanContext || latestScanContext), 'Client blurb copied');
+                });
+            }
+
+            const copyLinkBtn = document.getElementById("cat-copy-link-btn");
+            if (copyLinkBtn) {
+                copyLinkBtn.addEventListener("click", () => {
+                    copyTextWithFeedback(copyLinkBtn, copyStatusEl, getDeepLinkUrl(currentTermKey), 'Share link copied');
+                });
+            }
+
+            const copyFixBtn = document.getElementById("cat-copy-fix-btn");
+            const copyFixStatusEl = document.getElementById("cat-copy-fix-status");
+            if (copyFixBtn) {
+                copyFixBtn.addEventListener("click", () => {
+                    const codeEl = document.getElementById("cat-dialog-fix-code");
+                    copyTextWithFeedback(copyFixBtn, copyFixStatusEl, codeEl ? codeEl.innerText.trim() : '', 'Fix copied');
+                });
+            }
+
+            // Live Glossary Search Handler (filters chips across full text + plain-English symptoms)
             const searchInput = document.getElementById("cat-glossary-search");
             if (searchInput) {
                 searchInput.addEventListener("input", (e) => {
-                    const q = e.target.value.toLowerCase().trim();
-                    if (!q) return;
-                    const match = Object.keys(DICTIONARY).find(k => {
-                        const entry = DICTIONARY[k];
-                        return k.includes(q) || 
-                               entry.title.toLowerCase().includes(q) || 
-                               entry.acronym.toLowerCase().includes(q) ||
-                               entry.tag.toLowerCase().includes(q);
-                    });
-                    if (match) {
-                        populateModalContent(match);
+                    const q = e.target.value;
+                    const matches = filterDictionaryKeys(q, 'all');
+                    const chipsEl = document.getElementById("cat-quick-chips");
+                    if (chipsEl) {
+                        const targetActive = matches.includes(currentTermKey) ? currentTermKey : (matches[0] || currentTermKey);
+                        chipsEl.innerHTML = buildModalChipsHtml(matches, targetActive);
+                        updateScrollMask(chipsEl);
+                    }
+                    if (matches.length > 0 && !matches.includes(currentTermKey)) {
+                        populateModalContent(matches[0]);
                     }
                 });
 
                 searchInput.addEventListener("keydown", (e) => {
                     if (e.key === "Enter") {
+                        const matches = filterDictionaryKeys(e.target.value, 'all');
+                        if (matches.length > 0) {
+                            populateModalContent(matches[0]);
+                        }
                         playChirp();
                         e.target.blur();
                     }
@@ -960,9 +1309,18 @@
                     }
                 }
             });
+        } else {
+            const searchInput = document.getElementById("cat-glossary-search");
+            if (searchInput && searchInput.value) {
+                searchInput.value = '';
+                const chipsEl = document.getElementById("cat-quick-chips");
+                if (chipsEl) {
+                    chipsEl.innerHTML = buildModalChipsHtml(Object.keys(DICTIONARY), resolveTermKey(termKey));
+                }
+            }
         }
 
-        populateModalContent(termKey);
+        populateModalContent(termKey, activeModalScanContext);
         modal.style.display = 'flex';
         modal.classList.add('cat-modal-open');
         modal.classList.remove('hidden');
@@ -1003,6 +1361,296 @@
         playBlip();
         currentActiveTab = tabName;
         renderActiveTab();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4b. INLINE LANDING DECODER STAGE (#simple-cat-inline-decoder)
+    // -------------------------------------------------------------------------
+    function renderInlineTabs() {
+        const root = document.getElementById('simple-cat-inline-decoder');
+        if (!root) return;
+        const tabs = ['story', 'acronym', 'risk', 'fix'];
+        tabs.forEach((tab) => {
+            const btn = document.getElementById(`inline-cat-tab-${tab}`);
+            const pane = document.getElementById(`inline-cat-pane-${tab}`);
+            if (!btn || !pane) return;
+            const active = tab === inlineState.tab;
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            btn.tabIndex = active ? 0 : -1;
+            if (active) {
+                btn.className = 'min-h-[44px] px-3 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center whitespace-nowrap flex-shrink-0 text-[11px] font-mono';
+                pane.hidden = false;
+                pane.tabIndex = 0;
+                try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
+            } else {
+                btn.className = 'min-h-[44px] px-3 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0 text-[11px] font-mono';
+                pane.hidden = true;
+                pane.removeAttribute('tabindex');
+            }
+        });
+    }
+
+    function renderInlineChips() {
+        const chipsEl = document.getElementById('inline-cat-chips');
+        const countEl = document.getElementById('inline-cat-count');
+        const emptyEl = document.getElementById('inline-cat-empty');
+        if (!chipsEl) return;
+
+        const matches = filterDictionaryKeys(inlineState.query, inlineState.category);
+        const total = Object.keys(DICTIONARY).length;
+        if (countEl) {
+            countEl.textContent = matches.length === total
+                ? `${total} TOPICS INDEXED`
+                : `${matches.length} OF ${total} MATCHING`;
+        }
+
+        if (!matches.length) {
+            chipsEl.innerHTML = '';
+            if (emptyEl) emptyEl.classList.remove('hidden');
+            return;
+        }
+        if (emptyEl) emptyEl.classList.add('hidden');
+
+        if (!matches.includes(inlineState.termKey)) {
+            inlineState.termKey = matches[0];
+        }
+
+        chipsEl.innerHTML = matches.map((key) => {
+            const entry = DICTIONARY[key];
+            const active = key === inlineState.termKey;
+            const hoverCls = getChipHoverAccent(entry.accent);
+            const cls = active
+                ? 'min-h-[44px] px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold border border-emerald-400 text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shadow-[0_0_16px_rgba(16,185,129,0.28)]'
+                : `min-h-[44px] px-3 py-2 rounded-xl bg-slate-950/90 text-slate-300 border border-slate-800 ${hoverCls} text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5`;
+            return `<button type="button" data-inline-topic="${escapeCatHtml(key)}" aria-pressed="${active ? 'true' : 'false'}" class="${cls}"><span aria-hidden="true">${escapeCatHtml(entry.icon || '🐱')}</span><span>${escapeCatHtml(entry.shortLabel || key.toUpperCase())}</span></button>`;
+        }).join('');
+    }
+
+    function renderInlineStage(termKey = inlineState.termKey) {
+        const root = document.getElementById('simple-cat-inline-decoder');
+        if (!root) return;
+        const resolvedKey = resolveTermKey(termKey);
+        inlineState.termKey = resolvedKey;
+        const data = DICTIONARY[resolvedKey] || DICTIONARY['dmarc'];
+        const ctx = latestScanContext;
+        const domain = ctx && ctx.domain ? ctx.domain : 'yourdomain.com';
+
+        const tagEl = document.getElementById('inline-cat-tag');
+        if (tagEl) tagEl.textContent = `SIMPLE CAT // ${data.tag}`;
+        const titleEl = document.getElementById('inline-cat-title');
+        if (titleEl) titleEl.textContent = data.title;
+        const acronymSubEl = document.getElementById('inline-cat-acronym-sub');
+        if (acronymSubEl) acronymSubEl.textContent = data.acronym;
+        const analogyEl = document.getElementById('inline-cat-analogy');
+        if (analogyEl) analogyEl.textContent = formatForDomain(data.analogy, domain);
+        const fullAcronymEl = document.getElementById('inline-cat-full-acronym');
+        if (fullAcronymEl) fullAcronymEl.textContent = data.acronym;
+        const listEl = document.getElementById('inline-cat-acronym-list');
+        if (listEl) {
+            listEl.innerHTML = (data.acronymBreakdown || []).map(item => `
+                <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                    <span class="text-emerald-400 font-bold">${escapeCatHtml(item.term)}:</span>
+                    <span class="text-slate-300 ml-1 font-sans">${escapeCatHtml(item.meaning)}</span>
+                </div>
+            `).join('');
+        }
+        const riskEl = document.getElementById('inline-cat-risk');
+        if (riskEl) riskEl.textContent = formatForDomain(data.walletRisk, domain);
+        const fixEl = document.getElementById('inline-cat-fix');
+        if (fixEl) fixEl.textContent = formatForDomain(data.howToFix, domain);
+        const fixCodeEl = document.getElementById('inline-cat-fix-code');
+        if (fixCodeEl) fixCodeEl.textContent = formatForDomain(data.fixTemplate || data.howToFix, domain);
+        const pitchEl = document.getElementById('inline-cat-client-pitch');
+        if (pitchEl) pitchEl.textContent = formatForDomain(data.clientPitch || data.analogy, domain);
+
+        const bannerEl = document.getElementById('inline-cat-scan-banner');
+        if (bannerEl) {
+            const note = buildScanStatusNote(resolvedKey, ctx);
+            if (note) {
+                bannerEl.innerHTML = renderScanBannerHtml(note);
+                bannerEl.classList.remove('hidden');
+            } else {
+                bannerEl.innerHTML = '';
+                bannerEl.classList.add('hidden');
+            }
+        }
+
+        const chipsEl = document.getElementById('inline-cat-chips');
+        if (chipsEl) {
+            chipsEl.querySelectorAll('button[data-inline-topic]').forEach((b) => {
+                const key = b.dataset.inlineTopic;
+                const entry = DICTIONARY[key] || {};
+                const active = key === resolvedKey;
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                b.className = active
+                    ? 'min-h-[44px] px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold border border-emerald-400 text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shadow-[0_0_16px_rgba(16,185,129,0.28)]'
+                    : `min-h-[44px] px-3 py-2 rounded-xl bg-slate-950/90 text-slate-300 border border-slate-800 ${getChipHoverAccent(entry.accent)} text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5`;
+            });
+        }
+
+        renderInlineTabs();
+    }
+
+    function initInlineDecoder() {
+        const root = document.getElementById('simple-cat-inline-decoder');
+        if (!root || root.dataset.inlineBound === 'true') return;
+        root.dataset.inlineBound = 'true';
+
+        // Populate category buttons from DICTIONARY_CATEGORIES
+        const catRow = document.getElementById('inline-cat-categories');
+        if (catRow) {
+            catRow.innerHTML = DICTIONARY_CATEGORIES.map((cat) => {
+                const active = cat.id === inlineState.category;
+                const cls = active
+                    ? 'min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0'
+                    : 'min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600 text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0';
+                return `<button type="button" data-inline-category="${escapeCatHtml(cat.id)}" aria-pressed="${active ? 'true' : 'false'}" class="${cls}">${escapeCatHtml(cat.label)}</button>`;
+            }).join('');
+
+            catRow.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-inline-category]');
+                if (!btn) return;
+                playBlip();
+                inlineState.category = btn.dataset.inlineCategory || 'all';
+                catRow.querySelectorAll('button[data-inline-category]').forEach((b) => {
+                    const active = b.dataset.inlineCategory === inlineState.category;
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    b.className = active
+                        ? 'min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0'
+                        : 'min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600 text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0';
+                });
+                renderInlineChips();
+                renderInlineStage(inlineState.termKey);
+            });
+        }
+
+        // Bind symptom + full-text search
+        const searchEl = document.getElementById('inline-cat-search');
+        if (searchEl) {
+            searchEl.addEventListener('input', (e) => {
+                inlineState.query = e.target.value || '';
+                renderInlineChips();
+                renderInlineStage(inlineState.termKey);
+            });
+        }
+
+        const resetBtn = document.getElementById('inline-cat-reset-search');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                playBlip();
+                inlineState.query = '';
+                inlineState.category = 'all';
+                if (searchEl) searchEl.value = '';
+                if (catRow) {
+                    catRow.querySelectorAll('button[data-inline-category]').forEach((b) => {
+                        const active = b.dataset.inlineCategory === 'all';
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        b.className = active
+                            ? 'min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0'
+                            : 'min-h-[40px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600 text-xs font-mono cursor-pointer transition-all whitespace-nowrap flex-shrink-0';
+                    });
+                }
+                renderInlineChips();
+                renderInlineStage(inlineState.termKey);
+            });
+        }
+
+        // Bind chip selection
+        const chipsEl = document.getElementById('inline-cat-chips');
+        if (chipsEl) {
+            chipsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-inline-topic]');
+                if (!btn) return;
+                playChirp();
+                renderInlineStage(btn.dataset.inlineTopic);
+            });
+        }
+
+        // Bind inline tab clicks & keyboard arrows
+        const tablistEl = document.getElementById('inline-cat-tablist');
+        if (tablistEl) {
+            tablistEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-inline-tab]');
+                if (!btn) return;
+                playBlip();
+                inlineState.tab = btn.dataset.inlineTab;
+                renderInlineTabs();
+            });
+            bindTablistKeyboard(tablistEl, (tabKey) => {
+                playBlip();
+                inlineState.tab = tabKey;
+                renderInlineTabs();
+            });
+        }
+
+        // Bind Copy for Client, Copy Fix, Copy Link, Expand Modal
+        const copyClientBtn = document.getElementById('inline-cat-copy-client-btn');
+        const copyStatusEl = document.getElementById('inline-cat-copy-status');
+        if (copyClientBtn) {
+            copyClientBtn.addEventListener('click', () => {
+                copyTextWithFeedback(copyClientBtn, copyStatusEl, getClientCopyPayload(inlineState.termKey, latestScanContext), 'Client blurb copied');
+            });
+        }
+
+        const copyFixBtn = document.getElementById('inline-cat-copy-fix-btn');
+        if (copyFixBtn) {
+            copyFixBtn.addEventListener('click', () => {
+                const codeEl = document.getElementById('inline-cat-fix-code');
+                copyTextWithFeedback(copyFixBtn, copyStatusEl, codeEl ? codeEl.innerText.trim() : '', 'Fix copied');
+            });
+        }
+
+        const copyLinkBtn = document.getElementById('inline-cat-copy-link-btn');
+        if (copyLinkBtn) {
+            copyLinkBtn.addEventListener('click', () => {
+                copyTextWithFeedback(copyLinkBtn, copyStatusEl, getDeepLinkUrl(inlineState.termKey), 'Share link copied');
+            });
+        }
+
+        const expandBtn = document.getElementById('inline-cat-expand-btn');
+        if (expandBtn) {
+            expandBtn.addEventListener('click', () => {
+                currentActiveTab = inlineState.tab;
+                showSimpleCatDialog(inlineState.termKey, latestScanContext);
+            });
+        }
+
+        // Hydrate pixel cat avatar inside inline stage
+        const inlineAvatar = document.getElementById('inline-cat-avatar');
+        if (inlineAvatar) inlineAvatar.innerHTML = getPixelCatSVG(40);
+
+        renderInlineChips();
+        renderInlineStage(inlineState.termKey);
+    }
+
+    function setScanContext(audit) {
+        if (!audit || typeof audit !== 'object' || !audit.domain) return;
+        latestScanContext = audit;
+        renderInlineStage(inlineState.termKey);
+        const modal = document.getElementById('simple-cat-modal');
+        if (modal && modal.classList.contains('cat-modal-open')) {
+            populateModalContent(currentTermKey, audit);
+        }
+    }
+
+    function checkDecodeDeepLink() {
+        let raw = null;
+        try {
+            const hash = window.location.hash || '';
+            const hashMatch = hash.match(/^#decode=([A-Za-z0-9_-]+)$/i);
+            if (hashMatch) raw = decodeURIComponent(hashMatch[1]);
+            if (!raw && typeof URLSearchParams !== 'undefined') {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('decode')) raw = params.get('decode');
+            }
+        } catch (e) {}
+        if (!raw) return false;
+        const resolved = resolveTermKey(raw);
+        if (document.getElementById('simple-cat-inline-decoder')) {
+            renderInlineStage(resolved);
+        }
+        setTimeout(() => showSimpleCatDialog(resolved, latestScanContext), 220);
+        return true;
     }
 
     // =========================================================================
@@ -5884,6 +6532,11 @@
         getTourSteps: resolveActiveTourSteps,
         setVisorMood: setVisorMood,
         reactToScan: reactToScan,
+        setScanContext: setScanContext,
+        resolveTermKey: resolveTermKey,
+        filterTerms: filterDictionaryKeys,
+        initInlineDecoder: initInlineDecoder,
+        getDeepLinkUrl: getDeepLinkUrl,
         getContextualQuip: getContextualQuip,
         startTreats: startTreatsGame,
         stopTreats: stopTreatsGame,
@@ -5990,12 +6643,13 @@
         updateSoundToggleButtons();
         syncCommandDeckCrtUi();
         bindTactileInteractions();
+        initInlineDecoder();
         initAllScrollIndicators();
         resetIdleSleepTimer();
 
         if (window.location.hash === '#arcadeDefenseMode' || window.location.hash === '#arcadeDefense') {
             startArcadeDefenseMode();
-        } else if (typeof URLSearchParams !== 'undefined') {
+        } else if (!checkDecodeDeepLink() && typeof URLSearchParams !== 'undefined') {
             try {
                 const params = new URLSearchParams(window.location.search);
                 if (params.get('tour') === '1') {
@@ -6014,8 +6668,11 @@
     window.addEventListener("hashchange", () => {
         if (window.location.hash === '#arcadeDefenseMode' || window.location.hash === '#arcadeDefense') {
             startArcadeDefenseMode();
-        } else if (defenseState.active) {
-            stopArcadeDefenseMode();
+        } else {
+            if (defenseState.active) {
+                stopArcadeDefenseMode();
+            }
+            checkDecodeDeepLink();
         }
     });
 
@@ -6063,6 +6720,26 @@
             } else if (action === "close-clip-modal") {
                 const modal = document.getElementById("orbit-clip-share-modal");
                 if (modal) modal.classList.add("hidden");
+            }
+        });
+
+        // Keyboard activation for any non-native role="button" [data-sc-action] elements
+        document.addEventListener("keydown", (e) => {
+            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a)') : null;
+            if (!el) return;
+            if (e.key === "Enter") {
+                e.preventDefault();
+                el.click();
+            } else if (e.key === " ") {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener("keyup", (e) => {
+            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a)') : null;
+            if (!el) return;
+            if (e.key === " ") {
+                e.preventDefault();
+                el.click();
             }
         });
     }

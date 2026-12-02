@@ -669,6 +669,46 @@ test('Astro-Cat reactToScan avoids false Dangling CNAME alerts on clean A+ scans
     assert(decodeBtn.attrs['data-term'] === 'cname', `Critical CNAME decode term should be cname (got: ${decodeBtn.attrs['data-term']})`);
 });
 
+test('SimpleCat Jargon Decoder overhaul: 21 terms, fixed dns topic, inline stage, scan-aware copy, deep links, and button semantics', () => {
+    const vm = require('vm');
+    const dataCtx = { window: {} };
+    vm.runInNewContext(docsCatDataJs, dataCtx);
+    const { DICTIONARY, DICTIONARY_CATEGORIES, DICTIONARY_ALIASES } = dataCtx.window.OrbitSimpleCatData;
+    const keys = Object.keys(DICTIONARY);
+    assert(keys.length >= 21, `Expected >=21 dictionary terms, got ${keys.length}`);
+    for (const reqKey of ['dns', 'dmarc', 'spf', 'dkim', 'dnssec', 'cname', 'subdomain', 'doh', 'mx', 'null_mx', 'spf_permerror', 'hsts', 'csp', 'headers', 'drift', 'bimi', 'mta_sts', 'kev', 'epss', 'sarif', 'audit']) {
+        assert(DICTIONARY[reqKey], `Missing required dictionary key: ${reqKey}`);
+        assert(DICTIONARY[reqKey].shortLabel, `${reqKey} missing shortLabel`);
+        assert(DICTIONARY[reqKey].category, `${reqKey} missing category`);
+        assert(Array.isArray(DICTIONARY[reqKey].keywords) && DICTIONARY[reqKey].keywords.length >= 3, `${reqKey} missing symptom keywords`);
+        assert(DICTIONARY[reqKey].fixTemplate, `${reqKey} missing fixTemplate`);
+        assert(DICTIONARY[reqKey].clientPitch, `${reqKey} missing clientPitch`);
+    }
+    assert(Array.isArray(DICTIONARY_CATEGORIES) && DICTIONARY_CATEGORIES.length === 5, 'Expected 5 DICTIONARY_CATEGORIES');
+    assert.strictEqual(DICTIONARY_ALIASES['null-mx'], 'null_mx', 'Alias null-mx must map to null_mx');
+    assert.strictEqual(DICTIONARY_ALIASES['permerror'], 'spf_permerror', 'Alias permerror must map to spf_permerror');
+    assert.strictEqual(DICTIONARY_ALIASES['cisa'], 'kev', 'Alias cisa must map to kev');
+
+    // Data-driven modal chips, scan-aware context, deep link, inline decoder, and external copy live regions
+    assert(docsCatJs.includes('function resolveTermKey('), 'Missing resolveTermKey in simple_cat.js');
+    assert(docsCatJs.includes('function filterDictionaryKeys('), 'Missing filterDictionaryKeys in simple_cat.js');
+    assert(docsCatJs.includes('function buildScanStatusNote('), 'Missing buildScanStatusNote in simple_cat.js');
+    assert(docsCatJs.includes('function initInlineDecoder('), 'Missing initInlineDecoder in simple_cat.js');
+    assert(docsCatJs.includes('function setScanContext('), 'Missing setScanContext in simple_cat.js');
+    assert(docsCatJs.includes('function checkDecodeDeepLink('), 'Missing checkDecodeDeepLink in simple_cat.js');
+    assert(docsCatJs.includes('id="cat-copy-client-btn"') && docsCatJs.includes('id="cat-copy-status" role="status"'), 'Modal missing Copy for Client button or external role=status live region');
+    assert(docsRadarJs.includes('SimpleCat.setScanContext(audit)'), 'orbit_radar.js must pass live scan context to SimpleCat');
+    assert(!docsRadarJs.includes('<div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain"'), 'orbit_radar.js Simple Cat triggers must use semantic <button> elements');
+
+    // Inline landing decoder & semantic patrol cards in index.html
+    assert(docsIndexHtml.includes('id="simple-cat-inline-decoder"'), 'index.html missing #simple-cat-inline-decoder');
+    assert(docsIndexHtml.includes('id="inline-cat-search"'), 'index.html missing #inline-cat-search');
+    assert(docsIndexHtml.includes('id="inline-cat-copy-client-btn"'), 'index.html missing #inline-cat-copy-client-btn');
+    assert(docsIndexHtml.includes('id="inline-cat-copy-status" role="status"'), 'index.html missing external role=status live region for inline copy');
+    assert(docsIndexHtml.includes('<button type="button" class="sentinel-patrol-card'), 'Sentinel patrol bar cards must use semantic <button> elements');
+    assert(!docsIndexHtml.includes('12 CORE CYBER TOPICS INDEXED'), 'Stale 12-topic count label must be removed');
+});
+
 console.log('========================================');
 console.log(`ALL ${testCount}/${testCount} SIMPLECAT VISUAL & SCROLL TESTS PASSED!`);
 console.log('========================================');

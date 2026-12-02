@@ -2425,9 +2425,9 @@ ${agency}`;
                                     <button type="button" data-radar-action="simulate-takeover" data-preset="${escapeHtml(audit.detectedSaaS?.[0]?.preset || 'cname')}" data-domain="${escapeHtml(audit.detectedSaaS?.[0]?.sub || safeDomain)}" data-target="${escapeHtml(audit.detectedSaaS?.[0]?.target || '')}" class="text-[10px] text-rose-400 hover:text-rose-300 underline decoration-dotted cursor-pointer">
                                         ⚡ Launch Exploit Simulator &rarr;
                                     </button>
-                                    <div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain" data-sc-topic="cname">
-                                        🐱 Simple Cat
-                                    </div>
+                                    <button type="button" class="text-[10px] text-emerald-400 cursor-pointer hover:underline bg-transparent border-0 p-0 font-mono" data-sc-action="explain" data-sc-topic="cname">
+                                        🐱 Simple Cat<span class="sr-only"> explain CNAME takeover</span>
+                                    </button>
                                 </div>
                             </div>
 
@@ -2450,9 +2450,9 @@ ${agency}`;
                                     <button type="button" data-radar-action="switch-hud-tab" data-tab="email" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted cursor-pointer">
                                         Inspect DMARC Policy &rarr;
                                     </button>
-                                    <div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain" data-sc-topic="dmarc">
-                                        🐱 Simple Cat
-                                    </div>
+                                    <button type="button" class="text-[10px] text-emerald-400 cursor-pointer hover:underline bg-transparent border-0 p-0 font-mono" data-sc-action="explain" data-sc-topic="dmarc">
+                                        🐱 Simple Cat<span class="sr-only"> explain DMARC</span>
+                                    </button>
                                 </div>
                             </div>
 
@@ -2474,9 +2474,9 @@ ${agency}`;
                                     <button type="button" data-radar-action="switch-hud-tab" data-tab="email" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted cursor-pointer">
                                         View SPF Lookup Tree &rarr;
                                     </button>
-                                    <div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain" data-sc-topic="spf">
-                                        🐱 Simple Cat
-                                    </div>
+                                    <button type="button" class="text-[10px] text-emerald-400 cursor-pointer hover:underline bg-transparent border-0 p-0 font-mono" data-sc-action="explain" data-sc-topic="${audit.spfTree && audit.spfTree.lookupCount > 10 ? 'spf_permerror' : 'spf'}">
+                                        🐱 Simple Cat<span class="sr-only"> explain SPF</span>
+                                    </button>
                                 </div>
                             </div>
 
@@ -2496,9 +2496,9 @@ ${agency}`;
                                 </div>
                                 <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between">
                                     <span class="text-[10px] text-slate-500">RFC 7505 / RFC 5321</span>
-                                    <div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain" data-sc-topic="mx">
-                                        🐱 Simple Cat
-                                    </div>
+                                    <button type="button" class="text-[10px] text-emerald-400 cursor-pointer hover:underline bg-transparent border-0 p-0 font-mono" data-sc-action="explain" data-sc-topic="${audit.isNullMx ? 'null_mx' : 'mx'}">
+                                        🐱 Simple Cat<span class="sr-only"> explain MX records</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2593,6 +2593,7 @@ ${agency}`;
                 }
                 SimpleCat.bindHelperChips();
                 if (SimpleCat.initScrollIndicators) SimpleCat.initScrollIndicators();
+                if (typeof SimpleCat.setScanContext === 'function') SimpleCat.setScanContext(audit);
                 if (typeof SimpleCat.reactToScan === 'function') SimpleCat.reactToScan(audit);
             }
         } catch (err) {
