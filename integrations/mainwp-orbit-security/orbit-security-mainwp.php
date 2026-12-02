@@ -1,13 +1,16 @@
 <?php
 /**
- * Plugin Name: Orbit Security for MainWP
- * Plugin URI:  https://cmfh009.github.io/Orbit-Security/
- * Description: Lightweight passive DNS, dangling CNAME, and DMARC/SPF hygiene widget for MainWP agency dashboards.
- * Version:     1.2.0
- * Author:      Orbit Security (Carson Haynes)
- * Author URI:  https://cmfh009.github.io/Orbit-Security/
- * License:     MIT
- * Text Domain: orbit-security-mainwp
+ * Plugin Name:       Orbit Security for MainWP
+ * Plugin URI:        https://cmfh009.github.io/Orbit-Security/
+ * Description:       Lightweight passive DNS, dangling CNAME, and DMARC/SPF hygiene widget for MainWP agency dashboards.
+ * Version:           1.2.4
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Author:            Orbit Security (Carson Haynes)
+ * Author URI:        https://cmfh009.github.io/Orbit-Security/
+ * License:           MIT
+ * License URI:       https://opensource.org/licenses/MIT
+ * Text Domain:       orbit-security-mainwp
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

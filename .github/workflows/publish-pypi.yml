@@ -33,6 +33,51 @@ jobs:
           python -m pip install --upgrade pip uv
           uv build
 
+      - name: Verify wheel & sdist
+        run: |
+          python - <<'PY'
+          import email
+          import pathlib
+          import subprocess
+          import sys
+          import tarfile
+          import tempfile
+          import tomllib
+          import zipfile
+
+          pyproject = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
+          expected_name = pyproject["project"]["name"]
+          expected_version = pyproject["project"]["version"]
+
+          wheels = list(pathlib.Path("dist").glob("*.whl"))
+          sdists = list(pathlib.Path("dist").glob("*.tar.gz"))
+          assert len(wheels) == 1, f"Expected 1 wheel, found {wheels}"
+          assert len(sdists) == 1, f"Expected 1 sdist, found {sdists}"
+
+          with zipfile.ZipFile(wheels[0]) as zf:
+              meta_names = [n for n in zf.namelist() if n.endswith(".dist-info/METADATA")]
+              assert meta_names, "Missing METADATA in wheel"
+              msg = email.message_from_bytes(zf.read(meta_names[0]))
+              assert msg["Name"] == expected_name, f"Wheel Name mismatch: {msg['Name']}"
+              assert msg["Version"] == expected_version, f"Wheel Version mismatch: {msg['Version']}"
+
+          with tarfile.open(sdists[0], "r:gz") as tf:
+              names = tf.getnames()
+              assert any(n.endswith("/pyproject.toml") for n in names), "Missing pyproject.toml in sdist"
+              assert any(n.endswith("/LICENSE") for n in names), "Missing LICENSE in sdist"
+
+          with tempfile.TemporaryDirectory() as tmp:
+              venv_dir = pathlib.Path(tmp) / "venv"
+              subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+              bin_dir = venv_dir / ("Scripts" if sys.platform == "win32" else "bin")
+              pip_exe = str(bin_dir / "pip")
+              subprocess.run([pip_exe, "install", "--no-cache-dir", str(wheels[0])], check=True)
+              subprocess.run([str(bin_dir / "orbit-security"), "--help"], check=True)
+              subprocess.run([str(bin_dir / "orbit-recon"), "--help"], check=True)
+              subprocess.run([str(bin_dir / "agency-sentry"), "--help"], check=True)
+          print(f"Verified {wheels[0].name} and {sdists[0].name} ({expected_name}=={expected_version})")
+          PY
+
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v7
         with:
