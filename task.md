@@ -67,4 +67,4 @@
 - [x] **Round 5 100% Cryptographic Evidence Digest Coverage & Technical Floor Cleanliness:**
   - Synchronized all 41 staged vulnerability disclosure bundles in `data/disclosures/` with deterministic `ev_<12-char-hex>` evidence digests across `.md` and `.zip` metadata (`41/41` staged, `0` missing)
   - Verified `orbit_readiness_audit.py` returns `Technical Floor Clean: True` with zero remaining technical or software blockers (`Active Blockers: [KYC_PAYOUT_PENDING_PHYSICAL_ID]`)
-- [ ] **Gate 2 (`BLOCKED: PENDING_PHYSICAL_ID` in mail):** Complete physical ID KYC for Stripe + HackerOne/Bugcrowd (`Stripe Live Checkout Ready: True` already configured in `.env`; sole external blocker is `PENDING_PHYSICAL_ID`), submit verified high-signal bounty bundles, and close first real `$`
+- [ ] **Gate 2 (`BLOCKED: PENDING_PHYSICAL_ID` in mail):** Complete physical ID KYC for Stripe (`Stripe Live Checkout Ready: True` already configured in `.env`; bug bounty track permanently retired — focus is 100% agency retainers & product) and close first real `$`
