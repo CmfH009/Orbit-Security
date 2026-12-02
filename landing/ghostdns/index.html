@@ -2,12 +2,16 @@
 <html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://dns.google https://cloudflare-dns.com https://buy.stripe.com https://checkout.stripe.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a16">
+    <meta name="color-scheme" content="dark">
+    <meta name="author" content="Carson Haynes | Founder, Orbit Security">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://cmfh009.github.io; connect-src 'self' https://dns.google https://cloudflare-dns.com https://buy.stripe.com https://checkout.stripe.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://buy.stripe.com;">
     <title>GhostDNS | Dangling CNAME &amp; DNS Drift Sentinel for Shopify &amp; Webflow</title>
     <meta name="description" content="Dedicated 24/7 dangling CNAME sentinel and silent DNS drift protection for high-growth DTC brands and web agencies.">
+    <link rel="icon" href="../favicon.ico">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'><path d='M12 2a9 9 0 0 0-9 9c0 3.6 2.1 6.7 5.1 8.2v1.8a1 1 0 0 0 1.5.8L12 20.6l2.4 1.2a1 1 0 0 0 1.5-.8v-1.8c3-1.5 5.1-4.6 5.1-8.2a9 9 0 0 0-9-9z'/></svg>">
-    <link rel="stylesheet" href="../assets/styles.min.css">
+    <link rel="stylesheet" href="../assets/styles.min.css?v=20261202v2">
     <style>
         .font-arcade { font-family: 'Press Start 2P', monospace, cursive; }
         .font-pixel { font-family: 'Silkscreen', monospace; }
@@ -76,7 +80,7 @@
       "url": "https://cmfh009.github.io/Orbit-Security/ghostdns/index.html",
       "name": "GhostDNS | Dangling CNAME & DNS Drift Sentinel for Shopify & Webflow",
       "datePublished": "2026-10-02",
-      "dateModified": "2026-10-22",
+      "dateModified": "2026-12-02",
       "isPartOf": {
         "@id": "https://cmfh009.github.io/Orbit-Security/#website"
       },
@@ -110,21 +114,21 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://cmfh009.github.io/Orbit-Security/#website"
+          "item": "https://cmfh009.github.io/Orbit-Security/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "GhostDNS",
-          "item": "https://cmfh009.github.io/Orbit-Security/ghostdns/index.html#webpage"
+          "item": "https://cmfh009.github.io/Orbit-Security/ghostdns/index.html"
         }
       ]
     }
   ]
 }
     </script>
-    <script src="../assets/simple_cat_data.js?v=20261201v1" defer></script>
-    <script src="../assets/simple_cat.js?v=20261202v1" defer></script>
+    <script src="../assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="../assets/simple_cat.js?v=20261202v2" defer></script>
 </head>
 <body class="bg-transparent text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white min-h-screen flex flex-col justify-between" style="background-color: #060a16;">
 
@@ -146,19 +150,40 @@
                 </a>
             </div>
             
-            <nav class="hidden md:flex items-center gap-4 text-xs lg:text-sm font-medium text-slate-300" aria-label="Primary Navigation">
+            <nav class="hidden lg:flex items-center gap-4 text-xs lg:text-sm font-medium text-slate-300" aria-label="Primary Navigation">
                 <a href="../index.html" class="hover:text-cyan-400 transition-colors">Home</a>
                 <a href="../audit.html" class="hover:text-cyan-400 transition-colors">DNS Audit</a>
                 <a href="../fleet.html" class="hover:text-cyan-400 transition-colors">Fleet</a>
+                <a href="../labs.html" class="hover:text-cyan-400 transition-colors">Labs</a>
                 <a href="../portals/index.html" class="hover:text-cyan-400 transition-colors">Portals</a>
                 <a href="../benchmark/index.html" class="hover:text-cyan-400 transition-colors">Benchmark</a>
                 <a href="../index.html#pricing" class="hover:text-cyan-400 transition-colors">Pricing</a>
                 <a href="../about.html" class="hover:text-cyan-400 transition-colors">About</a>
+            </nav>
+            <div class="hidden lg:flex items-center gap-2">
+                <button type="button" id="audio-toggle-btn" data-sc-action="toggle-sound" class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-300 font-mono text-xs cursor-pointer" aria-label="Toggle 8-Bit Audio SFX"><span>🔊</span></button>
+                <button type="button" id="header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-cyan-500/20 hover:bg-cyan-400 border border-cyan-400/75 text-cyan-200 hover:text-slate-950 font-mono text-xs font-bold cursor-pointer" aria-label="Take Interactive Guided Tour"><span>Take Tour</span></button>
                 <a href="../signup.html" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wide bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-lg shadow-cyan-500/20 pixel-btn min-h-[40px] inline-flex items-center justify-center">
                     Start Retainer
                 </a>
-            </nav>
+            </div>
+            <div class="flex lg:hidden items-center gap-2">
+                <button type="button" id="mobile-header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 min-h-[42px] px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/75 text-cyan-200 font-mono text-xs font-bold cursor-pointer" aria-label="Take Interactive Guided Tour"><span>Tour</span></button>
+                <button type="button" id="ghostdnsMobileMenuBtn" class="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="ghostdnsMobileMenu">
+                    <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                </button>
+            </div>
         </div>
+        <nav id="ghostdnsMobileMenu" class="hidden lg:hidden bg-slate-950/98 border-b border-cyan-500/40 px-4 py-3 space-y-1" aria-label="Mobile Navigation">
+            <a href="../index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Home</a>
+            <a href="../audit.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">DNS Audit</a>
+            <a href="../fleet.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Fleet Command</a>
+            <a href="../labs.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">Security Labs</a>
+            <a href="../portals/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Demo Portals</a>
+            <a href="../benchmark/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Benchmark</a>
+            <a href="../about.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">About</a>
+            <a href="../signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">Start Retainer</a>
+        </nav>
     </header>
 
     <!-- Main Content -->
@@ -182,7 +207,7 @@
             <div class="mt-10 max-w-3xl mx-auto card-glass card-glass-cyan rounded-2xl p-3 relative overflow-hidden shadow-2xl">
                 <div class="absolute inset-0 scanlines pointer-events-none z-10 opacity-35"></div>
                 <div class="relative z-0 rounded-xl overflow-hidden">
-                    <img src="../assets/orbit_cname_blackhole.jpg" alt="Dangling CNAME Blackhole Takeover Attack Surface Simulation" class="w-full object-cover max-h-[380px] rounded-xl transform hover:scale-102 transition duration-500">
+                    <img src="../assets/orbit_cname_blackhole.jpg" width="1200" height="675" alt="Dangling CNAME Blackhole Takeover Attack Surface Simulation" class="w-full object-cover max-h-[380px] rounded-xl transform hover:scale-[1.02] transition duration-500">
                     <div class="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur-md border border-cyan-500/30 rounded-lg p-2.5 flex items-center justify-between text-[11px] font-mono z-20">
                         <div class="flex items-center gap-2 text-cyan-400 font-arcade text-[10px]">
                             <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
@@ -195,9 +220,9 @@
 
             <!-- Live Auditor & Simulator Input Box -->
             <div class="mt-10 max-w-2xl mx-auto p-2 card-glass card-glass-cyan rounded-2xl flex flex-col sm:flex-row gap-2 relative z-20">
-                <input id="targetDomain" type="text" placeholder="yourbrand.com or store.myshopify.com" class="flex-1 bg-slate-950/80 px-4 py-3 min-h-[48px] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none font-mono border border-slate-800 focus:border-cyan-400 box-border">
-                <button data-ghost-action="run-audit" class="px-6 py-3 min-h-[48px] min-w-[48px] rounded-xl font-bold text-xs uppercase tracking-wider text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition flex items-center justify-center gap-2 font-pixel shadow-lg shadow-cyan-400/20 pixel-btn box-border">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="targetDomain" type="text" aria-label="Target domain to scan for dangling CNAMEs" placeholder="yourbrand.com or store.myshopify.com" class="flex-1 bg-slate-950/80 px-4 py-3 min-h-[48px] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none font-mono border border-slate-800 focus:border-cyan-400 box-border">
+                <button type="button" data-ghost-action="run-audit" class="px-6 py-3 min-h-[48px] min-w-[48px] rounded-xl font-bold text-xs uppercase tracking-wider text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition flex items-center justify-center gap-2 font-pixel shadow-lg shadow-cyan-400/20 pixel-btn box-border">
+                    <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     Scan Perimeter
                 </button>
             </div>
@@ -205,13 +230,13 @@
             <!-- Interactive Takeover Simulation Scenarios -->
             <div class="mt-5 flex flex-wrap items-center justify-center gap-3 mx-auto text-xs font-mono font-bold" style="max-width: 900px; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;">
                 <span class="text-slate-500 text-[10px]">SIMULATE:</span>
-                <button data-ghost-action="simulate" data-scenario="unbounce" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/30 transition pixel-btn box-border">
+                <button type="button" data-ghost-action="simulate" data-scenario="unbounce" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/30 transition pixel-btn box-border">
                     ⚠️ Dangling Unbounce CNAME
                 </button>
-                <button data-ghost-action="simulate" data-scenario="s3" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-400 border border-rose-500/30 transition pixel-btn box-border">
+                <button type="button" data-ghost-action="simulate" data-scenario="s3" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-400 border border-rose-500/30 transition pixel-btn box-border">
                     🚨 Orphaned AWS S3 Bucket
                 </button>
-                <button data-ghost-action="simulate" data-scenario="clean" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 transition pixel-btn box-border">
+                <button type="button" data-ghost-action="simulate" data-scenario="clean" class="px-4 py-3 min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 transition pixel-btn box-border">
                     ✓ Clean Shopify Apex
                 </button>
             </div>
@@ -301,7 +326,7 @@
                         DTC Brand Favorite
                     </div>
                     <div>
-                        <div class="text-xs font-bold uppercase tracking-widest text-cyan-400 font-arcade">Single Store Sentinel</div>
+                        <div class="text-xs font-bold uppercase tracking-widest text-cyan-400 font-arcade">Starter Sentinel</div>
                         <div class="mt-4 flex items-baseline gap-2">
                             <span class="text-4xl font-black text-white font-mono">$29</span>
                             <span class="text-sm text-slate-400">/ month</span>
@@ -310,16 +335,16 @@
                         
                         <ul class="mt-6 space-y-3 text-xs text-slate-300">
                             <li class="flex items-center gap-2">
-                                <span class="text-cyan-400 font-bold">✓</span> 1 Primary Apex Store Domain
+                                <span class="text-cyan-400 font-bold">✓</span> Up to 15 Client Domains Monitored
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-cyan-400 font-bold">✓</span> Up to 15 Subdomains Monitored
+                                <span class="text-cyan-400 font-bold">✓</span> Monthly Automated PDF Perimeter Audits
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-cyan-400 font-bold">✓</span> 15-Minute Continuous Drift Sentinels
+                                <span class="text-cyan-400 font-bold">✓</span> Dangling CNAME &amp; DMARC Drift Checks
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-cyan-400 font-bold">✓</span> Instant Slack, SMS &amp; Email Hijack Alerts
+                                <span class="text-cyan-400 font-bold">✓</span> Instant Slack, Webhook &amp; Email Hijack Alerts
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="text-cyan-400 font-bold">✓</span> AWS S3, GitHub, Unbounce, Fastly &amp; Shopify Coverage
@@ -327,42 +352,42 @@
                         </ul>
                     </div>
 
-                    <a href="https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800" class="mt-8 flex items-center justify-center w-full min-h-[48px] py-3.5 rounded-xl text-center text-xs font-bold uppercase tracking-wider text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition shadow-lg font-pixel pixel-btn box-border">
-                        Pre-Order Store Sentinel ($29/mo)
+                    <a href="https://buy.stripe.com/8x29ASgAk3V15X2el6cs801" class="mt-8 flex items-center justify-center w-full min-h-[48px] py-3.5 rounded-xl text-center text-xs font-bold uppercase tracking-wider text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition shadow-lg font-pixel pixel-btn box-border">
+                        Start Starter Plan ($29/mo)
                     </a>
                 </div>
 
                 <!-- Agency Fleet Plan -->
                 <div class="p-8 rounded-3xl card-glass card-glass-purple flex flex-col justify-between">
                     <div>
-                        <div class="text-xs font-bold uppercase tracking-widest text-purple-400 font-arcade">Agency Fleet Guard</div>
+                        <div class="text-xs font-bold uppercase tracking-widest text-purple-400 font-arcade">Growth Agency Fleet</div>
                         <div class="mt-4 flex items-baseline gap-2">
-                            <span class="text-4xl font-black text-white font-mono">$199</span>
+                            <span class="text-4xl font-black text-white font-mono">$59</span>
                             <span class="text-sm text-slate-400">/ month</span>
                         </div>
                         <p class="mt-3 text-xs text-slate-400">For web development agencies managing multiple client e-commerce stores.</p>
                         
                         <ul class="mt-6 space-y-3 text-xs text-slate-300">
                             <li class="flex items-center gap-2">
-                                <span class="text-purple-400 font-bold">✓</span> Up to 25 Client Store Perimeters
+                                <span class="text-purple-400 font-bold">✓</span> Up to 40 Client Store Perimeters
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-purple-400 font-bold">✓</span> Up to 250 Subdomains Monitored
+                                <span class="text-purple-400 font-bold">✓</span> Continuous Daily Perimeter Scans
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-purple-400 font-bold">✓</span> Real-Time Multi-Tenant Agency Dashboard
+                                <span class="text-purple-400 font-bold">✓</span> GitHub Action PR Gate (SARIF 2.1.0)
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="text-purple-400 font-bold">✓</span> Co-Branded White-Label Security Reports
                             </li>
                             <li class="flex items-center gap-2">
-                                <span class="text-purple-400 font-bold">✓</span> Direct Integration with Orbit Fleet Command
+                                <span class="text-purple-400 font-bold">✓</span> Need 100 domains? <a href="../signup.html?tier=pro" class="text-cyan-300 underline ml-1">See Pro ($99/mo)</a>
                             </li>
                         </ul>
                     </div>
 
                     <a href="https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800" class="mt-8 flex items-center justify-center w-full min-h-[48px] py-3.5 rounded-xl text-center text-xs font-bold uppercase tracking-wider text-white bg-purple-600 hover:bg-purple-500 transition shadow font-pixel pixel-btn box-border">
-                        Activate Agency Fleet ($199/mo)
+                        Activate Growth Fleet ($59/mo)
                     </a>
                 </div>
             </div>
@@ -373,20 +398,19 @@
     <footer class="border-t border-slate-800 bg-slate-950/80 py-8 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p>© 2026 GhostDNS &bull; Powered by Orbit Security. All Rights Reserved.</p>
-            <div class="flex items-center gap-4 text-xs font-mono">
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-mono">
                 <a href="../index.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Main Showcase</a>
-                <span class="text-slate-700">•</span>
-                <a href="../fleet.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Fleet Command</a>
-                <span class="text-slate-700">•</span>
-                <a href="../portals/index.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Agency Portals</a>
-                <span class="text-slate-700">•</span>
+                <a href="../about.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">About</a>
+                <a href="../terms.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Terms</a>
+                <a href="../privacy.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Privacy</a>
+                <a href="../refunds.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Refunds</a>
                 <a href="../disclaimer.html" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2 hover:text-cyan-400 transition box-border">Safe Harbor</a>
             </div>
         </div>
     </footer>
 
     <!-- Interactive Live Auditor & Simulation Script -->
-    <script src="../assets/ghostdns_page.js?v=20261202v1" defer></script>
+    <script src="../assets/ghostdns_page.js?v=20261202v2" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "23ee790084674d81a9e3f9d2175ee153"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

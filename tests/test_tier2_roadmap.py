@@ -220,9 +220,9 @@ def test_projects_12_and_19_epss_horizon_and_bounty_statuspage_ui(tmp_path):
     assert 'id="epss-horizon-visualizer"' in landing_labs
     assert "function renderEpssHorizonChart" in landing_js
 
-    # Project #19: Public Bug Bounty Radar Statuspage on GitHub Pages (relocated to labs.html)
-    assert 'id="bounty-radar-statuspage"' in landing_labs
-    assert "function initBountyRadarStatuspage" in landing_js
+    # Agency Perimeter Sentinel Statuspage on GitHub Pages (retired bug-bounty statuspage)
+    assert 'id="agency-sentinel-statuspage"' in landing_labs
+    assert "function initAgencySentinelStatuspage" in landing_js
 
     assert landing_labs == docs_labs
     assert landing_html == docs_html

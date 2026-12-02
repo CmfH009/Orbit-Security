@@ -1,14 +1,4 @@
-// Mobile nav toggle
-    (function initAuditMobileMenu() {
-      const btn = document.getElementById("auditMobileMenuBtn");
-      const menu = document.getElementById("auditMobileMenu");
-      if (!btn || !menu) return;
-      btn.addEventListener("click", () => {
-        const isOpen = !menu.classList.contains("hidden");
-        menu.classList.toggle("hidden", isOpen);
-        btn.setAttribute("aria-expanded", String(!isOpen));
-      });
-    })();
+    // Mobile nav toggle handled by shared simple_cat.js delegation ([id$="MobileMenuBtn"][aria-controls])
     // Known SaaS CNAME takeover targets
     const SAAS_FINGERPRINTS = [
       { pattern: "github.io", name: "GitHub Pages" },
@@ -52,15 +42,19 @@
     // Sample button clicks
     document.querySelectorAll(".sample-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.getElementById("domainInput").value = btn.dataset.domain;
-        document.getElementById("scanBtn").click();
+        const domainInput = document.getElementById("domainInput");
+        const scanBtn = document.getElementById("scanBtn");
+        if (domainInput) domainInput.value = btn.dataset.domain || "";
+        if (scanBtn) scanBtn.click();
       });
     });
 
     // Form Submission
-    document.getElementById("scanForm").addEventListener("submit", async (e) => {
+    const scanForm = document.getElementById("scanForm");
+    if (scanForm) scanForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const domain = document.getElementById("domainInput").value.trim().toLowerCase();
+      const domainInput = document.getElementById("domainInput");
+      const domain = domainInput ? domainInput.value.trim().toLowerCase() : "";
       if (!domain) return;
 
       const progress = document.getElementById("progressState");
@@ -106,10 +100,17 @@
         renderResults(domain, txtData, dmarcData, mxData, takeoverResults);
 
       } catch (err) {
-        const resArea = document.getElementById("resultsArea");
-        if (resArea) {
-          resArea.classList.remove("hidden");
-          resArea.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 font-mono text-xs">DNS Resolution Error: ${escapeHtml(err && err.message ? err.message : "Unable to reach DoH resolver.")}</div>`;
+        const resCard = document.getElementById("resultsCard");
+        if (resCard) {
+          resCard.classList.remove("hidden");
+          let errBanner = document.getElementById("auditErrorBanner");
+          if (!errBanner) {
+            errBanner = document.createElement("div");
+            errBanner.id = "auditErrorBanner";
+            resCard.prepend(errBanner);
+          }
+          errBanner.className = "p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 font-mono text-xs";
+          errBanner.textContent = `DNS Resolution Error: ${err && err.message ? err.message : "Unable to reach DoH resolver."}`;
         }
       } finally {
         progress.classList.add("hidden");
@@ -248,7 +249,7 @@
         toBadge.textContent = "IMMUNE";
         toBadge.className = "text-xs px-2 py-0.5 rounded font-mono bg-emerald-950 text-emerald-400 border border-emerald-800/40";
         toIcon.textContent = "🟢";
-        toExp.textContent = "Common SaaS CNAME aliases tested clean against 52 signatures.";
+        toExp.textContent = "Common SaaS CNAME aliases tested clean against 11 browser SaaS CNAME patterns (52 providers in CLI).";
         toRaw.textContent = "0 dangling CNAMEs identified across probed aliases.";
       }
 
@@ -391,7 +392,7 @@ Rules:
       const safeDomainHtml = escapeHtml(domain);
       let summary = "";
       if (score >= 90) {
-        summary = `• Posture: Strong baseline configuration. Domain demonstrates active perimeter hygiene.<br>• Immunity: DMARC and SPF align with current RFC-8484 and RFC-7489 standards.<br>• Maintenance: Conduct quarterly CNAME audits to prevent future SaaS provider abandonment.`;
+        summary = `• Posture: Strong baseline configuration. Domain demonstrates active perimeter hygiene.<br>• Immunity: DMARC (RFC 7489) and SPF (RFC 7208) align with current authentication standards.<br>• Maintenance: Conduct quarterly CNAME audits to prevent future SaaS provider abandonment.`;
       } else if (!dmarc) {
         summary = `• Vulnerability: Missing DMARC record leaves domain unprotected against direct spoofing and CEO fraud inboxes.<br>• Exploit Path: Attackers can forge communications appearing from @${safeDomainHtml} that bypass consumer email filters.<br>• Remediation: Stage and deploy 'v=DMARC1; p=reject; rua=mailto:dmarc@${safeDomainHtml}' alongside SPF flattening.`;
       } else {

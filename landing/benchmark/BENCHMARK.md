@@ -6,7 +6,7 @@
 
 ## Why this page exists
 
-Most security marketing is asserted rather than measured. The Orbit Security [About page](../about.html) claims a per-domain turnaround time and a takeover signature count, and until now neither claim carried a date, a sample size or a method.
+Most security marketing is asserted rather than measured. The Orbit Security [About page](../about.html) originally advertised a per-domain turnaround time and a takeover signature count without a date, a sample size, or a method (now updated to the measured figures below).
 
 This page fixes that. It publishes four things:
 
@@ -106,12 +106,12 @@ The difference between the two passes is small, and the reason matters: the DNS 
 
 ### 1a. How this compares with the published claim
 
-The About page advertises "< 12 seconds per domain audit". The honest comparison has to name which number is being compared, so here it is in full:
+The About page originally advertised "< 12 seconds per domain audit". The honest comparison has to name which number is being compared, so here it is in full:
 
 | Reading of "< 12 seconds per domain audit" | Measured | Verdict |
 | --- | --- | --- |
 | Scanner plus network work per domain, throttle sleeps removed (median) | 4,063 ms<!--bind:active_p50 ms0--> | holds |
-| Worst observed audit on this run, throttle sleeps removed (p95) | 5,907 ms<!--bind:active_p95 ms0--> | holds |
+| p95 audit on this run, throttle sleeps removed (max: 6,189 ms) | 5,907 ms<!--bind:active_p95 ms0--> | holds |
 | Wall clock per domain while the harness caps itself at 1 request/second | 19,194 ms<!--bind:wall_p50 ms0--> | does not hold |
 
 The third row is not a defect: an audit issues 11<!--bind:http_requests_per_audit int--> HTTP requests and about 10<!--bind:dns_ops_per_audit int--> DNS operations to a handful of hosts, so a hard 1 request/second cap makes a sub-12-second wall clock arithmetically impossible. The claim is defensible for the scanner's own cost and indefensible for a throttled wall clock, and this page states which one it is. The original marketing copy does not make that distinction, which is exactly the gap this benchmark exists to close.
@@ -128,7 +128,7 @@ Counted directly from the live signature table the scanner uses, not from a hand
 | Distinct dangling hostname classes (CNAME targets) | 69<!--bind:hostname_classes int--> |
 | Providers that additionally verify NXDOMAIN | 3<!--bind:nxdomain_providers int--> |
 
-The About page advertises "40+ takeover signatures". The measured value is 52<!--bind:provider_signatures int--> provider signatures carrying 76<!--bind:distinct_fingerprints int--> distinct provider fingerprints and 69<!--bind:hostname_classes int--> distinct dangling hostname classes, so the marketing floor is met and then some.
+The About page originally advertised "40+ takeover signatures". The measured value is 52<!--bind:provider_signatures int--> provider signatures carrying 76<!--bind:distinct_fingerprints int--> distinct provider fingerprints and 69<!--bind:hostname_classes int--> distinct dangling hostname classes, so the marketing floor is met and then some.
 
 A provider is only reported as a takeover when its CNAME pattern matches **and** the provider fingerprint (or an NXDOMAIN response) is confirmed. A CNAME alone is never treated as a finding.
 

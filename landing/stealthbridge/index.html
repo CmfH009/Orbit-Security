@@ -3,15 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0b0f19">
+    <meta name="theme-color" content="#060a16">
     <meta name="color-scheme" content="dark">
+    <meta name="author" content="Carson Haynes | Founder, Orbit Security">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://cmfh009.github.io; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>StealthBridge Verification | Orbit Security Read-Only DOM &amp; Browser Audit Architecture</title>
     <meta name="description" content="Read-only, RoE-guarded browser and DOM verification architecture inside Orbit Security for authorized perimeter auditing and SPA header inspection.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orbit Security">
+    <meta property="og:url" content="https://cmfh009.github.io/Orbit-Security/stealthbridge/index.html">
+    <meta property="og:title" content="StealthBridge Verification | Orbit Security Read-Only DOM &amp; Browser Audit Architecture">
+    <meta property="og:description" content="Read-only, RoE-guarded browser and DOM verification architecture inside Orbit Security for authorized perimeter auditing and SPA header inspection.">
+    <meta property="og:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@_arsoncode">
+    <meta name="twitter:creator" content="@_arsoncode">
+    <meta name="twitter:title" content="StealthBridge Verification | Orbit Security">
+    <meta name="twitter:description" content="Read-only, RoE-guarded browser and DOM verification architecture inside Orbit Security.">
+    <meta name="twitter:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
     <link rel="icon" href="../favicon.ico">
-    <link rel="stylesheet" href="../assets/styles.min.css?v=20261202v1">
-    <script src="../assets/simple_cat_data.js?v=20261201v1" defer></script>
-    <script src="../assets/simple_cat.js?v=20261202v1" defer></script>
+    <link rel="stylesheet" href="../assets/styles.min.css?v=20261202v2">
+    <script src="../assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="../assets/simple_cat.js?v=20261202v2" defer></script>
     <style>
         html { overflow-x: hidden; color-scheme: dark; }
         body {
@@ -38,7 +51,7 @@
       "url": "https://cmfh009.github.io/Orbit-Security/stealthbridge/index.html",
       "name": "StealthBridge Verification | Orbit Security Read-Only DOM & Browser Audit Architecture",
       "datePublished": "2026-10-02",
-      "dateModified": "2026-11-23",
+      "dateModified": "2026-12-02",
       "isPartOf": {
         "@id": "https://cmfh009.github.io/Orbit-Security/#website"
       },
@@ -72,13 +85,13 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://cmfh009.github.io/Orbit-Security/#website"
+          "item": "https://cmfh009.github.io/Orbit-Security/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "StealthBridge Verification",
-          "item": "https://cmfh009.github.io/Orbit-Security/stealthbridge/index.html#webpage"
+          "item": "https://cmfh009.github.io/Orbit-Security/stealthbridge/index.html"
         }
       ]
     }
@@ -97,22 +110,42 @@
                 <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60 font-mono">READ-ONLY</span>
             </a>
 
-            <nav class="hidden md:flex items-center gap-4 text-xs lg:text-sm font-medium text-gray-300" aria-label="Primary Navigation">
+            <nav class="hidden lg:flex items-center gap-4 text-xs lg:text-sm font-medium text-gray-300" aria-label="Primary Navigation">
                 <a href="../index.html" class="hover:text-emerald-400 transition-colors">Home</a>
                 <a href="../audit.html" class="hover:text-emerald-400 transition-colors">DNS Audit</a>
                 <a href="../fleet.html" class="hover:text-emerald-400 transition-colors">Fleet</a>
+                <a href="../labs.html" class="hover:text-emerald-400 transition-colors">Labs</a>
                 <a href="../portals/index.html" class="hover:text-emerald-400 transition-colors">Portals</a>
                 <a href="../benchmark/index.html" class="hover:text-emerald-400 transition-colors">Benchmark</a>
                 <a href="../index.html#pricing" class="hover:text-emerald-400 transition-colors">Pricing</a>
                 <a href="../about.html" class="hover:text-emerald-400 transition-colors">About</a>
             </nav>
 
-            <div class="flex items-center gap-3 flex-shrink-0">
+            <div class="hidden lg:flex items-center gap-2 flex-shrink-0">
+                <button type="button" id="audio-toggle-btn" data-sc-action="toggle-sound" class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 font-mono text-xs cursor-pointer" aria-label="Toggle 8-Bit Audio SFX"><span>🔊</span></button>
+                <button type="button" id="header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-cyan-500/20 hover:bg-cyan-400 border border-cyan-400/75 text-cyan-200 hover:text-slate-950 font-mono text-xs font-bold cursor-pointer" aria-label="Take Interactive Guided Tour"><span>Take Tour</span></button>
                 <a href="../signup.html" class="px-3.5 py-2 min-h-[40px] inline-flex items-center rounded-lg text-xs font-bold text-slate-950 bg-emerald-500 hover:bg-emerald-400 shadow whitespace-nowrap">
                     Start Retainer
                 </a>
             </div>
+
+            <div class="flex lg:hidden items-center gap-2 flex-shrink-0">
+                <button type="button" id="mobile-header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 min-h-[42px] px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/75 text-cyan-200 font-mono text-xs font-bold cursor-pointer" aria-label="Take Interactive Guided Tour"><span>Tour</span></button>
+                <button type="button" id="stealthbridgeMobileMenuBtn" class="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="stealthbridgeMobileMenu">
+                    <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                </button>
+            </div>
         </div>
+        <nav id="stealthbridgeMobileMenu" class="hidden lg:hidden bg-slate-950/98 border-b border-emerald-500/40 px-4 py-3 space-y-1" aria-label="Mobile Navigation">
+            <a href="../index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Home</a>
+            <a href="../audit.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">DNS Audit</a>
+            <a href="../fleet.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Fleet Command</a>
+            <a href="../labs.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">Security Labs</a>
+            <a href="../portals/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Demo Portals</a>
+            <a href="../benchmark/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Benchmark</a>
+            <a href="../about.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">About</a>
+            <a href="../signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs uppercase">Start Retainer</a>
+        </nav>
     </header>
 
     <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
@@ -137,13 +170,11 @@
                 <span class="text-xs font-mono text-gray-400">pip install "orbit-security @ git+https://github.com/CmfH009/Orbit-Security.git"</span>
             </div>
             <div class="rounded-2xl overflow-hidden shadow-2xl">
-                <pre class="p-6 text-xs sm:text-sm text-gray-300 font-mono overflow-x-auto leading-relaxed"><code><span class="text-emerald-400">from</span> orbit_security.scanner <span class="text-emerald-400">import</span> PublicHostOnlyRoE, create_guarded_httpx_client
+                <pre class="p-6 text-xs sm:text-sm text-gray-300 font-mono overflow-x-auto leading-relaxed"><code><span class="text-emerald-400">from</span> orbit_security.egress_guard <span class="text-emerald-400">import</span> create_guarded_httpx_client
+<span class="text-emerald-400">from</span> orbit_security.scanner <span class="text-emerald-400">import</span> PublicHostOnlyRoE
 
 <span class="text-gray-500"># 1. Enforce read-only public-host Rules of Engagement (SSRF &amp; private-IP guard)</span>
-roe = PublicHostOnlyRoE(
-    allowed_hosts=[<span class="text-emerald-400">"example.com"</span>],
-    requests_per_second=1.0,
-)
+roe = PublicHostOnlyRoE()
 
 <span class="text-gray-500"># 2. Inspect public response headers &amp; passive DNS/TLS metadata safely</span>
 <span class="text-emerald-400">with</span> create_guarded_httpx_client(roe_engine=roe) <span class="text-emerald-400">as</span> client:
@@ -170,7 +201,7 @@ roe = PublicHostOnlyRoE(
                         <p class="text-xs text-gray-400 mt-2">Run passive perimeter checks, SARIF 2.1.0 CI gates, and RoE-guarded HTTP header inspection locally.</p>
                         <ul class="mt-4 space-y-2 text-xs text-gray-300">
                             <li>✓ PublicHostOnlyRoE SSRF &amp; rate-limit guard</li>
-                            <li>✓ 52 takeover signatures / 76 CNAME fingerprints</li>
+                            <li>✓ 52 takeover signatures / 76 distinct provider fingerprints (69 CNAME patterns)</li>
                             <li>✓ Composite GitHub Action (SARIF 2.1.0)</li>
                             <li>✓ Zero private-network probing</li>
                         </ul>
@@ -206,11 +237,13 @@ roe = PublicHostOnlyRoE(
     <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span>© 2026 Orbit Security. Independent perimeter security tooling by Carson Haynes (Missoula, MT).</span>
-            <div class="flex items-center gap-4">
-                <a href="../index.html" class="hover:text-emerald-400">Home</a>
-                <a href="../disclaimer.html" class="hover:text-emerald-400">Safe Harbor</a>
-                <a href="../privacy.html" class="hover:text-emerald-400">Privacy</a>
-                <a href="../terms.html" class="hover:text-emerald-400">Terms</a>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="../index.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">Home</a>
+                <a href="../about.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">About</a>
+                <a href="../disclaimer.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">Safe Harbor</a>
+                <a href="../privacy.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">Privacy</a>
+                <a href="../terms.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">Terms</a>
+                <a href="../refunds.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400">Refunds</a>
             </div>
         </div>
     </footer>

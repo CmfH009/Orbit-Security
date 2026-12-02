@@ -496,8 +496,8 @@ window.playgroundData = {};
             const rawDomain = (document.getElementById('targetDomain')?.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/[^a-zA-Z0-9.-]/g, '').toLowerCase();
             const shareUrl = 'https://cmfh009.github.io/Orbit-Security/ghostdns/';
             const shareText = rawDomain
-                ? `Scanned ${rawDomain} for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @OrbitSecurity:`
-                : `Check any domain for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @OrbitSecurity:`;
+                ? `Scanned ${rawDomain} for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @_arsoncode:`
+                : `Check any domain for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @_arsoncode:`;
             const shareTitle = rawDomain
                 ? `GhostDNS — Subdomain Takeover & Dangling CNAME Scanner (${rawDomain})`
                 : 'GhostDNS — Subdomain Takeover & Dangling CNAME Scanner';

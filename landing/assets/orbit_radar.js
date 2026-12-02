@@ -193,13 +193,18 @@
         }
 
         const isError = type === 'error' || type === 'critical';
-        const borderColor = isError 
-            ? 'border-red-500/80 shadow-[0_0_25px_rgba(239,68,68,0.35)]' 
-            : 'border-amber-500/80 shadow-[0_0_25px_rgba(245,158,11,0.35)]';
-        const badgeColor = isError 
-            ? 'bg-red-500/20 text-red-400 border-red-500/40' 
-            : 'bg-amber-500/20 text-amber-400 border-amber-500/40';
-        const badgeLabel = isError ? 'ERR // NXDOMAIN' : 'WARN // TELEMETRY';
+        const isSuccess = type === 'success' || type === 'ok';
+        const borderColor = isError
+            ? 'border-red-500/80 shadow-[0_0_25px_rgba(239,68,68,0.35)]'
+            : (isSuccess
+                ? 'border-emerald-500/80 shadow-[0_0_25px_rgba(16,185,129,0.35)]'
+                : 'border-amber-500/80 shadow-[0_0_25px_rgba(245,158,11,0.35)]');
+        const badgeColor = isError
+            ? 'bg-red-500/20 text-red-400 border-red-500/40'
+            : (isSuccess
+                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                : 'bg-amber-500/20 text-amber-400 border-amber-500/40');
+        const badgeLabel = isError ? 'ERR // NXDOMAIN' : (isSuccess ? 'OK // CONFIRMED' : 'WARN // TELEMETRY');
 
         toast.className = `fixed bottom-6 right-6 z-50 transform translate-y-0 opacity-100 transition-all duration-300 px-4 py-3 rounded-xl bg-slate-950/95 border-2 ${borderColor} backdrop-blur-xl flex items-center gap-3 max-w-md pointer-events-auto`;
         toast.innerHTML = `
@@ -1170,7 +1175,8 @@
         }
 
         const portalInput = document.getElementById('portalAgencyNameInput');
-        if (portalInput) {
+        if (portalInput && (!portalInput.dataset || !portalInput.dataset.radarBound)) {
+            if (portalInput.dataset) portalInput.dataset.radarBound = '1';
             portalInput.addEventListener('input', (e) => {
                 applyPortalAgencyName(e.target.value, true);
             });
@@ -1178,7 +1184,8 @@
 
         Object.keys(PORTAL_BRAND_PRESETS).forEach(k => {
             const btn = document.getElementById('portalSwatch-' + k);
-            if (btn) {
+            if (btn && (!btn.dataset || !btn.dataset.radarBound)) {
+                if (btn.dataset) btn.dataset.radarBound = '1';
                 btn.addEventListener('click', () => {
                     applyPortalBrandColor(PORTAL_BRAND_PRESETS[k].hex, k);
                 });
@@ -1390,9 +1397,15 @@
             // Header Banner
             page.drawRectangle({ x: 40, y: height - 120, width: width - 80, height: 90, color: lightSlate });
             
+            const toWinAnsi = (s) => String(s || '')
+                .replace(/→/g, '->')
+                .replace(/[—–]/g, '-')
+                .replace(/[^\x20-\x7E]/g, '');
+
             // Dynamic Font Sizing to Prevent Text Overflow on Long Agency Names
-            const agencyFontSize = finalAgencyName.length > 28 ? 12 : (finalAgencyName.length > 20 ? 14 : 16);
-            page.drawText(finalAgencyName.toUpperCase(), { 
+            const safeAgencyUpper = toWinAnsi(finalAgencyName).toUpperCase();
+            const agencyFontSize = safeAgencyUpper.length > 28 ? 12 : (safeAgencyUpper.length > 20 ? 14 : 16);
+            page.drawText(safeAgencyUpper, { 
                 x: 55, 
                 y: height - 58, 
                 size: agencyFontSize, 
@@ -1407,7 +1420,7 @@
                 color: darkSlate 
             });
             const todayStr = new Date().toISOString().split('T')[0];
-            page.drawText(`Target Domain: ${cleanDomain}   |   Certified Monthly Security Stewardship   |   ${todayStr}`, { 
+            page.drawText(toWinAnsi(`Target Domain: ${cleanDomain}   |   Certified Monthly Security Stewardship   |   ${todayStr}`), { 
                 x: 55, 
                 y: height - 94, 
                 size: 8, 
@@ -1424,7 +1437,7 @@
                 font: helveticaBold, 
                 color: rgb(148 / 255, 163 / 255, 184 / 255) 
             });
-            page.drawText(`${score} / 100`, { 
+            page.drawText(toWinAnsi(`${score} / 100`), { 
                 x: width - 145, 
                 y: height - 75, 
                 size: 14, 
@@ -1432,7 +1445,7 @@
                 color: scoreColor 
             });
             // FIXED: rgb(1, 1, 1) ensures 3 valid numeric arguments for pdf-lib rgb()
-            page.drawText(`GRADE: ${grade}`, { 
+            page.drawText(toWinAnsi(`GRADE: ${grade}`), { 
                 x: width - 145, 
                 y: height - 92, 
                 size: 9, 
@@ -1453,7 +1466,7 @@
             const defaultFindings = [
                 { 
                     category: "SUBDOMAIN TAKEOVER SENTINEL", 
-                    desc: `16 SaaS provider signatures audited across ${cleanDomain}. Zero dangling CNAMEs.`, 
+                    desc: `16 subdomains probed against 11 browser CNAME patterns across ${cleanDomain} (52 in CLI).`, 
                     status: "PASS" 
                 },
                 { 
@@ -1478,8 +1491,8 @@
                 },
                 { 
                     category: "TLS / SSL CERTIFICATE EXPIRY", 
-                    desc: "Edge certificate valid. Active TLS cipher suites enforced.", 
-                    status: "PASS" 
+                    desc: "Passive DoH check - run CLI probe to verify TLS certificate expiry & cipher suites.", 
+                    status: "N/A" 
                 }
             ];
 
@@ -1493,9 +1506,9 @@
             let startY = height - 175;
             for (const item of findings) {
                 page.drawRectangle({ x: 40, y: startY - 40, width: width - 80, height: 36, color: lightSlate });
-                const catStr = (item.category || '').replace(/[\r\n]+/g, ' ').trim();
+                const catStr = toWinAnsi((item.category || '').replace(/[\r\n]+/g, ' ').trim());
                 page.drawText(catStr, { x: 55, y: startY - 17, size: 8, font: helveticaBold, color: darkSlate });
-                const cleanDesc = (item.desc || '').replace(/[\r\n]+/g, ' ').trim();
+                const cleanDesc = toWinAnsi((item.desc || '').replace(/[\r\n]+/g, ' ').trim());
                 const descStr = cleanDesc.length > 95 ? (cleanDesc.substring(0, 92) + '...') : cleanDesc;
                 page.drawText(descStr, { x: 55, y: startY - 30, size: 7.5, font: helvetica, color: midSlate });
                 
@@ -1598,7 +1611,7 @@
         return false;
     }
 
-    function getOrCreateSessionId() {
+    function getOrCreateTelemetrySessionId() {
         try {
             const storage = (typeof sessionStorage !== 'undefined') ? sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
             if (!storage) return 'rad_sess_ephemeral';
@@ -1663,11 +1676,13 @@
             if (window.ORBIT_LIVE_CLOUD_ENDPOINT) addEp(window.ORBIT_LIVE_CLOUD_ENDPOINT);
             addEp('https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/radar/telemetry');
             if (window.ORBIT_LIVE_TUNNEL_ENDPOINT) addEp(window.ORBIT_LIVE_TUNNEL_ENDPOINT);
-            addEp('https://4d545638bced13.lhr.life/api/orbit/radar/telemetry');
 
-            // 4. Localhost collector fallbacks (Cockpit on 9090, Standalone CLI Receiver on 9095)
-            addEp('http://127.0.0.1:9090/api/orbit/radar/telemetry');
-            addEp('http://127.0.0.1:9095/api/orbit/radar/telemetry');
+            // 4. Localhost collector fallbacks (only on localhost/test envs)
+            const host = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : '';
+            if (!host || host === 'localhost' || host === '127.0.0.1') {
+                addEp('http://127.0.0.1:9090/api/orbit/radar/telemetry');
+                addEp('http://127.0.0.1:9095/api/orbit/radar/telemetry');
+            }
 
             // 5. Webhook collector (window, localStorage, or ?webhook= URL param)
             if (window.ORBIT_RADAR_WEBHOOK) addEp(window.ORBIT_RADAR_WEBHOOK);
@@ -1716,9 +1731,11 @@
     async function resolveLiveTunnelEndpoint() {
         if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
         const ts = Date.now();
+        const isSubdir = typeof window !== 'undefined' && window.location && /\/(portals|ghostdns|stealthbridge|benchmark|guides)\//.test(window.location.pathname || '');
+        const localStatePath = `${isSubdir ? '../' : ''}assets/radar_tunnel_state.json?t=${ts}`;
         const stateUrls = [
             `https://raw.githubusercontent.com/CmfH009/Orbit-Security/main/landing/assets/radar_tunnel_state.json?t=${ts}`,
-            `assets/radar_tunnel_state.json?t=${ts}`
+            localStatePath
         ];
         for (const u of stateUrls) {
             try {
@@ -1774,28 +1791,17 @@
         } catch (_) {}
     }
 
-    function dispatchRadarTelemetry(domain, triggerSource, auditResult, contactEmailOverride) {
+    function dispatchRadarTelemetry(domain, triggerSource, auditResult) {
         if (!domain) return null;
         const now = new Date();
-        let rawEmail = typeof contactEmailOverride === 'string' ? contactEmailOverride.trim() : '';
-        if (!rawEmail && typeof document !== 'undefined') {
-            const emailEl = document.getElementById('contactEmail');
-            if (emailEl && typeof emailEl.value === 'string') {
-                rawEmail = emailEl.value.trim();
-            }
-        }
-        const contactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail) ? rawEmail.toLowerCase() : null;
         const payload = {
             event: 'RADAR_DOMAIN_ENTERED',
             domain: domain,
             trigger_source: triggerSource || 'radar_submit',
-            contact_email: contactEmail,
             timestamp: now.toISOString(),
             timestamp_epoch: Math.floor(now.getTime() / 1000),
-            session_id: getOrCreateSessionId(),
+            session_id: getOrCreateTelemetrySessionId(),
             source_url: (typeof window !== 'undefined' && window.location) ? window.location.href : 'https://cmfh009.github.io/Orbit-Security/',
-            referrer: (typeof document !== 'undefined' && document.referrer) ? document.referrer : '',
-            user_agent: (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '',
             screen_resolution: (typeof window !== 'undefined' && window.screen) ? `${window.screen.width || 0}x${window.screen.height || 0}` : '',
             audit_result: auditResult ? {
                 score: auditResult.score,
@@ -2082,7 +2088,7 @@
 
         const done = () => {
             if (window.SimpleCat && SimpleCat.playCoin) SimpleCat.playCoin();
-            showArcadeToast('Flattened SPF record copied — verify before publishing.', 'warn');
+            showArcadeToast('Flattened SPF record copied — verify before publishing.', 'success');
         };
 
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -2106,7 +2112,7 @@
             RemediationBundleBuilder.downloadBundle(audit && audit.domain === domain ? audit : domain);
 
             if (window.SimpleCat && SimpleCat.playCoin) SimpleCat.playCoin();
-            showArcadeToast('DNS Fix Pack exported: remediation.zone, remediation.tf, security.txt', 'warn');
+            showArcadeToast('DNS Fix Pack exported: remediation.zone, remediation.tf, security.txt', 'success');
         } catch (err) {
             console.error('[Orbit Radar] Fix pack export failed:', err);
             showArcadeToast('Fix pack export failed. Please retry the scan.', 'error');
@@ -2671,7 +2677,7 @@ ${agency}`;
         const activeDomain = customDomain || (hasMatchingLiveAudit ? auditDomain : typedDomain);
 
         let radarTitle = 'Orbit Security — Passive RFC-8484 DNS & Perimeter Radar';
-        let radarText = 'Run a zero-server RFC-8484 DNS, DMARC, SPF & subdomain takeover audit directly in your browser on @OrbitSecurity:';
+        let radarText = 'Run a zero-server RFC-8484 DNS, DMARC, SPF & subdomain takeover audit directly in your browser on @_arsoncode:';
 
         if (hasMatchingLiveAudit) {
             const score = Math.max(0, Math.min(100, Math.round(audit.score)));
@@ -2685,10 +2691,10 @@ ${agency}`;
                 `CNAME: ${cname === 'PASS' || cname === 'SECURE' ? 'Clean' : cname === 'WARN' ? 'Review' : 'Dangling'}`
             ].join(' · ');
             radarTitle = `Orbit Security — Passive DoH Perimeter Audit (${auditDomain})`;
-            radarText = `Passive RFC-8484 DNS audit for ${auditDomain}: ${score}/100 (Grade ${grade})\n${checks}\n\nScan any domain free in-browser on @OrbitSecurity:`;
+            radarText = `Passive RFC-8484 DNS audit for ${auditDomain}: ${score}/100 (Grade ${grade})\n${checks}\n\nScan any domain free in-browser on @_arsoncode:`;
         } else if (activeDomain) {
             radarTitle = `Orbit Security — Passive DoH Perimeter Audit (${activeDomain})`;
-            radarText = `Checking ${activeDomain} for DMARC, SPF, and dangling CNAME takeover exposure via zero-server RFC-8484 DoH on @OrbitSecurity:`;
+            radarText = `Checking ${activeDomain} for DMARC, SPF, and dangling CNAME takeover exposure via zero-server RFC-8484 DoH on @_arsoncode:`;
         }
 
         const radarShareUrl = (hasMatchingLiveAudit || activeDomain)
@@ -2703,7 +2709,7 @@ ${agency}`;
             },
             'audit-studio': {
                 title: 'Orbit Security — Co-Branded White-Label Audit Studio',
-                text: `Compiling executive DMARC, SPF & dangling CNAME PDF reports 100% client-side in browser RAM with @OrbitSecurity Audit Studio:`,
+                text: `Compiling executive DMARC, SPF & dangling CNAME PDF reports 100% client-side in browser RAM with @_arsoncode Audit Studio:`,
                 url: `${baseUrl}#audit-preview`
             },
             'pitch-drawer': {
@@ -2713,27 +2719,27 @@ ${agency}`;
             },
             'kev-radar': {
                 title: 'Orbit Security — Interactive CISA KEV + FIRST EPSS Threat Radar',
-                text: `Exploring 1,750+ CISA Known Exploited Vulnerabilities fused with 30-day FIRST EPSS weaponization probabilities in <5ms client-side on @OrbitSecurity:`,
+                text: `Exploring 1,810+ CISA Known Exploited Vulnerabilities fused with 30-day FIRST EPSS weaponization probabilities in <5ms client-side on @_arsoncode:`,
                 url: `${baseUrl}labs.html#kev-epss-radar`
             },
             'zk-scorecard': {
                 title: 'Orbit Security — Zero-Knowledge Fleet Scorecard Portal',
-                text: `Auditing multi-domain client portfolios 100% in-browser via encrypted DNS-over-HTTPS + WebCrypto SHA-256 verification on @OrbitSecurity:`,
+                text: `Auditing multi-domain client portfolios 100% in-browser via encrypted DNS-over-HTTPS + WebCrypto SHA-256 verification on @_arsoncode:`,
                 url: `${baseUrl}labs.html#zk-agency-scorecard`
             },
             'takeover-poc': {
                 title: 'Orbit Security — Interactive Dangling CNAME Subdomain Takeover Sandbox',
-                text: `Simulating passive dangling CNAME subdomain takeover signatures (AWS S3, GitHub Pages, Vercel, Shopify) with instant DNS remediation playbooks on @OrbitSecurity:`,
+                text: `Simulating passive dangling CNAME subdomain takeover signatures (AWS S3, GitHub Pages, Vercel, Shopify) with instant DNS remediation playbooks on @_arsoncode:`,
                 url: `${baseUrl}labs.html#takeover-poc-playground`
             },
             'epss-horizon': {
                 title: 'Orbit Security — EPSS 30-Day Exploitation Probability Horizon',
-                text: `Visualizing 30-day CVE exploitation probability horizons against global FIRST.org percentile telemetry on @OrbitSecurity:`,
+                text: `Visualizing 30-day CVE exploitation probability horizons against global FIRST.org percentile telemetry on @_arsoncode:`,
                 url: `${baseUrl}labs.html#epss-horizon-visualizer`
             },
             'simple-cat': {
                 title: 'Orbit Security — Simple Cat Plain-English Cyber Decoder',
-                text: `Simple Cat translates DMARC, SPF, DNSSEC & dangling CNAME takeovers into plain-English analogies clients actually understand on @OrbitSecurity:`,
+                text: `Simple Cat translates DMARC, SPF, DNSSEC & dangling CNAME takeovers into plain-English analogies clients actually understand on @_arsoncode:`,
                 url: `${baseUrl}#simple-cat`
             },
             'legal-rider': {
@@ -2743,7 +2749,7 @@ ${agency}`;
             },
             'roi-calculator': {
                 title: 'Orbit Security — Agency Security Retainer ROI Calculator',
-                text: `Model your web agency's recurring profit margin from $250/mo white-label perimeter security & DMARC retainers on @OrbitSecurity:`,
+                text: `Model your web agency's recurring profit margin from $250/mo white-label perimeter security & DMARC retainers on @_arsoncode:`,
                 url: `${baseUrl}#roi-calculator`
             }
         };
@@ -2975,20 +2981,13 @@ ${payload.url}`;
             } else if (e.key === 'c' || e.key === 'C') {
                 e.preventDefault();
                 if (window.SimpleCat && SimpleCat.explain) SimpleCat.explain('dmarc');
-            } else if (e.key === 'm' || e.key === 'M') {
-                e.preventDefault();
-                const soundBtn = document.getElementById('sound-toggle-btn') || document.getElementById('audio-toggle-btn');
-                if (soundBtn) {
-                    soundBtn.click();
-                } else if (window.SimpleCat && SimpleCat.toggleSound) {
-                    SimpleCat.toggleSound();
-                }
             } else if (e.key === 'p' || e.key === 'P') {
                 e.preventDefault();
                 const pricing = document.getElementById('pricing');
                 if (pricing) pricing.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } else if (e.key === 'f' || e.key === 'F') {
-                window.location.href = 'fleet.html';
+                const isSubdir = /\/(portals|ghostdns|stealthbridge|benchmark|guides)\//.test(window.location.pathname || '');
+                window.location.href = (isSubdir ? '../' : '') + 'fleet.html';
             }
         });
 
@@ -3129,19 +3128,22 @@ ${payload.url}`;
         const radarAgencyInput = document.getElementById('radarAgencyName');
         const portalAgencyInput = document.getElementById('portalAgencyNameInput');
 
-        if (portalAgencyInput) {
+        if (portalAgencyInput && (!portalAgencyInput.dataset || !portalAgencyInput.dataset.radarBound)) {
+            if (portalAgencyInput.dataset) portalAgencyInput.dataset.radarBound = '1';
             portalAgencyInput.addEventListener('input', () => {
                 applyPortalAgencyName(portalAgencyInput.value, true);
             });
         }
 
-        if (studioAgencyInput) {
+        if (studioAgencyInput && (!studioAgencyInput.dataset || !studioAgencyInput.dataset.radarBound)) {
+            if (studioAgencyInput.dataset) studioAgencyInput.dataset.radarBound = '1';
             studioAgencyInput.addEventListener('input', () => {
                 applyPortalAgencyName(studioAgencyInput.value, true);
             });
         }
 
-        if (radarAgencyInput) {
+        if (radarAgencyInput && (!radarAgencyInput.dataset || !radarAgencyInput.dataset.radarBound)) {
+            if (radarAgencyInput.dataset) radarAgencyInput.dataset.radarBound = '1';
             radarAgencyInput.addEventListener('input', () => {
                 applyPortalAgencyName(radarAgencyInput.value, true);
             });
@@ -3980,7 +3982,7 @@ ${payload.url}`;
         if (radarView) {
             const subdomainCount = radarView.querySelector('.text-emerald-400');
             if (subdomainCount && result.subdomains_scanned) {
-                subdomainCount.textContent = `${result.subdomains_scanned.length} SaaS Signatures Audited`;
+                subdomainCount.textContent = `${result.subdomains_scanned.length} Subdomains Probed (11 Browser CNAME Patterns)`;
             }
             
             const apexNode = radarView.querySelector('.text-white.font-medium.break-all');
@@ -3993,7 +3995,7 @@ ${payload.url}`;
         if (secretsView && result.domain) {
             const badge = secretsView.querySelector('.text-amber-400');
             if (badge) {
-                badge.textContent = `${result.domain} — Automated Passive Bundle Decompilation`;
+                badge.textContent = `${result.domain} — Passive Exposure Scope (Requires Server-Side Probe)`;
             }
         }
 
@@ -4118,7 +4120,7 @@ ${payload.url}`;
                     badgeColor: 'border-rose-500/50 bg-rose-950/60 text-rose-300',
                     desc: 'AWS S3 returns HTTP 404 with <code>&lt;Code&gt;NoSuchBucket&lt;/Code&gt;</code>. Previous agency marketing campaign deleted bucket, but the DNS CNAME record was never purged.',
                     trace: 'HTTP/1.1 404 Not Found\nx-amz-request-id: 7G8X99K2...\n<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist</Message></Error>',
-                    orbitInterception: 'Orbit Passive Prober matches response fingerprint against 35+ known vulnerable cloud signatures with 0% risk of breaking production.'
+                    orbitInterception: 'Orbit Passive Prober matches response fingerprint against 52 known vulnerable cloud providers with 0% risk of breaking production.'
                 },
                 {
                     num: 4,
@@ -4951,7 +4953,7 @@ ${payload.url}`;
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-1 rounded-md bg-red-500/20 text-red-300 border border-red-500/40 font-bold text-[10px] tracking-wide">${sc.cvss}</span>
-                        <span class="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-700 text-[10px] font-bold">${sc.provider}</span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-700 text-[10px] font-bold">${escapeHtml(inst.provider || sc.provider)}</span>
                     </div>
                 </div>
 

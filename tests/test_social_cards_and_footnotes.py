@@ -390,11 +390,14 @@ def test_slice2_labs_split_open_source_proof_and_command_deck():
             'id="takeover-poc-playground"',
             'id="fleet-sentinel-cockpit"',
             'id="zk-agency-scorecard"',
-            'id="bounty-radar-statuspage"',
+            'id="agency-sentinel-statuspage"',
             'id="epss-horizon-visualizer"',
             'id="visualAttackTreeContainer"',
         ):
             assert lab_id in labs_text, f"Missing {lab_id} in {base_dir.name}/labs.html"
+
+        assert 'id="bounty-radar-statuspage"' not in labs_text, f"Retired bounty-radar-statuspage still in {base_dir.name}/labs.html"
+        assert 'PUBLIC BUG BOUNTY' not in labs_text, f"Retired bug bounty copy still in {base_dir.name}/labs.html"
 
         for moved_id in (
             'id="kev-epss-radar"',

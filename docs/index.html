@@ -88,7 +88,7 @@
           "@id": "https://cmfh009.github.io/Orbit-Security/#app",
           "name": "Orbit Security",
           "applicationCategory": "SecurityApplication",
-          "operatingSystem": "Any (Python 3.13+ CLI)",
+          "operatingSystem": "Any (Python 3.12+ CLI)",
           "description": "Orbit Security is an autonomous perimeter intelligence platform that continuously monitors agency client domains for subdomain takeovers, DMARC email spoofing, and DNS drift.",
           "url": "https://cmfh009.github.io/Orbit-Security/",
           "offers": {
@@ -110,7 +110,7 @@
           "url": "https://cmfh009.github.io/Orbit-Security/",
           "name": "Orbit Security | Attack Surface & Subdomain Hygiene for Web Agencies",
           "datePublished": "2026-09-25",
-          "dateModified": "2026-11-28",
+          "dateModified": "2026-12-02",
           "inLanguage": "en",
           "about": {
             "@id": "https://cmfh009.github.io/Orbit-Security/#organization"
@@ -220,14 +220,14 @@
     
     <!-- Production Compiled Stylesheet (Zero-Render-Delay, Offline Fonts Vendored) -->
     <link rel="preload" as="image" href="assets/orbit_cyber_command_deck.webp" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v1">
+    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v2">
     <!-- Simple Cat 16-Bit Companion & Plain-English Decoder -->
-    <script src="assets/simple_cat_data.js?v=20261201v1" defer></script>
-    <script src="assets/simple_cat.js?v=20261202v1" defer></script>
+    <script src="assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="assets/simple_cat.js?v=20261202v2" defer></script>
     <!-- Orbit Radar Terminal & Ergonomics Engine -->
-    <script src="assets/orbit_radar.js?v=20261202v1" defer></script>
+    <script src="assets/orbit_radar.js?v=20261202v2" defer></script>
     <!-- Landing Page UI Controllers -->
-    <script src="assets/landing_ui.js?v=20261202v1" defer></script>
+    <script src="assets/landing_ui.js?v=20261202v2" defer></script>
 
     <style>
         /* Layout Containment & Render Optimizations for Off-Screen Subtrees */
@@ -508,7 +508,7 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
             <!-- Grounded Monospace Dateline -->
             <div class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400 mb-5 pb-2 border-b border-slate-800/90">
-                <span class="text-emerald-400 font-semibold">ORBIT SECURITY v1.2</span>
+                <span class="text-emerald-400 font-semibold">ORBIT SECURITY v1.2.4</span>
                 <span class="text-slate-700" aria-hidden="true">/</span>
                 <span>WEB &amp; SHOPIFY AGENCIES</span>
                 <span class="text-slate-700 hidden sm:inline" aria-hidden="true">/</span>
@@ -803,13 +803,13 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
                     <span id="heroThreatBadge">LIVE WIRE · SYNCING</span>
                 </span>
-                <span id="heroThreatSummary" class="text-[11px] font-mono text-slate-400 hidden xl:inline whitespace-nowrap">1,750+ KEVs tracked</span>
+                <span id="heroThreatSummary" class="text-[11px] font-mono text-slate-400 hidden xl:inline whitespace-nowrap">1,810+ KEVs tracked</span>
             </div>
 
             <div class="livewire-marquee flex-1 min-w-0">
                 <div id="livewireMarqueeTrack" class="livewire-marquee-track flex items-center gap-3">
                     <div id="livewirePrimaryGroup" class="flex items-center gap-2.5 flex-shrink-0">
-                        <a href="labs.html?cve=NGINX-HTTP2-3#kev-epss-radar" data-cve-id="NGINX-HTTP2-3" id="heroThreatChip1" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 hover:bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono text-rose-200 transition-colors whitespace-nowrap cursor-pointer">
+                        <a href="labs.html?cve=CVE-2026-123007#kev-epss-radar" data-cve-id="CVE-2026-123007" id="heroThreatChip1" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 hover:bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono text-rose-200 transition-colors whitespace-nowrap cursor-pointer">
                             <span class="px-1 py-0.2 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold">CVSS 9.2</span>
                             <strong class="text-white">NGINX nginx2root</strong>
                             <span class="text-slate-400">HTTP/2-3</span>
@@ -1019,10 +1019,11 @@
                     <!-- Live Co-Branding Customizer with Accessible Palette Hit Targets (>= 48px) -->
                     <div class="flex flex-col xs:flex-row items-stretch xs:items-center justify-between gap-3 bg-slate-900 p-2.5 sm:px-3 sm:py-2.5 rounded-xl border border-slate-700/80 text-xs">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
-                            <span class="text-slate-400 font-mono text-[11px] whitespace-nowrap">Agency:</span>
+                            <label for="customAgencyName" class="text-slate-400 font-mono text-[11px] whitespace-nowrap">Agency:</label>
                             <input 
                                 type="text" 
                                 id="customAgencyName" 
+                                aria-label="Agency Name"
                                 value="Apex Digital Studio" 
                                 data-ui-input="update-branding" 
                                 class="bg-slate-950 border border-slate-800 rounded-lg min-h-[48px] px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-emerald-400 flex-1 min-w-[120px]"
@@ -1032,6 +1033,7 @@
                         <div class="flex items-center justify-end gap-2 pl-1" role="radiogroup" aria-label="Brand Color Palette">
                             <button type="button" 
                                     id="brandColorBtn-emerald" 
+                                    role="radio" aria-checked="true"
                                     data-ui-action="set-brand-color" data-color="emerald" 
                                     class="brand-color-btn w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer ring-2 ring-white ring-offset-2 ring-offset-slate-900 border-white scale-105" 
                                     title="Emerald Palette (#10B981)" 
@@ -1040,6 +1042,7 @@
                             </button>
                             <button type="button" 
                                     id="brandColorBtn-cyan" 
+                                    role="radio" aria-checked="false"
                                     data-ui-action="set-brand-color" data-color="cyan" 
                                     class="brand-color-btn w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 flex items-center justify-center transition-all cursor-pointer" 
                                     title="Cyan Palette (#06B6D4)" 
@@ -1048,6 +1051,7 @@
                             </button>
                             <button type="button" 
                                     id="brandColorBtn-indigo" 
+                                    role="radio" aria-checked="false"
                                     data-ui-action="set-brand-color" data-color="indigo" 
                                     class="brand-color-btn w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-indigo-400 flex items-center justify-center transition-all cursor-pointer" 
                                     title="Indigo Palette (#6366F1)" 
@@ -1056,6 +1060,7 @@
                             </button>
                             <button type="button" 
                                     id="brandColorBtn-violet" 
+                                    role="radio" aria-checked="false"
                                     data-ui-action="set-brand-color" data-color="violet" 
                                     class="brand-color-btn w-12 h-12 min-w-[48px] min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-purple-400 flex items-center justify-center transition-all cursor-pointer" 
                                     title="Violet Palette (#A855F7)" 
@@ -1091,10 +1096,11 @@
                         <!-- Real Scan Section -->
                         <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                <span class="text-xs font-mono text-slate-400 self-center hidden sm:inline">Real Domain Scan:</span>
+                                <label for="realScanDomain" class="text-xs font-mono text-slate-400 self-center hidden sm:inline">Real Domain Scan:</label>
                                 <input 
                                     type="text" 
                                     id="realScanDomain" 
+                                    aria-label="Enter domain to scan"
                                     placeholder="Enter domain to scan (e.g. example.com)" 
                                     class="bg-slate-950 border border-slate-700 rounded-lg min-h-[48px] px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-400 w-full sm:w-[280px]"
                                     value=""
@@ -1153,9 +1159,9 @@
                                 <p class="text-xs text-slate-400 mt-2">100% spoofed phishing protection. Unauthorized senders attempting to forge clientbrand.com are automatically dropped by Gmail and Microsoft 365.</p>
                             </div>
                             <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
-                                <div class="text-xs font-mono text-slate-400 mb-2">SPF Record Mechanization:</div>
+                                <div class="text-xs font-mono text-slate-400 mb-2">SPF Record Mechanisms:</div>
                                 <div class="text-base font-bold text-white font-mono">v=spf1 include:_spf.google.com ~all</div>
-                                <p class="text-xs text-slate-400 mt-2">Soft-fail quarantine policy configured. Aligned with client's Google Workspace infrastructure.</p>
+                                <p class="text-xs text-slate-400 mt-2">SPF SoftFail (~all) policy configured. Aligned with client's Google Workspace infrastructure.</p>
                             </div>
                         </div>
                     </div>
@@ -1227,7 +1233,7 @@
                         </div>
                     </div>
 
-                    <!-- View 3: Before vs After Value Comparison -->
+                    <!-- View 5: Before vs After Value Comparison -->
                     <div id="reportView-contrast" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="p-5 rounded-xl bg-red-500/5 border border-red-500/20 space-y-3">
                             <div class="text-xs font-bold text-red-400 uppercase tracking-wider font-mono">Without Orbit Sentinel ($0 Retainer)</div>
@@ -1290,7 +1296,7 @@
                 <div class="p-5 sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                         <div class="text-xs font-mono text-slate-400">
-                            Subject: <span id="pitchSubjectDisplay" class="text-white font-bold">[Action Recommended] Protecting your domain against the November NGINX, OpenSSL &amp; DNS exposure wave</span>
+                            Subject: <span id="pitchSubjectDisplay" class="text-white font-bold">[Action Recommended] Protecting your domain against recent NGINX, OpenSSL &amp; DNS exposure wave</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
                             <button type="button" id="copyPitchBtn" data-ui-action="copy-client-pitch" class="min-h-[42px] px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase font-sans tracking-wide transition-colors flex items-center justify-center gap-2 cursor-pointer">
@@ -1651,7 +1657,7 @@ Apex Digital Studio</pre>
                         </div>
                         <h3 class="text-lg font-bold text-white">CISA KEV &amp; EPSS Intelligence Radar</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            Query <strong class="text-slate-200">1,750+ Known Exploited Vulnerabilities</strong> pre-joined with 30-day FIRST EPSS weaponization probability percentiles and copy 1-click agency client advisories.
+                            Query <strong class="text-slate-200">1,810+ Known Exploited Vulnerabilities</strong> pre-joined with 30-day FIRST EPSS weaponization probability percentiles and copy 1-click agency client advisories.
                         </p>
                     </div>
                     <a href="labs.html#kev-epss-radar" class="min-h-[42px] px-4 py-2 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/70 text-cyan-300 font-mono text-xs font-semibold flex items-center justify-between transition-colors">
@@ -1665,7 +1671,7 @@ Apex Digital Studio</pre>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between font-mono text-[11px]">
                             <span class="text-cyan-400 font-semibold">02 / TAKEOVER POC</span>
-                            <span class="text-slate-400">52 PROVIDERS / 76 SIGS</span>
+                            <span class="text-slate-400">52 PROVIDERS / 76 FINGERPRINTS</span>
                         </div>
                         <h3 class="text-lg font-bold text-white">Takeover PoC &amp; Visual Attack Tree</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">
@@ -1687,7 +1693,7 @@ Apex Digital Studio</pre>
                         </div>
                         <h3 class="text-lg font-bold text-white">Zero-Knowledge Fleet &amp; Sentinel Status</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">
-                            Batch-audit client portfolios in-browser via encrypted DoH with WebCrypto SHA-256 signed JSON exports alongside the live public sentinel statuspage.
+                            Batch-audit client portfolios in-browser via encrypted DoH with WebCrypto SHA-256 signed JSON exports alongside the live agency sentinel statuspanel.
                         </p>
                     </div>
                     <a href="labs.html#fleet-sentinel-cockpit" class="min-h-[42px] px-4 py-2 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/70 text-cyan-300 font-mono text-xs font-semibold flex items-center justify-between transition-colors">
@@ -1877,32 +1883,32 @@ Apex Digital Studio</pre>
                     <!-- 6 Preset Swatches -->
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="radiogroup" aria-label="Preset Brand Accent Swatches">
                         <!-- Orbit Emerald -->
-                        <button type="button" id="portalSwatch-emerald" data-ui-action="apply-portal-color" data-hex="#10b981" data-name="emerald" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer ring-2 ring-white ring-offset-2 ring-offset-slate-900 border-white scale-105" title="Orbit Emerald (#10b981)" aria-label="Select Orbit Emerald Swatch">
+                        <button type="button" id="portalSwatch-emerald" role="radio" aria-checked="true" data-ui-action="apply-portal-color" data-hex="#10b981" data-name="emerald" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer ring-2 ring-white ring-offset-2 ring-offset-slate-900 border-white scale-105" title="Orbit Emerald (#10b981)" aria-label="Select Orbit Emerald Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#10b981] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Emerald</span>
                         </button>
                         <!-- Cyber Cyan -->
-                        <button type="button" id="portalSwatch-cyan" data-ui-action="apply-portal-color" data-hex="#06b6d4" data-name="cyan" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Cyber Cyan (#06b6d4)" aria-label="Select Cyber Cyan Swatch">
+                        <button type="button" id="portalSwatch-cyan" role="radio" aria-checked="false" data-ui-action="apply-portal-color" data-hex="#06b6d4" data-name="cyan" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Cyber Cyan (#06b6d4)" aria-label="Select Cyber Cyan Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#06b6d4] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Cyan</span>
                         </button>
                         <!-- Indigo -->
-                        <button type="button" id="portalSwatch-indigo" data-ui-action="apply-portal-color" data-hex="#6366f1" data-name="indigo" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-indigo-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Indigo (#6366f1)" aria-label="Select Indigo Swatch">
+                        <button type="button" id="portalSwatch-indigo" role="radio" aria-checked="false" data-ui-action="apply-portal-color" data-hex="#6366f1" data-name="indigo" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-indigo-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Indigo (#6366f1)" aria-label="Select Indigo Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#6366f1] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Indigo</span>
                         </button>
                         <!-- Electric Violet -->
-                        <button type="button" id="portalSwatch-violet" data-ui-action="apply-portal-color" data-hex="#8b5cf6" data-name="violet" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-purple-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Electric Violet (#8b5cf6)" aria-label="Select Electric Violet Swatch">
+                        <button type="button" id="portalSwatch-violet" role="radio" aria-checked="false" data-ui-action="apply-portal-color" data-hex="#8b5cf6" data-name="violet" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-purple-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Electric Violet (#8b5cf6)" aria-label="Select Electric Violet Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#8b5cf6] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Violet</span>
                         </button>
                         <!-- Amber Gold -->
-                        <button type="button" id="portalSwatch-amber" data-ui-action="apply-portal-color" data-hex="#f59e0b" data-name="amber" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Amber Gold (#f59e0b)" aria-label="Select Amber Gold Swatch">
+                        <button type="button" id="portalSwatch-amber" role="radio" aria-checked="false" data-ui-action="apply-portal-color" data-hex="#f59e0b" data-name="amber" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Amber Gold (#f59e0b)" aria-label="Select Amber Gold Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#f59e0b] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Amber</span>
                         </button>
                         <!-- Crimson -->
-                        <button type="button" id="portalSwatch-crimson" data-ui-action="apply-portal-color" data-hex="#f43f5e" data-name="crimson" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-rose-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Crimson (#f43f5e)" aria-label="Select Crimson Swatch">
+                        <button type="button" id="portalSwatch-crimson" role="radio" aria-checked="false" data-ui-action="apply-portal-color" data-hex="#f43f5e" data-name="crimson" class="portal-swatch-btn min-h-[48px] rounded-xl bg-slate-950 border border-slate-700 hover:border-rose-400 flex flex-col items-center justify-center p-2 transition-all cursor-pointer" title="Crimson (#f43f5e)" aria-label="Select Crimson Swatch">
                             <span class="w-4 h-4 rounded-full bg-[#f43f5e] shadow-sm"></span>
                             <span class="text-[9px] font-mono text-slate-400 mt-1">Crimson</span>
                         </button>
@@ -2001,7 +2007,7 @@ Apex Digital Studio</pre>
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 flex-wrap">
-                            <span id="portalMockupTierBadge" class="text-[10px] font-arcade font-bold px-2.5 py-1.5 rounded-lg border text-emerald-400 border-emerald-500/40 bg-emerald-500/10">SCALE RETAINER</span>
+                            <span id="portalMockupTierBadge" class="text-[10px] font-arcade font-bold px-2.5 py-1.5 rounded-lg border text-emerald-400 border-emerald-500/40 bg-emerald-500/10">GROWTH RETAINER</span>
                             <span class="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-bold">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 Active SLA
@@ -2516,7 +2522,7 @@ Apex Digital Studio</pre>
             <div class="space-y-4">
                 <!-- FAQ Item 1 -->
                 <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
-                    <button type="button" data-ui-action="toggle-faq" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
                         <span>How do agencies monetize Orbit Security to earn $250/mo per client?</span>
                         <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
                     </button>
@@ -2528,7 +2534,7 @@ Apex Digital Studio</pre>
 
                 <!-- FAQ Item 2 -->
                 <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
-                    <button type="button" data-ui-action="toggle-faq" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
                         <span>Will these automated scans slow down or disrupt our clients' websites?</span>
                         <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
                     </button>
@@ -2540,7 +2546,7 @@ Apex Digital Studio</pre>
 
                 <!-- FAQ Item 3 -->
                 <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
-                    <button type="button" data-ui-action="toggle-faq" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
                         <span>Can we put our agency logo, corporate palette, and contact info on the PDF?</span>
                         <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
                     </button>
@@ -2552,7 +2558,7 @@ Apex Digital Studio</pre>
 
                 <!-- FAQ Item 4 -->
                 <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
-                    <button type="button" data-ui-action="toggle-faq" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
                         <span>What legal protection do we have when monitoring client domains?</span>
                         <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
                     </button>
@@ -2564,7 +2570,30 @@ Apex Digital Studio</pre>
 
                 <!-- FAQ Item 5 -->
                 <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
-                    <button type="button" data-ui-action="toggle-faq" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                        <span>How does Orbit Security detect dangling CNAME records on AWS Route53, Cloudflare, and cloud buckets?</span>
+                        <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer hidden mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>Orbit Security's passive GhostDNS engine resolves CNAME chains and DNS records across AWS Route53, Cloudflare, Amazon S3, Google Cloud Storage, Azure, Fastly, GitHub Pages, Shopify, and Unbounce.</p>
+                        <p>It flags NXDOMAIN dangling pointers and unattached multi-tenant endpoints before attackers can claim them, and generates DNS/NGINX remediation scripts for your team.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 6 -->
+                <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
+                        <span>Does Orbit Security verify SPF, DKIM, and DMARC plus active CVE exposure for agency fleets?</span>
+                        <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer hidden mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>Yes. Every domain audit validates RFC 7208 SPF, DKIM, and RFC 7489 DMARC enforcement alongside CISA KEV and FIRST EPSS threat radar correlation (including critical NGINX nginx2root and OpenSSL advisories) across single domains or entire agency fleets.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 7 -->
+                <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 hover:border-emerald-500/40 transition-colors">
+                    <button type="button" data-ui-action="toggle-faq" aria-expanded="false" class="w-full min-h-[48px] py-3.5 px-2 flex items-center justify-between text-left gap-4 font-bold text-white text-base cursor-pointer">
                         <span>How does the 30-day money-back guarantee work?</span>
                         <span class="faq-icon text-emerald-400 text-xl font-mono flex-shrink-0">+</span>
                     </button>
@@ -2694,7 +2723,7 @@ Apex Digital Studio</pre>
                             <span class="font-mono text-sm font-bold text-white">02 / Growth</span>
                             <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Recommended</span>
                         </div>
-                        <div class="text-xs font-mono text-emerald-300/90 mt-1">Up to 40 client domains &middot; $1.47/site</div>
+                        <div class="text-xs font-mono text-emerald-300/90 mt-1">Up to 40 client domains &middot; $1.48/site</div>
                     </div>
                     <div class="lg:col-span-2 font-mono tabular-nums">
                         <span class="text-2xl font-extrabold text-emerald-400">$59</span>
@@ -2758,7 +2787,7 @@ Apex Digital Studio</pre>
                     <div class="p-4 rounded-lg bg-slate-900/60 border border-slate-800">
                         <div class="font-mono text-xs font-bold text-slate-200 mb-2">Free Open-Source CLI &amp; GitHub Action ($0)</div>
                         <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
-                            <li>Full Python 3.13 CLI, passive DoH/DMARC/takeover engine, 52-provider signature table, BIND/Terraform fixpacks, GitHub Action, and MainWP connector.</li>
+                            <li>Full Python 3.12+ CLI, passive DoH/DMARC/takeover engine, 52-provider signature table, BIND/Terraform fixpacks, GitHub Action, and MainWP connector.</li>
                             <li><strong>You run the ops:</strong> maintain Python dependencies, write cron schedules across client lists, wire Slack/email alerts, and dispatch monthly PDFs yourself.</li>
                         </ul>
                     </div>
@@ -3015,11 +3044,12 @@ Apex Digital Studio</pre>
                         ✓ 30-Day Money Back Guarantee
                     </div>
                 </div>
+            </div>
             <!-- Methodology Footnotes Section -->
             <div class="mt-8 pt-6 border-t border-slate-800/80 text-xs text-slate-400 font-sans space-y-2">
                 <p>
                     <strong class="text-slate-300">* Latency Methodology Note (Measured 2026-10-22):</strong>
-                    4.1s (4,063 ms) median active processing time per domain audit (scanner + network, throttle sleeps removed; 5,907 ms p95) across 25 live audits. Wall-clock duration is ~19.2s when governed by the strict 1 req/sec per host politeness limit. Open benchmark data published at <a href="benchmark/" class="text-cyan-400 hover:underline">/benchmark/</a>.
+                    4.1s (4,063 ms) median active processing time per domain audit (scanner + network, throttle sleeps removed; 5,907 ms p95) across 25 live audits. Wall-clock duration is ~19.2s when governed by the strict 1 req/sec per host politeness limit. Open benchmark data published at <a href="benchmark/index.html" class="text-cyan-400 hover:underline">/benchmark/</a>.
                 </p>
                 <p>
                     <strong class="text-slate-300">† Signature Coverage Methodology Note (Audited 2026-10-22):</strong>
@@ -3253,6 +3283,7 @@ Apex Digital Studio</pre>
                         <input 
                             type="text" 
                             id="flipbookRealScanDomain" 
+                            aria-label="Domain to scan in flipbook"
                             placeholder="Domain (e.g. example.com)" 
                             class="bg-slate-950 border border-slate-700 rounded-lg min-h-[42px] px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-400 flex-1 min-w-[215px]"
                             value=""

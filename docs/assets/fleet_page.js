@@ -1,13 +1,4 @@
-(function initFleetMobileMenu() {
-            const btn = document.getElementById('fleetMobileMenuBtn');
-            const menu = document.getElementById('fleetMobileMenu');
-            if (!btn || !menu) return;
-            btn.addEventListener('click', () => {
-                const isOpen = !menu.classList.contains('hidden');
-                menu.classList.toggle('hidden', isOpen);
-                btn.setAttribute('aria-expanded', String(!isOpen));
-            });
-        })();
+        // Mobile nav toggle handled by shared simple_cat.js delegation ([id$="MobileMenuBtn"][aria-controls])
         // HTML and JS String Escaping for Stored DOM XSS Prevention
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -249,14 +240,16 @@
                 grade: grade,
                 dmarc: dmarc,
                 cname: routing,
-                headers: score >= 90 ? "5/7" : (score >= 75 ? "4/7" : "2/7"),
+                headers: "DoH Only (HTTP N/A)",
                 status: status
             };
         }
 
         function renderFleet() {
             const tbody = document.getElementById("fleet-table-body");
-            const searchVal = document.getElementById("domain-search").value.toLowerCase();
+            if (!tbody) return;
+            const searchEl = document.getElementById("domain-search");
+            const searchVal = searchEl ? searchEl.value.toLowerCase() : "";
 
             const filtered = fleet.filter(item => {
                 const matchesSearch = item.domain.toLowerCase().includes(searchVal) || item.client.toLowerCase().includes(searchVal);
@@ -296,8 +289,8 @@
                     <td class="py-4 px-6">
                         <div class="font-semibold text-white flex items-center gap-2">
                             <span>${escapeHtml(item.domain)}</span>
-                            <a href="https://${encodeURIComponent(item.domain)}" target="_blank" rel="noopener noreferrer" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center text-slate-500 hover:text-slate-300">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            <a href="https://${encodeURIComponent(item.domain)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.domain)} in new tab" class="min-h-[48px] min-w-[48px] inline-flex items-center justify-center text-slate-500 hover:text-slate-300">
+                                <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </a>
                         </div>
                         <div class="text-xs text-slate-400">${escapeHtml(item.client)}</div>
@@ -305,10 +298,10 @@
                     <td class="py-4 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5 flex-wrap">
                             <span class="inline-block px-2.5 py-1 rounded-full text-xs font-mono font-bold border ${scoreColor}">
-                                ${item.score}/100 (${item.grade})
+                                ${escapeHtml(item.score)}/100 (${escapeHtml(item.grade)})
                             </span>
                             ${formatScoreDeltaBadge(item.score_change)}
-                            ${item.critical_findings > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-rose-950 text-rose-300 border border-rose-800">${item.critical_findings} CRIT</span>` : ''}
+                            ${Number(item.critical_findings) > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-rose-950 text-rose-300 border border-rose-800">${escapeHtml(item.critical_findings)} CRIT</span>` : ''}
                         </div>
                     </td>
                     <td class="py-4 px-4">
@@ -322,17 +315,17 @@
                         </button>
                     </td>
                     <td class="py-4 px-4 font-mono text-xs text-slate-300">
-                        <div>${item.cname}</div>
+                        <div>${escapeHtml(item.cname)}</div>
                         <button type="button" class="min-h-[48px] text-[10px] text-slate-400 font-sans mt-1 cursor-pointer hover:text-emerald-400 flex items-center justify-between w-full gap-1 group text-left px-1.5 py-2" data-sc-action="explain" data-sc-topic="cname" title="Simple Cat: Explain CNAME Takeovers">
                             <span class="flex items-center gap-1">
                                 <span class="font-pixel text-emerald-400">🐱</span>
-                                <span class="text-slate-300 group-hover:text-emerald-300 underline decoration-dotted">${item.cname.includes('Apex') || item.cname.includes('Edge') || item.cname.includes('Fastly') || item.cname.includes('Shopify') || item.cname.includes('Engine') ? 'Locker safe' : 'Check route'}</span>
+                                <span class="text-slate-300 group-hover:text-emerald-300 underline decoration-dotted">${String(item.cname || '').includes('Apex') || String(item.cname || '').includes('Edge') || String(item.cname || '').includes('Fastly') || String(item.cname || '').includes('Shopify') || String(item.cname || '').includes('Engine') ? 'Locker safe' : 'Check route'}</span>
                             </span>
                             <span class="text-[8px] font-arcade text-slate-500 group-hover:text-emerald-400">[?]</span>
                         </button>
                     </td>
                     <td class="py-4 px-4 font-mono text-xs text-slate-400">
-                        <div>${item.headers} Active</div>
+                        <div>${escapeHtml(item.headers)}</div>
                         <button type="button" class="min-h-[48px] text-[10px] text-slate-400 font-sans mt-1 cursor-pointer hover:text-emerald-400 flex items-center justify-between w-full gap-1 group text-left px-1.5 py-2" data-sc-action="explain" data-sc-topic="headers" title="Simple Cat: Explain Security Headers">
                             <span class="flex items-center gap-1">
                                 <span class="font-pixel text-emerald-400">🐱</span>
@@ -525,17 +518,22 @@
                     x: 60, y: 630, size: 13, font: fontBold, color: rgb(0.06, 0.72, 0.8)
                 });
 
-                page.drawText("• Subdomain Takeover Risk: ZERO DANGLING CNAME DETECTED (PASSED)", {
+                const matchedItem = fleet.find(f => f.domain === domain);
+                const dmarcStatus = matchedItem ? String(matchedItem.dmarc || 'Unverified').replace(/[^\x20-\x7E]/g, '') : 'Portfolio Aggregate';
+                const cnameStatus = matchedItem ? String(matchedItem.cname || 'Checked').replace(/[^\x20-\x7E]/g, '') : 'Portfolio Aggregate';
+                const hdrStatus = matchedItem ? String(matchedItem.headers || 'DoH Only').replace(/[^\x20-\x7E]/g, '') : 'Portfolio Aggregate';
+
+                page.drawText(`- CNAME / Routing Hygiene: ${cnameStatus}`, {
                     x: 60, y: 590, size: 10, font: font, color: rgb(0.9, 0.9, 0.9)
                 });
-                page.drawText("• RFC 7489 DMARC Anti-Spoofing Alignment: AUDITED", {
+                page.drawText(`- RFC 7489 DMARC Alignment: ${dmarcStatus}`, {
                     x: 60, y: 570, size: 10, font: font, color: rgb(0.9, 0.9, 0.9)
                 });
-                page.drawText("• OWASP HTTP Security Headers: VERIFIED", {
+                page.drawText(`- Security Headers Posture: ${hdrStatus}`, {
                     x: 60, y: 550, size: 10, font: font, color: rgb(0.9, 0.9, 0.9)
                 });
 
-                page.drawText("Certified by Orbit Security Intelligence Sentinel — https://cmfh009.github.io/Orbit-Security/", {
+                page.drawText("Certified by Orbit Security Intelligence Sentinel - https://cmfh009.github.io/Orbit-Security/", {
                     x: 60, y: 50, size: 8, font: font, color: rgb(0.4, 0.45, 0.55)
                 });
 
@@ -609,20 +607,7 @@
                 showToast(`✓ Added ${domain} (Score: ${audited.score}/100, Grade: ${audited.grade})`);
             } catch (err) {
                 console.error(err);
-                fleet.unshift({
-                    domain: domain,
-                    client: client,
-                    score: 75,
-                    grade: "B",
-                    dmarc: "p=none (Audited)",
-                    cname: "Active Pointer",
-                    headers: "4/7",
-                    status: "Clean"
-                });
-                saveFleet();
-                closeAddModal();
-                renderFleet();
-                showToast(`✓ Added ${domain} to Fleet Sentinel.`);
+                showToast(`DoH audit failed for ${domain}. Check network/DNS and retry.`);
             } finally {
                 submitBtn.innerText = prevBtnText;
                 submitBtn.disabled = false;
@@ -633,7 +618,9 @@
 
         function showToast(text) {
             const toast = document.getElementById("toast");
-            document.getElementById("toast-text").innerText = text;
+            const toastText = document.getElementById("toast-text");
+            if (!toast || !toastText) return;
+            toastText.innerText = text;
             toast.classList.remove("translate-y-20", "opacity-0");
             setTimeout(() => {
                 toast.classList.add("translate-y-20", "opacity-0");

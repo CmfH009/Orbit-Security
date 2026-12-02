@@ -7,11 +7,23 @@
     <meta name="color-scheme" content="dark">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://cmfh009.github.io; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';">
     <title>Terms of Service | Orbit Security</title>
+    <meta name="description" content="Terms of Service, RFC passive monitoring scope, white-label commercial licensing, and subscription billing terms for Orbit Security.">
+    <meta name="author" content="Carson Haynes | Founder, Orbit Security">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orbit Security">
+    <meta property="og:url" content="https://cmfh009.github.io/Orbit-Security/terms.html">
+    <meta property="og:title" content="Terms of Service | Orbit Security">
+    <meta property="og:description" content="Terms of Service, RFC passive monitoring scope, white-label commercial licensing, and subscription billing terms for Orbit Security.">
+    <meta property="og:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@_arsoncode">
+    <meta name="twitter:creator" content="@_arsoncode">
+    <link rel="icon" href="favicon.ico">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/></svg>">
-    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v1">
+    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v2">
     <!-- Simple Cat 16-Bit Companion & Plain-English Decoder -->
-    <script src="assets/simple_cat_data.js?v=20261201v1" defer></script>
-    <script src="assets/simple_cat.js?v=20261202v1" defer></script>
+    <script src="assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="assets/simple_cat.js?v=20261202v2" defer></script>
     <style>
         html { overflow-x: hidden; color-scheme: dark; }
         body { overflow-x: clip; }
@@ -31,7 +43,7 @@
       "url": "https://cmfh009.github.io/Orbit-Security/terms.html",
       "name": "Orbit Security | Terms of Service",
       "datePublished": "2026-10-02",
-      "dateModified": "2026-10-26",
+      "dateModified": "2026-12-02",
       "isPartOf": {
         "@id": "https://cmfh009.github.io/Orbit-Security/#website"
       },
@@ -50,13 +62,13 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://cmfh009.github.io/Orbit-Security/#website"
+          "item": "https://cmfh009.github.io/Orbit-Security/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Terms of Service",
-          "item": "https://cmfh009.github.io/Orbit-Security/terms.html#webpage"
+          "item": "https://cmfh009.github.io/Orbit-Security/terms.html"
         }
       ]
     }
@@ -84,29 +96,41 @@
             <nav class="hidden md:flex items-center gap-4 text-xs lg:text-sm font-medium text-slate-300" aria-label="Primary Navigation">
                 <a href="audit.html" class="hover:text-emerald-400 transition-colors text-cyan-300">DNS Audit</a>
                 <a href="fleet.html" class="hover:text-emerald-400 transition-colors">Fleet</a>
+                <a href="labs.html" class="hover:text-emerald-400 transition-colors">Labs</a>
                 <a href="portals/index.html" class="hover:text-emerald-400 transition-colors">Portals</a>
                 <a href="benchmark/index.html" class="hover:text-emerald-400 transition-colors">Benchmark</a>
                 <a href="index.html#pricing" class="hover:text-emerald-400 transition-colors">Pricing</a>
                 <a href="about.html" class="hover:text-emerald-400 transition-colors">About</a>
             </nav>
 
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="md:hidden text-sm font-medium text-slate-400 hover:text-white transition-colors">Home</a>
-                <a href="signup.html" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide transition-all shadow-md shadow-emerald-500/20">
+            <div class="flex items-center gap-2">
+                <button type="button" id="legalMobileMenuBtn" class="md:hidden min-w-[44px] min-h-[44px] p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="legalMobileMenu">
+                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                </button>
+                <a href="signup.html" class="px-4 py-2 min-h-[40px] inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide transition-all shadow-md shadow-emerald-500/20">
                     Start Retainer
                 </a>
             </div>
         </div>
+        <nav id="legalMobileMenu" class="hidden md:hidden bg-slate-950/98 border-b border-emerald-500/40 px-4 py-3 space-y-1" aria-label="Mobile Navigation">
+            <a href="index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Home</a>
+            <a href="audit.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">DNS Audit</a>
+            <a href="fleet.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Fleet</a>
+            <a href="labs.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-cyan-300 hover:bg-slate-900">Labs</a>
+            <a href="portals/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Portals</a>
+            <a href="benchmark/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">Benchmark</a>
+            <a href="about.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900">About</a>
+        </nav>
     </header>
 
     <!-- Main Content -->
     <main class="relative z-10 py-16 sm:py-24 max-w-4xl mx-auto px-6">
         <div class="mb-12 border-b border-slate-800 pb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-400 mb-4">
-                Legal & Governance
+                Legal &amp; Governance
             </div>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white mb-4">Terms of Service</h1>
-            <p class="text-slate-400 text-sm">Last Updated & Effective Date: September 26, 2026</p>
+            <p class="text-slate-400 text-sm">Last Updated &amp; Effective Date: December 2, 2026</p>
         </div>
 
         <div class="space-y-10 text-sm text-slate-300 leading-relaxed">
@@ -134,7 +158,7 @@
                 <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-2 text-slate-300">
                     <div class="font-bold text-emerald-400">RFC-Compliant Passive Monitoring:</div>
                     <p>
-                        All reconnaissance conducted by Orbit Security is strictly passive and limited to publicly accessible Internet metadata, including DNS records (RFC 1035, <span data-cat-term="spf" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 7208 / SPF 🐱</span>, <span data-cat-term="dmarc" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 7489 / DMARC 🐱</span>), public Certificate Transparency logs (RFC 6962), and public HTTP response headers (<span data-cat-term="headers" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 9110 / OWASP Headers 🐱</span>). Orbit Security <strong>does not execute intrusive penetration testing, vulnerability exploitation, credential brute-forcing, denial of service, or unauthorized access bypasses</strong>.
+                        All reconnaissance conducted by Orbit Security is non-intrusive and limited to publicly accessible Internet metadata, including passive DNS records (RFC 1035, <span role="button" tabindex="0" data-cat-term="spf" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 7208 / SPF</span>, <span role="button" tabindex="0" data-cat-term="dmarc" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 7489 / DMARC</span>), public Certificate Transparency logs (RFC 6962), and rate-limited read-only HTTP response header and exposed-path status checks (<span role="button" tabindex="0" data-cat-term="headers" class="cursor-pointer text-emerald-400 font-semibold underline decoration-dotted decoration-emerald-500 hover:text-emerald-300">RFC 9110 / OWASP Headers</span>). Orbit Security <strong>does not execute intrusive penetration testing, vulnerability exploitation, credential brute-forcing, denial of service, or unauthorized access bypasses</strong>.
                     </p>
                 </div>
             </section>
@@ -176,7 +200,7 @@
                     5. Subscription Fees, Billing & Stripe Processing
                 </h2>
                 <p>
-                    All subscription payments are securely processed via Stripe using 256-bit encryption. Subscriptions renew automatically on a monthly recurring basis at the selected tier rate ($29/mo, $59/mo, or $99/mo) until canceled. Customer may cancel subscription renewal at any time with one click through the automated Stripe Customer Portal link provided in each invoice or by notifying support.
+                    All subscription payments are securely processed via Stripe (PCI-DSS Service Provider Level 1) over HTTPS. Subscriptions renew automatically on a monthly recurring basis at the selected tier rate ($29/mo, $59/mo, or $99/mo) until canceled. Customer may cancel subscription renewal at any time with one click through the automated Stripe Customer Portal link provided in each invoice or by notifying support.
                 </p>
             </section>
 
@@ -250,7 +274,8 @@
     <footer class="relative z-10 py-12 bg-slate-950 border-t border-slate-900 text-slate-500 text-xs">
         <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p>&copy; 2026 Orbit Security. All rights reserved.</p>
-            <div class="flex items-center gap-6">
+            <div class="flex flex-wrap items-center gap-6">
+                <a href="about.html" class="text-slate-400 hover:text-white transition-colors">About</a>
                 <a href="terms.html" class="text-slate-400 hover:text-white transition-colors">Terms of Service</a>
                 <a href="privacy.html" class="text-slate-400 hover:text-white transition-colors">Privacy Policy</a>
                 <a href="refunds.html" class="text-slate-400 hover:text-white transition-colors">Refunds</a>

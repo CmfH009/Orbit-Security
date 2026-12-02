@@ -1018,7 +1018,11 @@ async function runTests() {
     assert(sandbox.window.handlePortalLogoFile(hugeFile) === false, 'Rejects oversized >2MB image file');
 
     // 15. orbit-core.html Client Hydration Verification
-    const orbitCoreHtml = fs.readFileSync(path.join(__dirname, '..', 'docs', 'portals', 'orbit-core.html'), 'utf8');
+    const orbitCoreHtmlRaw = fs.readFileSync(path.join(__dirname, '..', 'docs', 'portals', 'orbit-core.html'), 'utf8');
+    const portalPageJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'assets', 'portal_page.js'), 'utf8');
+    assert(orbitCoreHtmlRaw.includes('portal_page.js'), 'orbit-core.html loads external portal_page.js');
+    assert(orbitCoreHtmlRaw.includes('data-customizable-demo="true"'), 'orbit-core.html enables customizable demo mode');
+    const orbitCoreHtml = orbitCoreHtmlRaw + '\n' + portalPageJs;
     assert(orbitCoreHtml.includes("params.get('agency')"), 'orbit-core.html parses agency query parameter');
     assert(orbitCoreHtml.includes("params.get('color')"), 'orbit-core.html parses color query parameter');
     assert(orbitCoreHtml.includes('/^#[0-9a-f]{3}$/i'), 'orbit-core.html normalizes 3-character hex shorthand');

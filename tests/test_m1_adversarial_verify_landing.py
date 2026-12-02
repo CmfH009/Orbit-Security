@@ -439,7 +439,7 @@ class TestVerifyLandingPagesEncodingStress(unittest.TestCase):
         providers = bench["measurements"]["signature_coverage"]["providers"]
         provider_count = len(providers)
         labs_js = (REPO_ROOT / "landing" / "assets" / "orbit_labs.js").read_text(encoding="utf-8")
-        self.assertIn(f"{provider_count} Cloud SaaS", labs_js)
+        self.assertIn(f"{provider_count} Providers", labs_js)
         self.assertNotIn("35 Cloud SaaS", labs_js)
 
     def test_audit_hud_quadrant_cards_prevent_text_overflow(self):

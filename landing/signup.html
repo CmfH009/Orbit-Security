@@ -2,7 +2,10 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a16">
+    <meta name="color-scheme" content="dark">
+    <meta name="author" content="Carson Haynes | Founder, Orbit Security">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://cmfh009.github.io; connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://buy.stripe.com http://127.0.0.1:* http://localhost:* https://*.run.app https://*.lhr.life https://raw.githubusercontent.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://buy.stripe.com;">
     <title>Orbit Security — Agency Retainer Onboarding</title>
     
@@ -35,14 +38,15 @@
     <meta name="twitter:image:alt" content="Orbit Security Agency Retainer Onboarding — initialize white-label retainer portals and sentinels.">
 
     <!-- Favicon & Preconnects -->
+    <link rel="icon" href="favicon.ico">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/></svg>">
     <link rel="dns-prefetch" href="https://buy.stripe.com">
     <link rel="dns-prefetch" href="https://checkout.stripe.com">
 
     <!-- Shared Production Stylesheet -->
-    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v1">
-    <script src="assets/simple_cat_data.js?v=20261201v1" defer></script>
-    <script src="assets/simple_cat.js?v=20261202v1" defer></script>
+    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v2">
+    <script src="assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="assets/simple_cat.js?v=20261202v2" defer></script>
 
     <style>
         /* Responsive Tier Grid */
@@ -98,7 +102,7 @@
       "url": "https://cmfh009.github.io/Orbit-Security/signup.html",
       "name": "Orbit Security - Agency Retainer Onboarding",
       "datePublished": "2026-10-02",
-      "dateModified": "2026-10-22",
+      "dateModified": "2026-12-02",
       "isPartOf": {
         "@id": "https://cmfh009.github.io/Orbit-Security/#website"
       },
@@ -110,7 +114,7 @@
       }
     },
     {
-      "@type": "Offer",
+      "@type": "AggregateOffer",
       "@id": "https://cmfh009.github.io/Orbit-Security/signup.html#offer",
       "name": "Orbit Security agency retainer",
       "description": "Starter $29/mo, Growth $59/mo, Pro $99/mo agency retainers with white-label client portals.",
@@ -118,6 +122,7 @@
       "priceCurrency": "USD",
       "lowPrice": "29.00",
       "highPrice": "99.00",
+      "offerCount": 3,
       "url": "https://cmfh009.github.io/Orbit-Security/signup.html",
       "seller": {
         "@id": "https://cmfh009.github.io/Orbit-Security/#organization"
@@ -132,13 +137,13 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://cmfh009.github.io/Orbit-Security/#website"
+          "item": "https://cmfh009.github.io/Orbit-Security/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Onboard",
-          "item": "https://cmfh009.github.io/Orbit-Security/signup.html#webpage"
+          "item": "https://cmfh009.github.io/Orbit-Security/signup.html"
         }
       ]
     }
@@ -259,38 +264,38 @@
                     </div>
 
                     <!-- Retainer Tier Select Grid -->
-                    <div class="flex flex-col gap-2 sm:col-span-2 col-full pt-2">
-                        <label class="text-xs font-mono font-bold uppercase text-slate-300">Select Retainer Tier</label>
+                    <fieldset class="flex flex-col gap-2 sm:col-span-2 col-full pt-2 border-0 p-0 m-0">
+                        <legend class="text-xs font-mono font-bold uppercase text-slate-300 mb-2">Select Retainer Tier</legend>
                         <div class="tier-grid">
                             <!-- Starter Tier ($29/mo) -->
-                            <div class="tier-tile" data-signup-action="select-tier" data-tier="Starter" data-idx="0">
-                                <input type="radio" name="tier" value="Starter" id="tier-starter" class="hidden">
+                            <label for="tier-starter" class="tier-tile block" data-signup-action="select-tier" data-tier="Starter" data-idx="0">
+                                <input type="radio" name="tier" value="Starter" id="tier-starter" class="sr-only">
                                 <div class="text-[10px] font-arcade text-slate-400 uppercase mb-1">MODE: 1P SOLO</div>
                                 <div class="text-lg font-bold text-white mb-0.5">Starter</div>
                                 <div class="text-xl font-extrabold text-emerald-400 font-mono">$29<span class="text-xs text-slate-400 font-normal">/mo</span></div>
                                 <div class="text-[11px] text-slate-400 mt-2 leading-snug">Up to 15 client domains • Monthly automated PDF audits</div>
-                            </div>
+                            </label>
 
                             <!-- Growth Tier ($59/mo - Recommended) -->
-                            <div class="tier-tile selected border-emerald-500" data-signup-action="select-tier" data-tier="Scale" data-idx="1">
+                            <label for="tier-growth" class="tier-tile block selected border-emerald-500" data-signup-action="select-tier" data-tier="Growth" data-idx="1">
                                 <div class="absolute -top-2.5 right-3 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-arcade text-[8px] font-bold uppercase">★ POPULAR</div>
-                                <input type="radio" name="tier" value="Scale" id="tier-scale" checked class="hidden">
+                                <input type="radio" name="tier" value="Growth" id="tier-growth" checked class="sr-only">
                                 <div class="text-[10px] font-arcade text-emerald-400 uppercase mb-1">MODE: 2P CO-OP</div>
                                 <div class="text-lg font-bold text-white mb-0.5">Growth</div>
                                 <div class="text-xl font-extrabold text-emerald-400 font-mono">$59<span class="text-xs text-slate-400 font-normal">/mo</span></div>
                                 <div class="text-[11px] text-slate-300 mt-2 leading-snug">Up to 40 client domains • Full White-Labeling • Daily Scans</div>
-                            </div>
+                            </label>
 
                             <!-- Pro Tier ($99/mo) -->
-                            <div class="tier-tile" data-signup-action="select-tier" data-tier="Enterprise" data-idx="2">
-                                <input type="radio" name="tier" value="Enterprise" id="tier-enterprise" class="hidden">
+                            <label for="tier-pro" class="tier-tile block" data-signup-action="select-tier" data-tier="Pro" data-idx="2">
+                                <input type="radio" name="tier" value="Pro" id="tier-pro" class="sr-only">
                                 <div class="text-[10px] font-arcade text-cyan-400 uppercase mb-1">MODE: ARCADE BOSS</div>
                                 <div class="text-lg font-bold text-white mb-0.5">Pro</div>
                                 <div class="text-xl font-extrabold text-cyan-400 font-mono">$99<span class="text-xs text-slate-400 font-normal">/mo</span></div>
                                 <div class="text-[11px] text-slate-400 mt-2 leading-snug">Up to 100 client domains • Continuous Scans • SLA Certs</div>
-                            </div>
+                            </label>
                         </div>
-                    </div>
+                    </fieldset>
 
                     <!-- Custom Portal Domain & Tagline -->
                     <div class="flex flex-col gap-1.5">
@@ -340,7 +345,20 @@
         </div>
     </main>
 
-    <script src="assets/signup_page.js?v=20261125v3" defer></script>
+    <footer class="border-t border-slate-900 bg-slate-950 py-8 text-xs text-slate-500 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>&copy; 2026 Orbit Security. All rights reserved.</p>
+            <div class="flex flex-wrap items-center gap-5 text-slate-400">
+                <a href="about.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400 transition-colors">About</a>
+                <a href="terms.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400 transition-colors">Terms</a>
+                <a href="privacy.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400 transition-colors">Privacy</a>
+                <a href="refunds.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400 transition-colors">Refunds</a>
+                <a href="disclaimer.html" class="min-h-[44px] inline-flex items-center hover:text-emerald-400 transition-colors">Safe Harbor</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/signup_page.js?v=20261202v2" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "23ee790084674d81a9e3f9d2175ee153"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -510,7 +510,7 @@ def render_inline(text: str) -> str:
 
 HEADING_CLASS = {
     1: "text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight font-pixel",
-    2: "text-2xl sm:text-xl font-bold text-white tracking-tight mt-12 mb-5",
+    2: "text-xl sm:text-2xl font-bold text-white tracking-tight mt-12 mb-5",
     3: "text-lg font-bold text-cyan-400 mt-8 mb-3 tracking-wide",
     4: "text-base font-bold text-emerald-400 mt-7 mb-2 tracking-wide",
     5: "text-sm font-bold text-slate-200 mt-5 mb-2",
@@ -658,7 +658,7 @@ def _split_row(line: str) -> List[str]:
 
 def _render_table(header: Sequence[str], body: Sequence[Sequence[str]]) -> str:
     head = "".join(
-        f'<th class="p-3 sm:p-4 font-bold text-cyan-300 font-mono text-[11px] sm:text-xs '
+        f'<th scope="col" class="p-3 sm:p-4 font-bold text-cyan-300 font-mono text-[11px] sm:text-xs '
         f'uppercase tracking-wider whitespace-nowrap">{render_inline(h)}</th>'
         for h in header
     )
@@ -673,7 +673,7 @@ def _render_table(header: Sequence[str], body: Sequence[Sequence[str]]) -> str:
     return (
         '<div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/40 mt-6 mb-6">'
         '<table class="w-full text-left">'
-        f'<thead class="bg-slate-900/90 border-b border-slate-800">{head}</thead>'
+        f'<thead class="bg-slate-900/90 border-b border-slate-800"><tr>{head}</tr></thead>'
         f'<tbody class="divide-y divide-slate-800/60">{"".join(rows)}</tbody>'
         "</table></div>"
     )
@@ -862,7 +862,7 @@ def build_page(md: str, results: Dict[str, Any], facts: Dict[str, Any], ld_json:
                 </div>
 
                 <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="./benchmark_results.json" class="px-4 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-500 text-slate-950 font-bold text-xs transition-all pixel-btn shadow-lg shadow-cyan-500/20">Download the raw JSON</a>
+                    <a href="./benchmark_results.json" class="px-4 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-all pixel-btn shadow-lg shadow-cyan-500/20">Download the raw JSON</a>
                     <a href="../about.html" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-medium text-xs transition-all pixel-btn">See the claims this tests</a>
                 </div>
             </div>
@@ -876,7 +876,7 @@ def build_page(md: str, results: Dict[str, Any], facts: Dict[str, Any], ld_json:
 
         <!-- CTA -->
         <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-20">
-            <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-cyan-500 border border-emerald-500/30 text-center pixel-box-emerald">
+            <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-cyan-950/40 border border-emerald-500/30 text-center pixel-box-emerald">
                 <h2 class="text-2xl font-extrabold text-white mb-3">Want the same measurements on your own estate?</h2>
                 <p class="text-slate-300 text-sm max-w-2xl mx-auto mb-6">
                     Run the identical harness against a client list you are authorised to scan. Same code path, same rate limit, same output format.

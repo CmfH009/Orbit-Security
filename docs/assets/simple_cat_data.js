@@ -385,7 +385,7 @@
             analogy: "When an email leaves your Google server to travel to your client's Microsoft Outlook server, it passes through internet routers. Without MTA-STS, a rogue actor could trick the servers into downgrading to unencrypted text (STARTTLS stripping) and eavesdrop on private contracts. MTA-STS guarantees that the entire tunnel between Google and Microsoft is shielded with unbreakable encryption.",
             walletRisk: "Protects sensitive client contracts, non-disclosure agreements, and wire instructions sent to {{domain}} from intermediate wiretapping.",
             howToFix: "Host an mta-sts.txt policy file over HTTPS at https://mta-sts.{{domain}}/.well-known/mta-sts.txt and add a TXT DNS record for '_mta-sts.{{domain}}'.",
-            fixTemplate: "_mta-sts.{{domain}} TXT \"v=STSv1; id=20261201T000000Z\"",
+            fixTemplate: "_mta-sts.{{domain}} TXT \"v=STSv1; id=YYYYMMDDT000000Z\"",
             clientPitch: "MTA-STS forces mail servers delivering to {{domain}} to stay inside an encrypted tunnel, stopping network eavesdroppers from downgrading private contracts and invoices to plaintext."
         },
         kev: {
@@ -478,7 +478,7 @@
             "Want the 60-second nickel tour? Hit 🗺️ Tour down on the Space Station dock!"
         ],
         labs: [
-            "Welcome to Security Labs! 1,750+ CISA KEVs and 52 takeover signatures loaded locally. 🧪",
+            "Welcome to Security Labs! 1,810+ CISA KEVs and 52 takeover signatures loaded locally. 🧪",
             "Click any node in the Subdomain Takeover tree to trace the exact DNS hijack path! 🎯"
         ],
         fleet: [
@@ -596,7 +596,7 @@
                 icon: "📡",
                 label: "CISA KEV + EPSS RADAR",
                 title: "1/3 📡 CISA KEV + EPSS RADAR",
-                text: "1,750+ Known Exploited Vulnerabilities pre-joined with FIRST 30-day EPSS weaponization scores—searchable in <5ms completely offline in-browser.",
+                text: "1,810+ Known Exploited Vulnerabilities pre-joined with FIRST 30-day EPSS weaponization scores—searchable in <5ms completely offline in-browser.",
                 btnText: "Next: Takeover Lab ➔"
             },
             {

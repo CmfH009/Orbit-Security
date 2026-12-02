@@ -113,14 +113,15 @@ class TestAct4GhostDNSMicroSaaS:
 
         content = docs_landing.read_text(encoding="utf-8")
         assert "GhostDNS" in content
-        assert "Single Store Sentinel" in content
+        assert "Starter Sentinel" in content
         assert "$29" in content
-        assert "$199" in content
-        assert "Agency Fleet Guard" in content
+        assert "$59" in content
+        assert "$199" not in content
+        assert "Growth Agency Fleet" in content
         ghostdns_js = (project_root / "docs" / "assets" / "ghostdns_page.js").read_text(encoding="utf-8")
         assert 'data-ghost-action="run-audit"' in content
         assert "function runAudit()" in ghostdns_js
-        assert "Pre-Order Store Sentinel" in content
+        assert "Start Starter Plan ($29/mo)" in content
 
 
 # ============================================================================

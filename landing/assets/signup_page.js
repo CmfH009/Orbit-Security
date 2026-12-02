@@ -14,11 +14,11 @@ const STRIPE_LINKS = {
             'enterprise': STRIPE_LINKS.Enterprise
         };
 
-        let selectedTierValue = 'Scale';
+        let selectedTierValue = 'Growth';
 
         function resolveStripePaymentLink(tierName) {
             const key = String(tierName || '').trim().toLowerCase();
-            return STRIPE_LINKS_NORMALIZED[key] || STRIPE_LINKS.Scale;
+            return STRIPE_LINKS_NORMALIZED[key] || STRIPE_LINKS.Growth;
         }
 
         function getSelectedTierValue() {
@@ -29,7 +29,7 @@ const STRIPE_LINKS = {
                     return checked.value;
                 }
             }
-            return selectedTierValue || 'Scale';
+            return selectedTierValue || 'Growth';
         }
 
         function buildStripePaymentLinkUrl(tierName, clientRefId, email) {
@@ -79,9 +79,9 @@ const STRIPE_LINKS = {
                 if (tierParam === 'starter') {
                     selectTier('Starter', 0);
                 } else if (tierParam === 'growth' || tierParam === 'scale') {
-                    selectTier('Scale', 1);
+                    selectTier('Growth', 1);
                 } else if (tierParam === 'pro' || tierParam === 'enterprise') {
-                    selectTier('Enterprise', 2);
+                    selectTier('Pro', 2);
                 }
 
                 const emailParam = (params.get('email') || '').trim();
@@ -164,11 +164,17 @@ const STRIPE_LINKS = {
                 endpoints.push(`${window.location.origin}/api/orbit/onboarding`);
             }
             endpoints.push(
-                'https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/onboarding',
-                'https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/radar/telemetry',
-                'http://127.0.0.1:9090/api/orbit/onboarding',
-                'http://127.0.0.1:9095/api/orbit/onboarding'
+                'https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/onboarding'
             );
+            const host = (typeof window !== 'undefined' && window.location && window.location.hostname)
+                ? String(window.location.hostname).toLowerCase()
+                : '';
+            if (!host || host === 'localhost' || host === '127.0.0.1') {
+                endpoints.push(
+                    'http://127.0.0.1:9090/api/orbit/onboarding',
+                    'http://127.0.0.1:9095/api/orbit/onboarding'
+                );
+            }
             return endpoints;
         }
 
@@ -178,13 +184,14 @@ const STRIPE_LINKS = {
             const endpoints = getOnboardingEndpoints();
             const requests = endpoints.map(url => {
                 try {
+                    let beaconSent = false;
                     if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
                         try {
                             const blob = new Blob([jsonStr], { type: 'application/json' });
-                            navigator.sendBeacon(url, blob);
+                            beaconSent = Boolean(navigator.sendBeacon(url, blob));
                         } catch (_) {}
                     }
-                    if (typeof fetch === 'function') {
+                    if (!beaconSent && typeof fetch === 'function') {
                         return fetch(url, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -476,14 +483,7 @@ const STRIPE_LINKS = {
             if (signupFormEl) {
                 signupFormEl.addEventListener('submit', submitSignupCheckout);
             }
-            const mBtn = document.getElementById('signupMobileMenuBtn');
-            const mMenu = document.getElementById('signupMobileMenu');
-            if (mBtn && mMenu) {
-                mBtn.addEventListener('click', () => {
-                    const isHidden = mMenu.classList.toggle('hidden');
-                    mBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-                });
-            }
+            // Mobile nav toggle handled by shared simple_cat.js delegation ([id$="MobileMenuBtn"][aria-controls])
         }
 
         if (typeof window !== 'undefined') {

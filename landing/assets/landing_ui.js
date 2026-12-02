@@ -213,7 +213,7 @@ window.simulateTakeoverAttack = simulateTakeoverAttack;
 let currentPitchKey = 'cve';
 const pitchTemplates = {
     cve: {
-        subject: '[Action Recommended] Protecting your domain against the November NGINX, OpenSSL & DNS exposure wave',
+        subject: '[Action Recommended] Protecting your domain against recent NGINX, OpenSSL & DNS exposure wave',
         body: `Hi [Client Name],
 
 With the wave of NGINX (nginx2root), OpenSSL (CVE-2026-121481), and dangling DNS exposures disclosed this week, our engineering team at {{AGENCY}} ran a passive external check on your domain perimeter.
@@ -403,12 +403,12 @@ function copyNovThreatAlert() {
             return `• [${sev}] ${title}${detail}${item.date ? ` (${item.date})` : ''}`;
         })
         : [
-            '• [CVSS 9.2] NGINX nginx2root (5 HTTP/2 & HTTP/3 CVEs; patch to 1.30.7/1.31.9)',
-            '• [CVSS 9.8] OpenSSL EVP_EncodeBlock() CVE-2026-121481'
+            '• [CRITICAL] NGINX nginx2root CVE-2026-123007 (patch to 1.30.7/1.31.9)',
+            '• [CRITICAL] OpenSSL EVP_EncodeBlock() CVE-2026-121481'
         ];
     const leadSubject = liveAlerts.length > 0
         ? `${liveAlerts[0].label || liveAlerts[0].id} & Active KEV Perimeter Check`
-        : 'NGINX (nginx2root) & OpenSSL CVE-2026-121481 Check';
+        : 'NGINX (CVE-2026-123007) & OpenSSL CVE-2026-121481 Check';
     const alertText = [
         `Subject: [Urgent Perimeter Advisory] ${leadSubject}`,
         '',
@@ -681,12 +681,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // Hydrate Live Threat Wire ticker from assets/kev_epss_radar.json + live GitHub Security Advisories
     const _liveWireById = new Map([
-        ['NGINX-HTTP2-3', {
-            id: 'NGINX-HTTP2-3',
+        ['CVE-2026-123007', {
+            id: 'CVE-2026-123007',
             vendor: 'NGINX',
             product: 'HTTP/2 & HTTP/3',
-            label: 'NGINX nginx2root HTTP/2-3',
-            badge: 'CVSS 9.2',
+            label: 'NGINX nginx2root (CVE-2026-123007)',
+            badge: 'CRITICAL',
             tone: 'rose',
             detail: 'HTTP/2-3',
             date: '2026-11-20',
@@ -695,11 +695,11 @@ window.addEventListener('DOMContentLoaded', () => {
             cvss: 9.2,
             epss: 0.91,
             percentile: 0.996,
-            summary: 'Critical NGINX HTTP/2 & HTTP/3 request handling vulnerabilities (nginx2root) allowing remote code execution or privilege escalation on unpatched edge proxies.',
+            summary: 'Critical NGINX HTTP/2 & HTTP/3 request handling vulnerabilities (nginx2root, CVE-2026-123007) allowing remote code execution or privilege escalation on unpatched edge proxies.',
             action_required: 'Upgrade NGINX edge instances to 1.30.7 or 1.31.9+ and verify TLS/HTTP3 edge configuration.',
             source: 'CISA KEV + EPSS',
             external_url: '',
-            labs_href: 'labs.html?cve=NGINX-HTTP2-3#kev-epss-radar',
+            labs_href: 'labs.html?cve=CVE-2026-123007#kev-epss-radar',
         }],
         ['CVE-2026-121481', {
             id: 'CVE-2026-121481',
@@ -773,7 +773,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 date: String(v?.date_added || '').slice(0, 10),
                 due_date: String(v?.due_date || '').slice(0, 10),
                 is_cisa_kev: isKev,
-                cvss: isKev ? 9.5 : 9.2,
+                cvss: typeof v?.cvss === 'number' ? v.cvss : null,
                 epss: Number(v?.epss || 0),
                 percentile: Number(v?.percentile || 0),
                 summary: String(v?.short_description || v?.vulnerability_name || 'Active perimeter threat tracked in CISA KEV + EPSS.'),
@@ -1055,7 +1055,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 }
             }
             if (summaryEl && localFeedData) {
-                const kevCount = localFeedData.cisa_kev_count || localFeedData.total_tracked || 1750;
+                const kevCount = localFeedData.cisa_kev_count || localFeedData.total_tracked || 1810;
                 summaryEl.textContent = `${kevCount}+ KEVs · ${merged.length} breaking`;
             }
         };

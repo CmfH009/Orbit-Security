@@ -3672,7 +3672,8 @@
 
         // Fall back to most recent stored probe that actually recorded a numeric score
         try {
-            const stored = JSON.parse(localStorage.getItem("orbit_radar_probe_telemetry_v1") || "[]");
+            const rawStored = localStorage.getItem("orbit_radar_recent_probes") || localStorage.getItem("orbit_radar_probe_telemetry_v1") || "[]";
+            const stored = JSON.parse(rawStored);
             if (Array.isArray(stored) && stored.length > 0) {
                 const match = stored.find((item) => item && item.domain && typeof item.score === "number" && (!typedDomain || sanitizeClipDomain(item.domain) === typedDomain));
                 if (match) {
@@ -3699,7 +3700,7 @@
         // No live scan yet: stay honest and never fabricate a 95/100 score for an unscanned domain
         return {
             isLive: false,
-            domain: typedDomain || "orbit-security.dev",
+            domain: typedDomain || "example.com",
             score: null,
             grade: "--",
             dmarcStatus: "PENDING",
@@ -3732,9 +3733,9 @@
             flags.push(`DMARC: ${telemetry.dmarcStatus === "PASS" ? "Enforced" : telemetry.dmarcStatus === "WARN" ? "Monitor" : "Missing"}`);
             flags.push(`SPF: ${telemetry.spfStatus === "PASS" ? "Pass" : telemetry.spfStatus === "WARN" ? "Softfail" : "Missing"}`);
             flags.push(`CNAME: ${telemetry.cnameStatus === "PASS" || telemetry.cnameStatus === "SECURE" ? "Clean" : telemetry.cnameStatus === "WARN" ? "Review" : "Dangling"}`);
-            return `Passive RFC-8484 DNS audit for ${telemetry.domain}: ${telemetry.score}/100 (Grade ${telemetry.grade})\n${flags.join(" · ")}\n\nScanned in-browser via @OrbitSecurity:`;
+            return `Passive RFC-8484 DNS audit for ${telemetry.domain}: ${telemetry.score}/100 (Grade ${telemetry.grade})\n${flags.join(" · ")}\n\nScanned in-browser via @_arsoncode:`;
         }
-        return `Checking DNS, DMARC, SPF, and dangling CNAME takeover exposure in-browser via RFC-8484 DNS-over-HTTPS on @OrbitSecurity:`;
+        return `Checking DNS, DMARC, SPF, and dangling CNAME takeover exposure in-browser via RFC-8484 DNS-over-HTTPS on @_arsoncode:`;
     }
 
     function formatClipBytes(bytes) {
@@ -4237,7 +4238,7 @@
         ctx.fillStyle = "#94a3b8";
         ctx.font = "600 13px ui-monospace, SFMono-Regular, monospace";
         ctx.textAlign = "center";
-        ctx.fillText("cmfh009.github.io/Orbit-Security   ·   @OrbitSecurity", w / 2, h - 24);
+        ctx.fillText("cmfh009.github.io/Orbit-Security   ·   @_arsoncode", w / 2, h - 24);
         ctx.textAlign = "left";
     }
 
@@ -5189,7 +5190,7 @@
                                     <div class="flex justify-between"><span class="text-slate-400">Final Score:</span><span id="victory-score" class="text-amber-400 font-bold">0</span></div>
                                     <div class="flex justify-between"><span class="text-slate-400">Threats Neutralized:</span><span id="victory-threats" class="text-emerald-400 font-bold">16 / 16</span></div>
                                     <div class="flex justify-between"><span class="text-slate-400">Max Combo:</span><span id="victory-combo" class="text-cyan-400 font-bold">x5</span></div>
-                                    <div class="flex justify-between"><span class="text-slate-400">Clean Perimeter Bonus:</span><span class="text-emerald-300 font-bold">+500 PTS</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-400">Clean Perimeter Bonus:</span><span id="victory-bonus" class="text-emerald-300 font-bold">+500 PTS</span></div>
                                 </div>
                                 <div class="flex gap-2.5 pt-2">
                                     <button type="button" id="victory-retry-btn" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase transition-all pixel-btn cursor-pointer">Play Again</button>
@@ -6552,6 +6553,8 @@
     function bindTactileInteractions() {
         // Subtle micro-click audio on hoverable cards & primary buttons
         document.querySelectorAll("a, button, .pixel-btn, [data-cat-term]").forEach(el => {
+            if (el.dataset.catHoverBound) return;
+            el.dataset.catHoverBound = "1";
             el.addEventListener("mouseenter", () => {
                 playHoverTick();
             });
@@ -6562,6 +6565,8 @@
         // Specular mouse cursor spotlight on glass cards (rAF throttled)
         const glassCards = document.querySelectorAll(".card-glass, .card-glass-emerald, .card-glass-cyan, .card-glass-amber, .card-glass-purple, .pricing-grid > div");
         glassCards.forEach(card => {
+            if (card.dataset.catSpotlightBound) return;
+            card.dataset.catSpotlightBound = "1";
             let ticking = false;
             card.addEventListener("mousemove", (e) => {
                 if (!ticking) {
@@ -6634,7 +6639,14 @@
         if (!el || el._scrollIndicatorBound) return;
         el._scrollIndicatorBound = true;
         el.addEventListener("scroll", () => updateScrollMask(el), { passive: true });
-        window.addEventListener("resize", () => updateScrollMask(el), { passive: true });
+        const onResize = () => {
+            if (!el.isConnected) {
+                window.removeEventListener("resize", onResize);
+                return;
+            }
+            updateScrollMask(el);
+        };
+        window.addEventListener("resize", onResize, { passive: true });
         updateScrollMask(el);
     }
 
@@ -6885,9 +6897,9 @@
             }
         });
 
-        // Keyboard activation for any non-native role="button" [data-sc-action] elements
+        // Keyboard activation for any non-native role="button" [data-sc-action] or [data-cat-term] elements
         document.addEventListener("keydown", (e) => {
-            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a)') : null;
+            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a), [data-cat-term]:not(button):not(a)') : null;
             if (!el) return;
             if (e.key === "Enter") {
                 e.preventDefault();
@@ -6897,7 +6909,7 @@
             }
         });
         document.addEventListener("keyup", (e) => {
-            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a)') : null;
+            const el = e.target && e.target.closest ? e.target.closest('[data-sc-action]:not(button):not(a), [data-cat-term]:not(button):not(a)') : null;
             if (!el) return;
             if (e.key === " ") {
                 e.preventDefault();

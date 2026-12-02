@@ -31,9 +31,9 @@
   <link rel="preconnect" href="https://cloudflare-dns.com" crossorigin>
   <link rel="preconnect" href="https://dns.google" crossorigin>
   <!-- Production Compiled Stylesheet (Zero-Render-Delay, Offline Fonts Vendored) -->
-  <link rel="stylesheet" href="assets/styles.min.css?v=20261202v1">
-  <script src="assets/simple_cat_data.js?v=20261201v1" defer></script>
-  <script src="assets/simple_cat.js?v=20261202v1" defer></script>
+  <link rel="stylesheet" href="assets/styles.min.css?v=20261202v2">
+  <script src="assets/simple_cat_data.js?v=20261202v2" defer></script>
+  <script src="assets/simple_cat.js?v=20261202v2" defer></script>
   <!-- Puter.js Free Serverless AI Gateway (non-blocking defer; local fallback active if unavailable) -->
   <script src="https://js.puter.com/v2/" defer></script>
   <script type="application/ld+json">
@@ -46,7 +46,7 @@
         "url": "https://cmfh009.github.io/Orbit-Security/audit.html",
         "name": "Orbit Security // Autonomous Instant DNS & Subdomain Takeover Scanner",
         "datePublished": "2026-10-02",
-        "dateModified": "2026-11-23",
+        "dateModified": "2026-12-02",
         "isPartOf": { "@id": "https://cmfh009.github.io/Orbit-Security/#website" },
         "about": { "@id": "https://cmfh009.github.io/Orbit-Security/#organization" },
         "breadcrumb": { "@id": "https://cmfh009.github.io/Orbit-Security/audit.html#breadcrumb" }
@@ -151,9 +151,9 @@
       <a href="portals/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-emerald-400">Demo Portals</a>
       <a href="benchmark/index.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-emerald-400">Benchmark</a>
       <a href="about.html" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-emerald-400">About Us</a>
-      <a href="signup.html" class="flex items-center justify-center min-h-[44px] mt-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide">Start Retainer</a>
+      <a href="index.html#pricing" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-emerald-400">Pricing Plans</a>
       <a href="https://github.com/CmfH009/Orbit-Security" target="_blank" rel="noopener noreferrer" class="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-white">GitHub</a>
-      <a href="signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide">Start Agency Retainer</a>
+      <a href="signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide">Start Retainer</a>
     </nav>
   </header>
 
@@ -181,6 +181,7 @@
           <input 
             type="text" 
             id="domainInput" 
+            aria-label="Domain name to audit"
             placeholder="e.g. yourcompany.com" 
             required 
             pattern="^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"
@@ -291,7 +292,7 @@
             </span>
             <span id="takeoverBadge" class="text-xs px-2 py-0.5 rounded font-mono bg-emerald-950 text-emerald-400 border border-emerald-800/40">SECURE</span>
           </div>
-          <p id="takeoverExplanation" class="text-xs text-slate-400">Common SaaS CNAME aliases (blog, shop, help, status) tested against 52 takeover signatures.</p>
+          <p id="takeoverExplanation" class="text-xs text-slate-400">Common SaaS CNAME aliases (blog, shop, help, status) tested against 11 browser SaaS CNAME patterns (52 providers in CLI).</p>
           <div id="takeoverRaw" class="bg-slate-950 p-2.5 rounded border border-slate-800 text-[11px] font-mono text-slate-300 break-all select-all">0 dangling aliases detected.</div>
         </div>
 
@@ -315,12 +316,13 @@
       <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-6 text-center space-y-4">
         <h3 class="text-xl font-bold text-slate-100">Need Terraform / Cloudflare One-Click Remediation?</h3>
         <p class="text-xs text-slate-400 max-w-xl mx-auto">
-          Orbit Security generates production-ready BIND 9 zone lines, Cloudflare REST API payloads, and Terraform manifests to resolve all detected vulnerabilities in under 5 minutes.
+          Orbit Security generates production-ready BIND 9 zone lines, Terraform manifests, and security.txt files in-browser (plus Cloudflare API JSON when connected to the self-hosted or cloud API).
         </p>
         <form id="leadForm" class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
           <input 
             type="email" 
             id="leadEmail" 
+            aria-label="Work email for fixpack delivery"
             placeholder="security@yourcompany.com" 
             required 
             class="flex-1 px-4 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
@@ -365,11 +367,12 @@
         <a href="disclaimer.html" class="min-h-[44px] inline-flex items-center px-1 hover:text-emerald-400 transition">Safe Harbor</a>
         <a href="privacy.html" class="min-h-[44px] inline-flex items-center px-1 hover:text-emerald-400 transition">Privacy</a>
         <a href="terms.html" class="min-h-[44px] inline-flex items-center px-1 hover:text-emerald-400 transition">Terms</a>
+        <a href="refunds.html" class="min-h-[44px] inline-flex items-center px-1 hover:text-emerald-400 transition">Refunds</a>
       </div>
     </div>
   </footer>
 
-  <script src="assets/audit_page.js?v=20261202v1" defer></script>
+  <script src="assets/audit_page.js?v=20261202v2" defer></script>
 
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "23ee790084674d81a9e3f9d2175ee153"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

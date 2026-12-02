@@ -1,5 +1,5 @@
 /**
- * Orbit Security — Labs Interactive Widgets (KEV/EPSS Radar, Takeover PoC, ZK Scorecard, Bounty Status)
+ * Orbit Security — Labs Interactive Widgets (KEV/EPSS Radar, Takeover PoC, ZK Scorecard, Sentinel Status)
  * Extracted from orbit_radar.js; requires orbit_radar.js to be loaded first.
  */
 
@@ -38,8 +38,10 @@
             if (totalEl && data.total_tracked) totalEl.textContent = Number(data.total_tracked).toLocaleString();
             if (kevEl && data.cisa_kev_count) kevEl.textContent = Number(data.cisa_kev_count).toLocaleString();
             if (velEl) {
-                const highVelCount = (data.vulnerabilities || []).filter(v => (v.epss || 0) >= 0.50).length;
-                velEl.textContent = Number(highVelCount || data.high_velocity_count || 0).toLocaleString();
+                const highVelCount = data.high_velocity_count !== undefined
+                    ? data.high_velocity_count
+                    : (data.vulnerabilities || []).filter(v => !v.is_cisa_kev).length;
+                velEl.textContent = Number(highVelCount || 0).toLocaleString();
             }
             if (verEl && data.generated_at) verEl.textContent = String(data.generated_at);
 
@@ -213,11 +215,11 @@
                 cve: rawCve,
                 vendor: 'Live Threat Wire',
                 product: 'Infrastructure Advisory',
-                short_description: `${rawCve} was escalated from the live threat wire and is queued for the next 6-hour CISA KEV + EPSS compaction cycle.`,
+                short_description: `${rawCve} was escalated from the live threat wire and is not yet indexed in this local snapshot. Verify latest CVSS/EPSS metrics on NVD or FIRST.org.`,
                 action_required: 'Verify affected package/edge versions and run a perimeter scan on client domains.',
                 is_cisa_kev: false,
-                epss: 0.85,
-                percentile: 0.99,
+                epss: null,
+                percentile: null,
                 date_added: 'Live Wire',
                 due_date: 'Immediate Triage',
             };
@@ -267,8 +269,10 @@
             epss: 0.9421
         };
         const agencyName = (document.getElementById('customAgencyName')?.value || 'Apex Digital Studio').trim();
-        const epssPct = ((item.epss || 0) * 100).toFixed(1);
-        const advisoryText = `Subject: [Security Advisory] ${item.cve} (${item.vendor} ${item.product}) Perimeter Verification\n\nHi [Client Name],\n\nOur security sentinel at ${agencyName} is tracking ${item.cve} affecting ${item.vendor} ${item.product} (30-day EPSS exploitation probability: ${epssPct}%).\n\nSummary: ${item.short_description}\nRecommended Action: ${item.action_required}\n\nWe have verified your external domain perimeter and DNS pointers to ensure your production environment remains isolated from this attack vector.\n\nBest regards,\n${agencyName}`;
+        const epssClause = typeof item.epss === 'number'
+            ? ` (30-day EPSS exploitation probability: ${(item.epss * 100).toFixed(1)}%)`
+            : ' (EPSS score pending local snapshot sync; verify on FIRST.org)';
+        const advisoryText = `Subject: [Security Advisory] ${item.cve} (${item.vendor} ${item.product}) Perimeter Verification\n\nHi [Client Name],\n\nOur security sentinel at ${agencyName} is tracking ${item.cve} affecting ${item.vendor} ${item.product}${epssClause}.\n\nSummary: ${item.short_description}\nRecommended Action: ${item.action_required}\n\nWe have verified your external domain perimeter and DNS pointers to ensure your production environment remains isolated from this attack vector.\n\nBest regards,\n${agencyName}`;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(advisoryText).catch(() => {});
@@ -359,7 +363,7 @@
         if (nxCheck) nxCheck.checked = Boolean(preset.nxdomain);
 
         runTakeoverPocSimulation();
-        if (OrbitAttackTree.scenarios[presetId]) {
+        if (typeof OrbitAttackTree !== 'undefined' && OrbitAttackTree.scenarios && OrbitAttackTree.scenarios[presetId]) {
             OrbitAttackTree.loadScenario(presetId, 'visualAttackTreeContainer');
         }
     }
@@ -520,17 +524,23 @@
             } catch (e) {
                 domainResults.push({
                     domain: dom,
-                    score: 85,
-                    grade: 'B',
-                    dmarc: 'Unverified',
-                    spf: 'Unverified',
-                    findings_count: 1
+                    score: null,
+                    grade: 'ERR',
+                    dmarc: 'Lookup Failed',
+                    spf: 'Lookup Failed',
+                    findings_count: 0,
+                    error: true
                 });
             }
         }
 
-        const avgScore = Math.round(domainResults.reduce((acc, r) => acc + r.score, 0) / domainResults.length);
-        const fleetGrade = avgScore >= 95 ? 'A+' : (avgScore >= 88 ? 'A' : (avgScore >= 75 ? 'B' : (avgScore >= 60 ? 'C' : 'D')));
+        const validResults = domainResults.filter(r => typeof r.score === 'number');
+        const avgScore = validResults.length
+            ? Math.round(validResults.reduce((acc, r) => acc + r.score, 0) / validResults.length)
+            : 0;
+        const fleetGrade = !validResults.length
+            ? 'ERR'
+            : (avgScore >= 95 ? 'A+' : (avgScore >= 88 ? 'A' : (avgScore >= 75 ? 'B' : (avgScore >= 60 ? 'C' : 'D'))));
         const agencyName = (document.getElementById('customAgencyName')?.value || 'Apex Digital Studio').trim();
 
         const canonicalJson = JSON.stringify({
@@ -558,13 +568,16 @@
         if (badgeEl) badgeEl.textContent = `FLEET GRADE ${fleetGrade} (${avgScore}/100)`;
 
         rowsEl.innerHTML = domainResults.map(r => {
-            const col = r.score >= 88 ? 'text-emerald-400' : (r.score >= 75 ? 'text-amber-300' : 'text-red-400');
+            const col = r.error || typeof r.score !== 'number'
+                ? 'text-amber-300'
+                : (r.score >= 88 ? 'text-emerald-400' : (r.score >= 75 ? 'text-amber-300' : 'text-red-400'));
+            const scoreLabel = typeof r.score === 'number' ? `${r.score}/100 (${escapeHtml(r.grade)})` : 'Lookup Failed (ERR)';
             return `
                 <div class="flex items-center justify-between py-1.5 px-2.5 rounded bg-slate-900/90 border border-slate-800">
                     <span class="font-bold text-white">${escapeHtml(r.domain)}</span>
                     <div class="flex items-center gap-3">
                         <span class="text-slate-400 text-[10px]">DMARC: ${escapeHtml(r.dmarc)} | SPF: ${escapeHtml(r.spf)}</span>
-                        <span class="font-bold ${col}">${r.score}/100 (${escapeHtml(r.grade)})</span>
+                        <span class="font-bold ${col}">${scoreLabel}</span>
                     </div>
                 </div>
             `;
@@ -589,7 +602,7 @@
     }
 
     // ==========================================
-    // 14. Project #12 & #19: EPSS Probability Horizon Visualizer & Public Bug Bounty Radar Statuspage
+    // 14. EPSS Probability Horizon Visualizer & Agency Perimeter Sentinel Statuspage
     // ==========================================
 
     function renderEpssHorizonChart() {
@@ -630,16 +643,15 @@
         }).join('');
     }
 
-    function initBountyRadarStatuspage() {
-        const grid = document.getElementById('bountyStatuspageGrid');
+    function initAgencySentinelStatuspage() {
+        const grid = document.getElementById('agencySentinelStatusGrid');
         if (!grid) return;
 
         const sentinels = [
-            { name: 'CT Log Stream Watermark Daemon', scope: 'crt.sh SAN Delta Monitor', status: '99.98% UP', badge: 'ACTIVE' },
-            { name: 'Passive Dangling CNAME Detector', scope: '52 Cloud SaaS Providers · 76 Fingerprints', status: '100% PASSIVE', badge: 'SAFE HARBOR' },
-            { name: 'Public BBP Wildcard Scope Coverage', scope: '27 Programs (Shopify, GitHub, Cloudflare)', status: 'SYNCHRONIZED', badge: 'CASH TIER' },
-            { name: 'Tailscale Event Shuttle (:9090)', scope: 'HMAC-SHA256 Replay Guard', status: 'ENCRYPTED P2P', badge: 'VERIFIED' },
-            { name: 'Commercial Outreach Safety Gate', scope: 'COMMERCIAL_OUTREACH_FROZEN = True', status: 'STRICTLY FROZEN', badge: 'LOCKED' }
+            { name: 'RFC-8484 DoH Resolver Mesh', scope: 'dns.google & cloudflare-dns.com (CLIENT-SIDE)', badge: 'ACTIVE' },
+            { name: 'Takeover Signature Engine', scope: '52 Providers / 76 Fingerprints / 69 CNAME Classes', badge: 'VERIFIED' },
+            { name: 'CISA KEV + EPSS Radar Feed', scope: 'Static JSON Snapshot (2026.11.30, <250 KB)', badge: 'SYNCED' },
+            { name: 'Safe-Harbor & RFC 9116 Governance', scope: 'Passive Read-Only / 1 req/s Politeness Cap', badge: 'COMPLIANT' }
         ];
 
         grid.innerHTML = sentinels.map(s => `
@@ -657,7 +669,7 @@
     function bootOrbitLabs() {
         if (typeof initKevEpssRadar === 'function') initKevEpssRadar();
         if (typeof renderEpssHorizonChart === 'function') renderEpssHorizonChart();
-        if (typeof initBountyRadarStatuspage === 'function') initBountyRadarStatuspage();
+        if (typeof initAgencySentinelStatuspage === 'function') initAgencySentinelStatuspage();
         if (document.getElementById('visualAttackTreeContainer') && window.OrbitAttackTree && typeof OrbitAttackTree.init === 'function') {
             OrbitAttackTree.init('visualAttackTreeContainer', { scenarioKey: 'aws_s3' });
         }
@@ -740,5 +752,5 @@
     window.runZeroKnowledgeBatchScorecard = runZeroKnowledgeBatchScorecard;
     window.exportZeroKnowledgeScorecardJson = exportZeroKnowledgeScorecardJson;
     window.renderEpssHorizonChart = renderEpssHorizonChart;
-    window.initBountyRadarStatuspage = initBountyRadarStatuspage;
+    window.initAgencySentinelStatuspage = initAgencySentinelStatuspage;
 })();
