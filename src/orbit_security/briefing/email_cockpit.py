@@ -81,7 +81,7 @@ _AGY_DELIMITER_MAP: Dict[str, str] = {
     "COMPETITIVE_SECURITY": "competitive_security",
     "YOUTUBE_NEWSLETTERS": "youtube_newsletters",
     "DEADLINES_CHECKLIST": "deadlines_checklist",
-    "PAID_BOUNTY_RADAR": "paid_bounty_radar",
+    "PAID_BOUNTY_RADAR": "__IGNORE__",
     "ZIVA_AND_BRITTANY": "ziva_and_brittany",
     "CRITIC_AUDIT": "critic_audit",
     "FULL_DOSSIER": "__HARD_STOP__",
@@ -813,6 +813,9 @@ def _extract_master_briefing_delta(messages: Sequence[Any]) -> Dict[str, Any]:
             continue
 
         if skip_line_re.match(ln):
+            continue
+
+        if current_section == "__IGNORE__":
             continue
 
         if current_section == "ai_dev_radar" and not explicit_delimiters_used:

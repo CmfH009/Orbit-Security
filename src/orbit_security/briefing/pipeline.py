@@ -835,39 +835,6 @@ def render_master_briefing_block(master_briefing: Any) -> str:
     return f"- {warn}No Combined Daily Master Briefing found in latest inbox sweep; running in local-only mode."
 
 
-def _load_local_paid_bounty_block(briefings_dir: Path = DEFAULT_BRIEFINGS_DIR) -> str:
-    """Render top automation-ready paid HackerOne candidates from the 12:30 PM local sweep."""
-    latest_path = briefings_dir / "paid_bounty_candidates_latest.json"
-    if not latest_path.is_file():
-        return ""
-    try:
-        payload = json.loads(latest_path.read_text(encoding="utf-8"))
-        candidates = payload.get("candidates") or []
-        if not isinstance(candidates, list) or not candidates:
-            return ""
-        gen_at = str(payload.get("generated_at") or payload.get("date") or "").strip()
-        header = f"#### 3.5c Automated Paid Bounty Discovery (`discover_paid_bounties.py` · {gen_at})"
-        lines = [header]
-        for c in candidates[:5]:
-            handle = str(c.get("handle") or "").strip()
-            score = int(c.get("score") or 0)
-            url = str(c.get("url") or f"https://hackerone.com/{handle}")
-            types = ", ".join(c.get("paid_scope_types") or []) or "N/A"
-            badges = []
-            if c.get("fast_payments"):
-                badges.append("fast-pay")
-            if c.get("gold_safe_harbor"):
-                badges.append("gold-harbor")
-            badge_str = f" [{', '.join(badges)}]" if badges else ""
-            hint = str(c.get("kickoff_hint") or "").strip()
-            lines.append(f"  - **`{handle}`** (score `{score}`{badge_str}) · scopes: `{types}` · {url}")
-            if hint:
-                lines.append(f"    - {hint}")
-        return "\n\n" + "\n".join(lines)
-    except Exception:
-        return ""
-
-
 def render_markdown(
     snapshot: TelemetrySnapshot,
     *,

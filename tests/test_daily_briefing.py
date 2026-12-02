@@ -1128,6 +1128,32 @@ def test_preserve_inline_markdown_links_strips_gmail_redirect_tail_and_backticks
     assert "ust=" not in out_c
 
 
+def test_master_briefing_parser_drops_retired_paid_bounty_radar_section():
+    from orbit_security.briefing.email_cockpit import _extract_master_briefing_delta
+
+    msg = {
+        "subject": "Combined Daily Master Briefing — 2026-12-02",
+        "sender": "carsonmail009@gmail.com",
+        "date": "2026-12-02 15:14",
+        "body_text": (
+            "[AGY_SECTION:OPS_CICD_SLA]\n"
+            "- All CI pipelines green.\n\n"
+            "[AGY_SECTION:PAID_BOUNTY_RADAR]\n"
+            "- Corporate Tools (HackerOne) | Bounty: $370-$5,500\n"
+            "- Square (Bugcrowd) | Bounty: $250-$18,000\n\n"
+            "[AGY_SECTION:AI_DEV_RADAR]\n"
+            "- Gemini 4 Live shipped.\n"
+        ),
+    }
+    parsed = _extract_master_briefing_delta([msg])
+    assert parsed["found"] is True
+    assert "paid_bounty_radar" not in parsed["sections"]
+    all_items = " ".join(parsed["highlights"])
+    assert "Corporate Tools" not in all_items
+    assert "Square (Bugcrowd)" not in all_items
+    assert any("Gemini 4 Live" in h for h in parsed["highlights"])
+
+
 
 
 
