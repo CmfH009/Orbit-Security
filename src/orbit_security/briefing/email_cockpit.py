@@ -456,22 +456,30 @@ def _preserve_inline_markdown_links(text: str) -> str:
         placeholders.append(f"[{lbl}]({url})" if url else lbl)
         return token
 
-    tokenized = re.sub(r"\[([^\]]+)\]\(\s*(https?://[^)\s]+)\s*\)", _stash_md_link, raw)
+    tokenized = re.sub(
+        r"\[([^\]]+)\]\(\s*(https?://[^)\s]+)\s*\)(?:&(?:source|ust|sa|usg|ved)=[^\s\)\],;]+)*",
+        _stash_md_link,
+        raw,
+    )
 
     def _format_bare_url(raw_u: str) -> str:
         full = raw_u
         trailing = ""
-        while full and full[-1] in ".,;:!?":
+        while full and full[-1] in ".,;:!?`":
             trailing = full[-1] + trailing
             full = full[:-1]
+        trailing = trailing.replace("`", "")
         clean_url = _unwrap_tracking_url(full)
         if not clean_url:
             return trailing
         lbl = _friendly_link_label(clean_url)
-        return f"[{lbl}]({clean_url}){trailing}"
+        token = f"__MDLINK_{len(placeholders)}__"
+        placeholders.append(f"[{lbl}]({clean_url})")
+        return f"{token}{trailing}"
 
+    tokenized = re.sub(r"`\s*(https?://[^`\s]+)\s*`", lambda m: _format_bare_url(m.group(1)), tokenized)
     tokenized = re.sub(r"<\s*(https?://[^>\s]+)\s*>", lambda m: _format_bare_url(m.group(1)), tokenized)
-    tokenized = re.sub(r"https?://[^\s<>\"'\)\]]+", lambda m: _format_bare_url(m.group(0)), tokenized)
+    tokenized = re.sub(r"https?://[^\s<>\"'\)\]`]+", lambda m: _format_bare_url(m.group(0)), tokenized)
 
     for idx, md_link in enumerate(placeholders):
         tokenized = tokenized.replace(f"__MDLINK_{idx}__", md_link)
@@ -2177,6 +2185,7 @@ def query_google_calendar(
                 is_today = bool(today_str in dtstart or dt_token == today_str)
 
                 when_label = dtstart[:8]
+                delta_days: Optional[int] = None
                 if dt_token and len(dt_token) == 8 and dt_token.isdigit():
                     try:
                         ev_dt = datetime.datetime.strptime(dt_token, "%Y%m%d").date()
@@ -2194,11 +2203,15 @@ def query_google_calendar(
                     except Exception:
                         pass
 
+                if delta_days is not None and delta_days < 0:
+                    continue
+
                 if is_birthday:
-                    birthdays.append(f"🎂 {summary}")
+                    if delta_days is None or delta_days <= 14:
+                        birthdays.append(f"🎂 {summary}")
                 elif is_today:
                     events_today.append(f"📅 {summary}")
-                elif dtstart:
+                elif dtstart and (delta_days is None or 0 < delta_days <= 14):
                     events_week.append(f"🗓️ {summary} ({when_label})")
 
                 structured_events.append(

@@ -1037,6 +1037,98 @@ def test_deliver_existing_briefing_opens_tui_and_writes_marker(tmp_path, monkeyp
     assert (tmp_path / f".briefing_delivered_{dk}").is_file()
 
 
+def test_query_google_calendar_excludes_past_and_far_future_events():
+    import datetime
+    import io
+    from orbit_security.briefing.email_cockpit import query_google_calendar
+
+    today = datetime.date.today()
+    past_dt = (today - datetime.timedelta(days=1)).strftime("%Y%m%d")
+    today_dt = today.strftime("%Y%m%d")
+    soon_dt = (today + datetime.timedelta(days=3)).strftime("%Y%m%d")
+    far_dt = (today + datetime.timedelta(days=30)).strftime("%Y%m%d")
+
+    ical_payload = (
+        "BEGIN:VCALENDAR\r\n"
+        "VERSION:2.0\r\n"
+        "BEGIN:VEVENT\r\n"
+        f"DTSTART;VALUE=DATE:{past_dt}\r\n"
+        "SUMMARY:Past CubCloud Meeting\r\n"
+        "END:VEVENT\r\n"
+        "BEGIN:VEVENT\r\n"
+        f"DTSTART;VALUE=DATE:{today_dt}\r\n"
+        "SUMMARY:Today Standup\r\n"
+        "END:VEVENT\r\n"
+        "BEGIN:VEVENT\r\n"
+        f"DTSTART;VALUE=DATE:{soon_dt}\r\n"
+        "SUMMARY:Upcoming Audit Call\r\n"
+        "END:VEVENT\r\n"
+        "BEGIN:VEVENT\r\n"
+        f"DTSTART;VALUE=DATE:{far_dt}\r\n"
+        "SUMMARY:Far Future Conference\r\n"
+        "END:VEVENT\r\n"
+        "END:VCALENDAR\r\n"
+    ).encode("utf-8")
+
+    class _FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+    result = query_google_calendar(
+        ical_url="https://example.invalid/cal.ics",
+        url_opener=lambda req, timeout=10: _FakeResp(ical_payload),
+    )
+
+    assert any("Today Standup" in ev for ev in result["events_today"])
+    assert any("Upcoming Audit Call" in ev for ev in result["events_week"])
+    assert not any("Past CubCloud Meeting" in ev for ev in result["events_today"])
+    assert not any("Past CubCloud Meeting" in ev for ev in result["events_week"])
+    assert "Past CubCloud Meeting" not in [e["summary"] for e in result["events"]]
+    assert not any("Far Future Conference" in ev for ev in result["events_week"])
+
+
+def test_preserve_inline_markdown_links_strips_gmail_redirect_tail_and_backticks():
+    from orbit_security.briefing.email_cockpit import _preserve_inline_markdown_links
+
+    case_a = (
+        "- PyPI failed ([PyPI Run](https://www.google.com/url?q="
+        "https://mail.google.com/mail/?authuser%3Dcarsonmail009@gmail.com"
+        "%23all/thread-f:1883459698993245679)&source=gmail&ust=1796328899002000&sa=E)."
+    )
+    out_a = _preserve_inline_markdown_links(case_a)
+    assert "[PyPI Run](https://mail.google.com/mail/?authuser=carsonmail009@gmail.com#all/thread-f:1883459698993245679)" in out_a
+    assert "&source=gmail" not in out_a
+    assert "ust=" not in out_a
+    assert "&sa=E" not in out_a
+
+    case_b = (
+        "Engine Labs (`https://www.google.com/url?q=http://hey.enginelabs.ai"
+        "&source=gmail&ust=1796328899002000&sa=E`) deadline"
+    )
+    out_b = _preserve_inline_markdown_links(case_b)
+    assert out_b == "Engine Labs ([hey.enginelabs.ai](http://hey.enginelabs.ai)) deadline"
+
+    case_d = "See <https://www.google.com/url?q=https://example.com/docs&source=gmail&ust=1796328899002000&sa=E>."
+    out_d = _preserve_inline_markdown_links(case_d)
+    assert out_d == "See [example.com](https://example.com/docs)."
+
+    case_c = (
+        "([AI Studio Changelog](https://www.google.com/url?q="
+        "https://aistudio.google.com/docs/changelog&source=gmail&ust=1796328899002000&sa=E), "
+        "[VentureBeat](https://www.google.com/url?q=https://venturebeat.com/test)"
+        "&source=gmail&ust=1796328899002000&sa=E)."
+    )
+    out_c = _preserve_inline_markdown_links(case_c)
+    assert "[AI Studio Changelog](https://aistudio.google.com/docs/changelog)" in out_c
+    assert "[VentureBeat](https://venturebeat.com/test)" in out_c
+    assert "&source=gmail" not in out_c
+    assert "ust=" not in out_c
+
+
+
 
 
 
