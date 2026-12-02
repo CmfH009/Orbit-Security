@@ -2138,9 +2138,19 @@ def query_google_calendar(
 
     if has_http_url:
         try:
-            req = urllib.request.Request(str(resolved_url), headers={"User-Agent": "OrbitBriefing/1.0"})
-            with opener(req, timeout=5) as resp:
-                raw_bytes = resp.read()
+            raw_bytes = b""
+            last_exc: Optional[Exception] = None
+            for _attempt in range(2):
+                try:
+                    req = urllib.request.Request(str(resolved_url), headers={"User-Agent": "OrbitBriefing/1.0"})
+                    with opener(req, timeout=10) as resp:
+                        raw_bytes = resp.read()
+                    last_exc = None
+                    break
+                except Exception as exc:
+                    last_exc = exc
+            if last_exc is not None:
+                raise last_exc
             ical_bytes = len(raw_bytes)
             content = raw_bytes.decode("utf-8", errors="ignore")
             blocks = [b for b in content.split("BEGIN:VEVENT")[1:] if "END:VEVENT" in b]
@@ -2208,7 +2218,6 @@ def query_google_calendar(
                 feed_status = f"OK ({vevent_count} VEVENTs, {ical_bytes} bytes)"
         except Exception as exc:
             feed_status = f"ICAL_FETCH_ERROR ({exc})"
-            events_today.append(f"Calendar sync note: {exc}")
 
     should_run_fallback = (has_http_url and vevent_count == 0) or (messages is not None and vevent_count == 0)
     if should_run_fallback:

@@ -1475,6 +1475,168 @@ def probe_workspace_critic_evidence(
     return repo_git_states, go_mod_files
 
 
+def _read_dotenv_kv(env_path: Path) -> Dict[str, str]:
+    """Reads simple KEY=VALUE pairs from a local .env file without mutating os.environ."""
+    vals: Dict[str, str] = {}
+    if not env_path.is_file():
+        return vals
+    try:
+        for raw_line in env_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            vals[k.strip()] = v.strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return vals
+
+
+def query_cloudflare_web_analytics(
+    *,
+    token: Optional[str] = None,
+    account_id: Optional[str] = None,
+    host: str = "cmfh009.github.io",
+    env_path: Optional[Path] = None,
+    timeout_sec: float = 15.0,
+) -> Dict[str, Any]:
+    """Queries Cloudflare GraphQL Web Analytics (RUM) for 24h and 7d traffic on the GitHub Pages site."""
+    import urllib.error
+    import urllib.request
+
+    dotenv_vals = _read_dotenv_kv(Path(env_path) if env_path is not None else (_REPO_ROOT / ".env"))
+    resolved_token = (
+        token
+        if token is not None
+        else (os.getenv("CLOUDFLARE_API_TOKEN") or dotenv_vals.get("CLOUDFLARE_API_TOKEN") or "")
+    ).strip()
+    resolved_account = (
+        account_id
+        if account_id is not None
+        else (os.getenv("CLOUDFLARE_ACCOUNT_ID") or dotenv_vals.get("CLOUDFLARE_ACCOUNT_ID") or "")
+    ).strip()
+
+    base_result: Dict[str, Any] = {
+        "configured": bool(resolved_token and resolved_account),
+        "host": host,
+        "status": "unconfigured",
+        "pageviews_24h": 0,
+        "visits_24h": 0,
+        "pageviews_7d": 0,
+        "visits_7d": 0,
+        "top_paths": [],
+        "top_referrers": [],
+        "error": None,
+    }
+    if not resolved_token or not resolved_account:
+        base_result["error"] = "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not set"
+        return base_result
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    start_24h = (now_utc - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    start_7d = (now_utc - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    end_utc = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    query = """
+    query RumBriefing($accountTag: string, $host: string, $start24h: Time, $start7d: Time, $end: Time) {
+      viewer {
+        accounts(filter: {accountTag: $accountTag}) {
+          last24h: rumPageloadEventsAdaptiveGroups(
+            limit: 10
+            filter: {datetime_geq: $start24h, datetime_leq: $end, requestHost: $host}
+          ) {
+            count
+            sum { visits }
+          }
+          last7d: rumPageloadEventsAdaptiveGroups(
+            limit: 10
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+          ) {
+            count
+            sum { visits }
+          }
+          topPaths: rumPageloadEventsAdaptiveGroups(
+            limit: 3
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+            orderBy: [count_DESC]
+          ) {
+            count
+            sum { visits }
+            dimensions { requestPath }
+          }
+          topReferers: rumPageloadEventsAdaptiveGroups(
+            limit: 3
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+            orderBy: [count_DESC]
+          ) {
+            count
+            sum { visits }
+            dimensions { refererHost }
+          }
+        }
+      }
+    }
+    """
+    payload = json.dumps(
+        {
+            "query": query,
+            "variables": {
+                "accountTag": resolved_account,
+                "host": host,
+                "start24h": start_24h,
+                "start7d": start_7d,
+                "end": end_utc,
+            },
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.cloudflare.com/client/v4/graphql",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {resolved_token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if body.get("errors"):
+            base_result["status"] = "error"
+            base_result["error"] = str(body["errors"][0])[:180]
+            return base_result
+        accounts = ((body.get("data") or {}).get("viewer") or {}).get("accounts") or []
+        acct = accounts[0] if accounts else {}
+        g24 = acct.get("last24h") or []
+        g7d = acct.get("last7d") or []
+        base_result["pageviews_24h"] = sum(int(x.get("count", 0) or 0) for x in g24)
+        base_result["visits_24h"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g24)
+        base_result["pageviews_7d"] = sum(int(x.get("count", 0) or 0) for x in g7d)
+        base_result["visits_7d"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g7d)
+        base_result["top_paths"] = [
+            {
+                "path": str((x.get("dimensions") or {}).get("requestPath") or "/"),
+                "pageviews": int(x.get("count", 0) or 0),
+                "visits": int((x.get("sum") or {}).get("visits", 0) or 0),
+            }
+            for x in (acct.get("topPaths") or [])[:3]
+        ]
+        base_result["top_referrers"] = [
+            {
+                "referrer": str((x.get("dimensions") or {}).get("refererHost") or "").strip() or "Direct",
+                "pageviews": int(x.get("count", 0) or 0),
+                "visits": int((x.get("sum") or {}).get("visits", 0) or 0),
+            }
+            for x in (acct.get("topReferers") or [])[:3]
+        ]
+        base_result["status"] = "ok"
+        return base_result
+    except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
+        base_result["status"] = "error"
+        base_result["error"] = str(exc)[:180]
+        return base_result
+
+
 def live_collector_adapters(
     *,
     repo_root: Optional[Path] = None,
@@ -1518,6 +1680,7 @@ def live_collector_adapters(
         inbox_pipeline=query_inbox_pipeline,
         campaign_outreach=lambda: query_campaign_outreach(repo_root=root),
         geo_panel=query_geo_panel_telemetry,
+        web_analytics=query_cloudflare_web_analytics,
         projects_radar=query_projects_radar,
         intel_news=query_intel_and_world_news,
         commits_24h=_commits_adapter,

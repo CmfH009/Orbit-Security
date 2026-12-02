@@ -63,6 +63,7 @@ class TelemetrySnapshot:
     live_ci: Dict[str, Any] = field(default_factory=dict)
     archived_ci_count: int = 0
     geo_panel: Dict[str, Any] = field(default_factory=dict)
+    web_analytics: Dict[str, Any] = field(default_factory=dict)
     system_telemetry: Dict[str, Any] = field(default_factory=dict)
     projects_radar: Dict[str, Any] = field(default_factory=dict)
     calendar_tasks: Dict[str, Any] = field(default_factory=dict)
@@ -99,6 +100,7 @@ class TelemetrySnapshot:
         )
         geo_latest = self.geo_panel.get("latest") if isinstance(self.geo_panel, dict) else None
         geo_latest = geo_latest if isinstance(geo_latest, dict) else {}
+        web_stats = self.web_analytics if isinstance(self.web_analytics, dict) else {}
         return {
             "disk_free_gb": float(primary_drive.get("free_gb", 0.0) or 0.0),
             "commits_24h": int(self.commits_24h or 0),
@@ -106,6 +108,7 @@ class TelemetrySnapshot:
             "urgent_count": int(self.email_data.get("urgent", 0) or 0),
             "tier1_ready": len(self.option_c.get("tier_1_items", []) or []),
             "tier2_queued": len(self.option_c.get("tier_2_items", []) or []),
+            "site_visits_24h": int(web_stats.get("visits_24h", 0) or 0),
             "geo_citation_share_pct": float(geo_latest.get("citation_rate_pct", 0.0) or 0.0),
             "kyc_gate": str(self.option_c.get("kyc_payout_status") or "PENDING_PHYSICAL_ID"),
         }
@@ -163,6 +166,7 @@ class CollectorAdapters:
     inbox_pipeline: Callable[[], Dict[str, Any]] = _empty_dict
     campaign_outreach: Callable[[], Dict[str, Any]] = _empty_dict
     geo_panel: Callable[[], Dict[str, Any]] = _empty_dict
+    web_analytics: Callable[[], Dict[str, Any]] = _empty_dict
     # Workspace & News
     projects_radar: Callable[[], Dict[str, Any]] = _empty_dict
     intel_news: Callable[[], Dict[str, Any]] = _empty_dict
@@ -188,6 +192,7 @@ class CollectorAdapters:
         inbox_pipeline: Optional[Dict[str, Any]] = None,
         campaign_outreach: Optional[Dict[str, Any]] = None,
         geo_panel: Optional[Dict[str, Any]] = None,
+        web_analytics: Optional[Dict[str, Any]] = None,
         projects_radar: Optional[Dict[str, Any]] = None,
         intel_news: Optional[Dict[str, Any]] = None,
         commits_24h: int = 0,
@@ -222,6 +227,7 @@ class CollectorAdapters:
             inbox_pipeline=lambda: dict(inbox_pipeline or {}),
             campaign_outreach=lambda: dict(campaign_outreach or {}),
             geo_panel=lambda: dict(geo_panel or {}),
+            web_analytics=lambda: dict(web_analytics or {}),
             projects_radar=lambda: dict(projects_radar or {}),
             intel_news=lambda: dict(intel_news or {}),
             commits_24h=lambda _radar, _now: int(commits_24h),

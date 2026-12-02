@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from ._sanitize import (
     sanitize_email_data,
+    sanitize_inbound_text,
     sanitize_intel_news,
     sanitize_master_briefing,
 )
@@ -32,7 +33,7 @@ DEFAULT_BRIEFINGS_DIR = _REPO_ROOT / "daily_briefings"
 
 _STATE_DATE_FILE_RE = re.compile(r"^briefing_state_(\d{4}-\d{2}-\d{2})\.json$")
 _DELTA_FLOAT_KEYS = ("disk_free_gb", "geo_citation_share_pct")
-_DELTA_INT_KEYS = ("commits_24h", "unread_count", "urgent_count", "tier1_ready", "tier2_queued")
+_DELTA_INT_KEYS = ("commits_24h", "unread_count", "urgent_count", "tier1_ready", "tier2_queued", "site_visits_24h")
 
 _BRIEFING_CI_LINE_RE = re.compile(
     r"\[(?P<repo>[^\]]+)\]\s*Run\s+(?:failed|cancelled|timed out)\s*:\s*(?P<workflow>.+?)\s*-\s*(?P<branch>[^\s(]+)\s*\((?P<sha>[0-9a-fA-F]{6,40})\)",
@@ -47,11 +48,32 @@ def sanitize_snapshot(snapshot: TelemetrySnapshot) -> TelemetrySnapshot:
     if "master_briefing" in clean_hygiene:
         clean_hygiene["master_briefing"] = sanitize_master_briefing(clean_hygiene["master_briefing"])
     clean_news = sanitize_intel_news(snapshot.intel_news or {})
+    clean_web = dict(snapshot.web_analytics or {})
+    if clean_web:
+        clean_web["top_paths"] = [
+            {
+                **p,
+                "path": sanitize_inbound_text(str(p.get("path") or "/"), max_chars=256),
+            }
+            for p in (clean_web.get("top_paths") or [])
+            if isinstance(p, dict)
+        ]
+        clean_web["top_referrers"] = [
+            {
+                **r,
+                "referrer": sanitize_inbound_text(str(r.get("referrer") or "Direct"), max_chars=256),
+            }
+            for r in (clean_web.get("top_referrers") or [])
+            if isinstance(r, dict)
+        ]
+        if clean_web.get("error"):
+            clean_web["error"] = sanitize_inbound_text(str(clean_web["error"]), max_chars=256)
     return replace(
         snapshot,
         email_data=clean_email,
         email_hygiene=clean_hygiene,
         intel_news=clean_news,
+        web_analytics=clean_web,
     )
 
 
@@ -244,6 +266,7 @@ def compute_daily_deltas_in_memory(
             f"Urgent {deltas['urgent_count']:+d} | "
             f"Tier-1 {deltas['tier1_ready']:+d} | "
             f"Tier-2 {deltas['tier2_queued']:+d} | "
+            f"Visits {deltas['site_visits_24h']:+d} | "
             f"GEO {deltas['geo_citation_share_pct']:+.1f}% | "
             f"KYC: {kyc_note}"
         )
@@ -263,6 +286,7 @@ def compute_daily_deltas_in_memory(
             f"Urgent {normalized['urgent_count']} | "
             f"Tier-1 {normalized['tier1_ready']} | "
             f"Tier-2 {normalized['tier2_queued']} | "
+            f"Visits {normalized['site_visits_24h']} | "
             f"GEO {normalized['geo_citation_share_pct']:.1f}% | "
             f"KYC: {normalized['kyc_gate']}"
         )
@@ -708,7 +732,11 @@ def _build_agenda_items(
         agenda_items.append(f"Inspect {inbox_q['failed']} failed task(s) in `C:\\AgyHut\\inbox\\failed`.")
 
     cal = cal_tasks if isinstance(cal_tasks, dict) else {}
-    upcoming_events = list(cal.get("events_today") or []) + list(cal.get("events_week") or [])
+    upcoming_events = [
+        ev
+        for ev in (list(cal.get("events_today") or []) + list(cal.get("events_week") or []))
+        if not str(ev).strip().lower().startswith("calendar sync note:")
+    ]
     if upcoming_events:
         first_ev = str(upcoming_events[0]).lstrip("📅🗓️📩 ").strip()
         agenda_items.append(f"Upcoming calendar: {first_ev}")
@@ -858,6 +886,7 @@ def render_markdown(
     option_c = snapshot.option_c or {}
     email_data = snapshot.email_data or {}
     geo_panel = snapshot.geo_panel or {}
+    web_analytics = snapshot.web_analytics or {}
     sys_telem = snapshot.system_telemetry or {}
     proj_radar = snapshot.projects_radar or {}
     cal_tasks = snapshot.calendar_tasks or {}
@@ -1062,6 +1091,40 @@ def render_markdown(
     else:
         geo_section_body = geo_panel.get("summary_markdown", "- **GEO Panel Status:** Pending")
 
+    wa_host = str(web_analytics.get("host") or "cmfh009.github.io")
+    wa_status = str(web_analytics.get("status") or ("ok" if web_analytics.get("configured") else "unconfigured"))
+    if web_analytics.get("configured") and wa_status == "ok":
+        pv24 = int(web_analytics.get("pageviews_24h", 0) or 0)
+        v24 = int(web_analytics.get("visits_24h", 0) or 0)
+        pv7 = int(web_analytics.get("pageviews_7d", 0) or 0)
+        v7 = int(web_analytics.get("visits_7d", 0) or 0)
+        top_paths = web_analytics.get("top_paths") or []
+        top_refs = web_analytics.get("top_referrers") or []
+        top_path_str = (
+            f"`{top_paths[0]['path']}` ({top_paths[0]['pageviews']})"
+            if top_paths
+            else "none yet"
+        )
+        top_ref_str = (
+            f"`{top_refs[0]['referrer']}` ({top_refs[0]['pageviews']})"
+            if top_refs
+            else "none yet"
+        )
+        web_analytics_line = (
+            f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
+            f"**24h:** `{pv24}` views (`{v24}` visits) | "
+            f"**7d:** `{pv7}` views (`{v7}` visits) | "
+            f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}"
+        )
+    elif web_analytics.get("configured") and wa_status == "error":
+        wa_err = str(web_analytics.get("error") or "query failed")
+        web_analytics_line = f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** ⚠️ Query error (`{wa_err}`)"
+    else:
+        web_analytics_line = (
+            f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
+            "Not configured (set `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` in `.env`)"
+        )
+
     feed_status = str(cal_tasks.get("feed_status") or "").strip()
     fallback_used = bool(cal_tasks.get("fallback_used", False))
     structured_events = cal_tasks.get("events") or []
@@ -1214,6 +1277,7 @@ def render_markdown(
 - **Cold Email Outreach Status:** {outreach_freeze_label} ({campaigns.get("dispatched_count", 0)} historical dispatches){outreach_history_block}
 - **GEO Visibility & AI Citation Panel (`data/geo_panels.jsonl`):**
 {geo_section_body}
+{web_analytics_line}
 - **Mailbox Hygiene (`carsonmail009@gmail.com`):**
   - **Total Scanned in Last Sweep:** {scanned_cnt}
   - **24h Inbox Flow:** `{received_24h} received` | `{read_cleared_24h} read/cleared` | `{auto_hygiene_cnt} auto-hygiene candidates`
@@ -1331,6 +1395,17 @@ def render_spoken_summary(
     paid_subs = int(option_c.get("paid_subscribers", 0) or 0)
     track_b_note = "Track B checkout ready" if option_c.get("track_b_ready") else "Track B in progress"
     subs_note = f", {paid_subs} paid subscribers" if paid_subs > 0 else ""
+    web_analytics = snapshot.web_analytics or {}
+    traffic_note = ""
+    if web_analytics.get("configured") and str(web_analytics.get("status") or "ok") == "ok":
+        v24 = int(web_analytics.get("visits_24h", 0) or 0)
+        v7 = int(web_analytics.get("visits_7d", 0) or 0)
+        if v24 > 0:
+            traffic_note = f", {v24} site visits in the last 24 hours"
+        elif v7 > 0:
+            traffic_note = f", {v7} site visits over the last 7 days"
+        else:
+            traffic_note = ", zero site visits in the last 24 hours"
     gemini_note = (
         "Gemini Master Briefing synced cleanly"
         if isinstance(master_brief, dict) and master_brief.get("found")
@@ -1340,7 +1415,11 @@ def render_spoken_summary(
     unexp_cnt = len(port_triage.get("unexpected_listeners", []) or [])
     port_spoken = f"{unexp_cnt} unexpected listeners" if unexp_cnt > 0 else "zero unexpected open ports"
 
-    cal_events = list(cal_tasks.get("events_today") or []) + list(cal_tasks.get("events_week") or [])
+    cal_events = [
+        ev
+        for ev in (list(cal_tasks.get("events_today") or []) + list(cal_tasks.get("events_week") or []))
+        if not str(ev).strip().lower().startswith("calendar sync note:")
+    ]
     cal_spoken = ""
     if cal_events:
         first_ev = str(cal_events[0]).lstrip("📅🗓️📩 ").strip()
@@ -1351,7 +1430,7 @@ def render_spoken_summary(
         f"[chuckle] {greeting} Carson. Nova here with your synced daily briefing. "
         f"Hardware pulse: CPU is running cool at {temp_spoken}, RAM is at {ram_spoken}, with {port_spoken}. "
         f"{daemon_spoken}. Over on GitHub, {ci_note}. {gemini_note}. "
-        f"Orbit Security funnel: {track_b_note}{subs_note}. "
+        f"Orbit Security funnel: {track_b_note}{subs_note}{traffic_note}. "
         f"In your workspace, {projs_spoken}. "
         f"Mailbox has {unread_str}, {urgent_spoken}.{cal_spoken} "
         f"On the AI radar: {top_ai}. World headline: {top_world}. "
@@ -1413,6 +1492,7 @@ class BriefingEngine:
             )
         )
         geo_panel = dict(self._adapters.geo_panel() or {})
+        web_analytics = dict(self._adapters.web_analytics() or {})
         sys_telem = dict(self._adapters.system_telemetry() or {})
         proj_radar = dict(self._adapters.projects_radar() or {})
         cal_tasks = dict(self._adapters.calendar_tasks() or {})
@@ -1475,6 +1555,7 @@ class BriefingEngine:
             live_ci=live_ci,
             archived_ci_count=archived_ci_count,
             geo_panel=geo_panel,
+            web_analytics=web_analytics,
             system_telemetry=sys_telem,
             projects_radar=proj_radar,
             calendar_tasks=cal_tasks,
