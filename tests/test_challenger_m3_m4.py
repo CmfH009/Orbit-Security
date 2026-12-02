@@ -148,11 +148,11 @@ class TestLegalComplianceAndDisclaimers:
             assert "We never download, stream, exfiltrate, or harvest internal server files" in text
 
     def test_terms_montana_governing_law_and_venue(self):
-        """Assert Montana governing law and Flathead County venue are present in terms.html."""
+        """Assert Montana governing law and Missoula County venue are present in terms.html."""
         for html_path in [LANDING_DIR / "terms.html", DOCS_DIR / "terms.html"]:
             text = html_path.read_text(encoding="utf-8")
             assert "State of Montana" in text, f"Missing State of Montana governing law in {html_path}"
-            assert "Flathead County, Montana" in text, f"Missing Flathead County venue in {html_path}"
+            assert "Missoula County, Montana" in text, f"Missing Missoula County venue in {html_path}"
 
     def test_terms_binding_arbitration(self):
         """Assert binding arbitration and AAA rules are present in terms.html."""

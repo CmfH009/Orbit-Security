@@ -849,7 +849,7 @@ def _render_human_report(report: Dict[str, Any]) -> str:
     tb = report["track_b_funnel"]
     lines = [
         "========================================================================",
-        "Orbit Security v1.2.0 - Readiness & Revenue Groundwork Audit",
+        "Orbit Security v1.2.4 - Readiness & Revenue Groundwork Audit",
         "========================================================================",
         f"Revenue Focus               : {report['revenue_focus']}",
         f"Technical Floor Clean       : {report['technical_floor_clean']}",
