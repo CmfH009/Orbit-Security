@@ -56,7 +56,12 @@ PUBLIC_PAGES = [
     "portals/barrel.html",
     "portals/charle.html",
     "portals/orbit-core.html",
+    "guides/dangling-cname-checklist.html",
+    "guides/dmarc-spf-dkim-agency-checklist.html",
+    "guides/orbit-vs-legacy-asm.html",
 ]
+
+ALLOWED_PORTAL_FILES = {p.split("/", 1)[1] for p in PUBLIC_PAGES if p.startswith("portals/")}
 
 REQUIRED_ASSETS = [
     "assets/og-image.png",
@@ -194,6 +199,17 @@ def check_assets(gate: Gate) -> None:
         if exists:
             gate.check(mirror.exists() and _hash(mirror) == _hash(p),
                        f"landing/{asset} mirrors docs/{asset}")
+
+    for tree_name, root in (("landing", LANDING), ("docs", DOCS)):
+        portals_dir = root / "portals"
+        extra_portals = sorted(
+            f.name for f in portals_dir.glob("*.html") if f.name not in ALLOWED_PORTAL_FILES
+        )
+        gate.check(
+            not extra_portals,
+            f"{tree_name}/portals/ has no unexpected legacy HTML files",
+            ", ".join(extra_portals) if extra_portals else "",
+        )
 
 
 def check_live(gate: Gate) -> None:

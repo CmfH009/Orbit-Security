@@ -159,7 +159,9 @@ def test_main_live_run_writes_portals(capsys, tmp_path, monkeypatch):
     assert "spf-tree-pill" in content
     assert "RFC 7208 SPF Tree:" in content
     assert "/10 lookups" in content
-    assert "RemediationBundleBuilder" in content
+    assert "portal_page.js" in content
+    portal_js = (Path(__file__).resolve().parent.parent / "landing" / "assets" / "portal_page.js").read_text(encoding="utf-8")
+    assert "RemediationBundleBuilder" in portal_js
 
 
 # ---------------------------------------------------------------- main() agency filter
