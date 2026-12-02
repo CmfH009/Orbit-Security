@@ -276,7 +276,7 @@ def test_t1_inbound_lead_detection_ready_to_buy(deal_desk_concierge):
     assert res["ok"] is True
     assert res["intent"] == "READY_TO_BUY"
     assert RETAINER_PRICING_TIERS["remediation"]["checkout_url"] in res["checkout_url"]
-    assert "remediation" in res["portal"]["tier"].lower() or "scale" in res["portal"]["tier"].lower()
+    assert "growth" in res["portal"]["tier"].lower() or "remediation" in res["portal"]["tier"].lower() or "scale" in res["portal"]["tier"].lower()
     assert Path(res["portal"]["portal_path"]).exists()
 
 
@@ -290,9 +290,9 @@ def test_t1_inbound_lead_inquiry_pricing(deal_desk_concierge):
     res = deal_desk_concierge.process_inbound_lead(lead)
     assert res["ok"] is True
     assert res["intent"] == "INQUIRY_PRICING"
+    assert "$29/mo" in res["draft_reply"]
     assert "$59/mo" in res["draft_reply"]
-    assert "$250/mo" in res["draft_reply"]
-    assert "$1,500/mo" in res["draft_reply"]
+    assert "$99/mo" in res["draft_reply"]
     assert RETAINER_PRICING_TIERS["monitoring"]["checkout_url"] in res["checkout_url"]
 
 
@@ -394,10 +394,10 @@ def test_t1_portal_stripe_checkout_url_integrity(deal_desk_concierge):
 
 
 def test_t1_portal_tier_selection_pricing_match(deal_desk_concierge):
-    """R1: Verify tier pricing invariants ($59, $250, $1500)."""
-    assert RETAINER_PRICING_TIERS["monitoring"]["monthly_usd"] == 59
-    assert RETAINER_PRICING_TIERS["remediation"]["monthly_usd"] == 250
-    assert RETAINER_PRICING_TIERS["enterprise"]["monthly_usd"] == 1500
+    """R1: Verify tier pricing invariants ($29, $59, $99)."""
+    assert RETAINER_PRICING_TIERS["monitoring"]["monthly_usd"] == 29
+    assert RETAINER_PRICING_TIERS["remediation"]["monthly_usd"] == 59
+    assert RETAINER_PRICING_TIERS["enterprise"]["monthly_usd"] == 99
 
 
 def test_t1_portal_publishes_portal_generated_event(deal_desk_concierge, isolated_blackboard):
@@ -414,7 +414,7 @@ def test_t1_portal_publishes_portal_generated_event(deal_desk_concierge, isolate
             assert len(events) >= 1
             payload = events[0]["payload"]
             assert payload["agency_id"] == "ask_phill"
-            assert payload["monthly_usd"] == 250
+            assert payload["monthly_usd"] == 59
 
 
 # --- Feature 4: Real-Time Blackboard SSE Stream Endpoint & Protocol (R2) ---

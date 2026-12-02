@@ -526,12 +526,15 @@ class RetainerDealDeskConcierge:
                 f"Best regards,\nCarson Haynes\nPrincipal Systems Architect, Project ORBIT"
             )
         elif intent == "INQUIRY_PRICING":
+            mon_tier = RETAINER_PRICING_TIERS["monitoring"]
+            rem_tier = RETAINER_PRICING_TIERS["remediation"]
+            ent_tier = RETAINER_PRICING_TIERS["enterprise"]
             draft_body = (
                 f"Hi {raw_agency_name} Team,\n\n"
                 f"Thanks for reaching out! Our agency retainer tiers are designed for zero-drift maintenance:\n\n"
-                f"1. Perimeter Monitoring: $59/mo (Continuous DNS/SPF alerts, weekly scans)\n"
-                f"2. Remediation Retainer: $250/mo (Up to 15 client domains, auto-takeover remediation, co-branded portal)\n"
-                f"3. Enterprise Autonomous Fleet: $1,500/mo (Unlimited domains, 24/7 bounty radar, same-day SLA)\n\n"
+                f"1. {mon_tier['tier_name']}: ${mon_tier['monthly_usd']}/mo ({', '.join(mon_tier['features'])})\n"
+                f"2. {rem_tier['tier_name']}: ${rem_tier['monthly_usd']}/mo ({', '.join(rem_tier['features'])})\n"
+                f"3. {ent_tier['tier_name']}: ${ent_tier['monthly_usd']}/mo ({', '.join(ent_tier['features'])})\n\n"
                 f"We've staged a preview of your agency's portal with initial perimeter findings:\n"
                 f"{portal_path}\n\n"
                 f"Let me know if you would like to start on the ${tier['monthly_usd']}/mo retainer or if you have specific client scopes to include.\n\n"

@@ -33,7 +33,7 @@ Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
 | **White-Label Delivery** | Manual PDF generation and email delivery | Hosted co-branded portals, custom logo/palette, and automated 1st-of-month executive PDF dispatch |
 | **Alerting & Support** | DIY webhook/Slack wiring | Dedicated Slack/webhook drift alerts, priority support, and custom SLA/security reviews (Pro tier) |
 
-Busy Shopify and WordPress agencies pay **$59/mo ($1.47/site)** to skip maintaining scripts and cron jobs and hand clients branded monthly reports on `$250/mo` care plans. -> [Start Managed Plan](https://cmfh009.github.io/Orbit-Security/#pricing)
+Busy Shopify and WordPress agencies pay **$59/mo ($1.48/site)** to skip maintaining scripts and cron jobs and hand clients branded monthly reports on `$250/mo` care plans. -> [Start Managed Plan](https://cmfh009.github.io/Orbit-Security/#pricing)
 
 ---
 
@@ -222,37 +222,6 @@ python scripts/scheduled_sentinel.py \
 
 ---
 
-## 🐛 Bug Bounty Disclose Pipeline (`disclose`)
-
-Automated bug-bounty radar sweep → HackerOne-compliant disclosure generation pipeline. Ingests enrolled program scopes (HackerOne / Bugcrowd), sweeps for dangling CNAME takeovers and mail-spoofing vectors, generates structured disclosure reports, and dispatches `HIGH_CONFIDENCE` alerts via Discord/Slack webhooks.
-
-```powershell
-# Preview what would be swept (safe — no external probing)
-uv run orbit-security disclose --dry-run
-
-# Force a live sweep now (bypasses the 2:00–5:00 AM MST off-peak window)
-uv run orbit-security disclose --program shopify --now
-
-# Sweep a specific program with passive Certificate Transparency discovery
-uv run orbit-security disclose --program shopify --now --passive-ct --max-targets 25
-
-# Custom output directory and webhook alerts for HIGH_CONFIDENCE findings
-uv run orbit-security disclose --now --output-dir data/disclosures `
-  --webhook-discord "https://discord.com/api/webhooks/..." `
-  --webhook-slack "https://hooks.slack.com/services/..."
-
-# Triage existing disclosures (no sweep)
-uv run orbit-security disclose --list
-uv run orbit-security disclose --json
-uv run orbit-security disclose --view cdn.shopify.com
-uv run orbit-security disclose --copy cdn.shopify.com
-uv run orbit-security disclose --grade HIGH_CONFIDENCE
-```
-
-**`--dry-run`** shows which programs would be swept, their in-scope pattern counts, and whether the off-peak window would block execution — without probing any external targets.
-
----
-
 ## 📬 Cohort Outreach Audit Generator (`run_cohort_outreach.py`)
 
 Batch-generates co-branded perimeter-hygiene audit PDFs + Markdown reports from `data/new_prospects.json` for agency outreach. Each prospect's primary portfolio domain is scanned and a white-label report is emitted under `data/generated_audits/<agency-slug>/`.
@@ -290,15 +259,9 @@ This is purely passive (local file lookup, no network to the target) and gives a
 
 ---
 
-## 🗃️ Remediation Vault Compiler & Deliverability Preflight Gate
+## 🗃️ Deliverability Preflight Gate
 
-### 1. Pre-KYC Remediation Vault Compiler (`scripts/bounty_vault_generator.py`)
-Consolidates raw passive reconnaissance findings into deduplicated, program-grouped CWE/CVSS v3.1 disclosure dossiers with strict false-positive suppression:
-```powershell
-python scripts/bounty_vault_generator.py
-```
-
-### 2. Anti-Bounce Contact Deliverability Gate (`scripts/verify_contacts.py`)
+### Anti-Bounce Contact Deliverability Gate (`scripts/verify_contacts.py`)
 Verifies agency contact emails against live MX records and published contact pages, de-obfuscates HTML entities / `[at]` patterns, filters retina image filenames (`logo@2x.png`), and enforces a CI/CD preflight gate before outreach dispatch:
 ```powershell
 python scripts/verify_contacts.py --preflight --max-unresolved 0 --min-deliverable-rate 0.80

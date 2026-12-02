@@ -44,7 +44,7 @@ GROWTH_PRICING_TIERS = {
         "name": "Starter Retainer",
         "monthly_usd": 2500,
         "deal_desk_tier": "monitoring",
-        "self_serve_monthly_usd": 59,
+        "self_serve_monthly_usd": 29,
         "stripe_price_id": os.getenv("STRIPE_PRICE_STARTER", "price_1USR84AP6kIX0ollNh7k7SNM"),
         "checkout_url": os.getenv("STRIPE_MONITORING_LINK", "https://buy.stripe.com/8x29ASgAk3V15X2el6cs801"),
         "features": ["Continuous DNS & Subdomain Monitoring", "Automated DMARC/SPF/BIMI Auditing", "Monthly Executive Report"],
@@ -54,7 +54,7 @@ GROWTH_PRICING_TIERS = {
         "name": "Pro Growth Retainer",
         "monthly_usd": 5000,
         "deal_desk_tier": "remediation",
-        "self_serve_monthly_usd": 250,
+        "self_serve_monthly_usd": 59,
         "stripe_price_id": os.getenv("STRIPE_PRICE_SCALE", "price_1USR85AP6kIX0ollRMyjmKJT"),
         "checkout_url": os.getenv("STRIPE_PAYMENT_LINK", "https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800"),
         "features": ["Everything in Starter", "Automated Takeover Remediation", "Bi-Weekly Vulnerability Scans", "Dedicated Slack/Discord Channel"],
@@ -64,10 +64,10 @@ GROWTH_PRICING_TIERS = {
         "name": "Sovereign Enterprise Retainer",
         "monthly_usd": 10000,
         "deal_desk_tier": "enterprise",
-        "self_serve_monthly_usd": 1500,
+        "self_serve_monthly_usd": 99,
         "stripe_price_id": os.getenv("STRIPE_PRICE_ENTERPRISE", "price_1USR86AP6kIX0ollj35zlEqI"),
         "checkout_url": os.getenv("STRIPE_ENTERPRISE_LINK", "https://buy.stripe.com/5kQ14mbg0bnt716a4Qcs802"),
-        "features": ["Full Perimeter Bug Bounty Sentinel", "Zero-Day CVE Impact Briefs", "Custom White-Label Client Portals", "Direct Architect Hotline"],
+        "features": ["Full Perimeter Drift & Takeover Sentinel", "Zero-Day CVE Impact Briefs", "Custom White-Label Client Portals", "Direct Architect Hotline"],
         "target_audience": "Tier-1 Agency Fleets & High-GMV Merchants"
     }
 }

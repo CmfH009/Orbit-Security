@@ -762,7 +762,7 @@ def build_environment() -> Dict[str, Any]:
         "python_executable": sys.executable,
         "httpx_version": getattr(httpx, "__version__", None),
         "dnspython_version": getattr(dns.version, "version", None),
-        "dns_resolvers": ["1.1.1.1", "1.0.0.0", "8.8.8.8", "8.8.4.4"],
+        "dns_resolvers": ["1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4"],
         "local_dns_cache_daemon_running": local_cache,
         "local_dns_cache_endpoint": f"{DEFAULT_DNS_HOST}:{DEFAULT_DNS_PORT}" if local_cache else None,
         "dns_resolver_note": (
