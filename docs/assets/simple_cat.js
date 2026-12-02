@@ -2017,19 +2017,19 @@
         `;
         document.body.appendChild(laserDotEl);
 
-        // 2b. 60fps Video Recorder Banner for X Clips
+        // 2b. Floating Video Recorder Pill for X Clips
         const recBannerEl = document.createElement("div");
         recBannerEl.id = "orbit-rec-banner";
-        recBannerEl.className = "fixed top-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-rose-950/95 border-2 border-rose-500 text-rose-200 font-mono text-xs flex items-center gap-3 shadow-[0_0_30px_rgba(244,63,94,0.6)] backdrop-blur-md hidden";
+        recBannerEl.className = "fixed top-20 left-1/2 -translate-x-1/2 px-3.5 py-2 rounded-full bg-slate-950/95 border border-rose-500/60 text-slate-100 font-mono text-xs flex items-center gap-3 shadow-2xl backdrop-blur-md hidden";
         recBannerEl.style.cssText = "z-index: 999999 !important;";
         recBannerEl.innerHTML = `
             <span class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-                <span class="font-bold text-rose-300">REC FOR X</span>
-                <span id="orbit-rec-timer" class="px-1.5 py-0.5 rounded bg-black/60 text-white font-bold text-[10px]">00:00</span>
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span class="font-semibold text-rose-300 tracking-wide">REC</span>
+                <span id="orbit-rec-timer" class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-bold text-[11px] tabular-nums">00:00</span>
             </span>
-            <button type="button" id="orbit-rec-finish-btn" class="px-3 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-[11px] transition-all cursor-pointer shadow-sm">
-                ⏹️ Stop &amp; Share Clip
+            <button type="button" id="orbit-rec-finish-btn" class="px-3 py-1 rounded-full bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer">
+                Stop &amp; Preview
             </button>
         `;
         document.body.appendChild(recBannerEl);
@@ -3598,15 +3598,28 @@
     }
 
     // =========================================================================
-    // 6b. ULTRA-LIGHTWEIGHT IN-BROWSER SCREEN RECORDER ("CLIP FOR X" - DESKTOP + MOBILE PHONE)
+    // 6b. BROADCAST-GRADE IN-BROWSER CLIP STUDIO & X RECORDER (DESKTOP + MOBILE)
     // =========================================================================
     let mediaRecorder = null;
     let recordedChunks = [];
     let recTimerInterval = null;
     let recSeconds = 0;
+    let recStartTimeMs = 0;
     let recStream = null;
+    let isStartingRecording = false;
     let lastRecordedClipFile = null;
     let lastRecordedClipUrl = null;
+    let lastCopyStatusMessage = "";
+    let clipCopyStatusTimer = null;
+
+    function escapeClipHtml(str) {
+        return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     function isMobileOrTouchDevice() {
         if (typeof window === "undefined" || typeof navigator === "undefined") return false;
@@ -3615,37 +3628,146 @@
             Boolean(navigator.maxTouchPoints && navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
     }
 
-    function createMobileCanvasStream() {
-        const canvas = document.createElement("canvas");
-        const isPortrait = typeof window !== "undefined" && window.innerHeight >= window.innerWidth;
-        const baseW = isPortrait ? 720 : 1280;
-        const baseH = isPortrait ? 1280 : 720;
-        canvas.width = baseW;
-        canvas.height = baseH;
-        canvas.id = "orbit-capture-canvas";
-        canvas.style.cssText = "position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; z-index: -9999;";
-        if (typeof document !== "undefined" && document.body) {
-            document.body.appendChild(canvas);
-        }
-        const ctx = canvas.getContext("2d");
+    function sanitizeClipDomain(raw) {
+        return String(raw || "")
+            .trim()
+            .replace(/^https?:\/\//i, "")
+            .replace(/\/.*$/, "")
+            .replace(/[^a-zA-Z0-9.-]/g, "")
+            .toLowerCase();
+    }
 
-        // Starfield & Particle State
-        const starColors = ['#10b981', '#38bdf8', '#34d399', '#fbbf24', '#ffffff'];
-        const clipStars = [];
-        for (let i = 0; i < 65; i++) {
-            clipStars.push({
-                x: Math.random() * baseW,
-                y: Math.random() * baseH,
-                size: Math.random() < 0.25 ? 3 : (Math.random() < 0.6 ? 2 : 1.5),
-                color: starColors[Math.floor(Math.random() * starColors.length)],
-                speed: 0.3 + Math.random() * 0.7,
-                opacity: 0.35 + Math.random() * 0.65,
-                twinkle: Math.random() * Math.PI * 2
-            });
+    function resolveClipTelemetry() {
+        const audit = (typeof window !== "undefined" && window._lastAuditResult) ? window._lastAuditResult : null;
+        const domainInput = (typeof document !== "undefined")
+            ? (document.getElementById("targetDomain") || document.getElementById("realScanDomain"))
+            : null;
+        const typedDomain = sanitizeClipDomain(domainInput && domainInput.value);
+        const auditDomain = sanitizeClipDomain(audit && audit.domain);
+
+        // Use live audit result if present and either no different domain is typed or it matches
+        if (audit && auditDomain && typeof audit.score === "number" && (!typedDomain || typedDomain === auditDomain)) {
+            const score = Math.max(0, Math.min(100, Math.round(audit.score)));
+            const grade = String(audit.grade || (score >= 90 ? "A+" : score >= 80 ? "B" : score >= 60 ? "C" : "F"));
+            const dmarcStatus = String(audit.dmarcStatus || "missing").toUpperCase();
+            const spfStatus = String(audit.spfStatus || "missing").toUpperCase();
+            const cnameStatus = String(audit.cnameStatus || "pass").toUpperCase();
+            return {
+                isLive: true,
+                domain: auditDomain,
+                score,
+                grade,
+                dmarcStatus,
+                spfStatus,
+                cnameStatus,
+                summaryLine: buildTelemetrySummaryLine(auditDomain, score, grade, dmarcStatus, spfStatus, cnameStatus)
+            };
         }
 
-        const clipSparks = [];
-        let frameCount = 0;
+        // Fall back to most recent stored probe that actually recorded a numeric score
+        try {
+            const stored = JSON.parse(localStorage.getItem("orbit_radar_probe_telemetry_v1") || "[]");
+            if (Array.isArray(stored) && stored.length > 0) {
+                const match = stored.find((item) => item && item.domain && typeof item.score === "number" && (!typedDomain || sanitizeClipDomain(item.domain) === typedDomain));
+                if (match) {
+                    const dom = sanitizeClipDomain(match.domain);
+                    const score = Math.max(0, Math.min(100, Math.round(match.score)));
+                    const grade = String(match.grade || (score >= 90 ? "A+" : score >= 80 ? "B" : score >= 60 ? "C" : "F"));
+                    const dmarcStatus = String(match.dmarcStatus || "UNKNOWN").toUpperCase();
+                    const spfStatus = String(match.spfStatus || "UNKNOWN").toUpperCase();
+                    const cnameStatus = String(match.cnameStatus || "UNKNOWN").toUpperCase();
+                    return {
+                        isLive: true,
+                        domain: dom,
+                        score,
+                        grade,
+                        dmarcStatus,
+                        spfStatus,
+                        cnameStatus,
+                        summaryLine: buildTelemetrySummaryLine(dom, score, grade, dmarcStatus, spfStatus, cnameStatus)
+                    };
+                }
+            }
+        } catch (_) {}
+
+        // No live scan yet: stay honest and never fabricate a 95/100 score for an unscanned domain
+        return {
+            isLive: false,
+            domain: typedDomain || "orbit-security.dev",
+            score: null,
+            grade: "--",
+            dmarcStatus: "PENDING",
+            spfStatus: "PENDING",
+            cnameStatus: "PENDING",
+            summaryLine: typedDomain
+                ? `Ready to run passive RFC-8484 DNS audit on ${typedDomain}.`
+                : "Zero-server RFC-8484 DNS, DMARC, SPF & takeover radar."
+        };
+    }
+
+    function buildTelemetrySummaryLine(domain, score, grade, dmarcStatus, spfStatus, cnameStatus) {
+        const issues = [];
+        if (cnameStatus === "CRITICAL" || cnameStatus === "FAIL") issues.push("dangling CNAME detected");
+        else if (cnameStatus === "WARN") issues.push("SaaS CNAME review needed");
+        if (dmarcStatus === "MISSING" || dmarcStatus === "FAIL") issues.push("missing DMARC");
+        else if (dmarcStatus === "WARN") issues.push("DMARC monitor-only");
+        if (spfStatus === "MISSING" || spfStatus === "FAIL") issues.push("missing SPF");
+        else if (spfStatus === "WARN") issues.push("SPF softfail");
+
+        if (issues.length === 0) {
+            return `${domain} passed DMARC, SPF, and subdomain takeover checks (${score}/100 · ${grade}).`;
+        }
+        return `${domain} scored ${score}/100 (${grade}) — ${issues.slice(0, 2).join(", ")}.`;
+    }
+
+    function buildDefaultXPostText(telemetry) {
+        if (telemetry && telemetry.isLive && typeof telemetry.score === "number") {
+            const flags = [];
+            flags.push(`DMARC: ${telemetry.dmarcStatus === "PASS" ? "Enforced" : telemetry.dmarcStatus === "WARN" ? "Monitor" : "Missing"}`);
+            flags.push(`SPF: ${telemetry.spfStatus === "PASS" ? "Pass" : telemetry.spfStatus === "WARN" ? "Softfail" : "Missing"}`);
+            flags.push(`CNAME: ${telemetry.cnameStatus === "PASS" || telemetry.cnameStatus === "SECURE" ? "Clean" : telemetry.cnameStatus === "WARN" ? "Review" : "Dangling"}`);
+            return `Passive RFC-8484 DNS audit for ${telemetry.domain}: ${telemetry.score}/100 (Grade ${telemetry.grade})\n${flags.join(" · ")}\n\nScanned in-browser via @OrbitSecurity:`;
+        }
+        return `Checking DNS, DMARC, SPF, and dangling CNAME takeover exposure in-browser via RFC-8484 DNS-over-HTTPS on @OrbitSecurity:`;
+    }
+
+    function formatClipBytes(bytes) {
+        if (!bytes || bytes <= 0) return "0 KB";
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function formatElapsedMMSS(secFloat) {
+        const total = Math.max(0, Math.floor(secFloat));
+        const mins = String(Math.floor(total / 60)).padStart(2, "0");
+        const secs = String(total % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+    }
+
+    function getStatusDescriptor(kind, rawStatus) {
+        const st = String(rawStatus || "PENDING").toUpperCase();
+        if (kind === "dmarc") {
+            if (st === "PASS") return { label: "ENFORCED", sub: "RFC 7489 · Reject/Quarantine", color: "#10b981", bg: "rgba(16,185,129,0.12)" };
+            if (st === "WARN") return { label: "MONITOR", sub: "RFC 7489 · p=none", color: "#f59e0b", bg: "rgba(245,158,11,0.12)" };
+            if (st === "PENDING" || st === "UNKNOWN") return { label: "READY", sub: "RFC 7489 · Run Scan", color: "#94a3b8", bg: "rgba(148,163,184,0.10)" };
+            return { label: "MISSING", sub: "RFC 7489 · Spoof Risk", color: "#f43f5e", bg: "rgba(244,63,94,0.12)" };
+        }
+        if (kind === "spf") {
+            if (st === "PASS") return { label: "VALIDATED", sub: "RFC 7208 · Strict", color: "#10b981", bg: "rgba(16,185,129,0.12)" };
+            if (st === "WARN") return { label: "SOFTFAIL", sub: "RFC 7208 · ~all", color: "#f59e0b", bg: "rgba(245,158,11,0.12)" };
+            if (st === "PENDING" || st === "UNKNOWN") return { label: "READY", sub: "RFC 7208 · Run Scan", color: "#94a3b8", bg: "rgba(148,163,184,0.10)" };
+            return { label: "MISSING", sub: "RFC 7208 · No Policy", color: "#f43f5e", bg: "rgba(244,63,94,0.12)" };
+        }
+        // takeover / cname
+        if (st === "PASS" || st === "SECURE") return { label: "HARDENED", sub: "0 Dangling CNAMEs", color: "#10b981", bg: "rgba(16,185,129,0.12)" };
+        if (st === "WARN") return { label: "REVIEW", sub: "Multi-Tenant SaaS", color: "#f59e0b", bg: "rgba(245,158,11,0.12)" };
+        if (st === "PENDING" || st === "UNKNOWN") return { label: "READY", sub: "16-Subdomain Probe", color: "#94a3b8", bg: "rgba(148,163,184,0.10)" };
+        return { label: "DANGLING", sub: "Takeover Risk", color: "#f43f5e", bg: "rgba(244,63,94,0.12)" };
+    }
+
+    function drawScorecardCanvasFrame(ctx, w, h, elapsedSec, telemetry, clipStars, isPortrait) {
+        const easeOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+        const fCount = elapsedSec * 30;
 
         function drawBox(c, x, y, bw, bh, r, fill, stroke, lw) {
             lw = lw || 1;
@@ -3670,795 +3792,775 @@
             c.restore();
         }
 
-        function drawAstroCat(c, cx, cy, scale, fCount) {
+        function drawAstroCat(c, cx, cy, scale) {
             c.save();
             c.translate(cx, cy);
             c.scale(scale, scale);
 
-            const flk = Math.sin(fCount * 0.5) * 4;
-            const flGrad = c.createLinearGradient(0, 18, 0, 36);
-            flGrad.addColorStop(0, '#38bdf8');
-            flGrad.addColorStop(0.4, '#34d399');
-            flGrad.addColorStop(0.8, '#fbbf24');
-            flGrad.addColorStop(1, 'transparent');
+            const flk = Math.sin(fCount * 0.45) * 3;
+            const flGrad = c.createLinearGradient(0, 18, 0, 34);
+            flGrad.addColorStop(0, "#38bdf8");
+            flGrad.addColorStop(0.5, "#34d399");
+            flGrad.addColorStop(1, "transparent");
             c.fillStyle = flGrad;
 
-            // Thruster Flames
             c.beginPath();
-            c.moveTo(-13, 18);
-            c.quadraticCurveTo(-11, 32 + flk, -9, 18);
-            c.fill();
+            c.moveTo(-12, 18); c.quadraticCurveTo(-10, 30 + flk, -8, 18); c.fill();
+            c.beginPath();
+            c.moveTo(8, 18); c.quadraticCurveTo(10, 30 + flk, 12, 18); c.fill();
 
-            c.beginPath();
-            c.moveTo(9, 18);
-            c.quadraticCurveTo(11, 32 + flk, 13, 18);
-            c.fill();
+            drawBox(c, -16, 2, 8, 17, 3, "#0f172a", "#10b981", 1.2);
+            drawBox(c, 8, 2, 8, 17, 3, "#0f172a", "#10b981", 1.2);
+            drawBox(c, -8, 5, 16, 11, 2, "#1e293b", "#334155", 1);
 
-            // Jetpack Tanks
-            drawBox(c, -17, 2, 9, 18, 3, '#0f172a', '#10b981', 1.5);
-            drawBox(c, 8, 2, 9, 18, 3, '#0f172a', '#10b981', 1.5);
-            drawBox(c, -9, 5, 18, 12, 2, '#1e293b', '#334155', 1);
-
-            // Space Suit Body
-            c.fillStyle = '#1e293b';
-            c.strokeStyle = '#10b981';
-            c.lineWidth = 2;
+            c.fillStyle = "#1e293b";
+            c.strokeStyle = "#10b981";
+            c.lineWidth = 1.6;
             c.beginPath();
-            c.ellipse(0, 11, 13, 12, 0, 0, Math.PI * 2);
-            c.fill();
-            c.stroke();
-
-            // Chest Mission Patch
-            drawBox(c, -4, 6, 8, 5, 1, '#064e3b', '#34d399', 0.8);
-            c.fillStyle = '#38bdf8';
-            c.beginPath();
-            c.arc(0, 8.5, 1.5, 0, Math.PI * 2);
-            c.fill();
-
-            // Suit Paws
-            c.fillStyle = '#334155';
-            c.strokeStyle = '#10b981';
-            c.lineWidth = 1.4;
-            c.beginPath();
-            c.arc(-11, 14, 3.5, 0, Math.PI * 2);
-            c.fill(); c.stroke();
-            c.beginPath();
-            c.arc(11, 14, 3.5, 0, Math.PI * 2);
+            c.ellipse(0, 11, 12, 11, 0, 0, Math.PI * 2);
             c.fill(); c.stroke();
 
-            // Helmet Base Collar
-            c.fillStyle = '#0f172a';
-            c.strokeStyle = '#10b981';
-            c.lineWidth = 2;
+            c.fillStyle = "#0f172a";
+            c.strokeStyle = "#10b981";
+            c.lineWidth = 1.6;
             c.beginPath();
-            c.ellipse(0, 0, 16, 5, 0, 0, Math.PI * 2);
-            c.fill();
-            c.stroke();
-
-            // Ear Pods
-            c.fillStyle = '#0f172a';
-            c.strokeStyle = '#10b981';
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(-15, -12); c.lineTo(-10, -23); c.lineTo(-5, -15); c.closePath();
+            c.ellipse(0, 0, 15, 4.5, 0, 0, Math.PI * 2);
             c.fill(); c.stroke();
 
-            c.fillStyle = 'rgba(236, 72, 153, 0.85)';
-            c.beginPath();
-            c.moveTo(-13, -14); c.lineTo(-10, -20); c.lineTo(-7, -15); c.closePath();
-            c.fill();
+            // Ear pods
+            c.beginPath(); c.moveTo(-14, -11); c.lineTo(-10, -21); c.lineTo(-5, -14); c.closePath(); c.fill(); c.stroke();
+            c.beginPath(); c.moveTo(14, -11); c.lineTo(10, -21); c.lineTo(5, -14); c.closePath(); c.fill(); c.stroke();
 
-            c.fillStyle = '#0f172a';
-            c.strokeStyle = '#10b981';
-            c.beginPath();
-            c.moveTo(15, -12); c.lineTo(10, -23); c.lineTo(5, -15); c.closePath();
-            c.fill(); c.stroke();
-
-            c.fillStyle = 'rgba(236, 72, 153, 0.85)';
-            c.beginPath();
-            c.moveTo(13, -14); c.lineTo(10, -20); c.lineTo(7, -15); c.closePath();
-            c.fill();
-
-            // Glass Bubble Helmet with radial shading
-            const hGlass = c.createRadialGradient(-3, -11, 2, 0, -8, 17);
-            hGlass.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
-            hGlass.addColorStop(0.65, 'rgba(15, 23, 42, 0.9)');
-            hGlass.addColorStop(1, 'rgba(2, 6, 23, 0.98)');
+            // Helmet glass
+            const hGlass = c.createRadialGradient(-3, -11, 2, 0, -8, 16);
+            hGlass.addColorStop(0, "rgba(56, 189, 248, 0.30)");
+            hGlass.addColorStop(0.7, "rgba(15, 23, 42, 0.92)");
+            hGlass.addColorStop(1, "rgba(2, 6, 23, 0.98)");
             c.fillStyle = hGlass;
-            c.beginPath();
-            c.arc(0, -8, 17, 0, Math.PI * 2);
-            c.fill();
+            c.beginPath(); c.arc(0, -8, 16, 0, Math.PI * 2); c.fill();
 
-            // Cat Head
-            c.fillStyle = '#090d16';
-            c.beginPath();
-            c.ellipse(0, -7, 12, 10, 0, 0, Math.PI * 2);
-            c.fill();
+            // Head & eyes
+            c.fillStyle = "#090d16";
+            c.beginPath(); c.ellipse(0, -7, 11, 9.5, 0, 0, Math.PI * 2); c.fill();
 
-            // Big Cute Eyes with Blinking
-            const isBlink = (fCount % 110) > 104;
+            const isBlink = (Math.floor(fCount) % 110) > 104;
             if (isBlink) {
-                c.strokeStyle = '#10b981';
-                c.lineWidth = 2;
+                c.strokeStyle = "#10b981";
+                c.lineWidth = 1.8;
                 c.beginPath();
                 c.moveTo(-7, -8); c.lineTo(-3, -8);
                 c.moveTo(3, -8); c.lineTo(7, -8);
                 c.stroke();
             } else {
-                c.fillStyle = '#10b981';
-                c.beginPath();
-                c.ellipse(-5, -8, 2.5, 3.5, 0, 0, Math.PI * 2);
-                c.fill();
-                c.beginPath();
-                c.ellipse(5, -8, 2.5, 3.5, 0, 0, Math.PI * 2);
-                c.fill();
-
-                // Pupil Sparkles
-                c.fillStyle = '#ffffff';
-                c.beginPath();
-                c.arc(-4, -9, 1.2, 0, Math.PI * 2);
-                c.fill();
-                c.beginPath();
-                c.arc(6, -9, 1.2, 0, Math.PI * 2);
-                c.fill();
+                c.fillStyle = "#10b981";
+                c.beginPath(); c.ellipse(-4.8, -8, 2.3, 3.2, 0, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.ellipse(4.8, -8, 2.3, 3.2, 0, 0, Math.PI * 2); c.fill();
+                c.fillStyle = "#ffffff";
+                c.beginPath(); c.arc(-4, -9, 1.0, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.arc(5.6, -9, 1.0, 0, Math.PI * 2); c.fill();
             }
 
-            // Whiskers
-            c.strokeStyle = 'rgba(148, 163, 184, 0.7)';
-            c.lineWidth = 1;
-            c.beginPath();
-            c.moveTo(-7, -5); c.lineTo(-14, -7);
-            c.moveTo(-7, -3); c.lineTo(-14, -2);
-            c.moveTo(7, -5); c.lineTo(14, -7);
-            c.moveTo(7, -3); c.lineTo(14, -2);
-            c.stroke();
-
-            // Nose & Smile
-            c.fillStyle = '#f43f5e';
-            c.beginPath();
-            c.moveTo(-1.2, -4.5); c.lineTo(1.2, -4.5); c.lineTo(0, -3.2); c.closePath();
-            c.fill();
-
-            c.strokeStyle = '#cbd5e1';
-            c.lineWidth = 0.8;
-            c.beginPath();
-            c.moveTo(-2, -2.5); c.quadraticCurveTo(0, -1.2, 2, -2.5);
-            c.stroke();
-
-            // Helmet Glass Rim & Specular Arc
-            c.strokeStyle = '#38bdf8';
-            c.lineWidth = 2;
-            c.beginPath();
-            c.arc(0, -8, 17, 0, Math.PI * 2);
-            c.stroke();
-
-            c.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-            c.lineWidth = 1.8;
-            c.beginPath();
-            c.arc(0, -8, 14.5, -Math.PI * 0.78, -Math.PI * 0.3);
-            c.stroke();
-
+            c.strokeStyle = "#38bdf8";
+            c.lineWidth = 1.6;
+            c.beginPath(); c.arc(0, -8, 16, 0, Math.PI * 2); c.stroke();
+            c.strokeStyle = "rgba(255,255,255,0.55)";
+            c.lineWidth = 1.4;
+            c.beginPath(); c.arc(0, -8, 13.5, -Math.PI * 0.78, -Math.PI * 0.34); c.stroke();
             c.restore();
         }
 
-        const renderFrame = () => {
-            if (!ctx) return;
-            frameCount++;
-            const w = baseW;
-            const h = baseH;
+        // 1. Clean Obsidian Space Backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, "#020617");
+        bgGrad.addColorStop(0.5, "#071022");
+        bgGrad.addColorStop(1, "#020617");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
 
-            // 1. Cyberpunk Dark Space Canvas
-            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-            bgGrad.addColorStop(0, '#020617');
-            bgGrad.addColorStop(0.35, '#070f26');
-            bgGrad.addColorStop(0.7, '#0b1329');
-            bgGrad.addColorStop(1, '#020617');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, w, h);
+        // Subtle ambient emerald/cyan glow
+        const scoreColor = !telemetry.isLive
+            ? "#38bdf8"
+            : telemetry.score >= 80
+                ? "#10b981"
+                : telemetry.score >= 50
+                    ? "#f59e0b"
+                    : "#f43f5e";
 
-            // Glowing Nebula Blooms
-            const n1 = ctx.createRadialGradient(w * 0.25, 250, 0, w * 0.25, 250, 380);
-            n1.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
-            n1.addColorStop(1, 'transparent');
-            ctx.fillStyle = n1;
-            ctx.fillRect(0, 0, w, h);
+        const glowA = ctx.createRadialGradient(w * 0.18, h * 0.22, 0, w * 0.18, h * 0.22, Math.max(w, h) * 0.45);
+        glowA.addColorStop(0, telemetry.isLive && telemetry.score < 50 ? "rgba(244,63,94,0.12)" : "rgba(16,185,129,0.12)");
+        glowA.addColorStop(1, "transparent");
+        ctx.fillStyle = glowA;
+        ctx.fillRect(0, 0, w, h);
 
-            const n2 = ctx.createRadialGradient(w * 0.8, isPortrait ? 720 : 380, 0, w * 0.8, isPortrait ? 720 : 380, 360);
-            n2.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-            n2.addColorStop(1, 'transparent');
-            ctx.fillStyle = n2;
-            ctx.fillRect(0, 0, w, h);
+        const glowB = ctx.createRadialGradient(w * 0.85, h * 0.75, 0, w * 0.85, h * 0.75, Math.max(w, h) * 0.42);
+        glowB.addColorStop(0, "rgba(56,189,248,0.10)");
+        glowB.addColorStop(1, "transparent");
+        ctx.fillStyle = glowB;
+        ctx.fillRect(0, 0, w, h);
 
-            // Parallax Starfield
-            clipStars.forEach(st => {
-                st.y += st.speed;
-                if (st.y > h - 140) {
-                    st.y = 0;
-                    st.x = Math.random() * w;
-                }
-                const alpha = Math.max(0.2, Math.min(1.0, st.opacity + Math.sin(frameCount * 0.05 + st.twinkle) * 0.25));
-                ctx.fillStyle = st.color;
-                ctx.globalAlpha = alpha;
-                ctx.fillRect(Math.floor(st.x), Math.floor(st.y), st.size, st.size);
-            });
-            ctx.globalAlpha = 1.0;
+        // Subtle dot grid
+        ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+        const gridStep = 40;
+        for (let gx = 20; gx < w; gx += gridStep) {
+            for (let gy = 20; gy < h; gy += gridStep) {
+                ctx.fillRect(gx, gy, 1.5, 1.5);
+            }
+        }
 
-            // Horizon Grid Floor
-            const horizonY = isPortrait ? h * 0.88 : h * 0.86;
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(0, horizonY);
-            ctx.lineTo(w, horizonY);
-            ctx.stroke();
+        // Gentle starfield
+        clipStars.forEach((st) => {
+            const sy = (st.y + elapsedSec * st.speed * 14) % h;
+            const alpha = Math.max(0.15, Math.min(0.85, st.opacity + Math.sin(elapsedSec * 2 + st.twinkle) * 0.2));
+            ctx.fillStyle = st.color;
+            ctx.globalAlpha = alpha;
+            ctx.fillRect(Math.floor(st.x), Math.floor(sy), st.size, st.size);
+        });
+        ctx.globalAlpha = 1.0;
 
-            const rayCount = isPortrait ? 8 : 12;
-            for (let i = -rayCount; i <= rayCount; i++) {
-                ctx.strokeStyle = 'rgba(6, 182, 212, 0.16)';
+        // Animated score reveal
+        const scoreAnim = easeOutCubic((elapsedSec - 0.25) / 1.25);
+        const displayScore = telemetry.isLive ? Math.round(telemetry.score * scoreAnim) : null;
+        const arcRatio = telemetry.isLive ? (telemetry.score / 100) * scoreAnim : (0.72 * scoreAnim);
+
+        const dmarcMeta = getStatusDescriptor("dmarc", telemetry.dmarcStatus);
+        const spfMeta = getStatusDescriptor("spf", telemetry.spfStatus);
+        const cnameMeta = getStatusDescriptor("cname", telemetry.cnameStatus);
+        const badges = [
+            { title: "DMARC", ...dmarcMeta },
+            { title: "SPF", ...spfMeta },
+            { title: "TAKEOVER", ...cnameMeta }
+        ];
+
+        const radarBlips = [
+            { a: 0.75, d: 0.52, label: `DMARC: ${dmarcMeta.label}`, col: dmarcMeta.color },
+            { a: 2.55, d: 0.74, label: `SPF: ${spfMeta.label}`, col: spfMeta.color },
+            { a: 4.45, d: 0.80, label: `CNAME: ${cnameMeta.label}`, col: cnameMeta.color }
+        ];
+
+        function drawRadarWidget(rCx, rCy, rRadius) {
+            [0.33, 0.66, 1.0].forEach((scale) => {
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
-                ctx.moveTo(w / 2, horizonY);
-                ctx.lineTo(w / 2 + i * (w / (rayCount * 0.9)), h);
+                ctx.arc(rCx, rCy, rRadius * scale, 0, Math.PI * 2);
                 ctx.stroke();
-            }
+            });
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rCx - rRadius, rCy); ctx.lineTo(rCx + rRadius, rCy);
+            ctx.moveTo(rCx, rCy - rRadius); ctx.lineTo(rCx, rCy + rRadius);
+            ctx.stroke();
 
-            const depthProg = (frameCount * 0.012) % 1.0;
-            for (let d = 0; d < 5; d++) {
-                const p = (d / 5 + depthProg) % 1.0;
-                if (p <= 0.05) continue;
-                const ly = horizonY + Math.pow(p, 2.2) * (h - horizonY);
-                ctx.strokeStyle = `rgba(16, 185, 129, ${p * 0.45})`;
-                ctx.lineWidth = 1 + p * 1.5;
+            const sweep = (elapsedSec * 1.55) % (Math.PI * 2);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(rCx, rCy);
+            ctx.arc(rCx, rCy, rRadius, sweep - 0.65, sweep, false);
+            ctx.closePath();
+            const beamGrad = ctx.createRadialGradient(rCx, rCy, 0, rCx, rCy, rRadius);
+            beamGrad.addColorStop(0, "rgba(16, 185, 129, 0.28)");
+            beamGrad.addColorStop(1, "rgba(16, 185, 129, 0.02)");
+            ctx.fillStyle = beamGrad;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.strokeStyle = "#34d399";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(rCx, rCy);
+            ctx.lineTo(rCx + Math.cos(sweep) * rRadius, rCy + Math.sin(sweep) * rRadius);
+            ctx.stroke();
+
+            radarBlips.forEach((b) => {
+                const bx = rCx + Math.cos(b.a) * (rRadius * b.d);
+                const by = rCy + Math.sin(b.a) * (rRadius * b.d);
+                const angleDelta = Math.abs(((sweep - b.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+                const pingBoost = angleDelta < 0.6 ? (1 - angleDelta / 0.6) : 0;
+
+                ctx.fillStyle = b.col;
                 ctx.beginPath();
-                ctx.moveTo(0, ly);
-                ctx.lineTo(w, ly);
-                ctx.stroke();
-            }
-
-            // Target Telemetry Extraction
-            const audit = (typeof window !== "undefined" && window._lastAuditResult) ? window._lastAuditResult : null;
-            const domainInput = (typeof document !== "undefined") ? (document.getElementById("targetDomain") || document.getElementById("realScanDomain")) : null;
-            let resolvedDomain = (audit && audit.domain) || (domainInput && domainInput.value && domainInput.value.trim());
-            if (!resolvedDomain) {
-                try {
-                    const stored = JSON.parse(localStorage.getItem('orbit_radar_probe_telemetry_v1') || '[]');
-                    if (Array.isArray(stored) && stored.length > 0 && stored[0].domain) {
-                        resolvedDomain = stored[0].domain;
-                    }
-                } catch (_) {}
-            }
-            if (!resolvedDomain) resolvedDomain = "smartmouseco.com";
-            resolvedDomain = String(resolvedDomain).replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
-
-            const activeScore = (audit && typeof audit.score === "number") ? audit.score : 95;
-            const activeGrade = (audit && audit.grade) ? audit.grade : (activeScore >= 80 ? "A+" : (activeScore >= 50 ? "C" : "F"));
-            const dmarcStatus = (audit && audit.dmarcStatus) ? String(audit.dmarcStatus).toUpperCase() : "PASS";
-            const spfStatus = (audit && audit.spfStatus) ? String(audit.spfStatus).toUpperCase() : "PASS";
-            const cnameStatus = (audit && audit.cnameStatus) ? String(audit.cnameStatus).toUpperCase() : "PASS";
-            const isCnameOk = cnameStatus === "PASS" || cnameStatus === "SECURE";
-
-            const scoreColor = activeScore >= 80 ? '#10b981' : (activeScore >= 50 ? '#f59e0b' : '#ef4444');
-
-            if (isPortrait) {
-                // ==========================================
-                // PORTRAIT LAYOUT (720 x 1280)
-                // ==========================================
-                // 1. Header Bar
-                const headX = 28;
-                const headY = 32;
-                const headW = w - 56;
-                const headH = 76;
-                drawBox(ctx, headX, headY, headW, headH, 20, 'rgba(11, 19, 43, 0.95)', '#10b981', 2);
-
-                const recPulse = Math.sin(frameCount * 0.15);
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath();
-                ctx.arc(headX + 28, headY + 38, 7 + recPulse * 1.5, 0, Math.PI * 2);
+                ctx.arc(bx, by, 4.5 + pingBoost * 2, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
-                ctx.lineWidth = 2;
+
+                ctx.strokeStyle = b.col;
+                ctx.globalAlpha = 0.35 + pingBoost * 0.55;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.arc(headX + 28, headY + 38, 12 + recPulse * 3, 0, Math.PI * 2);
+                ctx.arc(bx, by, 9 + pingBoost * 8, 0, Math.PI * 2);
                 ctx.stroke();
-
-                ctx.fillStyle = '#10b981';
-                ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
-                ctx.fillText("ORBIT SECURITY", headX + 48, headY + 33);
-
-                ctx.fillStyle = '#64748b';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("PASSIVE ATTACK SURFACE RADAR", headX + 48, headY + 54);
-
-                const elapsedSecs = Math.min(3.5, frameCount / 30);
-                const secStr = elapsedSecs.toFixed(1);
-                drawBox(ctx, headX + headW - 136, headY + 18, 122, 40, 12, 'rgba(2, 6, 23, 0.85)', '#06b6d4', 1.5);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 13px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText(`REC ● 00:0${secStr}`, headX + headW - 124, headY + 43);
-
-                // 2. Recon Card
-                const cardX = 28;
-                const cardY = headY + headH + 24;
-                const cardW = w - 56;
-                const cardH = 340;
-                drawBox(ctx, cardX, cardY, cardW, cardH, 24, 'rgba(15, 23, 42, 0.96)', scoreColor, 2.5);
-
-                drawBox(ctx, cardX + 24, cardY + 24, 210, 30, 8, 'rgba(6, 182, 212, 0.15)', 'rgba(6, 182, 212, 0.5)', 1.2);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("TARGET PERIMETER RECON", cardX + 36, cardY + 44);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
-                ctx.fillText(resolvedDomain.toUpperCase().slice(0, 24), cardX + 24, cardY + 92);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '14px system-ui, -apple-system, sans-serif';
-                ctx.fillText("RFC-8484 DNS & Subdomain Attack Surface", cardX + 24, cardY + 118);
-
-                // Circular Gauge
-                const gRadius = 48;
-                const gX = cardX + cardW - gRadius - 32;
-                const gY = cardY + 76;
-                ctx.strokeStyle = 'rgba(51, 65, 85, 0.7)';
-                ctx.lineWidth = 10;
-                ctx.beginPath();
-                ctx.arc(gX, gY, gRadius, 0, Math.PI * 2);
-                ctx.stroke();
-
-                const sAngle = (activeScore / 100) * (Math.PI * 2);
-                ctx.strokeStyle = scoreColor;
-                ctx.lineWidth = 10;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.arc(gX, gY, gRadius, -Math.PI / 2, -Math.PI / 2 + sAngle);
-                ctx.stroke();
-                ctx.lineCap = 'butt';
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 24px ui-monospace, SFMono-Regular, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(String(activeScore), gX, gY + 3);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = 'bold 11px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("/100", gX, gY + 20);
-                ctx.textAlign = 'left';
-
-                drawBox(ctx, cardX + 24, cardY + 144, 150, 42, 10, activeScore >= 80 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)', scoreColor, 1.8);
-                ctx.fillStyle = scoreColor;
-                ctx.font = 'bold 18px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText(`GRADE: ${activeGrade}`, cardX + 38, cardY + 171);
-
-                // 3 Badges
-                const badgeW = (cardW - 48 - 18) / 3;
-                const badgeH = 105;
-                const badgeY = cardY + 208;
-                const badges = [
-                    { title: "DMARC", val: dmarcStatus === "PASS" ? "ENFORCED" : (dmarcStatus === "MISSING" ? "MISSING" : "MONITOR"), sub: "RFC-7489", ok: dmarcStatus === "PASS" },
-                    { title: "SPF", val: spfStatus === "PASS" ? "VALIDATED" : (spfStatus === "MISSING" ? "FAIL" : "SOFTFAIL"), sub: "RFC-7208", ok: spfStatus === "PASS" },
-                    { title: "TAKEOVER", val: isCnameOk ? "HARDENED" : "DANGLING", sub: isCnameOk ? "0 Dangling" : "Action Req", ok: isCnameOk }
-                ];
-
-                badges.forEach((b, idx) => {
-                    const bx = cardX + 24 + idx * (badgeW + 9);
-                    const col = b.ok ? '#10b981' : '#ef4444';
-                    drawBox(ctx, bx, badgeY, badgeW, badgeH, 14, 'rgba(2, 6, 23, 0.75)', col, 1.4);
-
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.title, bx + 14, badgeY + 28);
-
-                    ctx.fillStyle = col;
-                    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
-                    ctx.fillText(`● ${b.val}`, bx + 14, badgeY + 58);
-
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.sub, bx + 14, badgeY + 86);
-                });
-
-                // 3. Tactical Radar Box
-                const radarY = cardY + cardH + 24;
-                const radarW = w - 56;
-                const radarH = 430;
-                drawBox(ctx, 28, radarY, radarW, radarH, 24, 'rgba(11, 19, 43, 0.95)', '#06b6d4', 2.2);
-
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 13px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("TACTICAL ZERO-G RADAR // LIVE TELEMETRY", 48, radarY + 34);
-
-                const rCx = w / 2;
-                const rCy = radarY + 225;
-                const rRadius = 150;
-
-                [0.33, 0.66, 1.0].forEach((scale, i) => {
-                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.3)';
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.arc(rCx, rCy, rRadius * scale, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    ctx.fillStyle = 'rgba(16, 185, 129, 0.6)';
-                    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(["10 NM", "25 NM", "50 NM"][i], rCx + 8, rCy - rRadius * scale + 14);
-                });
-
-                ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(rCx - rRadius, rCy); ctx.lineTo(rCx + rRadius, rCy);
-                ctx.moveTo(rCx, rCy - rRadius); ctx.lineTo(rCx, rCy + rRadius);
-                ctx.stroke();
-
-                const sweep = (frameCount * 0.055) % (Math.PI * 2);
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(rCx, rCy);
-                ctx.arc(rCx, rCy, rRadius, sweep - 0.7, sweep, false);
-                ctx.closePath();
-                const beamGrad = ctx.createRadialGradient(rCx, rCy, 0, rCx, rCy, rRadius);
-                beamGrad.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-                beamGrad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
-                ctx.fillStyle = beamGrad;
-                ctx.fill();
-                ctx.restore();
-
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(rCx, rCy);
-                ctx.lineTo(rCx + Math.cos(sweep) * rRadius, rCy + Math.sin(sweep) * rRadius);
-                ctx.stroke();
-
-                [
-                    { a: 0.8, d: 0.5, label: "DNS: SECURE", col: "#10b981" },
-                    { a: 2.6, d: 0.78, label: "SPF: PASS", col: "#38bdf8" },
-                    { a: 4.5, d: 0.85, label: "DMARC: REJECT", col: "#a855f7" }
-                ].forEach(b => {
-                    const bx = rCx + Math.cos(b.a) * (rRadius * b.d);
-                    const by = rCy + Math.sin(b.a) * (rRadius * b.d);
-                    ctx.fillStyle = b.col;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = b.col;
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 9 + Math.sin(frameCount * 0.15 + b.a) * 3, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.label, bx + 12, by + 4);
-                });
-
-                // Astro-Cat Motion & Sparks
-                const catX = rCx + Math.sin(frameCount * 0.04) * 55;
-                const catY = rCy + Math.cos(frameCount * 0.045) * 45;
-                const catScale = 2.0;
-
-                if (frameCount % 2 === 0) {
-                    clipSparks.push({
-                        x: catX + (Math.random() * 12 - 6),
-                        y: catY + 28 * catScale,
-                        vx: (Math.random() - 0.5) * 1.5,
-                        vy: Math.random() * 2 + 1.2,
-                        size: Math.random() * 3 + 1.5,
-                        alpha: 1.0,
-                        color: Math.random() > 0.4 ? '#38bdf8' : '#fbbf24'
-                    });
-                }
-
-                for (let i = clipSparks.length - 1; i >= 0; i--) {
-                    const sp = clipSparks[i];
-                    sp.x += sp.vx;
-                    sp.y += sp.vy;
-                    sp.alpha -= 0.04;
-                    if (sp.alpha <= 0) {
-                        clipSparks.splice(i, 1);
-                        continue;
-                    }
-                    ctx.fillStyle = sp.color;
-                    ctx.globalAlpha = sp.alpha;
-                    ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
-                }
                 ctx.globalAlpha = 1.0;
 
-                drawAstroCat(ctx, catX, catY, catScale, frameCount);
+                ctx.fillStyle = "#e2e8f0";
+                ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+                ctx.fillText(b.label, bx + 12, by + 4);
+            });
 
-                // 4. Comms Bar
-                const commsY = radarY + radarH + 20;
-                const commsW = w - 56;
-                const commsH = 82;
-                drawBox(ctx, 28, commsY, commsW, commsH, 18, 'rgba(11, 19, 43, 0.95)', '#34d399', 1.8);
+            const catX = rCx + Math.sin(elapsedSec * 1.15) * (rRadius * 0.32);
+            const catY = rCy + Math.cos(elapsedSec * 1.35) * (rRadius * 0.26);
+            drawAstroCat(ctx, catX, catY, isPortrait ? 1.85 : 2.05);
+        }
 
-                ctx.fillStyle = '#34d399';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("🐱 ASTRO-CAT // ZERO-G RADAR COPILOT", 48, commsY + 28);
+        const timeLabel = formatElapsedMMSS(elapsedSec);
+        const pad = isPortrait ? 32 : 36;
 
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
-                ctx.fillText(`Perimeter hardened for ${resolvedDomain}! Score ${activeScore}/100 Grade ${activeGrade} 🐾`, 48, commsY + 56);
+        // Top Bar
+        const headH = isPortrait ? 72 : 60;
+        drawBox(ctx, pad, pad, w - pad * 2, headH, 16, "rgba(15, 23, 42, 0.88)", "rgba(148, 163, 184, 0.20)", 1.2);
 
-                for (let b = 0; b < 5; b++) {
-                    const barH = 6 + Math.abs(Math.sin(frameCount * 0.25 + b * 1.3)) * 20;
-                    ctx.fillStyle = '#10b981';
-                    ctx.fillRect(w - 90 + b * 8, commsY + 42 - barH / 2, 4, barH);
-                }
+        const recPulse = 0.5 + 0.5 * Math.sin(elapsedSec * 5);
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.arc(pad + 26, pad + headH / 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(16, 185, 129, ${0.25 + recPulse * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pad + 26, pad + headH / 2, 10 + recPulse * 2, 0, Math.PI * 2);
+        ctx.stroke();
 
-                // 5. Footer
-                ctx.fillStyle = '#10b981';
-                ctx.font = 'bold 16px ui-monospace, SFMono-Regular, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText("🌐 cmfh009.github.io/Orbit-Security   •   𝕏 @OrbitSecurity", w / 2, h - 36);
-                ctx.textAlign = 'left';
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = `bold ${isPortrait ? 19 : 17}px system-ui, -apple-system, sans-serif`;
+        ctx.fillText("ORBIT SECURITY", pad + 48, pad + (isPortrait ? 33 : 29));
 
-            } else {
-                // ==========================================
-                // LANDSCAPE LAYOUT (1280 x 720)
-                // ==========================================
-                const headX = 24;
-                const headY = 20;
-                const headW = w - 48;
-                const headH = 56;
-                drawBox(ctx, headX, headY, headW, headH, 16, 'rgba(11, 19, 43, 0.95)', '#10b981', 1.8);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 11px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("RFC-8484 PASSIVE PERIMETER TELEMETRY", pad + 48, pad + (isPortrait ? 52 : 47));
 
-                const recPulse = Math.sin(frameCount * 0.15);
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath();
-                ctx.arc(headX + 24, headY + 28, 6 + recPulse * 1.5, 0, Math.PI * 2);
-                ctx.fill();
+        drawBox(ctx, w - pad - 122, pad + (headH - 34) / 2, 108, 34, 10, "rgba(2, 6, 23, 0.78)", "rgba(56, 189, 248, 0.35)", 1);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 12px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`LIVE · ${timeLabel}`, w - pad - 68, pad + headH / 2 + 4);
+        ctx.textAlign = "left";
 
-                ctx.fillStyle = '#10b981';
-                ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
-                ctx.fillText("ORBIT SECURITY // LIVE RADAR", headX + 42, headY + 34);
+        if (isPortrait) {
+            // PORTRAIT 720x1280
+            const cardY = pad + headH + 22;
+            const cardW = w - pad * 2;
+            const cardH = 356;
+            drawBox(ctx, pad, cardY, cardW, cardH, 22, "rgba(15, 23, 42, 0.90)", "rgba(148, 163, 184, 0.22)", 1.4);
 
-                const elapsedSecs = Math.min(3.5, frameCount / 30);
-                const secStr = elapsedSecs.toFixed(1);
-                drawBox(ctx, headX + headW - 130, headY + 12, 116, 32, 10, 'rgba(2, 6, 23, 0.85)', '#06b6d4', 1.2);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText(`REC ● 00:0${secStr}`, headX + headW - 120, headY + 32);
+            // Top pill
+            const pillText = telemetry.isLive ? "VERIFIED PASSIVE AUDIT" : "PREVIEW · RUN LIVE SCAN";
+            drawBox(ctx, pad + 24, cardY + 24, 215, 28, 8, "rgba(56, 189, 248, 0.12)", "rgba(56, 189, 248, 0.35)", 1);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(pillText, pad + 36, cardY + 42);
 
-                const paneY = headY + headH + 16;
-                const paneW = (w - 48 - 18) / 2;
-                const paneH = 510;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
+            ctx.fillText(telemetry.domain.slice(0, 24), pad + 24, cardY + 94);
 
-                // Left Pane
-                drawBox(ctx, headX, paneY, paneW, paneH, 20, 'rgba(15, 23, 42, 0.96)', scoreColor, 2.2);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "14px system-ui, -apple-system, sans-serif";
+            ctx.fillText("Zero-Server DNS-over-HTTPS Inspection", pad + 24, cardY + 120);
 
-                drawBox(ctx, headX + 20, paneY + 20, 190, 26, 6, 'rgba(6, 182, 212, 0.15)', 'rgba(6, 182, 212, 0.5)', 1);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 11px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("TARGET PERIMETER RECON", headX + 30, paneY + 37);
+            // Score ring
+            const gR = 52;
+            const gX = pad + cardW - gR - 28;
+            const gY = cardY + 88;
+            ctx.strokeStyle = "rgba(51, 65, 85, 0.65)";
+            ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.arc(gX, gY, gR, 0, Math.PI * 2); ctx.stroke();
 
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
-                ctx.fillText(resolvedDomain.toUpperCase().slice(0, 26), headX + 20, paneY + 80);
+            ctx.strokeStyle = scoreColor;
+            ctx.lineWidth = 10;
+            ctx.lineCap = "round";
+            ctx.beginPath(); ctx.arc(gX, gY, gR, -Math.PI / 2, -Math.PI / 2 + arcRatio * Math.PI * 2); ctx.stroke();
+            ctx.lineCap = "butt";
 
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '13px system-ui, -apple-system, sans-serif';
-                ctx.fillText("RFC-8484 DNS & Subdomain Attack Surface", headX + 20, paneY + 104);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 26px ui-monospace, SFMono-Regular, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(displayScore !== null ? String(displayScore) : "DoH", gX, gY + 4);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(displayScore !== null ? "/100" : "READY", gX, gY + 22);
+            ctx.textAlign = "left";
 
-                const gRadius = 44;
-                const gX = headX + paneW - gRadius - 28;
-                const gY = paneY + 74;
-                ctx.strokeStyle = 'rgba(51, 65, 85, 0.7)';
-                ctx.lineWidth = 8;
-                ctx.beginPath();
-                ctx.arc(gX, gY, gRadius, 0, Math.PI * 2);
-                ctx.stroke();
+            // Grade pill
+            drawBox(ctx, pad + 24, cardY + 144, 152, 40, 10, "rgba(2, 6, 23, 0.72)", scoreColor, 1.4);
+            ctx.fillStyle = scoreColor;
+            ctx.font = "bold 16px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(telemetry.isLive ? `GRADE: ${telemetry.grade}` : "MODE: READY", pad + 38, cardY + 170);
 
-                const sAngle = (activeScore / 100) * (Math.PI * 2);
-                ctx.strokeStyle = scoreColor;
-                ctx.lineWidth = 8;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.arc(gX, gY, gRadius, -Math.PI / 2, -Math.PI / 2 + sAngle);
-                ctx.stroke();
-                ctx.lineCap = 'butt';
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 22px ui-monospace, SFMono-Regular, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(String(activeScore), gX, gY + 3);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("/100", gX, gY + 18);
-                ctx.textAlign = 'left';
-
-                drawBox(ctx, headX + 20, paneY + 128, 140, 36, 8, activeScore >= 80 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)', scoreColor, 1.6);
-                ctx.fillStyle = scoreColor;
-                ctx.font = 'bold 16px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText(`GRADE: ${activeGrade}`, headX + 34, paneY + 152);
-
-                const badgeW = (paneW - 40 - 16) / 3;
-                const badgeH = 92;
-                const badgeY = paneY + 180;
-                const badges = [
-                    { title: "DMARC", val: dmarcStatus === "PASS" ? "ENFORCED" : (dmarcStatus === "MISSING" ? "MISSING" : "MONITOR"), sub: "RFC-7489", ok: dmarcStatus === "PASS" },
-                    { title: "SPF", val: spfStatus === "PASS" ? "VALIDATED" : (spfStatus === "MISSING" ? "FAIL" : "SOFTFAIL"), sub: "RFC-7208", ok: spfStatus === "PASS" },
-                    { title: "TAKEOVER", val: isCnameOk ? "HARDENED" : "DANGLING", sub: isCnameOk ? "0 Dangling" : "Action Req", ok: isCnameOk }
-                ];
-
-                badges.forEach((b, idx) => {
-                    const bx = headX + 20 + idx * (badgeW + 8);
-                    const col = b.ok ? '#10b981' : '#ef4444';
-                    drawBox(ctx, bx, badgeY, badgeW, badgeH, 12, 'rgba(2, 6, 23, 0.75)', col, 1.2);
-
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.font = 'bold 11px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.title, bx + 12, badgeY + 24);
-
-                    ctx.fillStyle = col;
-                    ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
-                    ctx.fillText(`● ${b.val}`, bx + 12, badgeY + 50);
-
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.sub, bx + 12, badgeY + 74);
-                });
-
-                const commsBoxY = paneY + 290;
-                const commsBoxH = 195;
-                drawBox(ctx, headX + 20, commsBoxY, paneW - 40, commsBoxH, 14, 'rgba(11, 19, 43, 0.95)', '#34d399', 1.5);
-
-                ctx.fillStyle = '#34d399';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("🐱 ASTRO-CAT // ZERO-G TELEMETRY", headX + 36, commsBoxY + 30);
-
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
-                ctx.fillText(`Perimeter hardened for ${resolvedDomain}!`, headX + 36, commsBoxY + 64);
-                ctx.fillText(`Score ${activeScore}/100 Grade ${activeGrade} • Zero takeover vectors.`, headX + 36, commsBoxY + 90);
-                ctx.fillText(`RFC-8484 DNS-over-HTTPS passive surveillance active.`, headX + 36, commsBoxY + 116);
-
-                // Right Pane
-                const rightPaneX = headX + paneW + 18;
-                drawBox(ctx, rightPaneX, paneY, paneW, paneH, 20, 'rgba(11, 19, 43, 0.95)', '#06b6d4', 2.2);
-
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = 'bold 12px ui-monospace, SFMono-Regular, monospace';
-                ctx.fillText("TACTICAL ZERO-G RADAR // AZIMUTH SWEEP", rightPaneX + 24, paneY + 32);
-
-                const rCx = rightPaneX + paneW / 2;
-                const rCy = paneY + paneH / 2 + 10;
-                const rRadius = 175;
-
-                [0.33, 0.66, 1.0].forEach((scale, i) => {
-                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.3)';
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.arc(rCx, rCy, rRadius * scale, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    ctx.fillStyle = 'rgba(16, 185, 129, 0.6)';
-                    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(["10 NM", "25 NM", "50 NM"][i], rCx + 8, rCy - rRadius * scale + 14);
-                });
-
-                ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(rCx - rRadius, rCy); ctx.lineTo(rCx + rRadius, rCy);
-                ctx.moveTo(rCx, rCy - rRadius); ctx.lineTo(rCx, rCy + rRadius);
-                ctx.stroke();
-
-                const sweep = (frameCount * 0.055) % (Math.PI * 2);
+            // 3 Staggered Metric Tiles
+            const tileW = (cardW - 48 - 20) / 3;
+            const tileH = 114;
+            const tileY = cardY + 214;
+            badges.forEach((b, idx) => {
+                const reveal = easeOutCubic((elapsedSec - (0.6 + idx * 0.22)) / 0.5);
                 ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(rCx, rCy);
-                ctx.arc(rCx, rCy, rRadius, sweep - 0.7, sweep, false);
-                ctx.closePath();
-                const beamGrad = ctx.createRadialGradient(rCx, rCy, 0, rCx, rCy, rRadius);
-                beamGrad.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-                beamGrad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
-                ctx.fillStyle = beamGrad;
-                ctx.fill();
+                ctx.globalAlpha = Math.max(0.15, reveal);
+                const bx = pad + 24 + idx * (tileW + 10);
+                const dy = (1 - reveal) * 10;
+                drawBox(ctx, bx, tileY + dy, tileW, tileH, 14, b.bg, b.color, 1.2);
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+                ctx.fillText(b.title, bx + 14, tileY + dy + 28);
+                ctx.fillStyle = b.color;
+                ctx.font = "bold 15px system-ui, -apple-system, sans-serif";
+                ctx.fillText(b.label, bx + 14, tileY + dy + 58);
+                ctx.fillStyle = "#cbd5e1";
+                ctx.font = "11px ui-monospace, SFMono-Regular, monospace";
+                ctx.fillText(b.sub.slice(0, 18), bx + 14, tileY + dy + 88);
                 ctx.restore();
+            });
 
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(rCx, rCy);
-                ctx.lineTo(rCx + Math.cos(sweep) * rRadius, rCy + Math.sin(sweep) * rRadius);
-                ctx.stroke();
+            // Radar Pane
+            const radarY = cardY + cardH + 22;
+            const radarH = 446;
+            drawBox(ctx, pad, radarY, cardW, radarH, 22, "rgba(15, 23, 42, 0.88)", "rgba(148, 163, 184, 0.20)", 1.2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 12px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText("PERIMETER SWEEP // LIVE SIGNALS", pad + 24, radarY + 34);
+            drawRadarWidget(w / 2, radarY + 236, 152);
 
-                [
-                    { a: 0.8, d: 0.5, label: "DNS: SECURE", col: "#10b981" },
-                    { a: 2.6, d: 0.78, label: "SPF: PASS", col: "#38bdf8" },
-                    { a: 4.5, d: 0.85, label: "DMARC: REJECT", col: "#a855f7" }
-                ].forEach(b => {
-                    const bx = rCx + Math.cos(b.a) * (rRadius * b.d);
-                    const by = rCy + Math.sin(b.a) * (rRadius * b.d);
-                    ctx.fillStyle = b.col;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = b.col;
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 9 + Math.sin(frameCount * 0.15 + b.a) * 3, 0, Math.PI * 2);
-                    ctx.stroke();
+            // Summary strip
+            const commsY = radarY + radarH + 22;
+            const commsH = 92;
+            drawBox(ctx, pad, commsY, cardW, commsH, 16, "rgba(15, 23, 42, 0.90)", "rgba(16, 185, 129, 0.30)", 1.2);
+            ctx.fillStyle = "#34d399";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText("AUDIT SUMMARY", pad + 22, commsY + 28);
+            ctx.fillStyle = "#f1f5f9";
+            ctx.font = "600 14px system-ui, -apple-system, sans-serif";
+            ctx.fillText(telemetry.summaryLine.slice(0, 62), pad + 22, commsY + 58);
+        } else {
+            // LANDSCAPE 1280x720 (Optimal 16:9 X Feed)
+            const paneY = pad + headH + 20;
+            const gap = 20;
+            const leftW = Math.round((w - pad * 2 - gap) * 0.56);
+            const rightW = (w - pad * 2 - gap) - leftW;
+            const paneH = h - paneY - 62;
 
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
-                    ctx.fillText(b.label, bx + 12, by + 4);
-                });
+            // Left Scorecard Pane
+            drawBox(ctx, pad, paneY, leftW, paneH, 20, "rgba(15, 23, 42, 0.90)", "rgba(148, 163, 184, 0.22)", 1.4);
 
-                const catX = rCx + Math.sin(frameCount * 0.04) * 60;
-                const catY = rCy + Math.cos(frameCount * 0.045) * 50;
-                const catScale = 2.3;
+            const pillText = telemetry.isLive ? "VERIFIED PASSIVE AUDIT" : "PREVIEW · RUN LIVE SCAN";
+            drawBox(ctx, pad + 24, paneY + 24, 212, 26, 8, "rgba(56, 189, 248, 0.12)", "rgba(56, 189, 248, 0.35)", 1);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(pillText, pad + 35, paneY + 41);
 
-                if (frameCount % 2 === 0) {
-                    clipSparks.push({
-                        x: catX + (Math.random() * 12 - 6),
-                        y: catY + 28 * catScale,
-                        vx: (Math.random() - 0.5) * 1.5,
-                        vy: Math.random() * 2 + 1.2,
-                        size: Math.random() * 3 + 1.5,
-                        alpha: 1.0,
-                        color: Math.random() > 0.4 ? '#38bdf8' : '#fbbf24'
-                    });
-                }
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 30px system-ui, -apple-system, sans-serif";
+            ctx.fillText(telemetry.domain.slice(0, 26), pad + 24, paneY + 94);
 
-                for (let i = clipSparks.length - 1; i >= 0; i--) {
-                    const sp = clipSparks[i];
-                    sp.x += sp.vx;
-                    sp.y += sp.vy;
-                    sp.alpha -= 0.04;
-                    if (sp.alpha <= 0) {
-                        clipSparks.splice(i, 1);
-                        continue;
-                    }
-                    ctx.fillStyle = sp.color;
-                    ctx.globalAlpha = sp.alpha;
-                    ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
-                }
-                ctx.globalAlpha = 1.0;
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "14px system-ui, -apple-system, sans-serif";
+            ctx.fillText("Zero-Server RFC-8484 DNS & Attack Surface Audit", pad + 24, paneY + 120);
 
-                drawAstroCat(ctx, catX, catY, catScale, frameCount);
+            // Score Ring
+            const gR = 52;
+            const gX = pad + leftW - gR - 30;
+            const gY = paneY + 86;
+            ctx.strokeStyle = "rgba(51, 65, 85, 0.65)";
+            ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.arc(gX, gY, gR, 0, Math.PI * 2); ctx.stroke();
 
-                ctx.fillStyle = '#10b981';
-                ctx.font = 'bold 15px ui-monospace, SFMono-Regular, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText("🌐 cmfh009.github.io/Orbit-Security   •   𝕏 @OrbitSecurity", w / 2, h - 24);
-                ctx.textAlign = 'left';
+            ctx.strokeStyle = scoreColor;
+            ctx.lineWidth = 10;
+            ctx.lineCap = "round";
+            ctx.beginPath(); ctx.arc(gX, gY, gR, -Math.PI / 2, -Math.PI / 2 + arcRatio * Math.PI * 2); ctx.stroke();
+            ctx.lineCap = "butt";
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 26px ui-monospace, SFMono-Regular, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(displayScore !== null ? String(displayScore) : "DoH", gX, gY + 4);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(displayScore !== null ? "/100" : "READY", gX, gY + 22);
+            ctx.textAlign = "left";
+
+            // Grade Pill
+            drawBox(ctx, pad + 24, paneY + 146, 152, 38, 10, "rgba(2, 6, 23, 0.75)", scoreColor, 1.4);
+            ctx.fillStyle = scoreColor;
+            ctx.font = "bold 16px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(telemetry.isLive ? `GRADE: ${telemetry.grade}` : "MODE: READY", pad + 38, paneY + 170);
+
+            // 3 Metric Tiles
+            const tileW = (leftW - 48 - 20) / 3;
+            const tileH = 112;
+            const tileY = paneY + 210;
+            badges.forEach((b, idx) => {
+                const reveal = easeOutCubic((elapsedSec - (0.6 + idx * 0.22)) / 0.5);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0.15, reveal);
+                const bx = pad + 24 + idx * (tileW + 10);
+                const dy = (1 - reveal) * 10;
+                drawBox(ctx, bx, tileY + dy, tileW, tileH, 14, b.bg, b.color, 1.2);
+                ctx.fillStyle = "#94a3b8";
+                ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+                ctx.fillText(b.title, bx + 14, tileY + dy + 28);
+                ctx.fillStyle = b.color;
+                ctx.font = "bold 15px system-ui, -apple-system, sans-serif";
+                ctx.fillText(b.label, bx + 14, tileY + dy + 58);
+                ctx.fillStyle = "#cbd5e1";
+                ctx.font = "11px ui-monospace, SFMono-Regular, monospace";
+                ctx.fillText(b.sub.slice(0, 18), bx + 14, tileY + dy + 88);
+                ctx.restore();
+            });
+
+            // Summary Box
+            const sumY = tileY + tileH + 22;
+            const sumH = paneH - (sumY - paneY) - 24;
+            drawBox(ctx, pad + 24, sumY, leftW - 48, sumH, 14, "rgba(2, 6, 23, 0.72)", "rgba(16, 185, 129, 0.28)", 1.1);
+            ctx.fillStyle = "#34d399";
+            ctx.font = "bold 11px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText("AUDIT SUMMARY", pad + 40, sumY + 28);
+            ctx.fillStyle = "#f1f5f9";
+            ctx.font = "600 15px system-ui, -apple-system, sans-serif";
+            ctx.fillText(telemetry.summaryLine.slice(0, 68), pad + 40, sumY + 58);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText("100% Client-Side · Zero Server Storage · RFC 8484 DoH", pad + 40, sumY + 86);
+
+            // Right Radar Pane
+            const rightX = pad + leftW + gap;
+            drawBox(ctx, rightX, paneY, rightW, paneH, 20, "rgba(15, 23, 42, 0.88)", "rgba(148, 163, 184, 0.20)", 1.2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 12px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText("PERIMETER SWEEP // LIVE SIGNALS", rightX + 24, paneY + 34);
+            drawRadarWidget(rightX + rightW / 2, paneY + paneH / 2 + 12, Math.min(168, rightW * 0.36));
+        }
+
+        // Clean Footer
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 13px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("cmfh009.github.io/Orbit-Security   ·   @OrbitSecurity", w / 2, h - 24);
+        ctx.textAlign = "left";
+    }
+
+    function createMobileCanvasStream() {
+        const opts = (arguments.length > 0 && arguments[0] && typeof arguments[0] === "object") ? arguments[0] : {};
+        const canvas = document.createElement("canvas");
+        const isPortrait = opts.aspect === "portrait"
+            ? true
+            : opts.aspect === "landscape"
+                ? false
+                : (typeof window !== "undefined" && window.innerHeight >= window.innerWidth);
+        const baseW = isPortrait ? 720 : 1280;
+        const baseH = isPortrait ? 1280 : 720;
+        canvas.width = baseW;
+        canvas.height = baseH;
+        canvas.id = "orbit-capture-canvas";
+        canvas.style.cssText = "position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; z-index: -9999;";
+        if (typeof document !== "undefined" && document.body) {
+            document.body.appendChild(canvas);
+        }
+        const ctx = canvas.getContext("2d");
+        const telemetry = resolveClipTelemetry();
+
+        const starColors = ["#10b981", "#38bdf8", "#cbd5e1", "#ffffff"];
+        const clipStars = [];
+        for (let i = 0; i < 45; i++) {
+            clipStars.push({
+                x: Math.random() * baseW,
+                y: Math.random() * baseH,
+                size: Math.random() < 0.3 ? 2 : 1.5,
+                color: starColors[Math.floor(Math.random() * starColors.length)],
+                speed: 0.2 + Math.random() * 0.5,
+                opacity: 0.2 + Math.random() * 0.5,
+                twinkle: Math.random() * Math.PI * 2
+            });
+        }
+
+        const startMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        let stopped = false;
+        let rafId = null;
+        let fallbackInterval = null;
+
+        const renderFrame = () => {
+            if (!ctx || stopped) return;
+            const nowMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+            const elapsedSec = Math.max(0, (nowMs - startMs) / 1000);
+            drawScorecardCanvasFrame(ctx, baseW, baseH, elapsedSec, telemetry, clipStars, isPortrait);
+        };
+
+        const tick = () => {
+            if (stopped) return;
+            renderFrame();
+            if (typeof requestAnimationFrame === "function") {
+                rafId = requestAnimationFrame(tick);
             }
-
-            // Subtle Cinematic Vignette (Zero destructive scanlines!)
-            const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.55, w / 2, h / 2, Math.max(w, h) * 0.8);
-            vig.addColorStop(0, 'rgba(2, 6, 23, 0)');
-            vig.addColorStop(1, 'rgba(2, 6, 23, 0.55)');
-            ctx.fillStyle = vig;
-            ctx.fillRect(0, 0, w, h);
         };
 
         renderFrame();
-        const canvasInterval = setInterval(renderFrame, 33);
+        if (typeof requestAnimationFrame === "function") {
+            rafId = requestAnimationFrame(tick);
+        } else {
+            fallbackInterval = setInterval(renderFrame, 33);
+        }
 
         const streamFn = canvas.captureStream || canvas.webkitCaptureStream || canvas.mozCaptureStream;
         if (!streamFn) {
-            clearInterval(canvasInterval);
+            stopped = true;
+            if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+            if (fallbackInterval) clearInterval(fallbackInterval);
             if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
             throw new Error("Canvas captureStream is not supported on this browser.");
         }
+
         const stream = streamFn.call(canvas, 30);
-        stream._canvasInterval = canvasInterval;
-        stream.getTracks().forEach(track => {
+        stream._clipWidth = baseW;
+        stream._clipHeight = baseH;
+        stream._canvasCleanup = () => {
+            stopped = true;
+            if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+            if (fallbackInterval) clearInterval(fallbackInterval);
+            if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        };
+        stream.getTracks().forEach((track) => {
             const origStop = track.stop.bind(track);
             track.stop = () => {
-                clearInterval(canvasInterval);
-                if (canvas.parentNode) {
-                    canvas.parentNode.removeChild(canvas);
-                }
+                if (stream._canvasCleanup) stream._canvasCleanup();
                 origStop();
             };
         });
         return stream;
     }
 
-    function showClipSavedShareBanner(blob, fileExt, filename) {
+    function exportScorecardPng(aspect) {
+        const isPortrait = aspect === "portrait";
+        const w = isPortrait ? 720 : 1280;
+        const h = isPortrait ? 1280 : 720;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+        const telemetry = resolveClipTelemetry();
+        const stars = [];
+        for (let i = 0; i < 40; i++) {
+            stars.push({
+                x: (i * 97) % w,
+                y: (i * 173) % h,
+                size: i % 3 === 0 ? 2 : 1.5,
+                color: i % 2 === 0 ? "#38bdf8" : "#cbd5e1",
+                speed: 0.3,
+                opacity: 0.35,
+                twinkle: i
+            });
+        }
+        drawScorecardCanvasFrame(ctx, w, h, 3.6, telemetry, stars, isPortrait);
+        return { dataUrl: canvas.toDataURL("image/png"), telemetry, width: w, height: h };
+    }
+
+    function ensureClipDialog() {
+        let dialog = document.getElementById("orbit-clip-share-modal");
+        if (dialog && dialog.tagName !== "DIALOG") {
+            dialog.remove();
+            dialog = null;
+        }
+        if (!dialog) {
+            dialog = document.createElement("dialog");
+            dialog.id = "orbit-clip-share-modal";
+            dialog.setAttribute("closedby", "any");
+            dialog.setAttribute("aria-labelledby", "orbit-clip-dialog-title");
+            dialog.className = "orbit-clip-dialog";
+            document.body.appendChild(dialog);
+
+            // Light-dismiss fallback for browsers without native <dialog closedby="any"> (e.g., Safari)
+            if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+                const isOutside = (e) => {
+                    const r = dialog.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                dialog.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e); });
+                dialog.addEventListener("pointerup", (e) => {
+                    if (pressedOutside && isOutside(e) && dialog.open) dialog.close();
+                });
+            }
+
+            dialog.addEventListener("close", () => {
+                const vid = dialog.querySelector("video");
+                if (vid && typeof vid.pause === "function") {
+                    try { vid.pause(); } catch (_) {}
+                }
+                dialog.returnValue = "";
+            });
+        }
+        return dialog;
+    }
+
+    function openClipDialog(dialog) {
+        if (!dialog) return;
+        hideSpeechBubble();
+        if (typeof dialog.showModal === "function") {
+            if (!dialog.open) dialog.showModal();
+        } else {
+            dialog.setAttribute("open", "");
+            dialog.classList.remove("hidden");
+        }
+    }
+
+    function closeClipDialog() {
+        const dialog = document.getElementById("orbit-clip-share-modal");
+        if (!dialog) return;
+        const vid = dialog.querySelector("video");
+        if (vid && typeof vid.pause === "function") {
+            try { vid.pause(); } catch (_) {}
+        }
+        if (typeof dialog.close === "function" && dialog.open) {
+            dialog.close();
+        } else {
+            dialog.removeAttribute("open");
+            dialog.classList.add("hidden");
+        }
+    }
+
+    function legacyCopyClipText(text) {
+        const previousFocus = document.activeElement;
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+        document.body.appendChild(field);
+        field.select();
+        try {
+            return document.execCommand("copy");
+        } catch (_) {
+            return false;
+        } finally {
+            field.remove();
+            if (previousFocus && typeof previousFocus.focus === "function") {
+                try { previousFocus.focus({ preventScroll: true }); } catch (_) {}
+            }
+        }
+    }
+
+    async function copyClipPostText(button, textarea, statusEl) {
+        const text = textarea ? textarea.value.trim() : "";
+        if (!text) return;
+        let ok = false;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+            } else {
+                ok = legacyCopyClipText(text);
+            }
+        } catch (_) {
+            ok = legacyCopyClipText(text);
+        }
+
+        if (clipCopyStatusTimer) clearTimeout(clipCopyStatusTimer);
+        if (button) {
+            button.removeAttribute("data-copied");
+            button.removeAttribute("data-failed");
+            void button.offsetWidth;
+            button.setAttribute(ok ? "data-copied" : "data-failed", "");
+        }
+        if (statusEl) {
+            let msg = ok ? "Copied post text" : "Copy failed";
+            if (msg === lastCopyStatusMessage) msg += "\u00A0";
+            lastCopyStatusMessage = msg;
+            statusEl.textContent = "";
+            if (typeof requestAnimationFrame === "function") {
+                requestAnimationFrame(() => { statusEl.textContent = msg; });
+            } else {
+                statusEl.textContent = msg;
+            }
+        }
+        clipCopyStatusTimer = setTimeout(() => {
+            if (button) {
+                button.removeAttribute("data-copied");
+                button.removeAttribute("data-failed");
+            }
+            if (statusEl) statusEl.textContent = "";
+        }, 2200);
+    }
+
+    function openRecordStudioDialog() {
+        const dialog = ensureClipDialog();
+        const telemetry = resolveClipTelemetry();
+        const safeDomain = escapeClipHtml(telemetry.domain);
+        const scoreCls = telemetry.score >= 80 ? "text-emerald-400" : (telemetry.score >= 50 ? "text-amber-400" : "text-rose-400");
+        const statusPill = telemetry.isLive
+            ? `<span class="${scoreCls} font-bold">${telemetry.score}/100 · Grade ${escapeClipHtml(telemetry.grade)}</span>`
+            : `<span class="text-sky-400">Preview mode (run a scan first for live scores)</span>`;
+
+        dialog.innerHTML = `
+            <div class="orbit-clip-shell">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 id="orbit-clip-dialog-title" class="text-sm font-bold text-white tracking-tight">Clip Studio for X</h2>
+                        <p class="text-[11px] font-mono text-slate-400 mt-0.5">${safeDomain} · ${statusPill}</p>
+                    </div>
+                    <button type="button" data-sc-action="close-clip-modal" aria-label="Close Clip Studio" class="min-w-[36px] min-h-[36px] rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center text-lg cursor-pointer transition-colors">&times;</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/35 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-white">Animated Scorecard Clip (5s)</div>
+                                <div class="text-[11px] text-slate-400">Instant X-ready video of your audit. No screen-share prompt.</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px] font-bold shrink-0">BEST FOR X</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="orbit-studio-card-16-9" autofocus class="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs cursor-pointer transition-colors">
+                                Record 16:9 (X Feed)
+                            </button>
+                            <button type="button" id="orbit-studio-card-9-16" class="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-mono font-bold text-xs cursor-pointer transition-colors">
+                                Record 9:16 (Vertical)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="orbit-studio-live-tab" class="text-left p-3 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition-colors space-y-1">
+                            <div class="text-xs font-bold text-cyan-300">Live Tab Capture</div>
+                            <div class="text-[11px] text-slate-400 leading-snug">Record your live browser tab, scanner, or Astro-Cat tricks (up to 60s).</div>
+                        </button>
+                        <button type="button" id="orbit-studio-png-card" class="text-left p-3 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-colors space-y-1">
+                            <div class="text-xs font-bold text-emerald-300">Instant PNG Card</div>
+                            <div class="text-[11px] text-slate-400 leading-snug">Download a crisp 1280×720 scorecard image and open X composer.</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const btn16 = document.getElementById("orbit-studio-card-16-9");
+        const btn9 = document.getElementById("orbit-studio-card-9-16");
+        const btnLive = document.getElementById("orbit-studio-live-tab");
+        const btnPng = document.getElementById("orbit-studio-png-card");
+
+        if (btn16) btn16.onclick = () => { closeClipDialog(); startScreenRecording({ mode: "card", aspect: "landscape" }); };
+        if (btn9) btn9.onclick = () => { closeClipDialog(); startScreenRecording({ mode: "card", aspect: "portrait" }); };
+        if (btnLive) btnLive.onclick = () => { closeClipDialog(); startScreenRecording({ mode: "display" }); };
+        if (btnPng) btnPng.onclick = () => {
+            const snap = exportScorecardPng("landscape");
+            if (!snap) return;
+            const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+            const pngName = `orbit-security-${snap.telemetry.domain}-${ts}.png`;
+            const a = document.createElement("a");
+            a.href = snap.dataUrl;
+            a.download = pngName;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { try { a.remove(); } catch (_) {} }, 120);
+            const postText = buildDefaultXPostText(snap.telemetry);
+            const shareUrl = (snap.telemetry && snap.telemetry.isLive && snap.telemetry.domain)
+                ? `https://cmfh009.github.io/Orbit-Security/?domain=${encodeURIComponent(snap.telemetry.domain)}#audit-terminal`
+                : "https://cmfh009.github.io/Orbit-Security/#audit-terminal";
+            const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(postText)}&url=${encodeURIComponent(shareUrl)}`;
+            closeClipDialog();
+            window.open(xUrl, "_blank", "noopener,noreferrer");
+            playCoin();
+        };
+
+        openClipDialog(dialog);
+    }
+
+    function showClipSavedShareBanner(blob, fileExt, filename, meta) {
         try {
             if (lastRecordedClipUrl) {
                 window.URL.revokeObjectURL(lastRecordedClipUrl);
@@ -4476,150 +4578,210 @@
                 }
             }
 
-            let modal = document.getElementById("orbit-clip-share-modal");
-            if (!modal) {
-                modal = document.createElement("div");
-                modal.id = "orbit-clip-share-modal";
-                document.body.appendChild(modal);
+            const telemetry = resolveClipTelemetry();
+            const safeDomain = escapeClipHtml(telemetry.domain);
+            const safeFilename = escapeClipHtml(filename);
+            const defaultPostText = buildDefaultXPostText(telemetry);
+            const shareUrl = (telemetry && telemetry.isLive && telemetry.domain)
+                ? `https://cmfh009.github.io/Orbit-Security/?domain=${encodeURIComponent(telemetry.domain)}#audit-terminal`
+                : "https://cmfh009.github.io/Orbit-Security/#audit-terminal";
+
+            const clipMeta = meta || {};
+            const durationStr = clipMeta.durationSec ? `${clipMeta.durationSec.toFixed(1)}s` : "";
+            const sizeStr = formatClipBytes(blob.size);
+            const resStr = (clipMeta.width && clipMeta.height) ? `${clipMeta.width}×${clipMeta.height}` : "";
+            const isMp4 = fileExt === "mp4";
+            const formatBadge = isMp4 ? "MP4 · X-Ready" : "WebM · Browser Native";
+            const metaLine = [formatBadge, resStr, durationStr, sizeStr].filter(Boolean).join(" · ");
+
+            let canShareFiles = false;
+            try {
+                if (isMobileOrTouchDevice() && navigator.share && lastRecordedClipFile && typeof navigator.canShare === "function") {
+                    canShareFiles = navigator.canShare({ files: [lastRecordedClipFile] });
+                }
+            } catch (_) {
+                canShareFiles = false;
             }
 
-            const audit = (typeof window !== "undefined" && window._lastAuditResult) ? window._lastAuditResult : null;
-            const domainInput = (typeof document !== "undefined") ? (document.getElementById("targetDomain") || document.getElementById("realScanDomain")) : null;
-            let resolvedDomain = (audit && audit.domain) || (domainInput && domainInput.value && domainInput.value.trim());
-            if (!resolvedDomain) {
-                try {
-                    const stored = JSON.parse(localStorage.getItem('orbit_radar_probe_telemetry_v1') || '[]');
-                    if (Array.isArray(stored) && stored.length > 0 && stored[0].domain) {
-                        resolvedDomain = stored[0].domain;
-                    }
-                } catch (_) {}
-            }
-            if (!resolvedDomain) resolvedDomain = "smartmouseco.com";
-            resolvedDomain = String(resolvedDomain).replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
-
-            const scoreVal = (audit && typeof audit.score === "number") ? audit.score : 95;
-            const gradeVal = (audit && audit.grade) ? audit.grade : (scoreVal >= 80 ? "A+" : (scoreVal >= 50 ? "C" : "F"));
-            const scoreStr = ` (${scoreVal}/100 Grade ${gradeVal})`;
-            const shareText = `Just recorded a live passive DNS & DMARC perimeter audit for ${resolvedDomain}${scoreStr} with Astro-Cat on @OrbitSecurity! 🐱🛡️\n\nRun a free RFC-8484 scan:`;
-            const shareUrl = "https://cmfh009.github.io/Orbit-Security/#audit-terminal";
-            const xIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-
-            modal.className = "fixed inset-x-3 bottom-3 sm:inset-x-auto sm:right-6 sm:bottom-20 max-w-sm max-h-[88dvh] overflow-y-auto p-3.5 sm:p-4 rounded-2xl bg-slate-950/98 border-2 border-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.55)] backdrop-blur-2xl text-xs font-mono text-slate-200 space-y-2.5 sm:space-y-3";
-            modal.style.cssText = "z-index: 999999 !important; box-sizing: border-box;";
-            modal.classList.remove("hidden");
-            modal.innerHTML = `
-                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <div class="flex items-center gap-2 text-emerald-400 font-bold">
-                        <span class="text-sm">🎬</span>
-                        <span class="font-arcade text-[10px] tracking-wider text-emerald-300">ARCADE HUD CLIP // ${fileExt.toUpperCase()}</span>
+            const dialog = ensureClipDialog();
+            dialog.innerHTML = `
+                <div class="orbit-clip-shell">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <div>
+                            <h2 id="orbit-clip-dialog-title" class="text-sm font-bold text-white tracking-tight">Clip Ready for X</h2>
+                            <p class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeClipHtml(metaLine)}</p>
+                        </div>
+                        <button type="button" data-sc-action="close-clip-modal" aria-label="Close Clip Preview" class="min-w-[36px] min-h-[36px] rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center text-lg cursor-pointer transition-colors">&times;</button>
                     </div>
-                    <button type="button" data-sc-action="close-clip-modal" class="text-slate-400 hover:text-white text-lg px-2 py-0.5 rounded cursor-pointer leading-none">&times;</button>
-                </div>
-                <div class="relative rounded-xl overflow-hidden border border-emerald-500/40 bg-slate-900 shadow-inner">
-                    <video src="${lastRecordedClipUrl}" controls playsinline webkit-playsinline muted autoplay loop class="w-full max-h-40 sm:max-h-52 bg-slate-950 object-contain"></video>
-                </div>
-                <p class="text-[11px] text-slate-300 leading-relaxed">
-                    Captured <code class="text-emerald-300 font-bold">${filename}</code> for <span class="text-white font-bold">${resolvedDomain}</span>! Tap <strong>Share Clip</strong> to open your phone share sheet for X, or download below:
-                </p>
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="orbit-native-share-clip-btn" class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all">
-                            <span>📱 Share Clip</span>
+
+                    <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                        <video id="orbit-clip-preview-video" controls playsinline webkit-playsinline muted autoplay loop class="w-full max-h-56 bg-slate-950 object-contain"></video>
+                    </div>
+
+                    ${!isMp4 ? `<p class="text-[11px] font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 leading-snug">Browser recorded WebM. If X rejects WebM upload, use Save PNG below for an instant X-ready card.</p>` : ""}
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] font-mono">
+                            <label for="orbit-x-post-draft" class="text-slate-300 font-semibold">X Post Text (${safeDomain})</label>
+                            <span id="orbit-x-char-count" class="text-slate-400">0 / 280</span>
+                        </div>
+                        <textarea id="orbit-x-post-draft" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 text-xs text-slate-100 font-sans leading-relaxed resize-none"></textarea>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono text-slate-500 truncate" title="${safeFilename}">${safeFilename}</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="orbit-clip-copy-status" role="status" class="text-[11px] font-mono text-emerald-400"></span>
+                                <button type="button" id="orbit-clip-copy-text-btn" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-[11px] font-semibold cursor-pointer transition-colors">Copy Text</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 pt-1">
+                        <button type="button" id="orbit-native-share-clip-btn" autofocus class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-xs uppercase tracking-wide cursor-pointer flex items-center justify-center gap-2 transition-colors">
+                            <span>${canShareFiles ? "Share Video to X" : "Save Video & Open X"}</span>
                         </button>
-                        <a href="${lastRecordedClipUrl}" download="${filename}" class="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/40 font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 transition-all">
-                            <span>⬇️ Save Video</span>
-                        </a>
+                        <div class="grid grid-cols-3 gap-2">
+                            <a id="orbit-clip-save-link" class="min-h-[38px] px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 font-mono font-bold text-[11px] cursor-pointer flex items-center justify-center transition-colors">Save Video</a>
+                            <button type="button" id="orbit-clip-save-png-btn" class="min-h-[38px] px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 font-mono font-bold text-[11px] cursor-pointer flex items-center justify-center transition-colors">Save PNG</button>
+                            <button type="button" id="orbit-clip-retake-btn" class="min-h-[38px] px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono font-bold text-[11px] cursor-pointer flex items-center justify-center transition-colors">Retake</button>
+                        </div>
+                        ${!canShareFiles ? `<p class="text-[10px] font-mono text-slate-500 text-center">Desktop X opens with your text pre-filled — drag the saved video into the X composer.</p>` : ""}
                     </div>
-                    <a href="${xIntentUrl}" target="_blank" rel="noopener noreferrer" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 hover:border-emerald-400 font-bold text-xs uppercase cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 transition-all">
-                        <span>𝕏 Post Link on X</span>
-                    </a>
                 </div>
             `;
 
-            const nativeBtn = document.getElementById("orbit-native-share-clip-btn");
-            const bubbleShareBtn = document.getElementById("bubble-share-btn");
-            const bubbleDlBtn = document.getElementById("bubble-dl-btn");
-            const bubbleXBtn = document.getElementById("bubble-x-btn");
-            const bubbleClipControls = document.getElementById("astro-clip-controls");
+            const videoEl = document.getElementById("orbit-clip-preview-video");
+            const draftEl = document.getElementById("orbit-x-post-draft");
+            const countEl = document.getElementById("orbit-x-char-count");
+            const copyBtn = document.getElementById("orbit-clip-copy-text-btn");
+            const copyStatus = document.getElementById("orbit-clip-copy-status");
+            const primaryBtn = document.getElementById("orbit-native-share-clip-btn");
+            const saveLink = document.getElementById("orbit-clip-save-link");
+            const pngBtn = document.getElementById("orbit-clip-save-png-btn");
+            const retakeBtn = document.getElementById("orbit-clip-retake-btn");
 
-            // Wire up speech bubble popup buttons directly
-            if (bubbleDlBtn) {
-                bubbleDlBtn.href = lastRecordedClipUrl;
-                bubbleDlBtn.download = filename;
+            if (videoEl) {
+                if (clipMeta.isCanvasCard) {
+                    const posterSnap = exportScorecardPng(clipMeta.height > clipMeta.width ? "portrait" : "landscape");
+                    if (posterSnap && posterSnap.dataUrl) videoEl.poster = posterSnap.dataUrl;
+                }
+                videoEl.src = lastRecordedClipUrl;
+                videoEl.play().catch(() => {});
             }
-            if (bubbleXBtn) {
-                bubbleXBtn.href = xIntentUrl;
+            if (saveLink) {
+                saveLink.href = lastRecordedClipUrl;
+                saveLink.download = filename;
             }
-            if (bubbleClipControls) {
-                bubbleClipControls.classList.remove("hidden");
+            if (draftEl) {
+                draftEl.value = defaultPostText;
+                const updateCharCount = () => {
+                    // X counts URLs as 23 chars via t.co + 1 space
+                    const total = draftEl.value.length + 24;
+                    if (countEl) {
+                        countEl.textContent = `${total} / 280`;
+                        countEl.className = total > 280 ? "text-rose-400 font-bold" : "text-slate-400";
+                    }
+                };
+                updateCharCount();
+                draftEl.addEventListener("input", updateCharCount);
             }
+
+            const getCurrentPostText = () => (draftEl && draftEl.value.trim()) ? draftEl.value.trim() : defaultPostText;
+            const getCurrentXIntentUrl = () => `https://x.com/intent/tweet?text=${encodeURIComponent(getCurrentPostText())}&url=${encodeURIComponent(shareUrl)}`;
+
+            const triggerDownload = () => {
+                const dl = document.createElement("a");
+                dl.href = lastRecordedClipUrl;
+                dl.download = filename;
+                document.body.appendChild(dl);
+                dl.click();
+                setTimeout(() => { try { dl.remove(); } catch (_) {} }, 120);
+            };
 
             function triggerNativeOrFallbackShare() {
-                function fallbackShare() {
-                    const dlLink = document.createElement("a");
-                    dlLink.href = lastRecordedClipUrl;
-                    dlLink.download = filename;
-                    document.body.appendChild(dlLink);
-                    dlLink.click();
-                    setTimeout(() => {
-                        try { document.body.removeChild(dlLink); } catch (_) {}
-                    }, 100);
-                    window.open(xIntentUrl, "_blank", "noopener,noreferrer");
-                }
+                const postText = getCurrentPostText();
+                const xIntentUrl = getCurrentXIntentUrl();
 
-                if (navigator.share) {
-                    let canShareFiles = false;
-                    try {
-                        if (lastRecordedClipFile && typeof navigator.canShare === "function") {
-                            canShareFiles = navigator.canShare({ files: [lastRecordedClipFile] });
-                        }
-                    } catch (_) {
-                        canShareFiles = false;
-                    }
-
-                    const shareData = canShareFiles
-                        ? {
-                            files: [lastRecordedClipFile],
-                            title: "Orbit Security — Astro-Cat Clip",
-                            text: shareText,
-                            url: shareUrl
-                          }
-                        : {
-                            title: "Orbit Security — Astro-Cat Clip",
-                            text: shareText,
-                            url: shareUrl
-                          };
-
-                    // Synchronous invocation in user gesture turn
-                    navigator.share(shareData)
-                        .then(() => {})
-                        .catch((err) => {
-                            if (err && err.name === "AbortError") return;
-                            fallbackShare();
-                        });
+                if (canShareFiles && navigator.share) {
+                    navigator.share({
+                        files: [lastRecordedClipFile],
+                        title: `Orbit Security — ${telemetry.domain}`,
+                        text: `${postText}\n${shareUrl}`
+                    }).catch((err) => {
+                        if (err && err.name === "AbortError") return;
+                        triggerDownload();
+                        window.open(xIntentUrl, "_blank", "noopener,noreferrer");
+                    });
                     return;
                 }
-                fallbackShare();
+
+                // Desktop / non-file-share path: download video once, copy text, open X composer
+                triggerDownload();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(`${postText}\n${shareUrl}`).catch(() => {});
+                }
+                window.open(xIntentUrl, "_blank", "noopener,noreferrer");
             }
 
-            if (nativeBtn) {
-                nativeBtn.onclick = (e) => {
+            if (copyBtn) {
+                copyBtn.onclick = () => copyClipPostText(copyBtn, draftEl, copyStatus);
+            }
+            if (primaryBtn) {
+                primaryBtn.onclick = (e) => {
                     e.preventDefault();
                     triggerNativeOrFallbackShare();
                 };
             }
+            if (pngBtn) {
+                pngBtn.onclick = () => {
+                    const snap = exportScorecardPng(clipMeta.height > clipMeta.width ? "portrait" : "landscape");
+                    if (!snap) return;
+                    const a = document.createElement("a");
+                    a.href = snap.dataUrl;
+                    a.download = filename.replace(/\.(mp4|webm)$/i, ".png");
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => { try { a.remove(); } catch (_) {} }, 120);
+                    playCoin();
+                };
+            }
+            if (retakeBtn) {
+                retakeBtn.onclick = () => {
+                    closeClipDialog();
+                    if (isMobileOrTouchDevice()) {
+                        startScreenRecording({ mode: "card" });
+                    } else {
+                        openRecordStudioDialog();
+                    }
+                };
+            }
+
+            // Keep speech bubble clip links synced if referenced elsewhere
+            const bubbleDlBtn = document.getElementById("bubble-dl-btn");
+            const bubbleXBtn = document.getElementById("bubble-x-btn");
+            const bubbleShareBtn = document.getElementById("bubble-share-btn");
+            if (bubbleDlBtn) { bubbleDlBtn.href = lastRecordedClipUrl; bubbleDlBtn.download = filename; }
+            if (bubbleXBtn) { bubbleXBtn.href = getCurrentXIntentUrl(); }
             if (bubbleShareBtn) {
-                bubbleShareBtn.onclick = (e) => {
-                    e.preventDefault();
-                    triggerNativeOrFallbackShare();
-                };
+                bubbleShareBtn.onclick = (e) => { e.preventDefault(); triggerNativeOrFallbackShare(); };
             }
 
-            // Keep Astro-Cat popup speech bubble active with the save & share options
-            showSpeechBubble(`🎬 Clip ready for ${resolvedDomain}! Tap 'Save' or 'Share' below: 🐾`, 15000, false, "ASTRO-CAT // CLIP SAVED");
+            openClipDialog(dialog);
         } catch (e) {
             console.warn("Could not render clip share modal:", e);
         }
+    }
+
+    function resetRecorderUI() {
+        if (recTimerInterval) {
+            clearInterval(recTimerInterval);
+            recTimerInterval = null;
+        }
+        const banner = document.getElementById("orbit-rec-banner");
+        if (banner) banner.classList.add("hidden");
+        const dockRecBtn = document.getElementById("dock-rec-btn");
+        if (dockRecBtn) dockRecBtn.innerHTML = '<span>📹 Clip</span>';
+        const touchRecBtn = document.getElementById("touch-rec-btn");
+        if (touchRecBtn) touchRecBtn.innerHTML = '<span>📹 Record Clip for X</span>';
     }
 
     async function toggleScreenRecording() {
@@ -4627,16 +4789,27 @@
             stopScreenRecording();
             return;
         }
-        startScreenRecording();
+        if (isStartingRecording) return;
+        if (isMobileOrTouchDevice()) {
+            startScreenRecording({ mode: "card" });
+        } else {
+            openRecordStudioDialog();
+        }
     }
 
-    async function startScreenRecording() {
-        try {
-            let usingMobileCanvasFallback = false;
+    async function startScreenRecording(options = {}) {
+        if (isStartingRecording || (mediaRecorder && mediaRecorder.state === "recording")) return;
+        isStartingRecording = true;
 
-            // 1. DESKTOP COMPUTER BROWSERS: Native DisplayMedia Screen Recording
-            // (100% UNTOUCHED: preserves live browser screen recording with GPU acceleration)
-            if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function" && !isMobileOrTouchDevice()) {
+        try {
+            if (typeof MediaRecorder === "undefined") {
+                throw new Error("MediaRecorder is not supported in this browser.");
+            }
+
+            const requestedMode = options.mode || (isMobileOrTouchDevice() ? "card" : "display");
+            let usingCanvasRecorder = false;
+
+            if (requestedMode === "display" && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
                 const captureOptions = {
                     video: {
                         displaySurface: "browser",
@@ -4654,7 +4827,7 @@
                 try {
                     recStream = await navigator.mediaDevices.getDisplayMedia(captureOptions);
                 } catch (captureErr) {
-                    if (captureErr.name === 'NotAllowedError' || captureErr.name === 'AbortError') {
+                    if (captureErr && (captureErr.name === "NotAllowedError" || captureErr.name === "AbortError")) {
                         throw captureErr;
                     }
                     try {
@@ -4664,42 +4837,41 @@
                             selfBrowserSurface: "include"
                         });
                     } catch (_) {
-                        recStream = createMobileCanvasStream();
-                        usingMobileCanvasFallback = true;
+                        recStream = createMobileCanvasStream({ aspect: options.aspect || "landscape" });
+                        usingCanvasRecorder = true;
                     }
                 }
             } else {
-                // 2. MOBILE PHONE BROWSERS (iOS Safari, Android Chrome, in-app WebViews):
-                // Broadcast-Grade High-DPI Arcade Canvas Recording with Dynamic Domain & Telemetry!
-                recStream = createMobileCanvasStream();
-                usingMobileCanvasFallback = true;
+                recStream = createMobileCanvasStream({ aspect: options.aspect });
+                usingCanvasRecorder = true;
             }
 
             recordedChunks = [];
-
-            // IMPORTANT: Video-only streams (<canvas>.captureStream on mobile) have 0 audio tracks.
-            // Passing an audio codec (like mp4a.40.2 or opus) on a 0-audio-track stream throws NotSupportedError on mobile browsers!
-            const hasAudioTracks = recStream.getAudioTracks && recStream.getAudioTracks().length > 0;
+            const hasAudioTracks = Boolean(recStream.getAudioTracks && recStream.getAudioTracks().length > 0);
             let chosenMime = "";
             let fileExt = "webm";
+
             const candidates = hasAudioTracks ? [
                 { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+                { mime: "video/mp4;codecs=avc1,mp4a.40.2", ext: "mp4" },
                 { mime: "video/mp4;codecs=avc1", ext: "mp4" },
                 { mime: "video/mp4", ext: "mp4" },
                 { mime: "video/webm;codecs=h264,opus", ext: "webm" },
+                { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
                 { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
-                { mime: "video/webm;codecs=vp8", ext: "webm" },
                 { mime: "video/webm", ext: "webm" }
             ] : [
+                { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
                 { mime: "video/mp4;codecs=avc1", ext: "mp4" },
                 { mime: "video/mp4", ext: "mp4" },
+                { mime: "video/webm;codecs=h264", ext: "webm" },
                 { mime: "video/webm;codecs=vp9", ext: "webm" },
                 { mime: "video/webm;codecs=vp8", ext: "webm" },
                 { mime: "video/webm", ext: "webm" }
             ];
 
             for (const c of candidates) {
-                if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c.mime)) {
+                if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c.mime)) {
                     chosenMime = c.mime;
                     fileExt = c.ext;
                     break;
@@ -4707,143 +4879,128 @@
             }
 
             const recorderOptions = {
-                videoBitsPerSecond: usingMobileCanvasFallback ? 6000000 : 2500000
+                videoBitsPerSecond: usingCanvasRecorder ? 5000000 : 3000000
             };
             if (chosenMime) recorderOptions.mimeType = chosenMime;
 
+            let activeRecorder;
             try {
-                mediaRecorder = new MediaRecorder(recStream, recorderOptions);
+                activeRecorder = new MediaRecorder(recStream, recorderOptions);
             } catch (_) {
                 try {
-                    mediaRecorder = chosenMime ? new MediaRecorder(recStream, { mimeType: chosenMime }) : new MediaRecorder(recStream);
+                    activeRecorder = chosenMime ? new MediaRecorder(recStream, { mimeType: chosenMime }) : new MediaRecorder(recStream);
                 } catch (_2) {
-                    mediaRecorder = new MediaRecorder(recStream);
+                    activeRecorder = new MediaRecorder(recStream);
                 }
             }
+            mediaRecorder = activeRecorder;
 
-            if (mediaRecorder.mimeType && mediaRecorder.mimeType.includes("mp4")) {
+            if (activeRecorder.mimeType && activeRecorder.mimeType.includes("mp4")) {
                 fileExt = "mp4";
             }
 
-            mediaRecorder.ondataavailable = (e) => {
+            const videoTrack = recStream.getVideoTracks && recStream.getVideoTracks()[0];
+            const trackSettings = (videoTrack && typeof videoTrack.getSettings === "function") ? videoTrack.getSettings() : {};
+            const clipWidth = recStream._clipWidth || trackSettings.width || 0;
+            const clipHeight = recStream._clipHeight || trackSettings.height || 0;
+
+            activeRecorder.ondataavailable = (e) => {
                 if (e.data && e.data.size > 0) {
                     recordedChunks.push(e.data);
                 }
             };
 
-            mediaRecorder.onstop = () => {
-                if (recTimerInterval) {
-                    clearInterval(recTimerInterval);
-                    recTimerInterval = null;
-                }
-                const banner = document.getElementById("orbit-rec-banner");
-                if (banner) banner.classList.add("hidden");
-                const dockRecBtn = document.getElementById("dock-rec-btn");
-                if (dockRecBtn) dockRecBtn.innerHTML = '<span>📹 Clip</span>';
-                const touchRecBtn = document.getElementById("touch-rec-btn");
-                if (touchRecBtn) touchRecBtn.innerHTML = '<span>📹 Record Clip for X</span>';
+            activeRecorder.onstop = () => {
+                const elapsedSec = recStartTimeMs ? Math.max(0.5, (Date.now() - recStartTimeMs) / 1000) : recSeconds;
+                const finalMime = activeRecorder.mimeType || (fileExt === "mp4" ? "video/mp4" : "video/webm");
+                const chunksCopy = recordedChunks.slice();
+                recordedChunks = [];
+                mediaRecorder = null;
 
-                // Release all capture tracks immediately
+                resetRecorderUI();
+
                 if (recStream) {
-                    if (recStream._canvasInterval) clearInterval(recStream._canvasInterval);
-                    recStream.getTracks().forEach(track => track.stop());
+                    if (recStream._canvasCleanup) recStream._canvasCleanup();
+                    recStream.getTracks().forEach((track) => track.stop());
                     recStream = null;
                 }
 
-                if (recordedChunks.length === 0) return;
-
-                const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || (fileExt === "mp4" ? "video/mp4" : "video/webm") });
-                const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-                const filename = `orbit-security-astro-cat-${timestamp}.${fileExt}`;
-
-                // On desktop, auto-download the recorded video file.
-                // On mobile, avoid background download that triggers unwanted navigation in iOS Safari;
-                // the modal provides direct 1-tap "Share Clip", "Save Video", and "Post on X" actions.
-                if (!isMobileOrTouchDevice()) {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.style.display = "none";
-                    a.href = url;
-                    a.download = filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => {
-                        try { document.body.removeChild(a); } catch (_) {}
-                        window.URL.revokeObjectURL(url);
-                    }, 150);
+                if (chunksCopy.length === 0) {
+                    showSpeechBubble("Clip was too short to save. Try recording for at least 1 second.", 4500, false, "CLIP RECORDER");
+                    return;
                 }
-                recordedChunks = [];
+
+                const blob = new Blob(chunksCopy, { type: finalMime });
+                const telemetry = resolveClipTelemetry();
+                const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+                const filename = `orbit-security-${telemetry.domain}-${timestamp}.${fileExt}`;
 
                 playCoin();
-                showSpeechBubble("🎬 Clip ready! Preview below or tap 'Share Clip' to post on X! 🚀", 7000, false, "ASTRO-CAT // CLIP SAVED");
-                showClipSavedShareBanner(blob, fileExt, filename);
+                showClipSavedShareBanner(blob, fileExt, filename, {
+                    durationSec: elapsedSec,
+                    width: clipWidth,
+                    height: clipHeight,
+                    isCanvasCard: usingCanvasRecorder
+                });
             };
 
-            if (recStream.getVideoTracks().length > 0) {
-                recStream.getVideoTracks()[0].onended = () => {
+            if (videoTrack) {
+                videoTrack.onended = () => {
                     if (mediaRecorder && mediaRecorder.state === "recording") {
                         stopScreenRecording();
                     }
                 };
             }
 
-            mediaRecorder.start(usingMobileCanvasFallback ? 250 : 1000);
+            recStartTimeMs = Date.now();
             recSeconds = 0;
+            activeRecorder.start(250);
+
             const banner = document.getElementById("orbit-rec-banner");
             const timerEl = document.getElementById("orbit-rec-timer");
             if (banner) banner.classList.remove("hidden");
 
-            if (usingMobileCanvasFallback) {
-                if (timerEl) timerEl.textContent = "REC ● 3.5s";
-                let remainingMs = 3500;
+            const cardDurationMs = 5000;
+            if (usingCanvasRecorder) {
+                if (timerEl) timerEl.textContent = "5.0s";
                 recTimerInterval = setInterval(() => {
-                    remainingMs -= 500;
-                    if (timerEl) {
-                        const secStr = Math.max(0, remainingMs / 1000).toFixed(1);
-                        timerEl.textContent = `REC ● ${secStr}s`;
-                    }
+                    const remainingMs = Math.max(0, cardDurationMs - (Date.now() - recStartTimeMs));
+                    if (timerEl) timerEl.textContent = `${(remainingMs / 1000).toFixed(1)}s`;
                     if (remainingMs <= 0) {
-                        if (recTimerInterval) {
-                            clearInterval(recTimerInterval);
-                            recTimerInterval = null;
-                        }
                         stopScreenRecording();
                     }
-                }, 500);
+                }, 100);
             } else {
                 if (timerEl) timerEl.textContent = "00:00";
                 recTimerInterval = setInterval(() => {
-                    recSeconds++;
-                    const mins = String(Math.floor(recSeconds / 60)).padStart(2, "0");
-                    const secs = String(recSeconds % 60).padStart(2, "0");
-                    if (timerEl) {
-                        timerEl.textContent = `${mins}:${secs}`;
-                    }
-
+                    recSeconds = Math.floor((Date.now() - recStartTimeMs) / 1000);
+                    if (timerEl) timerEl.textContent = formatElapsedMMSS(recSeconds);
                     if (recSeconds >= 60) {
                         stopScreenRecording();
                     }
-                }, 1000);
+                }, 250);
             }
 
             const dockRecBtn = document.getElementById("dock-rec-btn");
-            if (dockRecBtn) dockRecBtn.innerHTML = '<span class="text-rose-400 animate-pulse">⏹️ Stop Rec</span>';
+            if (dockRecBtn) dockRecBtn.innerHTML = '<span class="text-rose-400 animate-pulse">⏹ Stop</span>';
             const touchRecBtn = document.getElementById("touch-rec-btn");
-            if (touchRecBtn) touchRecBtn.innerHTML = '<span class="text-rose-400 animate-pulse">⏹️ Stop &amp; Save Clip</span>';
+            if (touchRecBtn) touchRecBtn.innerHTML = '<span class="text-rose-400 animate-pulse">⏹ Stop &amp; Preview</span>';
 
             playPowerUp();
-            if (usingMobileCanvasFallback) {
-                showSpeechBubble("📱 Recording 3.5s arcade HUD clip for X! Auto-saving to share sheet... 🐾", 3800, false, "ASTRO-CAT // MOBILE RECORDER");
-            } else {
-                showSpeechBubble("🎥 Recording clip (GPU optimized)! Flips & tricks ready! 🐾", 7500, false, "ASTRO-CAT // RECORDER");
-            }
         } catch (err) {
             console.warn("Screen recording cancelled or failed:", err);
+            resetRecorderUI();
             if (recStream) {
-                if (recStream._canvasInterval) clearInterval(recStream._canvasInterval);
-                recStream.getTracks().forEach(track => track.stop());
+                if (recStream._canvasCleanup) recStream._canvasCleanup();
+                recStream.getTracks().forEach((track) => track.stop());
                 recStream = null;
             }
+            mediaRecorder = null;
+            if (!err || (err.name !== "NotAllowedError" && err.name !== "AbortError")) {
+                showSpeechBubble("Video recording isn't supported in this browser. You can still download a crisp PNG scorecard from Clip Studio.", 5500, false, "CLIP RECORDER");
+            }
+        } finally {
+            isStartingRecording = false;
         }
     }
 
@@ -4853,11 +5010,6 @@
             recTimerInterval = null;
         }
         if (mediaRecorder && mediaRecorder.state === "recording") {
-            try {
-                if (typeof mediaRecorder.requestData === "function") {
-                    mediaRecorder.requestData();
-                }
-            } catch (_) {}
             mediaRecorder.stop();
         }
     }
@@ -6544,8 +6696,13 @@
         dropTreat: dropCosmicTreat,
         clearActiveModes: clearActiveGameModes,
         recordClip: toggleScreenRecording,
+        openRecordStudio: openRecordStudioDialog,
+        closeClipModal: closeClipDialog,
         stopRecording: stopScreenRecording,
         createMobileCanvasStream: createMobileCanvasStream,
+        resolveClipTelemetry: resolveClipTelemetry,
+        buildDefaultXPostText: buildDefaultXPostText,
+        exportScorecardPng: exportScorecardPng,
         isMobileOrTouchDevice: isMobileOrTouchDevice,
         patrol: startSpacePatrol,
         startDefense: startArcadeDefenseMode,
@@ -6718,8 +6875,7 @@
             } else if (action === "play-blip") {
                 if (sc && sc.playBlip) sc.playBlip();
             } else if (action === "close-clip-modal") {
-                const modal = document.getElementById("orbit-clip-share-modal");
-                if (modal) modal.classList.add("hidden");
+                closeClipDialog();
             }
         });
 

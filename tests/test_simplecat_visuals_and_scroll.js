@@ -709,6 +709,24 @@ test('SimpleCat Jargon Decoder overhaul: 21 terms, fixed dns topic, inline stage
     assert(!docsIndexHtml.includes('12 CORE CYBER TOPICS INDEXED'), 'Stale 12-topic count label must be removed');
 });
 
+test('Clip Studio & Share to X overhaul: native <dialog>, XSS escaping, honest telemetry, double-start guard', () => {
+    assert(docsCatJs.includes('document.createElement("dialog")'), 'Clip modal must use native <dialog> element');
+    assert(docsCatJs.includes('dialog.setAttribute("closedby", "any")'), 'Clip modal must enable declarative closedby="any" light-dismiss');
+    assert(docsCatJs.includes('!("closedBy" in HTMLDialogElement.prototype)'), 'Clip modal must include Safari closedby light-dismiss fallback');
+    assert(docsCatJs.includes('function escapeClipHtml('), 'Clip modal must escape dynamic HTML to prevent XSS');
+    assert(docsCatJs.includes('function resolveClipTelemetry()'), 'Clip recorder must use unified resolveClipTelemetry()');
+    assert(docsCatJs.includes('function openRecordStudioDialog()'), 'Desktop Clip Studio dialog must be defined');
+    assert(docsCatJs.includes('function exportScorecardPng('), 'Instant PNG scorecard export must be defined');
+    assert(docsCatJs.includes('let isStartingRecording = false;'), 'Recorder must guard against concurrent double-starts');
+    assert(docsCatJs.includes('id="orbit-x-post-draft"') && docsCatJs.includes('id="orbit-clip-copy-status" role="status"'), 'Clip Studio must include editable X post composer and accessible copy live region');
+    assert(!docsCatJs.includes('resolvedDomain = "smartmouseco.com"'), 'Clip recorder must not fabricate smartmouseco.com scores');
+    assert(!docsCatJs.includes('const activeScore = (audit && typeof audit.score === "number") ? audit.score : 95;'), 'Clip recorder must not fabricate 95/100 score when unscanned');
+    assert(!docsRadarJs.includes("const activeScore = (audit && typeof audit.score === 'number') ? audit.score : 95;"), 'orbit_radar.js must not fabricate 95/100 score in X share text when unscanned');
+    assert(docsRadarJs.includes('?domain=${encodeURIComponent('), 'orbit_radar.js must include ?domain= deep link in X share URLs');
+    assert(docsCatJs.includes('?domain=${encodeURIComponent('), 'simple_cat.js must include ?domain= deep link in Clip Studio X share URLs');
+    assert(!/\b(alert|prompt)\s*\(/.test(docsRadarJs), 'orbit_radar.js must not use blocking alert() or prompt() dialogs');
+});
+
 console.log('========================================');
 console.log(`ALL ${testCount}/${testCount} SIMPLECAT VISUAL & SCROLL TESTS PASSED!`);
 console.log('========================================');

@@ -1993,7 +1993,7 @@
             } catch (err) {
                 // Ignore fallback error
             }
-            prompt('Copy Raw Telemetry JSON:', text);
+            showArcadeToast('Clipboard unavailable — select and copy telemetry JSON manually.', 'warn');
         };
 
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -2086,9 +2086,9 @@
         };
 
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(record).then(done).catch(() => prompt('Copy Flattened SPF Record:', record));
+            navigator.clipboard.writeText(record).then(done).catch(() => showArcadeToast('Copy failed — copy the flattened SPF preview below.', 'warn'));
         } else {
-            prompt('Copy Flattened SPF Record:', record);
+            showArcadeToast('Clipboard unavailable — copy the flattened SPF preview below.', 'warn');
         }
     }
 
@@ -2643,13 +2643,15 @@ ${agency}`;
 
         const notify = () => {
             if (window.SimpleCat && SimpleCat.playCoin) SimpleCat.playCoin();
-            alert(`✓ Executive security summary for ${cleanDomain} copied to clipboard! You can paste this directly into your client care report or proposal.`);
+            showArcadeToast(`Executive security summary for ${cleanDomain} copied to clipboard.`);
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(badgeText).then(notify).catch(() => prompt('Copy Summary:', badgeText));
+            navigator.clipboard.writeText(badgeText).then(notify).catch(() => {
+                showArcadeToast(`Copy failed — select and copy summary for ${cleanDomain} manually.`);
+            });
         } else {
-            prompt('Copy Summary:', badgeText);
+            showArcadeToast(`Clipboard unavailable in this browser context.`);
         }
     }
 
@@ -2657,59 +2659,91 @@ ${agency}`;
         const baseUrl = 'https://cmfh009.github.io/Orbit-Security/';
         const audit = (typeof window !== 'undefined' && window._lastAuditResult) ? window._lastAuditResult : null;
         const domainInput = (typeof document !== 'undefined') ? document.getElementById('targetDomain') : null;
-        const activeDomain = (customContext && customContext.domain) || (audit && audit.domain) || (domainInput && domainInput.value && domainInput.value.trim()) || 'shopify.com';
-        const activeScore = (audit && typeof audit.score === 'number') ? audit.score : 95;
-        const activeGrade = (audit && audit.grade) ? audit.grade : 'A+';
+        const sanitize = (v) => String(v || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/[^a-zA-Z0-9.-]/g, '').toLowerCase();
+        const customDomain = sanitize(customContext && customContext.domain);
+        const typedDomain = sanitize(domainInput && domainInput.value);
+        const auditDomain = sanitize(audit && audit.domain);
+        const hasMatchingLiveAudit = Boolean(
+            audit && auditDomain && typeof audit.score === 'number' &&
+            (!customDomain || customDomain === auditDomain) &&
+            (!typedDomain || typedDomain === auditDomain)
+        );
+        const activeDomain = customDomain || (hasMatchingLiveAudit ? auditDomain : typedDomain);
+
+        let radarTitle = 'Orbit Security — Passive RFC-8484 DNS & Perimeter Radar';
+        let radarText = 'Run a zero-server RFC-8484 DNS, DMARC, SPF & subdomain takeover audit directly in your browser on @OrbitSecurity:';
+
+        if (hasMatchingLiveAudit) {
+            const score = Math.max(0, Math.min(100, Math.round(audit.score)));
+            const grade = audit.grade || (score >= 90 ? 'A+' : score >= 80 ? 'B' : score >= 60 ? 'C' : 'F');
+            const dmarc = String(audit.dmarcStatus || '').toUpperCase();
+            const spf = String(audit.spfStatus || '').toUpperCase();
+            const cname = String(audit.cnameStatus || '').toUpperCase();
+            const checks = [
+                `DMARC: ${dmarc === 'PASS' ? 'Enforced' : dmarc === 'WARN' ? 'Monitor' : 'Missing'}`,
+                `SPF: ${spf === 'PASS' ? 'Pass' : spf === 'WARN' ? 'Softfail' : 'Missing'}`,
+                `CNAME: ${cname === 'PASS' || cname === 'SECURE' ? 'Clean' : cname === 'WARN' ? 'Review' : 'Dangling'}`
+            ].join(' · ');
+            radarTitle = `Orbit Security — Passive DoH Perimeter Audit (${auditDomain})`;
+            radarText = `Passive RFC-8484 DNS audit for ${auditDomain}: ${score}/100 (Grade ${grade})\n${checks}\n\nScan any domain free in-browser on @OrbitSecurity:`;
+        } else if (activeDomain) {
+            radarTitle = `Orbit Security — Passive DoH Perimeter Audit (${activeDomain})`;
+            radarText = `Checking ${activeDomain} for DMARC, SPF, and dangling CNAME takeover exposure via zero-server RFC-8484 DoH on @OrbitSecurity:`;
+        }
+
+        const radarShareUrl = (hasMatchingLiveAudit || activeDomain)
+            ? `${baseUrl}?domain=${encodeURIComponent(hasMatchingLiveAudit ? auditDomain : activeDomain)}#audit-terminal`
+            : `${baseUrl}#audit-terminal`;
 
         const payloads = {
             'radar': {
-                title: `Orbit Security — Passive DoH Perimeter Audit (${activeDomain})`,
-                text: `🛡️ Ran a zero-server RFC-8484 DNS & DMARC perimeter scan on ${activeDomain}: Score ${activeScore}/100 (Grade ${activeGrade}) via @OrbitSecurity! Scan any domain free in your browser:`,
-                url: `${baseUrl}#audit-terminal`
+                title: radarTitle,
+                text: radarText,
+                url: radarShareUrl
             },
             'audit-studio': {
                 title: 'Orbit Security — Co-Branded White-Label Audit Studio',
-                text: `📄 Test-driving the interactive White-Label Security Audit Studio on @OrbitSecurity — compiles executive DMARC, SPF & dangling CNAME PDF reports in browser RAM for $250/mo agency care plans:`,
+                text: `Compiling executive DMARC, SPF & dangling CNAME PDF reports 100% client-side in browser RAM with @OrbitSecurity Audit Studio:`,
                 url: `${baseUrl}#audit-preview`
             },
             'pitch-drawer': {
-                title: 'Orbit Security — 1-Click Agency Security Retainer Email Templates',
-                text: `✉️ Free copy-paste client pitch templates for web & Shopify agencies to close $250/mo DNS & DMARC security care retainers:`,
+                title: 'Orbit Security — Agency Security Retainer Email Templates',
+                text: `Free copy-paste client pitch templates for web & Shopify agencies launching $250/mo DNS & DMARC security care retainers:`,
                 url: `${baseUrl}#client-pitch-drawer`
             },
             'kev-radar': {
                 title: 'Orbit Security — Interactive CISA KEV + FIRST EPSS Threat Radar',
-                text: `🛰️ Exploring 1,750+ CISA Known Exploited Vulnerabilities fused with 30-day FIRST EPSS weaponization probabilities in <5ms client-side on @OrbitSecurity:`,
+                text: `Exploring 1,750+ CISA Known Exploited Vulnerabilities fused with 30-day FIRST EPSS weaponization probabilities in <5ms client-side on @OrbitSecurity:`,
                 url: `${baseUrl}labs.html#kev-epss-radar`
             },
             'zk-scorecard': {
                 title: 'Orbit Security — Zero-Knowledge Fleet Scorecard Portal',
-                text: `🔐 Audited a multi-domain client portfolio 100% in-browser via encrypted DNS-over-HTTPS + WebCrypto SHA-256 verification (zero server storage) on @OrbitSecurity:`,
+                text: `Auditing multi-domain client portfolios 100% in-browser via encrypted DNS-over-HTTPS + WebCrypto SHA-256 verification on @OrbitSecurity:`,
                 url: `${baseUrl}labs.html#zk-agency-scorecard`
             },
             'takeover-poc': {
                 title: 'Orbit Security — Interactive Dangling CNAME Subdomain Takeover Sandbox',
-                text: `👻 Simulating passive dangling CNAME subdomain takeover signatures (AWS S3, GitHub Pages, Vercel, Shopify) with instant DNS remediation playbooks on @OrbitSecurity:`,
+                text: `Simulating passive dangling CNAME subdomain takeover signatures (AWS S3, GitHub Pages, Vercel, Shopify) with instant DNS remediation playbooks on @OrbitSecurity:`,
                 url: `${baseUrl}labs.html#takeover-poc-playground`
             },
             'epss-horizon': {
                 title: 'Orbit Security — EPSS 30-Day Exploitation Probability Horizon',
-                text: `📈 Visualizing 30-day CVE exploitation probability horizons against global FIRST.org percentile telemetry on @OrbitSecurity:`,
+                text: `Visualizing 30-day CVE exploitation probability horizons against global FIRST.org percentile telemetry on @OrbitSecurity:`,
                 url: `${baseUrl}labs.html#epss-horizon-visualizer`
             },
             'simple-cat': {
                 title: 'Orbit Security — Simple Cat Plain-English Cyber Decoder',
-                text: `🐱 Simple Cat translates DMARC, SPF, DNSSEC & dangling CNAME takeovers into plain-English analogies clients actually understand (plus mobile clip recording for X!):`,
+                text: `Simple Cat translates DMARC, SPF, DNSSEC & dangling CNAME takeovers into plain-English analogies clients actually understand on @OrbitSecurity:`,
                 url: `${baseUrl}#simple-cat`
             },
             'legal-rider': {
                 title: 'Orbit Security — CFAA §1030 Safe Harbor Agency Contract Rider',
-                text: `⚖️ Free copy-paste Agency-Client Safe Harbor Contract Rider for passive RFC-8484 DNS & perimeter security monitoring under CFAA §1030:`,
+                text: `Free copy-paste Agency-Client Safe Harbor Contract Rider for passive RFC-8484 DNS & perimeter security monitoring under CFAA §1030:`,
                 url: `${baseUrl}#legal`
             },
             'roi-calculator': {
                 title: 'Orbit Security — Agency Security Retainer ROI Calculator',
-                text: `💰 Model your web agency's recurring profit margin from $250/mo white-label perimeter security & DMARC retainers on @OrbitSecurity:`,
+                text: `Model your web agency's recurring profit margin from $250/mo white-label perimeter security & DMARC retainers on @OrbitSecurity:`,
                 url: `${baseUrl}#roi-calculator`
             }
         };
@@ -2775,9 +2809,9 @@ ${payload.url}`;
         if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(fullShare)
                 .then(() => showArcadeToast('✓ Share summary & link copied to clipboard!'))
-                .catch(() => prompt('Copy Share Link:', fullShare));
-        } else if (typeof prompt === 'function') {
-            prompt('Copy Share Link:', fullShare);
+                .catch(() => showArcadeToast('Copy failed — please copy the page URL from your address bar.', 'warn'));
+        } else {
+            showArcadeToast('Share link ready in your address bar.', 'info');
         }
         return payload.url;
     }
@@ -2797,9 +2831,9 @@ ${payload.url}`;
             showArcadeToast(msg);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(shareUrl).then(notify).catch(() => prompt('Copy Shareable Link:', shareUrl));
+            navigator.clipboard.writeText(shareUrl).then(notify).catch(() => showArcadeToast('Copy failed — copy the URL from your address bar.', 'warn'));
         } else {
-            prompt('Copy Shareable Link:', shareUrl);
+            showArcadeToast('Clipboard unavailable — copy the URL from your address bar.', 'warn');
         }
     }
 
@@ -2822,9 +2856,9 @@ ${payload.url}`;
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(riderText).then(showSuccess).catch(() => prompt('Copy Contract Rider:', riderText));
+            navigator.clipboard.writeText(riderText).then(showSuccess).catch(() => showArcadeToast('Copy failed — select and copy the contract rider text above.', 'warn'));
         } else {
-            prompt('Copy Contract Rider:', riderText);
+            showArcadeToast('Clipboard unavailable — select and copy the contract rider text above.', 'warn');
         }
     }
 

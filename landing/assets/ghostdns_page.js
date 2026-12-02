@@ -10,19 +10,39 @@ window.playgroundData = {};
                 .replace(/'/g, '&#039;');
         }
 
+        function legacyCopyText(text) {
+            const prev = document.activeElement;
+            const field = document.createElement('textarea');
+            field.value = text;
+            field.setAttribute('readonly', '');
+            field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+            document.body.appendChild(field);
+            field.select();
+            try {
+                return document.execCommand('copy');
+            } catch (_) {
+                return false;
+            } finally {
+                field.remove();
+                if (prev && typeof prev.focus === 'function') {
+                    try { prev.focus({ preventScroll: true }); } catch (_) {}
+                }
+            }
+        }
+
         function copyToClipboard(text, btn) {
+            const flashBtn = (label) => {
+                if (!btn) return;
+                const orig = btn.innerHTML;
+                btn.innerHTML = label;
+                setTimeout(() => { btn.innerHTML = orig; }, 1800);
+            };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    if (btn) {
-                        const orig = btn.innerHTML;
-                        btn.innerHTML = '✓ Copied!';
-                        setTimeout(() => { btn.innerHTML = orig; }, 1800);
-                    }
-                }).catch(() => {
-                    prompt('Copy verification snippet:', text);
-                });
+                navigator.clipboard.writeText(text)
+                    .then(() => flashBtn('✓ Copied!'))
+                    .catch(() => flashBtn(legacyCopyText(text) ? '✓ Copied!' : 'Copy failed'));
             } else {
-                prompt('Copy verification snippet:', text);
+                flashBtn(legacyCopyText(text) ? '✓ Copied!' : 'Copy failed');
             }
         }
 
@@ -245,7 +265,11 @@ window.playgroundData = {};
             const sub = (document.getElementById('customSubInput').value || '').trim();
             const cname = (document.getElementById('customCnameInput').value || '').trim();
             if (!sub || !cname) {
-                alert('Please enter both a subdomain and CNAME target.');
+                const out = document.getElementById('customPocOutput');
+                if (out) {
+                    out.classList.remove('hidden');
+                    out.innerHTML = '<div class="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 font-mono text-[11px]">Enter both a subdomain and a CNAME target to generate a PoC.</div>';
+                }
                 return;
             }
             const sig = identifyProvider(cname);
@@ -272,7 +296,13 @@ window.playgroundData = {};
         async function runAudit() {
             const raw = document.getElementById('targetDomain').value.trim();
             if (!raw) {
-                alert('Please enter a valid domain to scan.');
+                const resArea = document.getElementById('auditResult');
+                const resContent = document.getElementById('auditContent');
+                if (resArea && resContent) {
+                    resArea.classList.remove('hidden');
+                    resContent.innerHTML = '<div class="p-3 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 font-mono text-xs">Enter a domain name above to run a passive GhostDNS scan.</div>';
+                }
+                document.getElementById('targetDomain')?.focus();
                 return;
             }
             const domain = raw.toLowerCase().replace(/https?:\/\//, '').split('/')[0];
@@ -463,10 +493,14 @@ window.playgroundData = {};
         }
 
         function shareGhostDnsTool(platform = 'x') {
-            const rawDomain = (document.getElementById('targetDomain')?.value || '').trim() || 'candykittens.co.uk';
+            const rawDomain = (document.getElementById('targetDomain')?.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/[^a-zA-Z0-9.-]/g, '').toLowerCase();
             const shareUrl = 'https://cmfh009.github.io/Orbit-Security/ghostdns/';
-            const shareText = `👻 Scanned ${rawDomain} for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @OrbitSecurity! Run a free subdomain takeover check:`;
-            const shareTitle = `GhostDNS — Subdomain Takeover & Dangling CNAME Scanner (${rawDomain})`;
+            const shareText = rawDomain
+                ? `Scanned ${rawDomain} for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @OrbitSecurity:`
+                : `Check any domain for dangling SaaS CNAMEs & silent DNS drift with GhostDNS (RFC-8484 DoH) by @OrbitSecurity:`;
+            const shareTitle = rawDomain
+                ? `GhostDNS — Subdomain Takeover & Dangling CNAME Scanner (${rawDomain})`
+                : 'GhostDNS — Subdomain Takeover & Dangling CNAME Scanner';
 
             if (platform === 'x') {
                 window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');

@@ -106,7 +106,11 @@
         renderResults(domain, txtData, dmarcData, mxData, takeoverResults);
 
       } catch (err) {
-        alert("DNS Resolution Error: " + err.message);
+        const resArea = document.getElementById("resultsArea");
+        if (resArea) {
+          resArea.classList.remove("hidden");
+          resArea.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 font-mono text-xs">DNS Resolution Error: ${escapeHtml(err && err.message ? err.message : "Unable to reach DoH resolver.")}</div>`;
+        }
       } finally {
         progress.classList.add("hidden");
         scanBtn.disabled = false;

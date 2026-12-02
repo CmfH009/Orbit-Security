@@ -392,32 +392,45 @@ header nav a {
                 display: flex !important;
             }
 
-            /* Safe Area & Viewport Constraints for Mobile Clip Share Modal */
-            #orbit-clip-share-modal {
-                position: fixed !important;
-                bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
-                right: max(16px, env(safe-area-inset-right, 16px)) !important;
-                left: auto !important;
-                max-width: min(390px, calc(100vw - 32px)) !important;
-                width: calc(100vw - 32px) !important;
-                max-height: calc(100dvh - 32px) !important;
-                overflow-y: auto !important;
-                -webkit-overflow-scrolling: touch !important;
-                z-index: 999999 !important;
-                box-sizing: border-box !important;
+            /* Native Top-Layer Clip & Share Studio Dialog */
+            dialog#orbit-clip-share-modal {
+                margin: auto;
+                padding: 0;
+                width: min(480px, calc(100vw - 24px));
+                max-width: calc(100vw - 24px);
+                max-height: calc(100dvh - 32px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 1rem;
+                border: 1px solid rgba(148, 163, 184, 0.22);
+                background: rgba(2, 6, 23, 0.96);
+                color: #e2e8f0;
+                box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(16, 185, 129, 0.14);
+                box-sizing: border-box;
+            }
+            dialog#orbit-clip-share-modal:modal {
+                overscroll-behavior: contain;
+            }
+            dialog#orbit-clip-share-modal::backdrop {
+                background-color: rgba(2, 6, 23, 0.74);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                overflow: hidden;
+                overscroll-behavior: contain;
+            }
+            dialog#orbit-clip-share-modal .orbit-clip-shell {
+                padding: 1rem 1.125rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
             }
             @media (max-width: 640px) {
-                #orbit-clip-share-modal {
-                    top: 50% !important;
-                    left: 50% !important;
-                    right: auto !important;
-                    bottom: auto !important;
-                    transform: translate(-50%, -50%) !important;
-                    width: calc(100vw - 28px) !important;
-                    max-width: 380px !important;
-                    max-height: calc(100dvh - 32px) !important;
-                    padding: 14px !important;
-                    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(16, 185, 129, 0.5) !important;
+                dialog#orbit-clip-share-modal {
+                    width: calc(100vw - 20px);
+                    max-height: calc(100dvh - 24px);
+                }
+                dialog#orbit-clip-share-modal .orbit-clip-shell {
+                    padding: 0.875rem;
                 }
             }
 
