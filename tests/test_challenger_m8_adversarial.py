@@ -60,9 +60,9 @@ def test_dual_tree_byte_parity_exhaustive():
     shared_landing = sync_module.collect(LANDING_DIR)
     shared_docs = sync_module.collect(DOCS_DIR)
 
-    # Exactly 93 shared assets (106 prior - 14 retired legacy portals + 1 portal_page.js)
-    assert len(shared_landing) == 93, f"Expected 93 shared files in landing, got {len(shared_landing)}"
-    assert len(shared_docs) == 93, f"Expected 93 shared files in docs, got {len(shared_docs)}"
+    # Exactly 94 shared assets (93 prior + 1 funnel_telemetry.js)
+    assert len(shared_landing) == 94, f"Expected 94 shared files in landing, got {len(shared_landing)}"
+    assert len(shared_docs) == 94, f"Expected 94 shared files in docs, got {len(shared_docs)}"
     assert set(shared_landing.keys()) == set(shared_docs.keys()), "Shared key mismatch between landing and docs"
 
     landing_files = {p.relative_to(LANDING_DIR): p for p in LANDING_DIR.rglob("*") if p.is_file()}

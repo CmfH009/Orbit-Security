@@ -470,6 +470,7 @@ class RadarQueryRecord:
 
 EMAIL_SIMPLE_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 HEX_COLOR_REGEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+ALLOWED_FUNNEL_STEPS = frozenset({"audit_run", "pdf_export", "signup_view", "stripe_click"})
 
 
 class RadarTelemetryService:
@@ -489,6 +490,7 @@ class RadarTelemetryService:
         self.queries_file = Path(queries_file) if queries_file else (effective_data / "radar_queries.jsonl")
         self.queries_file.parent.mkdir(parents=True, exist_ok=True)
         self.onboarding_file = Path(onboarding_file) if onboarding_file else (self.queries_file.parent / "agency_onboardings.json")
+        self.funnel_file = self.queries_file.parent / "funnel_events.jsonl"
         self.dedup_window_seconds = dedup_window_seconds
         # Explicit overrides keep alerting testable without mutating process env,
         # which background enrichment threads read at dispatch time.
@@ -500,6 +502,66 @@ class RadarTelemetryService:
         campaigns_path = campaigns_dir or (effective_data / "campaigns" if effective_data != DATA_DIR else DEFAULT_CAMPAIGNS_DIR)
         self.enricher = RadarLeadEnricher(leads_file=leads_path)
         self.proposal_stager = RadarRetainerProposalStager(campaigns_dir=campaigns_path)
+
+    def record_funnel_events(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Sanitize and persist zero-PII funnel conversion step events."""
+        raw_events = payload.get("events") if isinstance(payload.get("events"), list) else [payload]
+        accepted: List[Dict[str, Any]] = []
+        default_bucket = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H")
+        for item in raw_events[:50]:
+            if not isinstance(item, dict):
+                continue
+            step = str(item.get("step") or "").strip()
+            if step not in ALLOWED_FUNNEL_STEPS:
+                continue
+            page = str(item.get("page") or "/").split("?")[0][:120]
+            tier = re.sub(r"[^a-zA-Z0-9_-]", "", str(item.get("tier") or ""))[:24] or None
+            grade = re.sub(r"[^a-zA-Z+]", "", str(item.get("grade") or ""))[:4] or None
+            source = re.sub(r"[^a-zA-Z0-9_-]", "", str(item.get("source") or ""))[:40] or None
+            ts_bucket = str(item.get("ts_bucket") or default_bucket)[:20]
+            session_anon = re.sub(r"[^a-zA-Z0-9_-]", "", str(item.get("session_anon") or "anon"))[:32] or "anon"
+            accepted.append(
+                {
+                    "step": step,
+                    "page": page,
+                    "tier": tier,
+                    "grade": grade,
+                    "source": source,
+                    "ts_bucket": ts_bucket,
+                    "session_anon": session_anon,
+                }
+            )
+        if accepted:
+            with self._lock:
+                self.funnel_file.parent.mkdir(parents=True, exist_ok=True)
+                with open(self.funnel_file, "a", encoding="utf-8") as fh:
+                    for rec in accepted:
+                        fh.write(json.dumps(rec) + "\n")
+        return {"ok": True, "accepted": len(accepted)}
+
+    def get_funnel_summary(self) -> Dict[str, Any]:
+        """Return aggregate funnel step counts and conversion rates."""
+        counts: Dict[str, int] = {step: 0 for step in sorted(ALLOWED_FUNNEL_STEPS)}
+        if self.funnel_file.is_file():
+            with self._lock:
+                lines = self.funnel_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+            for line in lines:
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                step = rec.get("step")
+                if step in counts:
+                    counts[step] += 1
+        audits = counts["audit_run"]
+        return {
+            "counts": counts,
+            "total_events": sum(counts.values()),
+            "audit_to_pdf_rate": round(counts["pdf_export"] / audits, 4) if audits else 0.0,
+            "audit_to_stripe_rate": round(counts["stripe_click"] / audits, 4) if audits else 0.0,
+        }
 
     @staticmethod
     def sanitize_email(raw_email: Any) -> Optional[str]:
@@ -1718,6 +1780,13 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif parsed.path in ("/api/orbit/funnel", "/api/funnel"):
+            summary = self.service.get_funnel_summary()
+            body = json.dumps({"ok": True, **summary}).encode("utf-8")
+            self.send_cors_headers(200, "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif parsed.path in ("/api/orbit/radar/telemetry", "/api/radar/telemetry"):
             q_params = urllib.parse.parse_qs(parsed.query)
             limit = max(1, min(200, int(q_params.get("limit", [50])[0])))
@@ -1803,6 +1872,8 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
         if parsed.path in (
             "/api/orbit/radar/telemetry",
             "/api/radar/telemetry",
+            "/api/orbit/funnel",
+            "/api/funnel",
             "/api/orbit/onboarding",
             "/api/onboarding",
             "/api/orbit/dns-fixpack",
@@ -1828,6 +1899,8 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
 
             if parsed.path in ("/api/orbit/dns-fixpack", "/api/dns-fixpack"):
                 res = self.service.generate_dns_fixpack(data)
+            elif parsed.path in ("/api/orbit/funnel", "/api/funnel"):
+                res = self.service.record_funnel_events(data)
             elif parsed.path in ("/api/orbit/onboarding", "/api/onboarding") or data.get("event") == "AGENCY_ONBOARDING":
                 res = self.service.record_onboarding(data, client_ip=client_ip)
             else:

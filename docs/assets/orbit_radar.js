@@ -1568,6 +1568,9 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+            if (window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+                window.OrbitFunnelTelemetry.track('pdf_export', { grade: String(grade || ''), source: 'radar_pdf' });
+            }
             if (window.SimpleCat && SimpleCat.playPowerUp) SimpleCat.playPowerUp();
         } catch (err) {
             console.error('Instant PDF generation error:', err);
@@ -1816,6 +1819,18 @@
         };
 
         recordLocalProbe(payload);
+        if (
+            auditResult &&
+            auditResult.grade &&
+            typeof window !== 'undefined' &&
+            window.OrbitFunnelTelemetry &&
+            typeof window.OrbitFunnelTelemetry.track === 'function'
+        ) {
+            window.OrbitFunnelTelemetry.track('audit_run', {
+                grade: String(auditResult.grade),
+                source: triggerSource || 'radar_terminal'
+            });
+        }
 
         // Respect Global Privacy Control (GPC), ?telemetry=off, and localStorage opt-out
         const optedOut = isTelemetryOptedOut();

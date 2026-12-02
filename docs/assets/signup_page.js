@@ -308,6 +308,10 @@ const STRIPE_LINKS = {
                 }
             } catch (err) {}
 
+            if (typeof window !== 'undefined' && window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+                window.OrbitFunnelTelemetry.track('stripe_click', { tier: activeTier, source: 'signup_checkout' });
+            }
+
             const submitBtn = typeof document !== 'undefined' ? document.getElementById('submitBtn') : null;
             const submitLabel = typeof document !== 'undefined' ? document.getElementById('submitBtnLabel') : null;
             const origLabel = submitLabel ? submitLabel.textContent : '';
@@ -482,6 +486,9 @@ const STRIPE_LINKS = {
             const signupFormEl = document.getElementById('signupForm');
             if (signupFormEl) {
                 signupFormEl.addEventListener('submit', submitSignupCheckout);
+            }
+            if (typeof window !== 'undefined' && window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+                window.OrbitFunnelTelemetry.track('signup_view', { tier: getSelectedTierValue(), source: 'signup_page' });
             }
             // Mobile nav toggle handled by shared simple_cat.js delegation ([id$="MobileMenuBtn"][aria-controls])
         }

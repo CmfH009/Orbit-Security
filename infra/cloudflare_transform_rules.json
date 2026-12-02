@@ -1,0 +1,40 @@
+{
+  "phase": "http_response_headers_transform",
+  "name": "Orbit Security Edge Security Headers",
+  "rules": [
+    {
+      "description": "Enforce all 6 Orbit Security perimeter HTTP headers on GitHub Pages custom domain",
+      "expression": "true",
+      "enabled": true,
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "Strict-Transport-Security": {
+            "operation": "set",
+            "value": "max-age=31536000; includeSubDomains; preload"
+          },
+          "X-Frame-Options": {
+            "operation": "set",
+            "value": "DENY"
+          },
+          "X-Content-Type-Options": {
+            "operation": "set",
+            "value": "nosniff"
+          },
+          "Referrer-Policy": {
+            "operation": "set",
+            "value": "strict-origin-when-cross-origin"
+          },
+          "Permissions-Policy": {
+            "operation": "set",
+            "value": "camera=(), geolocation=(), microphone=()"
+          },
+          "Cross-Origin-Opener-Policy": {
+            "operation": "set",
+            "value": "same-origin-allow-popups"
+          }
+        }
+      }
+    }
+  ]
+}

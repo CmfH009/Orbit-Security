@@ -289,6 +289,10 @@
       window._lastAuditSnapshot = { domain, score, grade, spfRecord, dmarcRecord, takeovers };
       window._lastBackendFixpack = null;
 
+      if (window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+        window.OrbitFunnelTelemetry.track("audit_run", { grade, source: "audit_page" });
+      }
+
       document.getElementById("resultsCard").classList.remove("hidden");
       document.getElementById("resultsCard").scrollIntoView({ behavior: "smooth" });
 
@@ -483,6 +487,9 @@ Rules:
         anchor.click();
         document.body.removeChild(anchor);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === "function") {
+          window.OrbitFunnelTelemetry.track("pdf_export", { grade: String(snapshot.grade || ""), source: "audit_export" });
+        }
       } catch (err) {
         console.warn("Fixpack browser download fallback:", err);
       }

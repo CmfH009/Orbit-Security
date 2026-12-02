@@ -1,0 +1,8 @@
+name = "orbit-security-edge-headers"
+main = "cloudflare_worker_edge_headers.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGIN_BASE_URL = "https://cmfh009.github.io/Orbit-Security"
+HSTS_MAX_AGE = "300"
+ALLOWED_ORIGINS = "https://cmfh009.github.io"

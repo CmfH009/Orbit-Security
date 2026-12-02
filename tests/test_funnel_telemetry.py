@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+import http.client
+import json
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from orbit_security.recon import SECURITY_HEADERS
+from orbit_security.radar_telemetry import RadarTelemetryHTTPHandler, RadarTelemetryService
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_cloudflare_edge_artifacts_cover_all_6_required_headers():
+    rules_path = ROOT / "infra" / "cloudflare_transform_rules.json"
+    worker_path = ROOT / "infra" / "cloudflare_worker_edge_headers.js"
+    wrangler_path = ROOT / "infra" / "wrangler.edge-headers.toml"
+
+    assert rules_path.is_file()
+    assert worker_path.is_file()
+    assert wrangler_path.is_file()
+
+    rules_data = json.loads(rules_path.read_text(encoding="utf-8"))
+    headers_cfg = rules_data["rules"][0]["action_parameters"]["headers"]
+    worker_src = worker_path.read_text(encoding="utf-8")
+
+    gh_pages_missing = [h for h, _ in SECURITY_HEADERS if h != "Content-Security-Policy"]
+    assert len(gh_pages_missing) == 6
+    for header_name in gh_pages_missing:
+        assert header_name in headers_cfg, f"Missing {header_name} in cloudflare_transform_rules.json"
+        assert header_name in worker_src, f"Missing {header_name} in cloudflare_worker_edge_headers.js"
+
+    assert "Content-Security-Policy-Report-Only" in worker_src
+    assert headers_cfg["Cross-Origin-Opener-Policy"]["value"] == "same-origin-allow-popups"
+    assert "same-origin-allow-popups" in worker_src
+    assert "/api/orbit/funnel" in worker_src
+
+
+def test_landing_and_docs_funnel_telemetry_js_identical():
+    landing_js = ROOT / "landing" / "assets" / "funnel_telemetry.js"
+    docs_js = ROOT / "docs" / "assets" / "funnel_telemetry.js"
+    assert landing_js.is_file()
+    assert docs_js.is_file()
+    assert landing_js.read_bytes() == docs_js.read_bytes()
+
+
+def test_funnel_telemetry_service_sanitizes_pii_and_computes_summary(tmp_path):
+    svc = RadarTelemetryService(
+        queries_file=tmp_path / "radar_queries.jsonl",
+        leads_file=tmp_path / "leads.json",
+        campaigns_dir=tmp_path / "campaigns",
+        onboarding_file=tmp_path / "onboardings.json",
+    )
+    res = svc.record_funnel_events(
+        {
+            "events": [
+                {
+                    "step": "audit_run",
+                    "page": "/index.html?token=secret",
+                    "grade": "A+",
+                    "email": "leak@example.com",
+                    "domain": "client.com",
+                },
+                {"step": "pdf_export", "source": "radar_pdf"},
+                {"step": "signup_view", "tier": "Growth"},
+                {"step": "stripe_click", "tier": "Growth"},
+                {"step": "invalid_step", "tier": "Starter"},
+            ]
+        }
+    )
+    assert res == {"ok": True, "accepted": 4}
+    raw_log = (tmp_path / "funnel_events.jsonl").read_text(encoding="utf-8")
+    assert "leak@example.com" not in raw_log
+    assert "client.com" not in raw_log
+    assert "token=secret" not in raw_log
+
+    summary = svc.get_funnel_summary()
+    assert summary["counts"] == {
+        "audit_run": 1,
+        "pdf_export": 1,
+        "signup_view": 1,
+        "stripe_click": 1,
+    }
+    assert summary["total_events"] == 4
+    assert summary["audit_to_pdf_rate"] == 1.0
+    assert summary["audit_to_stripe_rate"] == 1.0
+
+
+def test_funnel_telemetry_http_endpoints(tmp_path):
+    svc = RadarTelemetryService(
+        queries_file=tmp_path / "radar_queries.jsonl",
+        leads_file=tmp_path / "leads.json",
+        campaigns_dir=tmp_path / "campaigns",
+        onboarding_file=tmp_path / "onboardings.json",
+    )
+
+    class _BoundHandler(RadarTelemetryHTTPHandler):
+        service = svc
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _BoundHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request(
+            "POST",
+            "/api/orbit/funnel",
+            body=json.dumps({"events": [{"step": "audit_run", "grade": "B"}, {"step": "stripe_click", "tier": "Pro"}]}),
+            headers={"Content-Type": "application/json"},
+        )
+        post_resp = conn.getresponse()
+        post_data = json.loads(post_resp.read().decode("utf-8"))
+        assert post_resp.status == 200
+        assert post_data == {"ok": True, "accepted": 2}
+
+        conn.request("GET", "/api/orbit/funnel")
+        get_resp = conn.getresponse()
+        get_data = json.loads(get_resp.read().decode("utf-8"))
+        assert get_resp.status == 200
+        assert get_data["ok"] is True
+        assert get_data["counts"]["audit_run"] == 1
+        assert get_data["counts"]["stripe_click"] == 1
+        conn.close()
+    finally:
+        server.shutdown()
+        server.server_close()

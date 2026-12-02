@@ -1109,6 +1109,12 @@ if (typeof document !== 'undefined' && !window.__landingUiDelegationBound) {
     window.__landingUiDelegationBound = true;
 
     document.addEventListener('click', (e) => {
+        const stripeLink = e.target && e.target.closest ? e.target.closest('a[href^="https://buy.stripe.com/"]') : null;
+        if (stripeLink && window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+            const href = stripeLink.getAttribute('href') || '';
+            const tier = href.includes('8x29ASgAk3V15X2el6cs801') ? 'Starter' : (href.includes('5kQ14mbg0bnt716a4Qcs802') ? 'Pro' : 'Growth');
+            window.OrbitFunnelTelemetry.track('stripe_click', { tier, source: 'pricing_cta' });
+        }
         const el = e.target && e.target.closest ? e.target.closest('[data-ui-action]') : null;
         if (!el) return;
         const action = el.dataset.uiAction;
@@ -1151,6 +1157,9 @@ if (typeof document !== 'undefined' && !window.__landingUiDelegationBound) {
             setFlipbookPage(parseInt(el.dataset.page, 10));
         } else if (action === 'flipbook-export-pdf') {
             closePdfFlipbookModal();
+            if (window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
+                window.OrbitFunnelTelemetry.track('pdf_export', { source: 'flipbook_demo' });
+            }
             if (typeof generateInstantPdf === 'function') generateInstantPdf();
         } else if (action === 'flipbook-real-scan') {
             closePdfFlipbookModal();
