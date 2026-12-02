@@ -1381,7 +1381,13 @@
                 btn.className = 'min-h-[44px] px-3 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-emerald-400 text-emerald-300 bg-emerald-500/10 flex items-center justify-center whitespace-nowrap flex-shrink-0 text-[11px] font-mono';
                 pane.hidden = false;
                 pane.tabIndex = 0;
-                try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {}
+                const scroller = btn.parentElement;
+                if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+                    const left = btn.offsetLeft - scroller.offsetLeft;
+                    const right = left + btn.offsetWidth;
+                    if (left < scroller.scrollLeft) scroller.scrollLeft = left;
+                    else if (right > scroller.scrollLeft + scroller.clientWidth) scroller.scrollLeft = right - scroller.clientWidth;
+                }
             } else {
                 btn.className = 'min-h-[44px] px-3 py-2 rounded-t-lg border-b-2 font-bold transition-all cursor-pointer border-transparent text-slate-400 hover:text-white flex items-center justify-center whitespace-nowrap flex-shrink-0 text-[11px] font-mono';
                 pane.hidden = true;

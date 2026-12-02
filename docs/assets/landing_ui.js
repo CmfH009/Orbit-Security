@@ -77,11 +77,19 @@ function updateExplainerChapterHighlight(currentTime) {
         }
     }
     if (activeIdx !== lastActiveChapterIndex) {
+        const hadPrev = lastActiveChapterIndex !== -1;
         lastActiveChapterIndex = activeIdx;
-        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-            try {
-                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-            } catch (_) {}
+        if (hadPrev && activeBtn && activeBtn.parentElement) {
+            const scroller = activeBtn.parentElement;
+            if (scroller.scrollWidth > scroller.clientWidth) {
+                const left = activeBtn.offsetLeft - scroller.offsetLeft;
+                const right = left + activeBtn.offsetWidth;
+                if (left < scroller.scrollLeft) {
+                    scroller.scrollTo({ left, behavior: 'smooth' });
+                } else if (right > scroller.scrollLeft + scroller.clientWidth) {
+                    scroller.scrollTo({ left: right - scroller.clientWidth, behavior: 'smooth' });
+                }
+            }
         }
     }
     const badgeEl = document.getElementById('explainerActiveChapterBadge');
