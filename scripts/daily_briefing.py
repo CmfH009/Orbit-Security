@@ -11,9 +11,8 @@ import datetime
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional
 from dotenv import load_dotenv
 
 # Ensure UTF-8 output on Windows terminals (and safe streams under pythonw.exe)
@@ -45,9 +44,12 @@ from orbit_security.briefing import (  # noqa: E402
     DEFAULT_BRIEFINGS_DIR,
     EmailCollectRequest,
     TelemetrySnapshot,
+    acquire_briefing_run_mutex as _acquire_briefing_run_mutex,
     archive_superseded_ci_alerts_in_imap,
     compute_and_save_daily_deltas,
     deliver_existing_briefing,
+    format_scheduled_ad_reminder as _format_scheduled_ad_reminder,
+    forward_to_standalone_briefing as _forward_to_standalone_briefing,
     poll_gemini_master_briefing_with_backoff,
     probe_workspace_critic_evidence,
     query_calendar_and_tasks,
@@ -66,6 +68,7 @@ from orbit_security.briefing import (  # noqa: E402
     query_stripe_telemetry,
     query_system_telemetry,
     reconcile_ci_alerts_with_live_status,
+    release_briefing_run_mutex as _release_briefing_run_mutex,
     render_master_briefing_block as _render_master_briefing_block,
     run_local_critic_reconciliation,
     sanitize_email_data,
@@ -212,38 +215,6 @@ def _build_cli_adapters() -> CollectorAdapters:
     )
 
 
-def _format_scheduled_ad_reminder(date_key: str) -> tuple[str, str]:
-    """Return (markdown_section, spoken_line) for any Orbit ad rollout scheduled on date_key."""
-    sched_path = Path(__file__).resolve().parent.parent / "marketing" / "campaigns" / "dec2026_ad_schedule.json"
-    if not sched_path.is_file():
-        return "", ""
-    try:
-        data = json.loads(sched_path.read_text(encoding="utf-8"))
-        entry = (data.get("days") or {}).get(date_key)
-        if not isinstance(entry, dict):
-            return "", ""
-        lines = [
-            "",
-            "---",
-            "",
-            f"## Scheduled Ad Queue ({date_key}: {entry.get('theme', 'Orbit Security Ads')})",
-            "",
-        ]
-        for post in entry.get("posts", []):
-            lines.append(f"- [ ] {post}")
-        cmds = entry.get("copy_cmds", [])
-        if cmds:
-            lines.append("")
-            lines.append("Quick clipboard copy:")
-            lines.append("```powershell")
-            lines.extend(cmds)
-            lines.append("```")
-        spoken = str(entry.get("spoken", "")).strip()
-        return "\n".join(lines) + "\n", spoken
-    except Exception:
-        return "", ""
-
-
 def generate_briefing(
     speak: bool = False,
     email: bool = False,
@@ -369,25 +340,6 @@ def generate_briefing(
     return result
 
 
-def _acquire_briefing_run_mutex() -> Optional[int]:
-    """Acquires a Windows named mutex so scheduled triggers never double-dispatch daily_briefing.py."""
-    if os.name != "nt":
-        return 1
-    try:
-        import ctypes
-
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.CreateMutexW(None, False, "Local\\OrbitDailyBriefingRunMutex")
-        if not handle:
-            return None
-        if kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-            kernel32.CloseHandle(handle)
-            return None
-        return int(handle)
-    except Exception:
-        return 1
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Unified Orbit Security & Mailbox Daily Briefing")
     parser.add_argument("--speak", action="store_true", help="Speak the unified debrief aloud in Nova's voice")
@@ -439,31 +391,16 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    standalone_src = Path(r"C:\AgyHut\projects\daily-briefing\src")
-    if not args.legacy and standalone_src.is_dir():
-        env = dict(os.environ)
-        env["PYTHONPATH"] = str(standalone_src)
-        if args.deliver_existing:
-            cmd = [sys.executable, "-m", "daily_briefing.cli", "show"]
-            if args.tui or args.gui:
-                cmd.append("--tui")
-            if args.speak:
-                cmd.append("--speak")
-            if not (args.tui or args.gui or args.speak):
-                cmd.append("--markdown")
-            sys.exit(subprocess.call(cmd, cwd=str(standalone_src.parent), env=env))
-        think_cmd = [sys.executable, "-m", "daily_briefing.cli", "think"]
-        if args.dry_run:
-            think_cmd.extend(["--offline", "--no-voice"])
-        rc = subprocess.call(think_cmd, cwd=str(standalone_src.parent), env=env)
-        if rc == 0 and (args.tui or args.gui or args.speak):
-            show_cmd = [sys.executable, "-m", "daily_briefing.cli", "show"]
-            if args.tui or args.gui:
-                show_cmd.append("--tui")
-            if args.speak:
-                show_cmd.append("--speak")
-            rc = subprocess.call(show_cmd, cwd=str(standalone_src.parent), env=env)
-        sys.exit(rc)
+    if not args.legacy:
+        rc = _forward_to_standalone_briefing(
+            deliver_existing=args.deliver_existing,
+            tui=args.tui,
+            gui=args.gui,
+            speak=args.speak,
+            dry_run=args.dry_run,
+        )
+        if rc is not None:
+            sys.exit(rc)
 
     mutex_handle = None
     if not args.dry_run:
@@ -495,13 +432,7 @@ def main() -> None:
             retry_interval_sec=args.retry_interval,
         )
     finally:
-        if os.name == "nt" and isinstance(mutex_handle, int) and mutex_handle > 1:
-            try:
-                import ctypes
-
-                ctypes.windll.kernel32.CloseHandle(mutex_handle)
-            except Exception:
-                pass
+        _release_briefing_run_mutex(mutex_handle)
 
 
 if __name__ == "__main__":

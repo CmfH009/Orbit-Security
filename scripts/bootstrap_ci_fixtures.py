@@ -16,6 +16,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
+import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -50,6 +53,15 @@ _PORTAL_AUDIT_PDFS = (
     "nexushealth.example.com_audit.pdf",
     "velvetcraft.com_audit.pdf",
 )
+
+_NEWSJACK_AD_JPGS = (
+    "ad_01_easydns_dns_drift.jpg",
+    "ad_02_bazaarvoice_dmarc_phish.jpg",
+    "ad_03_shopify_dec1_cutoff.jpg",
+    "ad_04_cisa_kev_72hr_clock.jpg",
+    "ad_05_enterprise_meltdown_retainer.jpg",
+)
+_NEWSJACK_VIDEO_NAME = "orbit_30s_newsjack_ad.mp4"
 
 _ARCHIVED_TIER3_STEMS = (
     "uber_cors_arbitrary_origin_with_credentials_fpbi8c1t_ubereats_com",
@@ -624,12 +636,78 @@ def ensure_disclosures_and_staging(repo_root: Path) -> Dict[str, Any]:
     }
 
 
+def ensure_newsjack_ad_fixtures(repo_root: Path) -> Dict[str, int]:
+    """Creates non-OPSEC placeholder ad creatives & 30s spot when gitignored marketing/assets is absent."""
+    ads_dir = repo_root / "marketing" / "assets" / "ads_dec2026"
+    ads_dir.mkdir(parents=True, exist_ok=True)
+    jpgs_created = 0
+    videos_created = 0
+
+    missing_jpgs = [name for name in _NEWSJACK_AD_JPGS if not (ads_dir / name).exists()]
+    if missing_jpgs:
+        from PIL import Image
+
+        for idx, name in enumerate(missing_jpgs, start=1):
+            rng = random.Random(20261203 + idx)
+            # Tile a deterministic high-entropy 256x256 RGB block across 1024x1024 so
+            # JPEG output stays strictly >100 KB without pulling external media into git.
+            tile = Image.frombytes("RGB", (256, 256), rng.randbytes(256 * 256 * 3))
+            canvas = Image.new("RGB", (1024, 1024))
+            for y in range(0, 1024, 256):
+                for x in range(0, 1024, 256):
+                    canvas.paste(tile, (x, y))
+            canvas.save(ads_dir / name, format="JPEG", quality=92)
+            jpgs_created += 1
+
+    video_path = ads_dir / _NEWSJACK_VIDEO_NAME
+    if not video_path.exists() and shutil.which("ffmpeg"):
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=1920x1080:rate=15:duration=30",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=30",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-b:v",
+            "250k",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "64k",
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            str(video_path),
+        ]
+        res = subprocess.run(cmd, check=False, capture_output=True, text=True)
+        if res.returncode == 0 and video_path.exists():
+            videos_created += 1
+
+    return {
+        "newsjack_ad_jpgs_created": jpgs_created,
+        "newsjack_ad_videos_created": videos_created,
+    }
+
+
 def bootstrap_all(repo_root: Path = REPO_ROOT) -> Dict[str, Any]:
     """Runs all idempotent fixture initializations for clean checkouts."""
     outreach_seeded = ensure_outreach_baseline(repo_root)
     pdfs_created = ensure_portal_audit_pdfs(repo_root)
     fp_created = ensure_false_positive_archives(repo_root)
     vault_summary = ensure_disclosures_and_staging(repo_root)
+    newsjack_summary = ensure_newsjack_ad_fixtures(repo_root)
     return {
         "repo_root": str(repo_root),
         "bounty_programs_lf_normalized": False,
@@ -637,6 +715,7 @@ def bootstrap_all(repo_root: Path = REPO_ROOT) -> Dict[str, Any]:
         "portal_audit_pdfs_created": pdfs_created,
         "false_positive_archive_items_created": fp_created,
         **vault_summary,
+        **newsjack_summary,
     }
 
 

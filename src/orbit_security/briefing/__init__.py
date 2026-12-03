@@ -15,8 +15,12 @@ from ._sanitize import (
     sanitize_master_briefing,
 )
 from .delivery import (
+    acquire_briefing_run_mutex,
     deliver_existing_briefing,
     delivery_marker_path,
+    format_scheduled_ad_reminder,
+    forward_to_standalone_briefing,
+    release_briefing_run_mutex,
     speak_via_nova_hook,
     write_delivery_marker,
 )
@@ -104,8 +108,12 @@ __all__ = [
     "render_spoken_summary",
     # Production collector functions & constants
     "DEFAULT_BRIEFINGS_DIR",
+    "acquire_briefing_run_mutex",
     "deliver_existing_briefing",
     "delivery_marker_path",
+    "format_scheduled_ad_reminder",
+    "forward_to_standalone_briefing",
+    "release_briefing_run_mutex",
     "speak_via_nova_hook",
     "write_delivery_marker",
     "KNOWN_EXPECTED_PORTS",
