@@ -212,6 +212,38 @@ def _build_cli_adapters() -> CollectorAdapters:
     )
 
 
+def _format_scheduled_ad_reminder(date_key: str) -> tuple[str, str]:
+    """Return (markdown_section, spoken_line) for any Orbit ad rollout scheduled on date_key."""
+    sched_path = Path(__file__).resolve().parent.parent / "marketing" / "campaigns" / "dec2026_ad_schedule.json"
+    if not sched_path.is_file():
+        return "", ""
+    try:
+        data = json.loads(sched_path.read_text(encoding="utf-8"))
+        entry = (data.get("days") or {}).get(date_key)
+        if not isinstance(entry, dict):
+            return "", ""
+        lines = [
+            "",
+            "---",
+            "",
+            f"## Scheduled Ad Queue ({date_key}: {entry.get('theme', 'Orbit Security Ads')})",
+            "",
+        ]
+        for post in entry.get("posts", []):
+            lines.append(f"- [ ] {post}")
+        cmds = entry.get("copy_cmds", [])
+        if cmds:
+            lines.append("")
+            lines.append("Quick clipboard copy:")
+            lines.append("```powershell")
+            lines.extend(cmds)
+            lines.append("```")
+        spoken = str(entry.get("spoken", "")).strip()
+        return "\n".join(lines) + "\n", spoken
+    except Exception:
+        return "", ""
+
+
 def generate_briefing(
     speak: bool = False,
     email: bool = False,
@@ -260,6 +292,11 @@ def generate_briefing(
     result = active_engine.synthesize(snapshot, synth_cfg)
     report = result.markdown
     spoken_summary = result.spoken_summary
+    ad_md, ad_spoken = _format_scheduled_ad_reminder(date_key)
+    if ad_md:
+        report = f"{report.rstrip()}\n{ad_md}"
+    if ad_spoken:
+        spoken_summary = f"{spoken_summary.rstrip()} {ad_spoken}".strip()
     master_brief = result.snapshot.master_briefing
 
     # Save Unified Report

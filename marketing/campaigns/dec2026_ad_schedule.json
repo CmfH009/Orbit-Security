@@ -1,0 +1,74 @@
+{
+  "campaign": "Orbit Security Dec 2026 Breaking-News Ad Pack",
+  "playbook": "marketing/campaigns/dec2026_newsjack_ad_pack.md",
+  "stage_script": "scripts/stage_newsjack_ad_campaign.py",
+  "days": {
+    "2026-12-03": {
+      "theme": "30-Second Video Launch + CISA KEV Dec 3 Deadline",
+      "posts": [
+        "Upload 30s video ad (marketing/assets/ads_dec2026/orbit_30s_newsjack_ad.mp4) to X and LinkedIn",
+        "Post X ad x_04_kev + ad_04_cisa_kev_72hr_clock.jpg (Dec 3 federal deadline is today)",
+        "Stage Meta ad meta_04_kev"
+      ],
+      "copy_cmds": [
+        "python scripts/stage_newsjack_ad_campaign.py --copy x_04_kev",
+        "python scripts/stage_newsjack_ad_campaign.py --copy meta_04_kev"
+      ],
+      "spoken": "Today's ad queue: post the 30-second Orbit Security video ad on X and LinkedIn, plus the CISA KEV deadline ad."
+    },
+    "2026-12-04": {
+      "theme": "easyDNS Zero-Key Perimeter Angle",
+      "posts": [
+        "Post X ad x_01_easydns + ad_01_easydns_dns_drift.jpg",
+        "Publish 5-part easyDNS breakdown thread (Thread A in dec2026_newsjack_ad_pack.md)",
+        "Run Meta ad meta_01_easydns"
+      ],
+      "copy_cmds": [
+        "python scripts/stage_newsjack_ad_campaign.py --copy x_01_easydns",
+        "python scripts/stage_newsjack_ad_campaign.py --copy meta_01_easydns"
+      ],
+      "spoken": "Today's ad queue: post the easyDNS zero-key ads on X and Meta along with the five-part DNS breakdown thread."
+    },
+    "2026-12-05": {
+      "theme": "Bazaarvoice Post-Cyber-Monday DMARC Spoofing",
+      "posts": [
+        "Post X ad x_02_bazaarvoice + ad_02_bazaarvoice_dmarc_phish.jpg",
+        "Publish 4-part Bazaarvoice DMARC thread (Thread B in dec2026_newsjack_ad_pack.md)",
+        "Run Meta ad meta_02_bazaarvoice"
+      ],
+      "copy_cmds": [
+        "python scripts/stage_newsjack_ad_campaign.py --copy x_02_bazaarvoice",
+        "python scripts/stage_newsjack_ad_campaign.py --copy meta_02_bazaarvoice"
+      ],
+      "spoken": "Today's ad queue: post the Bazaarvoice DMARC phishing ads and four-part thread."
+    },
+    "2026-12-06": {
+      "theme": "Shopify Dec 1 Storefront Rule -> Agency Retainer",
+      "posts": [
+        "Post X ad x_03_shopify + ad_03_shopify_dec1_cutoff.jpg",
+        "Run Meta ad meta_03_shopify",
+        "Publish LinkedIn Shopify agency post (LI-01) and send li_note_shopify"
+      ],
+      "copy_cmds": [
+        "python scripts/stage_newsjack_ad_campaign.py --copy x_03_shopify",
+        "python scripts/stage_newsjack_ad_campaign.py --copy meta_03_shopify",
+        "python scripts/stage_newsjack_ad_campaign.py --copy li_note_shopify"
+      ],
+      "spoken": "Today's ad queue: post the Shopify storefront rule ads on X, Meta, and LinkedIn."
+    },
+    "2026-12-07": {
+      "theme": "Enterprise Breach Wave + LinkedIn CTO Wrap",
+      "posts": [
+        "Post X ad x_05_wave + ad_05_enterprise_meltdown_retainer.jpg",
+        "Run Meta ad meta_05_wave",
+        "Publish LinkedIn CTO post (LI-02) and send li_note_agency + li_note_devops"
+      ],
+      "copy_cmds": [
+        "python scripts/stage_newsjack_ad_campaign.py --copy x_05_wave",
+        "python scripts/stage_newsjack_ad_campaign.py --copy meta_05_wave",
+        "python scripts/stage_newsjack_ad_campaign.py --copy li_note_devops"
+      ],
+      "spoken": "Today's ad queue: close out the week with the enterprise breach wave ads and LinkedIn CTO post."
+    }
+  }
+}
