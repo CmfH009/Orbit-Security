@@ -432,7 +432,38 @@ def main() -> None:
         default=300.0,
         help="Seconds between Gmail arrival retries (default: 300s)",
     )
+    parser.add_argument(
+        "--legacy",
+        action="store_true",
+        help="Run the legacy orbit-security briefing engine instead of forwarding to C:\\AgyHut\\projects\\daily-briefing",
+    )
     args = parser.parse_args()
+
+    standalone_src = Path(r"C:\AgyHut\projects\daily-briefing\src")
+    if not args.legacy and standalone_src.is_dir():
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(standalone_src)
+        if args.deliver_existing:
+            cmd = [sys.executable, "-m", "daily_briefing.cli", "show"]
+            if args.tui or args.gui:
+                cmd.append("--tui")
+            if args.speak:
+                cmd.append("--speak")
+            if not (args.tui or args.gui or args.speak):
+                cmd.append("--markdown")
+            sys.exit(subprocess.call(cmd, cwd=str(standalone_src.parent), env=env))
+        think_cmd = [sys.executable, "-m", "daily_briefing.cli", "think"]
+        if args.dry_run:
+            think_cmd.extend(["--offline", "--no-voice"])
+        rc = subprocess.call(think_cmd, cwd=str(standalone_src.parent), env=env)
+        if rc == 0 and (args.tui or args.gui or args.speak):
+            show_cmd = [sys.executable, "-m", "daily_briefing.cli", "show"]
+            if args.tui or args.gui:
+                show_cmd.append("--tui")
+            if args.speak:
+                show_cmd.append("--speak")
+            rc = subprocess.call(show_cmd, cwd=str(standalone_src.parent), env=env)
+        sys.exit(rc)
 
     mutex_handle = None
     if not args.dry_run:
