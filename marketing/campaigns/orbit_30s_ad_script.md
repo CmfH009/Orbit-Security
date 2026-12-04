@@ -19,7 +19,7 @@ This spot covers all five verified late-November and early-December 2026 cyberse
 | 2 | "A DNS vendor lost six hundred cloud keys. Stop feeding AWS keys to legacy scanners." | easyDNS / easyRoute53 breach exposing ~600 customer AWS BYOK keys and 28,941 unsalted hashes (Nov 25-26) | Legacy tools hoard cloud write keys; Orbit runs 100% passive external DoH with zero keys |
 | 3 | "Leaked Cyber Monday orders? On DMARC p equals none, fake refunds stroll right in." | Bazaarvoice supply-chain breach disclosed 5 weeks late to dm and Noel Leeming (Nov 29-30) | Orbit audits DMARC, SPF, and dangling CNAMEs continuously across 15 to 100 client domains |
 | 4 | "Shopify locked storefront apps, patch clocks hit seventy-two hours, and legacy audits are buffering." | Shopify Dec 1 `allowed_sources` enforcement + CISA KEV `CVE-2026-61500` Dec 3 deadline & Agentic Offensive Frameworks | Legacy quarterly audits are still buffering while Orbit scans in 4.06s median + CI/CD KEV Action |
-| 5 | "Orbit Security runs zero-key passive scans in ten seconds, with free KEV gates and client PDFs." | Orbit Security `v1.2.4` CLI, GitHub Action (`ast,secrets,cisa-kev`, SARIF 2.1.0), and $59/mo 40-site agency cloud | Concrete 4-quadrant product proof ($1.48/site) |
+| 5 | "Orbit Security runs zero-key passive scans in ten seconds, with free KEV gates and client PDFs." | Orbit Security `v1.2.5` CLI, GitHub Action (`ast,secrets,cisa-kev`, SARIF 2.1.0), and $59/mo 40-site agency cloud | Concrete 4-quadrant product proof ($1.48/site) |
 | 6 | "Legacy tools want a demo and your keys. We brought an astronaut cat." | Orbit Security Astro-Cat mascot + `cmfh009.github.io/Orbit-Security` | Memorable lighthearted close + frictionless free audit CTA |
 
 ---

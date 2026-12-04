@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T01:53:48.727Z",
+  "generatedAt": "2026-12-04T02:02:35.631Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.2.5",
   "roadmap": {
@@ -1140,7 +1140,7 @@
   "versionParity": {
     "canonical": "1.2.5",
     "gitTag": "v1.2.5",
-    "commitsAheadOfTag": 0,
+    "commitsAheadOfTag": 1,
     "sources": [
       {
         "id": "pyproject",
@@ -1180,8 +1180,8 @@
       }
     ],
     "mismatches": [],
-    "ok": true,
-    "status": "ok"
+    "ok": false,
+    "status": "warn"
   },
   "landingDocsParity": {
     "inSync": true,
@@ -1199,9 +1199,16 @@
   "driftRadar": {
     "status": "warn",
     "failCount": 0,
-    "warnCount": 4,
-    "totalCount": 5,
+    "warnCount": 5,
+    "totalCount": 6,
     "alerts": [
+      {
+        "id": "tag-ahead",
+        "severity": "warn",
+        "category": "Release Tag",
+        "title": "1 commit(s) ahead of v1.2.5",
+        "detail": "Unreleased commits sit on main past the latest version tag."
+      },
       {
         "id": "module-bloat",
         "severity": "warn",
@@ -1342,8 +1349,8 @@
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "ok",
-        "detail": "v1.2.5 synced"
+        "status": "warn",
+        "detail": "v1.2.5 (+1)"
       },
       {
         "id": "sarif",
@@ -1380,22 +1387,24 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 12,
+    "dirtyCount": 7,
     "dirtyFiles": [
-      "M  package.json",
-      "A  public/dev-status-history.json",
-      "A  public/dev-status.html",
-      "A  public/dev-status.json",
-      "AM roadmap.json",
-      "A  scripts/dev-status-server.mjs",
-      "A  scripts/dev-status-template.html",
-      "A  scripts/devStatusCollector.mjs",
-      "A  scripts/devStatusMetrics.mjs",
-      "A  scripts/generate-dev-status.mjs",
-      "A  tests/devStatus.test.mjs",
-      "?? tests/test_dev_status_dashboard.py"
+      "M docs/fleet.html",
+      "M docs/index.html",
+      "M landing/fleet.html",
+      "M landing/index.html",
+      "M marketing/campaigns/dec2026_newsjack_ad_pack.md",
+      "M marketing/campaigns/orbit_30s_ad_script.md",
+      "M scripts/stage_newsjack_ad_campaign.py"
     ],
     "recentCommits": [
+      {
+        "hash": "886738d",
+        "date": "2026-12-03T18:53:50-07:00",
+        "type": "feat",
+        "scope": "dashboard",
+        "subject": "feat(dashboard): add Studio-One-inspired SSE engineering and drift status deck"
+      },
       {
         "hash": "43b093a",
         "date": "2026-12-03T18:40:04-07:00",
@@ -1493,18 +1502,29 @@
         "type": "chore",
         "scope": "portals",
         "subject": "chore(portals): retire 14 orphaned legacy portals and harden release allowlist"
-      },
-      {
-        "hash": "cf06513",
-        "date": "2026-12-02T01:31:25-07:00",
-        "type": "feat",
-        "scope": "seo",
-        "subject": "feat(seo): add Schema.org JSON-LD to all 9 partner portals and retire bug bounty from task.md"
       }
     ]
   },
   "latest": {
     "files": [
+      {
+        "path": "scripts/stage_newsjack_ad_campaign.py",
+        "lines": 419,
+        "mtimeMs": 1796349701632.5408,
+        "updatedAt": "2026-12-04T02:01:41.632Z"
+      },
+      {
+        "path": "landing/fleet.html",
+        "lines": 585,
+        "mtimeMs": 1796349700089.7954,
+        "updatedAt": "2026-12-04T02:01:40.089Z"
+      },
+      {
+        "path": "landing/index.html",
+        "lines": 3405,
+        "mtimeMs": 1796349698853.2817,
+        "updatedAt": "2026-12-04T02:01:38.853Z"
+      },
       {
         "path": "tests/test_dev_status_dashboard.py",
         "lines": 0,
@@ -1546,34 +1566,40 @@
         "lines": 0,
         "mtimeMs": 1796348298182.495,
         "updatedAt": "2026-12-04T01:38:18.182Z"
-      },
-      {
-        "path": "scripts/orbit_readiness_audit.py",
-        "lines": 921,
-        "mtimeMs": 1796348296846.984,
-        "updatedAt": "2026-12-04T01:38:16.846Z"
-      },
-      {
-        "path": "tests/test_verify_stripe_live.py",
-        "lines": 0,
-        "mtimeMs": 1796348261903.7517,
-        "updatedAt": "2026-12-04T01:37:41.903Z"
-      },
-      {
-        "path": "scripts/verify_stripe_live.py",
-        "lines": 361,
-        "mtimeMs": 1796348260911.4824,
-        "updatedAt": "2026-12-04T01:37:40.911Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 1,
-      "insertions": 4,
-      "deletions": 2,
+      "filesChanged": 7,
+      "insertions": 17,
+      "deletions": 17,
       "entries": [
         {
-          "path": "roadmap.json",
-          "changes": "6 ++++--"
+          "path": "docs/fleet.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "docs/index.html",
+          "changes": "6 +++---"
+        },
+        {
+          "path": "landing/fleet.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "landing/index.html",
+          "changes": "6 +++---"
+        },
+        {
+          "path": "marketing/campaigns/dec2026_newsjack_ad_pack.md",
+          "changes": "10 +++++-----"
+        },
+        {
+          "path": "marketing/campaigns/orbit_30s_ad_script.md",
+          "changes": "2 +-"
+        },
+        {
+          "path": "scripts/stage_newsjack_ad_campaign.py",
+          "changes": "6 +++---"
         }
       ]
     },
