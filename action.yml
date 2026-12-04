@@ -23,6 +23,18 @@ inputs:
     description: "Optional file path to write SARIF 2.1.0 report for GitHub Code Scanning (e.g. orbit-security.sarif)."
     required: false
     default: ""
+  baseline-file:
+    description: "Optional path to .orbit-baseline.json file to suppress legacy findings and gate net-new regressions only."
+    required: false
+    default: ""
+  comment-pr:
+    description: "Opt-in sticky Pull Request scorecard comment mode (requires pull-requests: write; degrades safely on 403)."
+    required: false
+    default: "false"
+  github-token:
+    description: "GitHub token used only when comment-pr is true (defaults to github.token)."
+    required: false
+    default: ${{ github.token }}
 
   # Perimeter Recon Sentinel Inputs (used by orbit-perimeter-sentinel.yml)
   target:
@@ -54,8 +66,11 @@ outputs:
     description: "Total Python files inspected."
     value: ${{ steps.orbit-gate.outputs.files_scanned }}
   findings-count:
-    description: "Total issues detected across enabled engines."
+    description: "Total active (net-new) issues detected across enabled engines."
     value: ${{ steps.orbit-gate.outputs.findings_count }}
+  suppressed-count:
+    description: "Total legacy findings suppressed via baseline-file."
+    value: ${{ steps.orbit-gate.outputs.suppressed_count }}
 
 runs:
   using: "composite"
@@ -106,13 +121,21 @@ runs:
       id: orbit-gate
       if: inputs.target == '' && inputs.targets-file == ''
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
-        SARIF_ARG=""
+        EXTRA_ARGS=()
         if [ -n "${{ inputs.sarif-output }}" ]; then
-          SARIF_ARG="--sarif-output ${{ inputs.sarif-output }}"
+          EXTRA_ARGS+=(--sarif-output "${{ inputs.sarif-output }}")
+        fi
+        if [ -n "${{ inputs.baseline-file }}" ]; then
+          EXTRA_ARGS+=(--baseline-file "${{ inputs.baseline-file }}")
+        fi
+        if [ "${{ inputs.comment-pr }}" = "true" ]; then
+          EXTRA_ARGS+=(--comment-pr "true")
         fi
         python "${{ github.action_path }}/scripts/github_action_entrypoint.py" \
           --target-path "${{ inputs.target-path }}" \
           --scan-types "${{ inputs.scan-types }}" \
           --fail-on-findings "${{ inputs.fail-on-findings }}" \
-          $SARIF_ARG
+          "${EXTRA_ARGS[@]}"

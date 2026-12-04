@@ -18,8 +18,10 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     try:
@@ -151,6 +153,108 @@ SARIF_RULES: List[Dict[str, Any]] = [
 ]
 
 RULE_INDEX_MAP: Dict[str, int] = {r["id"]: idx for idx, r in enumerate(SARIF_RULES)}
+STICKY_COMMENT_MARKER = "<!-- orbit-security-pr-scorecard -->"
+CI_BASELINE_SCHEMA_VERSION = "1.0"
+
+
+def _fingerprint_ast_issue(iss: Dict[str, Any], base_dir: Optional[Path] = None) -> str:
+    uri = _normalize_sarif_uri(str(iss.get("file", "")), base_dir=base_dir)
+    missing = iss.get("missing_imports") or []
+    syms = sorted(
+        str(m.get("symbol") or m.get("module") or m) if isinstance(m, dict) else str(m)
+        for m in missing
+    )
+    detail = str(iss.get("error") or ",".join(syms)).strip()
+    return f"ast:{uri}:{detail}"
+
+
+def _fingerprint_vuln_finding(vuln: Dict[str, Any], base_dir: Optional[Path] = None) -> str:
+    uri = _normalize_sarif_uri(str(vuln.get("file", "")), base_dir=base_dir)
+    cwe = str(vuln.get("cwe", "CWE-95")).upper()
+    sink = str(vuln.get("sink_type", "security_sink")).strip()
+    sym = str(vuln.get("symbol", "")).strip()
+    return f"sink:{cwe}:{uri}:{sink}:{sym}"
+
+
+def _fingerprint_kev_hit(cve: str) -> str:
+    return f"kev:{str(cve).strip().upper()}"
+
+
+def load_ci_baseline_fingerprints(baseline_file: Optional[Path]) -> Set[str]:
+    """Load suppressed finding fingerprints from .orbit-baseline.json if present."""
+    if baseline_file is None or not Path(baseline_file).is_file():
+        return set()
+    try:
+        raw = json.loads(Path(baseline_file).read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+
+    fps: Set[str] = set()
+    if isinstance(raw, list):
+        for item in raw:
+            if isinstance(item, str) and item.strip():
+                fps.add(item.strip())
+        return fps
+
+    if isinstance(raw, dict):
+        for item in raw.get("suppressed") or []:
+            if isinstance(item, str) and item.strip():
+                fps.add(item.strip())
+        for entry in raw.get("entries") or []:
+            if isinstance(entry, dict) and entry.get("fingerprint"):
+                fps.add(str(entry["fingerprint"]).strip())
+    return fps
+
+
+def build_ci_baseline_payload(
+    report: Dict[str, Any],
+    base_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Build a versioned .orbit-baseline.json payload from a gate report."""
+    fps: Set[str] = set()
+    for iss in report.get("ast_issues", []) + report.get("suppressed_ast_issues", []):
+        fps.add(_fingerprint_ast_issue(iss, base_dir=base_dir))
+    for vuln in report.get("vuln_graph_findings", []) + report.get("suppressed_vuln_findings", []):
+        fps.add(_fingerprint_vuln_finding(vuln, base_dir=base_dir))
+    for cve in report.get("cisa_kev_hits", []) + report.get("suppressed_kev_hits", []):
+        fps.add(_fingerprint_kev_hit(cve))
+    return {
+        "schema_version": CI_BASELINE_SCHEMA_VERSION,
+        "tool": "orbit-security-ci-gate",
+        "suppressed": sorted(fps),
+    }
+
+
+def _apply_baseline_suppression(
+    ast_issues: List[Dict[str, Any]],
+    vuln_findings: List[Dict[str, Any]],
+    kev_hits: List[str],
+    suppressed_fps: Set[str],
+    base_dir: Optional[Path],
+) -> Tuple[
+    List[Dict[str, Any]],
+    List[Dict[str, Any]],
+    List[str],
+    List[Dict[str, Any]],
+    List[Dict[str, Any]],
+    List[str],
+]:
+    if not suppressed_fps:
+        return ast_issues, vuln_findings, kev_hits, [], [], []
+
+    active_ast, supp_ast = [], []
+    for iss in ast_issues:
+        (_ := supp_ast if _fingerprint_ast_issue(iss, base_dir=base_dir) in suppressed_fps else active_ast).append(iss)
+
+    active_vuln, supp_vuln = [], []
+    for vuln in vuln_findings:
+        (_ := supp_vuln if _fingerprint_vuln_finding(vuln, base_dir=base_dir) in suppressed_fps else active_vuln).append(vuln)
+
+    active_kev, supp_kev = [], []
+    for cve in kev_hits:
+        (_ := supp_kev if _fingerprint_kev_hit(cve) in suppressed_fps else active_kev).append(cve)
+
+    return active_ast, active_vuln, active_kev, supp_ast, supp_vuln, supp_kev
 
 
 def _normalize_sarif_uri(raw_path: str, base_dir: Optional[Path] = None) -> str:
@@ -182,71 +286,112 @@ def build_sarif_report(
     """Builds a GitHub Code Scanning compliant SARIF 2.1.0 payload from a gate report."""
     results: List[Dict[str, Any]] = []
 
-    for iss in report.get("ast_issues", []):
-        uri = _normalize_sarif_uri(str(iss.get("file", "")), base_dir=base_dir)
-        missing_list = iss.get("missing_imports", [])
-        formatted_missing = [
-            f"{m.get('symbol', m.get('module', ''))} (L{m.get('lineno', 1)})" if isinstance(m, dict) else str(m)
-            for m in missing_list
-        ]
-        first_line = 1
-        if missing_list and isinstance(missing_list[0], dict):
-            first_line = max(1, int(missing_list[0].get("lineno", 1) or 1))
-        detail = iss.get("error") or f"Missing stdlib imports: {', '.join(formatted_missing)}"
-        results.append({
-            "ruleId": "ORBIT-AST-001",
-            "ruleIndex": RULE_INDEX_MAP["ORBIT-AST-001"],
-            "level": "error",
-            "message": {"text": f"AST Code Sentinel: {detail}"},
-            "locations": [
+    def _append_results(
+        ast_items: List[Dict[str, Any]],
+        vuln_items: List[Dict[str, Any]],
+        kev_items: List[str],
+        *,
+        suppressed: bool = False,
+    ) -> None:
+        supp_block = (
+            [
                 {
-                    "physicalLocation": {
-                        "artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"},
-                        "region": {"startLine": first_line, "startColumn": 1},
-                    }
+                    "kind": "external",
+                    "status": "accepted",
+                    "justification": "Suppressed via .orbit-baseline.json legacy baseline.",
                 }
-            ],
-        })
+            ]
+            if suppressed
+            else None
+        )
 
-    for vuln in report.get("vuln_graph_findings", []):
-        cwe = str(vuln.get("cwe", "CWE-95")).upper()
-        rule_id = cwe if cwe in RULE_INDEX_MAP else "CWE-95"
-        uri = _normalize_sarif_uri(str(vuln.get("file", "")), base_dir=base_dir)
-        start_line = max(1, int(vuln.get("lineno", 1) or 1))
-        results.append({
-            "ruleId": rule_id,
-            "ruleIndex": RULE_INDEX_MAP[rule_id],
-            "level": "error",
-            "message": {
-                "text": f"[{rule_id}] {vuln.get('sink_type', 'security_sink')} ({vuln.get('symbol', '')}) detected."
-            },
-            "locations": [
-                {
-                    "physicalLocation": {
-                        "artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"},
-                        "region": {"startLine": start_line, "startColumn": 1},
+        for iss in ast_items:
+            uri = _normalize_sarif_uri(str(iss.get("file", "")), base_dir=base_dir)
+            missing_list = iss.get("missing_imports", [])
+            formatted_missing = [
+                f"{m.get('symbol', m.get('module', ''))} (L{m.get('lineno', 1)})" if isinstance(m, dict) else str(m)
+                for m in missing_list
+            ]
+            first_line = 1
+            if missing_list and isinstance(missing_list[0], dict):
+                first_line = max(1, int(missing_list[0].get("lineno", 1) or 1))
+            detail = iss.get("error") or f"Missing stdlib imports: {', '.join(formatted_missing)}"
+            entry: Dict[str, Any] = {
+                "ruleId": "ORBIT-AST-001",
+                "ruleIndex": RULE_INDEX_MAP["ORBIT-AST-001"],
+                "level": "error",
+                "message": {"text": f"AST Code Sentinel: {detail}"},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"},
+                            "region": {"startLine": first_line, "startColumn": 1},
+                        }
                     }
-                }
-            ],
-        })
+                ],
+            }
+            if supp_block:
+                entry["suppressions"] = supp_block
+            results.append(entry)
 
-    for cve in report.get("cisa_kev_hits", []):
-        results.append({
-            "ruleId": "ORBIT-KEV-001",
-            "ruleIndex": RULE_INDEX_MAP["ORBIT-KEV-001"],
-            "level": "error",
-            "message": {
-                "text": f"CISA KEV Actively Exploited Vulnerability detected in PR diff: {cve}"
-            },
-            "locations": [
-                {
-                    "physicalLocation": {
-                        "artifactLocation": {"uri": "pyproject.toml", "uriBaseId": "%SRCROOT%"},
-                        "region": {"startLine": 1, "startColumn": 1},
+        for vuln in vuln_items:
+            cwe = str(vuln.get("cwe", "CWE-95")).upper()
+            rule_id = cwe if cwe in RULE_INDEX_MAP else "CWE-95"
+            uri = _normalize_sarif_uri(str(vuln.get("file", "")), base_dir=base_dir)
+            start_line = max(1, int(vuln.get("lineno", 1) or 1))
+            entry = {
+                "ruleId": rule_id,
+                "ruleIndex": RULE_INDEX_MAP[rule_id],
+                "level": "error",
+                "message": {
+                    "text": f"[{rule_id}] {vuln.get('sink_type', 'security_sink')} ({vuln.get('symbol', '')}) detected."
+                },
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"},
+                            "region": {"startLine": start_line, "startColumn": 1},
+                        }
                     }
-                }
-            ],
-        })
+                ],
+            }
+            if supp_block:
+                entry["suppressions"] = supp_block
+            results.append(entry)
+
+        for cve in kev_items:
+            entry = {
+                "ruleId": "ORBIT-KEV-001",
+                "ruleIndex": RULE_INDEX_MAP["ORBIT-KEV-001"],
+                "level": "error",
+                "message": {
+                    "text": f"CISA KEV Actively Exploited Vulnerability detected in PR diff: {cve}"
+                },
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": "pyproject.toml", "uriBaseId": "%SRCROOT%"},
+                            "region": {"startLine": 1, "startColumn": 1},
+                        }
+                    }
+                ],
+            }
+            if supp_block:
+                entry["suppressions"] = supp_block
+            results.append(entry)
+
+    _append_results(
+        report.get("ast_issues", []),
+        report.get("vuln_graph_findings", []),
+        report.get("cisa_kev_hits", []),
+        suppressed=False,
+    )
+    _append_results(
+        report.get("suppressed_ast_issues", []),
+        report.get("suppressed_vuln_findings", []),
+        report.get("suppressed_kev_hits", []),
+        suppressed=True,
+    )
 
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
@@ -275,6 +420,7 @@ _KEV_IGNORED_PREFIXES = (
 
 _KEV_IGNORED_FILENAMES = (
     "cisa_kev.py",
+    "cms_kev.py",
     "llms.txt",
     "sitemap.xml",
 )
@@ -357,10 +503,17 @@ def render_step_summary_markdown(report: Dict[str, Any]) -> str:
     ast_issues = report.get("ast_issues", [])
     vuln_findings = report.get("vuln_graph_findings", [])
     kev_hits = report.get("cisa_kev_hits", [])
+    suppressed_count = int(report.get("suppressed_count", 0) or 0)
 
     ast_status = "PASS" if not ast_issues else f"FAIL ({len(ast_issues)} issue(s))"
     vuln_status = "PASS" if not vuln_findings else f"FAIL ({len(vuln_findings)} finding(s))"
     kev_status = "PASS" if not kev_hits else f"FAIL ({len(kev_hits)} KEV hit(s))"
+
+    supp_note = (
+        f" | **Suppressed Legacy:** `{suppressed_count}` via `.orbit-baseline.json`"
+        if suppressed_count > 0
+        else ""
+    )
 
     lines = [
         f"## 🛡️ Orbit Security CI/CD Gate — {badge}",
@@ -371,7 +524,7 @@ def render_step_summary_markdown(report: Dict[str, Any]) -> str:
         f"| **Static Secret & Sink Graph** | `{vuln_status}` | CWE-78 / CWE-95 / CWE-502 / CWE-798 checks |",
         f"| **CISA KEV PR Auditor** | `{kev_status}` | {len(kev_hits)} Known Exploited Vulnerabilities matched |",
         "",
-        f"**Overall Verdict:** `{verdict}` ({report['findings_count']} total finding(s))",
+        f"**Overall Verdict:** `{verdict}` ({report['findings_count']} total finding(s)){supp_note}",
         "",
         "> **Continuous Perimeter & DNS Protection:** Run an instant DNS/SPF/DMARC & HTTP Header Fixpack audit at "
         "[cmfh009.github.io/Orbit-Security/audit.html](https://cmfh009.github.io/Orbit-Security/audit.html?utm_source=gh_action) "
@@ -382,6 +535,104 @@ def render_step_summary_markdown(report: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def render_sticky_pr_scorecard(report: Dict[str, Any]) -> str:
+    """Render an idempotent sticky Pull Request scorecard comment with HTML marker."""
+    return f"{STICKY_COMMENT_MARKER}\n{render_step_summary_markdown(report)}"
+
+
+def _resolve_pr_number_from_event(event_path: Optional[str] = None) -> Optional[int]:
+    path_str = event_path or os.environ.get("GITHUB_EVENT_PATH") or ""
+    if not path_str:
+        return None
+    p = Path(path_str)
+    if not p.is_file():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        pr_num = (data.get("pull_request") or {}).get("number") or data.get("number")
+        return int(pr_num) if pr_num is not None else None
+    except Exception:
+        return None
+
+
+def upsert_sticky_pr_comment(
+    report: Dict[str, Any],
+    *,
+    repo: Optional[str] = None,
+    pr_number: Optional[int] = None,
+    github_token: Optional[str] = None,
+    api_url: str = "https://api.github.com",
+    timeout: float = 8.0,
+) -> Dict[str, Any]:
+    """Create or update a single sticky Orbit Security PR scorecard comment.
+
+    Gracefully falls back without raising on missing token, non-PR events, or
+    read-only fork permissions (HTTP 403/404).
+    """
+    token = (github_token if github_token is not None else os.environ.get("GITHUB_TOKEN", "")).strip()
+    if not token:
+        return {"status": "skipped_no_token", "comment_id": None}
+
+    repo_slug = (repo if repo is not None else os.environ.get("GITHUB_REPOSITORY", "")).strip()
+    pr_num = pr_number if pr_number is not None else _resolve_pr_number_from_event()
+    if not repo_slug or not pr_num:
+        return {"status": "skipped_no_pr", "comment_id": None}
+
+    base = api_url.rstrip("/")
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "OrbitSecurity-Action/1.3",
+        "Content-Type": "application/json",
+    }
+    body_md = render_sticky_pr_scorecard(report)
+
+    try:
+        list_req = urllib.request.Request(
+            f"{base}/repos/{repo_slug}/issues/{pr_num}/comments?per_page=100",
+            headers=headers,
+            method="GET",
+        )
+        with urllib.request.urlopen(list_req, timeout=timeout) as resp:
+            existing_comments = json.loads(resp.read().decode("utf-8"))
+
+        existing_id: Optional[int] = None
+        if isinstance(existing_comments, list):
+            for c in existing_comments:
+                if isinstance(c, dict) and STICKY_COMMENT_MARKER in str(c.get("body") or ""):
+                    existing_id = int(c["id"])
+                    break
+
+        payload_bytes = json.dumps({"body": body_md}).encode("utf-8")
+        if existing_id is not None:
+            patch_req = urllib.request.Request(
+                f"{base}/repos/{repo_slug}/issues/comments/{existing_id}",
+                data=payload_bytes,
+                headers=headers,
+                method="PATCH",
+            )
+            with urllib.request.urlopen(patch_req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return {"status": "updated", "comment_id": int(data.get("id", existing_id))}
+
+        post_req = urllib.request.Request(
+            f"{base}/repos/{repo_slug}/issues/{pr_num}/comments",
+            data=payload_bytes,
+            headers=headers,
+            method="POST",
+        )
+        with urllib.request.urlopen(post_req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {"status": "created", "comment_id": int(data.get("id", 0)) or None}
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            return {"status": "skipped_permissions", "comment_id": None, "http_status": exc.code}
+        return {"status": "error", "comment_id": None, "http_status": exc.code}
+    except Exception as exc:
+        return {"status": "error", "comment_id": None, "error": str(exc)}
+
+
 def run_ci_security_gate(
     target_path: Path,
     scan_types: List[str],
@@ -389,6 +640,11 @@ def run_ci_security_gate(
     step_summary_path: Optional[Path] = None,
     github_output_path: Optional[Path] = None,
     sarif_output_path: Optional[Path] = None,
+    baseline_file: Optional[Path] = None,
+    comment_pr: bool = False,
+    github_token: Optional[str] = None,
+    repo: Optional[str] = None,
+    pr_number: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Executes enabled security engines on target_path and returns structured verdict."""
     normalized_types = {t.strip().lower() for t in scan_types if t.strip()}
@@ -426,7 +682,25 @@ def run_ci_security_gate(
         kev_res = auditor.audit_pr_against_cisa_kev(effective_diff)
         cisa_kev_hits = list(kev_res.get("matched_kev_cves", []))
 
-    findings_count = len(ast_issues) + len(vuln_graph_findings) + len(cisa_kev_hits)
+    base_dir = target_path if target_path.is_dir() else target_path.parent
+    suppressed_fps = load_ci_baseline_fingerprints(baseline_file)
+    (
+        active_ast,
+        active_vuln,
+        active_kev,
+        supp_ast,
+        supp_vuln,
+        supp_kev,
+    ) = _apply_baseline_suppression(
+        ast_issues,
+        vuln_graph_findings,
+        cisa_kev_hits,
+        suppressed_fps,
+        base_dir=base_dir,
+    )
+
+    findings_count = len(active_ast) + len(active_vuln) + len(active_kev)
+    suppressed_count = len(supp_ast) + len(supp_vuln) + len(supp_kev)
     passed = findings_count == 0
     verdict = "PASS" if passed else "FAIL"
 
@@ -435,9 +709,13 @@ def run_ci_security_gate(
         "passed": passed,
         "files_scanned": files_scanned,
         "findings_count": findings_count,
-        "ast_issues": ast_issues,
-        "vuln_graph_findings": vuln_graph_findings,
-        "cisa_kev_hits": cisa_kev_hits,
+        "suppressed_count": suppressed_count,
+        "ast_issues": active_ast,
+        "vuln_graph_findings": active_vuln,
+        "cisa_kev_hits": active_kev,
+        "suppressed_ast_issues": supp_ast,
+        "suppressed_vuln_findings": supp_vuln,
+        "suppressed_kev_hits": supp_kev,
     }
 
     summary_file = step_summary_path or (
@@ -456,12 +734,20 @@ def run_ci_security_gate(
             fh.write(f"verdict={verdict}\n")
             fh.write(f"files_scanned={files_scanned}\n")
             fh.write(f"findings_count={findings_count}\n")
+            fh.write(f"suppressed_count={suppressed_count}\n")
 
     if sarif_output_path:
-        base_dir = target_path if target_path.is_dir() else target_path.parent
         sarif_payload = build_sarif_report(report, base_dir=base_dir)
         sarif_output_path.parent.mkdir(parents=True, exist_ok=True)
         sarif_output_path.write_text(json.dumps(sarif_payload, indent=2), encoding="utf-8")
+
+    if comment_pr:
+        report["pr_comment"] = upsert_sticky_pr_comment(
+            report,
+            repo=repo,
+            pr_number=pr_number,
+            github_token=github_token,
+        )
 
     return report
 
@@ -472,18 +758,34 @@ def main() -> int:
     parser.add_argument("--scan-types", default="ast,secrets,cisa-kev", help="Comma-separated scan types")
     parser.add_argument("--fail-on-findings", default="true", help="Exit non-zero if findings detected")
     parser.add_argument("--sarif-output", default="", help="Optional file path to write SARIF 2.1.0 report")
+    parser.add_argument("--baseline-file", default="", help="Optional .orbit-baseline.json file for legacy suppression")
+    parser.add_argument("--comment-pr", default="false", help="Post or update sticky PR scorecard comment")
+    parser.add_argument("--write-baseline", default="", help="Optional path to export .orbit-baseline.json")
     args = parser.parse_args()
 
     target = Path(args.target_path).resolve()
     scan_types = [s.strip() for s in args.scan_types.split(",") if s.strip()]
     fail_on_findings = str(args.fail_on_findings).strip().lower() in ("true", "1", "yes")
+    comment_pr = str(args.comment_pr).strip().lower() in ("true", "1", "yes")
     sarif_path = Path(args.sarif_output) if args.sarif_output.strip() else None
+    baseline_path = Path(args.baseline_file) if args.baseline_file.strip() else None
 
     report = run_ci_security_gate(
         target_path=target,
         scan_types=scan_types,
         sarif_output_path=sarif_path,
+        baseline_file=baseline_path,
+        comment_pr=comment_pr,
     )
+
+    if args.write_baseline.strip():
+        out_base = Path(args.write_baseline)
+        base_dir = target if target.is_dir() else target.parent
+        out_base.parent.mkdir(parents=True, exist_ok=True)
+        out_base.write_text(
+            json.dumps(build_ci_baseline_payload(report, base_dir=base_dir), indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     for issue in report["ast_issues"]:
         print(f"::error file={issue.get('file', '')}::AST Sentinel: {issue.get('error') or issue.get('missing_imports')}")
@@ -497,7 +799,8 @@ def main() -> int:
 
     print(
         f"[Orbit Security Gate] Verdict: {report['verdict']} | "
-        f"Files Scanned: {report['files_scanned']} | Findings: {report['findings_count']}"
+        f"Files Scanned: {report['files_scanned']} | Findings: {report['findings_count']} | "
+        f"Suppressed: {report.get('suppressed_count', 0)}"
     )
 
     if fail_on_findings and not report["passed"]:
