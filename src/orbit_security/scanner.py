@@ -18,6 +18,13 @@ from orbit_security.egress_guard import (
 )
 from orbit_security.models import AgencyBranding, DomainAuditResult, Finding, Severity
 from orbit_security.network_bonding import create_bonded_http_client
+from orbit_security.perimeter.cms_kev import (
+    CmsAuditReport,
+    CmsComponent,
+    CmsKevAuditor,
+    CmsKevMatch,
+    to_mainwp_widget_payload,
+)
 from orbit_security.perimeter.dns_auth import DnsAuthAuditMixin
 from orbit_security.perimeter.exposures import ExposureAuditMixin
 from orbit_security.perimeter.http_surface import HttpSurfaceAuditMixin
@@ -153,6 +160,17 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
             allowed_issuers=allowed_issuers,
             client=client,
         )
+
+    async def audit_cms_kev(
+        self,
+        domain: str,
+        *,
+        client: Optional[httpx.AsyncClient] = None,
+        catalog: Any = None,
+    ) -> List[Finding]:
+        """Run passive WordPress/CMS exposure checks and CISA KEV advisory correlation."""
+        auditor = CmsKevAuditor(timeout=min(self.timeout, 5.0), catalog=catalog)
+        return await auditor.audit_domain(domain, client=client)
 
     async def scan_domain(
         self,

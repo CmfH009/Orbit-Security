@@ -111,6 +111,47 @@ class Orbit_Security_MainWP_Connector {
         return '';
     }
 
+    public static function parse_cms_kev_contract( $payload ) {
+        if ( is_string( $payload ) ) {
+            $decoded = json_decode( $payload, true );
+            $payload = is_array( $decoded ) ? $decoded : array();
+        }
+        if ( ! is_array( $payload ) ) {
+            $payload = array();
+        }
+
+        $advisories = array();
+        if ( ! empty( $payload['kev_advisories'] ) && is_array( $payload['kev_advisories'] ) ) {
+            foreach ( $payload['kev_advisories'] as $adv ) {
+                if ( ! is_array( $adv ) ) {
+                    continue;
+                }
+                $advisories[] = array(
+                    'cve_id'           => sanitize_text_field( (string) ( $adv['cve_id'] ?? '' ) ),
+                    'component'        => sanitize_text_field( (string) ( $adv['component'] ?? '' ) ),
+                    'detected_version' => sanitize_text_field( (string) ( $adv['detected_version'] ?? '' ) ),
+                    'confidence'       => sanitize_text_field( (string) ( $adv['confidence'] ?? 'inferred_advisory' ) ),
+                    'advisory_only'    => ! empty( $adv['advisory_only'] ),
+                    'backport_warning' => ! empty( $adv['backport_warning'] ),
+                    'required_action'  => sanitize_text_field( (string) ( $adv['required_action'] ?? '' ) ),
+                );
+            }
+        }
+
+        return array(
+            'contract_version'      => sanitize_text_field( (string) ( $payload['contract_version'] ?? '1.0' ) ),
+            'domain'                => sanitize_text_field( (string) ( $payload['domain'] ?? '' ) ),
+            'cms_detected'          => sanitize_text_field( (string) ( $payload['cms_detected'] ?? 'unknown' ) ),
+            'cms_version'           => sanitize_text_field( (string) ( $payload['cms_version'] ?? '' ) ),
+            'xmlrpc_exposed'        => ! empty( $payload['xmlrpc_exposed'] ),
+            'wp_json_users_exposed' => ! empty( $payload['wp_json_users_exposed'] ),
+            'enumerated_user_count' => isset( $payload['enumerated_user_count'] ) ? absint( $payload['enumerated_user_count'] ) : 0,
+            'kev_advisories'        => $advisories,
+            'finding_count'         => isset( $payload['finding_count'] ) ? absint( $payload['finding_count'] ) : 0,
+            'highest_severity'      => sanitize_text_field( (string) ( $payload['highest_severity'] ?? 'PASS' ) ),
+        );
+    }
+
     public static function render_dashboard_page() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
@@ -144,6 +185,10 @@ class Orbit_Security_MainWP_Connector {
                     </tbody>
                 </table>
             <?php endif; ?>
+
+            <p class="description" style="margin-top:12px;">
+                Passive CMS &amp; CISA KEV advisories (<code>xmlrpc_exposed</code>, <code>wp_json_users_exposed</code>, <code>kev_advisories</code>) follow Orbit JSON contract v1.0 with advisory backport confidence metadata.
+            </p>
 
             <hr style="margin:24px 0;" />
             <h2>Continuous Fleet Retainer Sync (Optional)</h2>

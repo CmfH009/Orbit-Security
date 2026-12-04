@@ -1,5 +1,16 @@
 """Modular perimeter audit subpackage backing orbit_security.scanner."""
 
+from orbit_security.perimeter.cms_kev import (
+    MAINWP_CMS_CONTRACT_VERSION,
+    CmsAuditReport,
+    CmsComponent,
+    CmsKevAuditor,
+    CmsKevMatch,
+    correlate_cms_kev,
+    evaluate_cms_report,
+    extract_cms_fingerprints,
+    to_mainwp_widget_payload,
+)
 from orbit_security.perimeter.dns_auth import DnsAuthAuditMixin
 from orbit_security.perimeter.exposures import ExposureAuditMixin
 from orbit_security.perimeter.http_surface import HttpSurfaceAuditMixin
@@ -36,6 +47,10 @@ from orbit_security.perimeter.tls_monitor import (
 )
 
 __all__ = [
+    "CmsAuditReport",
+    "CmsComponent",
+    "CmsKevAuditor",
+    "CmsKevMatch",
     "CtDeltaReport",
     "CtIssuanceRecord",
     "DnsAuthAuditMixin",
@@ -43,6 +58,7 @@ __all__ = [
     "HttpSurfaceAuditMixin",
     "InMemoryProbeAdapter",
     "LivePerimeterProbeAdapter",
+    "MAINWP_CMS_CONTRACT_VERSION",
     "PARKED_HTML_FINGERPRINTS",
     "PassiveTakeoverDetector",
     "PerimeterProbeAdapter",
@@ -55,9 +71,12 @@ __all__ = [
     "_InMemoryRdata",
     "_ProbeResolverShim",
     "async_is_safe_host",
+    "correlate_cms_kev",
     "detect_ct_delta",
+    "evaluate_cms_report",
     "evaluate_ct_delta",
     "evaluate_tls_snapshot",
+    "extract_cms_fingerprints",
     "findings_to_sarif",
     "is_parked_or_reserved_domain",
     "is_reserved_domain",
@@ -65,4 +84,5 @@ __all__ = [
     "is_safe_ip",
     "is_static_hosting_domain",
     "parse_crtsh_entries",
+    "to_mainwp_widget_payload",
 ]

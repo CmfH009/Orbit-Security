@@ -25,7 +25,7 @@ _PILLAR_DEFINITIONS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("Email Auth", ("email", "dmarc", "spf", "dkim", "bimi", "mta-sts", "spoof")),
     ("Transport & TLS", ("transport", "hsts", "tls", "https", "redirect", "cors", "header", "protocol", "cipher")),
     ("SSL Certificate", ("ssl", "cert", "expir", "certificate transparency", "ct log")),
-    ("Exposed Paths", ("secret", ".env", ".git", "exposed", "backup", "actuator", "bucket", "storage")),
+    ("Exposed Paths", ("secret", ".env", ".git", "exposed", "backup", "actuator", "bucket", "storage", "cms", "wordpress", "xmlrpc", "wp-json", "kev")),
 )
 
 _SEVERITY_RANK = {

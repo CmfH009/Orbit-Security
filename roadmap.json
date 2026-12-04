@@ -524,40 +524,43 @@
                 {
                   "id": "5.2",
                   "title": "Fleet Baseline Diff CLI & Slack/Discord/Webhook Drift Alerts",
-                  "status": "planned",
-                  "summary": "Compare scan snapshots against versioned flat JSON baselines to surface regressions only and dispatch real-time agency alerts.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Shipped versioned flat JSON fleet baseline snapshot schema and diff engine (baseline_diff.py), orbit-security diff CLI handler (cli_handlers/diff_cmd.py) with exit-code gating and scan --output-json export, plus Slack, Discord, and HMAC-SHA256 signed generic webhook drift alerts with SSRF guards and deduplication in notifications.py.",
                   "modules": [
                     "src/orbit_security/baseline_diff.py",
                     "src/orbit_security/notifications.py",
-                    "src/orbit_security/cli/diff_cmd.py"
+                    "src/orbit_security/cli_handlers/diff_cmd.py"
                   ],
                   "tests": [
                     "tests/test_baseline_diff.py",
                     "tests/test_notifications.py"
                   ],
                   "tasks": [
-                    { "id": "5.2.a", "title": "Define versioned flat JSON baseline snapshot schema and implement orbit-security diff CLI subcommand", "status": "pending" },
-                    { "id": "5.2.b", "title": "Implement Slack, Discord, and signed generic webhook drift alert emitters in notifications.py", "status": "pending" },
-                    { "id": "5.2.c", "title": "Add regression tests covering net-new vs resolved findings, exit codes, and webhook payloads", "status": "pending" }
+                    { "id": "5.2.a", "title": "Define versioned flat JSON baseline snapshot schema and implement orbit-security diff CLI subcommand", "status": "done" },
+                    { "id": "5.2.b", "title": "Implement Slack, Discord, and signed generic webhook drift alert emitters in notifications.py", "status": "done" },
+                    { "id": "5.2.c", "title": "Add regression tests covering net-new vs resolved findings, exit codes, and webhook payloads", "status": "done" }
                   ]
                 },
                 {
                   "id": "5.3",
                   "title": "Passive WordPress/CMS KEV Risk Mapper & MainWP Connector Bridge",
-                  "status": "planned",
-                  "summary": "Passively detect exposed WordPress/CMS surfaces and map advisory plugin/theme risk hints to CISA KEV with MainWP widget parity.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Implemented passive read-only WordPress/CMS exposure and CISA KEV mapper in src/orbit_security/perimeter/cms_kev.py (xmlrpc.php, wp-json user enumeration, plugin/theme/generator hints, advisory backport confidence metadata, SSRF guards), wired scanner.audit_cms_kev() and PDF pillar classification, and aligned MainWP JSON contract v1.0 in integrations/mainwp-orbit-security/orbit-security-mainwp.php.",
                   "modules": [
-                    "src/orbit_security/scanner/cms_kev.py",
+                    "src/orbit_security/perimeter/cms_kev.py",
                     "src/orbit_security/cisa_kev.py",
                     "integrations/mainwp-orbit-security/orbit-security-mainwp.php"
                   ],
                   "tests": [
-                    "tests/test_cms_kev.py"
+                    "tests/test_cms_kev.py",
+                    "tests/test_mainwp_connector.py"
                   ],
                   "tasks": [
-                    { "id": "5.3.a", "title": "Implement passive checks for exposed xmlrpc.php, wp-json user enumeration, and CMS fingerprint hints mapped to CISA KEV", "status": "pending" },
-                    { "id": "5.3.b", "title": "Tag inferred version matches with advisory confidence metadata to prevent false positives on backported patches", "status": "pending" },
-                    { "id": "5.3.c", "title": "Align JSON report contract with MainWP connector widget and add offline unit test fixtures", "status": "pending" }
+                    { "id": "5.3.a", "title": "Implement passive checks for exposed xmlrpc.php, wp-json user enumeration, and CMS fingerprint hints mapped to CISA KEV", "status": "done" },
+                    { "id": "5.3.b", "title": "Tag inferred version matches with advisory confidence metadata to prevent false positives on backported patches", "status": "done" },
+                    { "id": "5.3.c", "title": "Align JSON report contract with MainWP connector widget and add offline unit test fixtures", "status": "done" }
                   ]
                 }
               ]
