@@ -1,7 +1,7 @@
-"""Thin CLI & compatibility facade over `orbit_security.briefing` for the Unified Morning Cockpit.
+"""Thin CLI & compatibility facade over `orbit_briefing` for the Unified Morning Cockpit.
 
 All telemetry, workspace radar, IMAP/email hygiene, calendar, and news collectors now live
-inside the deepened `orbit_security.briefing` package.
+inside the deepened `orbit_briefing` package.
 """
 
 from __future__ import annotations
@@ -13,11 +13,12 @@ import sys
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_SRC_DIR = str(_REPO_ROOT / "src")
-if _SRC_DIR not in sys.path and (_REPO_ROOT / "src").is_dir():
-    sys.path.insert(0, _SRC_DIR)
+for _sub in ("ops", "src"):
+    _p = str(_REPO_ROOT / _sub)
+    if _p not in sys.path and (_REPO_ROOT / _sub).is_dir():
+        sys.path.insert(0, _p)
 
-from orbit_security.briefing.email_cockpit import (  # noqa: E402
+from orbit_briefing.email_cockpit import (  # noqa: E402
     DELTA_GMAIL_QUERIES,
     MASTER_BRIEFING_GMAIL_QUERY,
     _clean_single_line,
@@ -57,7 +58,7 @@ from orbit_security.briefing.email_cockpit import (  # noqa: E402
     query_post_briefing_email_delta,
     query_sent_reply_metadata,
 )
-from orbit_security.briefing.system_collectors import (  # noqa: E402
+from orbit_briefing.system_collectors import (  # noqa: E402
     AI_KEYWORD_RE,
     CORE_ACTIVE_REPOS,
     KNOWN_EXPECTED_PORTS,

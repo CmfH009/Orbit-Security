@@ -14,7 +14,7 @@ SRC_DIR = str(REPO_ROOT / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-from orbit_security.briefing import (
+from orbit_briefing import (
     BriefingConfig,
     BriefingEngine,
     CollectorAdapters,
@@ -155,7 +155,7 @@ def test_briefing_deltas_include_site_visits():
 
 
 def test_calendar_timeout_retries_and_never_pollutes_priority_actions():
-    from orbit_security.briefing import query_google_calendar
+    from orbit_briefing import query_google_calendar
 
     attempts = {"count": 0}
 

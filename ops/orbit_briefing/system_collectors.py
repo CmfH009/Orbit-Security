@@ -32,7 +32,7 @@ from .email_cockpit import (
 )
 from .models import CollectorAdapters, EmailCollectRequest
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _DEFAULT_OLLAMA_GENERATE_URL = "http://localhost:11434/api/generate"
 
 AI_KEYWORD_RE = re.compile(

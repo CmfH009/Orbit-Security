@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:22:52.124Z",
+  "generatedAt": "2026-12-04T02:38:31.888Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.2.5",
   "roadmap": {
@@ -737,26 +737,26 @@
               {
                 "id": "3.1",
                 "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
-                "status": "planned",
+                "status": "in_progress",
                 "tasks": [
                   {
                     "id": "3.1.a",
-                    "title": "Move 19 retired briefing, social, and media modules from src/orbit_security/ to archive/legacy_ops/ excluded from wheel builds",
-                    "status": "pending"
+                    "title": "Move briefing package to ops/orbit_briefing/ and archive 17 retired social/media modules outside wheel builds",
+                    "status": "done"
                   },
                   {
                     "id": "3.1.b",
-                    "title": "Move 44 retired outreach and campaign scripts from scripts/ to archive/legacy_scripts/ with zero product imports",
-                    "status": "pending"
+                    "title": "Move 43 retired outreach, roast, and social scripts to archive/legacy_scripts/ with zero product imports",
+                    "status": "done"
                   },
                   {
                     "id": "3.1.c",
-                    "title": "Strip retired subcommands (social, drafts, disclose, radar, email, telem) from src/orbit_security/cli.py",
-                    "status": "pending"
+                    "title": "Strip retired subcommands (social, drafts, disclose) from src/orbit_security/cli.py",
+                    "status": "done"
                   },
                   {
                     "id": "3.1.d",
-                    "title": "Inspect uv build wheel contents for 0 retired modules and run first public PyPI publish via OIDC",
+                    "title": "Inspect uv build wheel contents for 0 retired modules (verified locally) and run first public PyPI publish via OIDC",
                     "status": "pending"
                   }
                 ]
@@ -1031,29 +1031,23 @@
     ]
   },
   "codebase": {
-    "totalFiles": 94,
-    "coreFiles": 75,
-    "retiredFiles": 19,
-    "totalLines": 52097,
-    "retiredLines": 13164,
-    "overTargetCount": 17,
-    "overWarnCount": 9,
+    "totalFiles": 69,
+    "coreFiles": 69,
+    "retiredFiles": 0,
+    "totalLines": 36003,
+    "retiredLines": 0,
+    "overTargetCount": 11,
+    "overWarnCount": 6,
     "targetLines": 800,
     "warnLines": 1200,
     "status": "over",
     "heaviest": {
-      "path": "src/orbit_security/briefing/email_cockpit.py",
-      "lines": 2304,
-      "retired": true,
+      "path": "src/orbit_security/radar_telemetry.py",
+      "lines": 2088,
+      "retired": false,
       "budgetStatus": "over"
     },
     "topModules": [
-      {
-        "path": "src/orbit_security/briefing/email_cockpit.py",
-        "lines": 2304,
-        "retired": true,
-        "budgetStatus": "over"
-      },
       {
         "path": "src/orbit_security/radar_telemetry.py",
         "lines": 2088,
@@ -1070,18 +1064,6 @@
         "path": "src/orbit_security/billing_onboarding.py",
         "lines": 1716,
         "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/briefing/system_collectors.py",
-        "lines": 1688,
-        "retired": true,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/briefing/pipeline.py",
-        "lines": 1629,
-        "retired": true,
         "budgetStatus": "over"
       },
       {
@@ -1103,170 +1085,54 @@
         "budgetStatus": "over"
       },
       {
-        "path": "src/orbit_security/briefing/tui.py",
-        "lines": 1160,
-        "retired": true,
-        "budgetStatus": "warn"
-      },
-      {
-        "path": "src/orbit_security/cli.py",
-        "lines": 1140,
-        "retired": false,
-        "budgetStatus": "warn"
-      },
-      {
         "path": "src/orbit_security/blackboard.py",
         "lines": 940,
         "retired": false,
         "budgetStatus": "warn"
-      }
-    ],
-    "retiredList": [
-      {
-        "path": "src/orbit_security/briefing/email_cockpit.py",
-        "lines": 2304,
-        "retired": true,
-        "budgetStatus": "over"
       },
       {
-        "path": "src/orbit_security/briefing/system_collectors.py",
-        "lines": 1688,
-        "retired": true,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/briefing/pipeline.py",
-        "lines": 1629,
-        "retired": true,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/briefing/tui.py",
-        "lines": 1160,
-        "retired": true,
+        "path": "src/orbit_security/reporter.py",
+        "lines": 854,
+        "retired": false,
         "budgetStatus": "warn"
       },
       {
-        "path": "src/orbit_security/desktop_x_bridge.py",
-        "lines": 848,
-        "retired": true,
+        "path": "src/orbit_security/recon.py",
+        "lines": 849,
+        "retired": false,
         "budgetStatus": "warn"
       },
       {
-        "path": "src/orbit_security/hypernote_briefing.py",
-        "lines": 766,
-        "retired": true,
-        "budgetStatus": "ok"
+        "path": "src/orbit_security/remediation.py",
+        "lines": 843,
+        "retired": false,
+        "budgetStatus": "warn"
       },
       {
-        "path": "src/orbit_security/social_state.py",
-        "lines": 721,
-        "retired": true,
-        "budgetStatus": "ok"
+        "path": "src/orbit_security/agency_retainer.py",
+        "lines": 803,
+        "retired": false,
+        "budgetStatus": "warn"
       },
       {
-        "path": "src/orbit_security/social_daemon.py",
-        "lines": 636,
-        "retired": true,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/social_swarm.py",
-        "lines": 604,
-        "retired": true,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/media_generator.py",
-        "lines": 537,
-        "retired": true,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/voice_model.py",
-        "lines": 466,
-        "retired": true,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/growth_swarm.py",
-        "lines": 375,
-        "retired": true,
+        "path": "src/orbit_security/cert_transparency.py",
+        "lines": 710,
+        "retired": false,
         "budgetStatus": "ok"
       }
     ],
-    "testFilesCount": 174,
-    "scriptsCount": 123
+    "retiredList": [],
+    "testFilesCount": 136,
+    "scriptsCount": 80
   },
   "scriptsSprawl": {
-    "total": 123,
+    "total": 80,
     "verification": 20,
-    "distribution": 11,
-    "legacy_marketing": 44,
-    "core": 48,
-    "legacyRatioPct": 36,
-    "legacyTop": [
-      {
-        "path": "scripts/post_x_roast_f_grades.py",
-        "name": "post_x_roast_f_grades.py",
-        "lines": 1091
-      },
-      {
-        "path": "scripts/curate_99_prospects.py",
-        "name": "curate_99_prospects.py",
-        "lines": 748
-      },
-      {
-        "path": "scripts/stage_cohort_11.py",
-        "name": "stage_cohort_11.py",
-        "lines": 744
-      },
-      {
-        "path": "scripts/reconcile_outreach_dispositions.py",
-        "name": "reconcile_outreach_dispositions.py",
-        "lines": 568
-      },
-      {
-        "path": "scripts/run_reconnect_campaign.py",
-        "name": "run_reconnect_campaign.py",
-        "lines": 448
-      },
-      {
-        "path": "scripts/stage_newsjack_ad_campaign.py",
-        "name": "stage_newsjack_ad_campaign.py",
-        "lines": 419
-      },
-      {
-        "path": "scripts/run_cohort_outreach.py",
-        "name": "run_cohort_outreach.py",
-        "lines": 415
-      },
-      {
-        "path": "scripts/update_cohort_5_arena_matrix.py",
-        "name": "update_cohort_5_arena_matrix.py",
-        "lines": 396
-      },
-      {
-        "path": "scripts/apply_cohort_5_rewrites.py",
-        "name": "apply_cohort_5_rewrites.py",
-        "lines": 385
-      },
-      {
-        "path": "scripts/stage_x_thread.py",
-        "name": "stage_x_thread.py",
-        "lines": 361
-      },
-      {
-        "path": "scripts/outreach_metrics.py",
-        "name": "outreach_metrics.py",
-        "lines": 261
-      },
-      {
-        "path": "scripts/run_followup_campaign.py",
-        "name": "run_followup_campaign.py",
-        "lines": 252
-      }
-    ]
+    "distribution": 14,
+    "legacy_marketing": 0,
+    "core": 46,
+    "legacyRatioPct": 0,
+    "legacyTop": []
   },
   "landingPages": {
     "totalPages": 27,
@@ -1401,7 +1267,7 @@
   "versionParity": {
     "canonical": "1.2.5",
     "gitTag": "v1.2.5",
-    "commitsAheadOfTag": 2,
+    "commitsAheadOfTag": 4,
     "sources": [
       {
         "id": "pyproject",
@@ -1460,36 +1326,22 @@
   "driftRadar": {
     "status": "warn",
     "failCount": 0,
-    "warnCount": 5,
-    "totalCount": 6,
+    "warnCount": 3,
+    "totalCount": 4,
     "alerts": [
       {
         "id": "tag-ahead",
         "severity": "warn",
         "category": "Release Tag",
-        "title": "2 commit(s) ahead of v1.2.5",
+        "title": "4 commit(s) ahead of v1.2.5",
         "detail": "Unreleased commits sit on main past the latest version tag."
       },
       {
         "id": "module-bloat",
         "severity": "warn",
         "category": "Module Budget",
-        "title": "9 Python module(s) exceed 1200 lines",
-        "detail": "Heaviest: src/orbit_security/briefing/email_cockpit.py (2304L)"
-      },
-      {
-        "id": "retired-src-modules",
-        "severity": "warn",
-        "category": "Redundancy",
-        "title": "19 retired/ops module(s) still in src/orbit_security (13,164 lines)",
-        "detail": "Candidate for Block 3 separation from the open-core security engine."
-      },
-      {
-        "id": "legacy-scripts",
-        "severity": "warn",
-        "category": "Script Sprawl",
-        "title": "44/123 scripts (36%) are retired outreach or campaign utilities",
-        "detail": "Archive or move out of scripts/ in v1.3.0 to keep tooling crisp."
+        "title": "6 Python module(s) exceed 1200 lines",
+        "detail": "Heaviest: src/orbit_security/radar_telemetry.py (2088L)"
       },
       {
         "id": "landing-html-bloat",
@@ -1554,8 +1406,8 @@
         "id": "mainwp",
         "label": "MainWP Agency Connector",
         "ready": true,
-        "artifactPresent": false,
-        "detail": "PHP/readme synced to 1.2.5"
+        "artifactPresent": true,
+        "detail": "orbit-security-mainwp-1.2.5.zip built"
       },
       {
         "id": "cloudflare",
@@ -1611,7 +1463,7 @@
         "id": "version",
         "label": "Version Parity",
         "status": "warn",
-        "detail": "v1.2.5 (+2)"
+        "detail": "v1.2.5 (+4)"
       },
       {
         "id": "sarif",
@@ -1648,11 +1500,23 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 1,
-    "dirtyFiles": [
-      "M roadmap.json"
-    ],
+    "dirtyCount": 0,
+    "dirtyFiles": [],
     "recentCommits": [
+      {
+        "hash": "7a048d1",
+        "date": "2026-12-03T19:38:16-07:00",
+        "type": "refactor",
+        "scope": "core",
+        "subject": "refactor(core): quarantine retired ops/scripts outside PyPI wheel and trim CLI (Slice 3.1)"
+      },
+      {
+        "hash": "e551615",
+        "date": "2026-12-03T19:27:57-07:00",
+        "type": "docs",
+        "scope": "roadmap",
+        "subject": "docs(roadmap): structure v1.3.0 Block 3 stacks and PyPI hygiene gate"
+      },
       {
         "hash": "cb6b6bc",
         "date": "2026-12-03T19:03:16-07:00",
@@ -1743,96 +1607,77 @@
         "type": "docs",
         "scope": "roadmap",
         "subject": "docs(roadmap): refresh roadmap to v1.2.4 and align legal venue to Missoula County"
-      },
-      {
-        "hash": "43828d8",
-        "date": "2026-12-02T02:42:50-07:00",
-        "type": "fix",
-        "scope": "billing",
-        "subject": "fix(billing): reconcile deal-desk catalog with live Stripe tiers and clean README and benchmark metadata"
-      },
-      {
-        "hash": "1441198",
-        "date": "2026-12-02T02:42:15-07:00",
-        "type": "fix",
-        "scope": "landing",
-        "subject": "fix(landing): remediate deep-audit findings across core pages, client JS, legal, guides, and portals"
       }
     ]
   },
   "latest": {
     "files": [
       {
-        "path": "scripts/stage_newsjack_ad_campaign.py",
-        "lines": 419,
-        "mtimeMs": 1796349701632.5408,
-        "updatedAt": "2026-12-04T02:01:41.632Z"
-      },
-      {
-        "path": "landing/fleet.html",
-        "lines": 585,
-        "mtimeMs": 1796349700089.7954,
-        "updatedAt": "2026-12-04T02:01:40.089Z"
-      },
-      {
-        "path": "landing/index.html",
-        "lines": 3405,
-        "mtimeMs": 1796349698853.2817,
-        "updatedAt": "2026-12-04T02:01:38.853Z"
-      },
-      {
-        "path": "tests/test_dev_status_dashboard.py",
+        "path": "tests/test_pypi_packaging.py",
         "lines": 0,
-        "mtimeMs": 1796349207619.8533,
-        "updatedAt": "2026-12-04T01:53:27.619Z"
-      },
-      {
-        "path": "scripts/dev-status-server.mjs",
-        "lines": 615,
-        "mtimeMs": 1796348922432.9841,
-        "updatedAt": "2026-12-04T01:48:42.432Z"
-      },
-      {
-        "path": "scripts/devStatusCollector.mjs",
-        "lines": 547,
-        "mtimeMs": 1796348921160.6802,
-        "updatedAt": "2026-12-04T01:48:41.160Z"
-      },
-      {
-        "path": "tests/devStatus.test.mjs",
-        "lines": 0,
-        "mtimeMs": 1796348868830.9653,
-        "updatedAt": "2026-12-04T01:47:48.830Z"
-      },
-      {
-        "path": "scripts/generate-dev-status.mjs",
-        "lines": 30,
-        "mtimeMs": 1796348665159.796,
-        "updatedAt": "2026-12-04T01:44:25.159Z"
+        "mtimeMs": 1796351727182.1277,
+        "updatedAt": "2026-12-04T02:35:27.182Z"
       },
       {
         "path": "scripts/devStatusMetrics.mjs",
-        "lines": 1028,
-        "mtimeMs": 1796348578380.9268,
-        "updatedAt": "2026-12-04T01:42:58.380Z"
+        "lines": 1042,
+        "mtimeMs": 1796351648704.9026,
+        "updatedAt": "2026-12-04T02:34:08.704Z"
       },
       {
-        "path": "tests/test_pypi_packaging.py",
+        "path": "tests/test_daily_briefing.py",
         "lines": 0,
-        "mtimeMs": 1796348298182.495,
-        "updatedAt": "2026-12-04T01:38:18.182Z"
+        "mtimeMs": 1796351633645.7788,
+        "updatedAt": "2026-12-04T02:33:53.645Z"
+      },
+      {
+        "path": "tests/test_briefing_web_analytics.py",
+        "lines": 0,
+        "mtimeMs": 1796351632328.1355,
+        "updatedAt": "2026-12-04T02:33:52.328Z"
+      },
+      {
+        "path": "tests/test_briefing_tui.py",
+        "lines": 0,
+        "mtimeMs": 1796351630992.4978,
+        "updatedAt": "2026-12-04T02:33:50.992Z"
+      },
+      {
+        "path": "tests/test_briefing_engine.py",
+        "lines": 0,
+        "mtimeMs": 1796351629425.894,
+        "updatedAt": "2026-12-04T02:33:49.425Z"
+      },
+      {
+        "path": "scripts/unified_morning_cockpit.py",
+        "lines": 144,
+        "mtimeMs": 1796351617757.9648,
+        "updatedAt": "2026-12-04T02:33:37.757Z"
+      },
+      {
+        "path": "scripts/briefing_gui.py",
+        "lines": 76,
+        "mtimeMs": 1796351616352.125,
+        "updatedAt": "2026-12-04T02:33:36.352Z"
+      },
+      {
+        "path": "scripts/briefing_tui.py",
+        "lines": 18,
+        "mtimeMs": 1796351615146.2695,
+        "updatedAt": "2026-12-04T02:33:35.146Z"
+      },
+      {
+        "path": "scripts/daily_briefing.py",
+        "lines": 440,
+        "mtimeMs": 1796351613777.188,
+        "updatedAt": "2026-12-04T02:33:33.777Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 1,
-      "insertions": 249,
-      "deletions": 37,
-      "entries": [
-        {
-          "path": "roadmap.json",
-          "changes": "286 +++++++++++++++++++++++++++++++++++++++++++++++++++--------"
-        }
-      ]
+      "filesChanged": 0,
+      "insertions": 0,
+      "deletions": 0,
+      "entries": []
     },
     "retroLog": [
       {

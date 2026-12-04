@@ -28,7 +28,7 @@ from .system_collectors import (
     probe_workspace_critic_evidence,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_BRIEFINGS_DIR = _REPO_ROOT / "daily_briefings"
 
 _STATE_DATE_FILE_RE = re.compile(r"^briefing_state_(\d{4}-\d{2}-\d{2})\.json$")

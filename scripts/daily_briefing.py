@@ -1,4 +1,4 @@
-"""Thin CLI / TUI / Mutex / Dispatch runner over `orbit_security.briefing`.
+"""Thin CLI / TUI / Mutex / Dispatch runner over `orbit_briefing`.
 
 Delegates two-phase telemetry collection, prompt-injection sanitization, CI/delta reconciliation,
 critic verification, Markdown rendering, and spoken debrief synthesis to `BriefingEngine`.
@@ -32,11 +32,12 @@ elif hasattr(sys.stderr, "reconfigure"):
         pass
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_SRC_DIR = str(_REPO_ROOT / "src")
-if _SRC_DIR not in sys.path and (_REPO_ROOT / "src").is_dir():
-    sys.path.insert(0, _SRC_DIR)
+for _sub in ("ops", "src"):
+    _p = str(_REPO_ROOT / _sub)
+    if _p not in sys.path and (_REPO_ROOT / _sub).is_dir():
+        sys.path.insert(0, _p)
 
-from orbit_security.briefing import (  # noqa: E402
+from orbit_briefing import (  # noqa: E402
     BriefingConfig,
     BriefingEngine,
     BriefingResult,
@@ -79,8 +80,8 @@ from orbit_security.briefing import (  # noqa: E402
     triage_email_messages,
     write_delivery_marker as _write_delivery_marker,
 )
-from orbit_security.briefing.pipeline import _build_agenda_items  # noqa: E402
-from orbit_security.briefing.system_collectors import _count_commits_24h  # noqa: E402
+from orbit_briefing.pipeline import _build_agenda_items  # noqa: E402
+from orbit_briefing.system_collectors import _count_commits_24h  # noqa: E402
 
 load_dotenv()
 
@@ -302,7 +303,7 @@ def generate_briefing(
 
     if tui or gui:
         try:
-            from orbit_security.briefing.tui import show_briefing_tui
+            from orbit_briefing.tui import show_briefing_tui
 
             wt_pid = show_briefing_tui(
                 content=report,
@@ -326,7 +327,7 @@ def generate_briefing(
 
     if pause:
         try:
-            from orbit_security.briefing.tui import run_briefing_viewer
+            from orbit_briefing.tui import run_briefing_viewer
 
             run_briefing_viewer(
                 briefing_file=report_path,

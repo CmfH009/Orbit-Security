@@ -17,7 +17,7 @@ for _p in (str(_REPO_ROOT), str(_SCRIPTS_DIR)):
         sys.path.insert(0, _p)
 
 import scripts.briefing_gui as briefing_gui  # noqa: E402
-import orbit_security.briefing.tui as briefing_tui  # noqa: E402
+import orbit_briefing.tui as briefing_tui  # noqa: E402
 
 
 SAMPLE_BRIEFING_MD = """# Orbit Security & Antigravity: Unified Daily Executive Briefing

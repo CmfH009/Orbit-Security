@@ -1,4 +1,4 @@
-"""Interface tests for the deepened two-phase Briefing & Cockpit Engine (`orbit_security.briefing`).
+"""Interface tests for the deepened two-phase Briefing & Cockpit Engine (`orbit_briefing`).
 
 Exercises the full collect -> sanitize -> reconcile -> verify -> render pipeline purely in-process
 through deterministic in-memory `CollectorAdapters` (zero urllib/IMAP/subprocess monkeypatching).
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from orbit_security.briefing import (
+from orbit_briefing import (
     BriefingConfig,
     BriefingEngine,
     BriefingResult,
@@ -474,8 +474,8 @@ def test_scripts_have_no_fragile_cross_script_coupling_or_inspect_signature_prob
 
     assert "inspect.signature" not in daily_src
     assert "unified_morning_cockpit" not in daily_src
-    assert "from orbit_security.briefing" in daily_src
-    assert "from orbit_security.briefing" in cockpit_src
+    assert "from orbit_briefing" in daily_src
+    assert "from orbit_briefing" in cockpit_src
     assert len(daily_src.splitlines()) < 450
     assert len(cockpit_src.splitlines()) < 160
 

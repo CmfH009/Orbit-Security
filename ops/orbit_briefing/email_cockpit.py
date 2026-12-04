@@ -151,7 +151,7 @@ _TOPIC_STOPWORDS = frozenset(
 
 
 def _repo_root() -> Path:
-    return Path(__file__).resolve().parent.parent.parent.parent
+    return Path(__file__).resolve().parent.parent.parent
 
 
 def _email_organizer_candidates() -> Tuple[Path, Path]:

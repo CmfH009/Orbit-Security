@@ -333,8 +333,8 @@
                 {
                   "id": "3.1",
                   "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
-                  "status": "planned",
-                  "summary": "Move 19 retired modules and 44 legacy scripts into archive directories excluded from wheel builds, strip retired CLI subcommands, and trigger first spotless PyPI publish.",
+                  "status": "in_progress",
+                  "summary": "Moved 8 briefing modules to ops/orbit_briefing/, archived 17 retired social/media modules + 43 legacy scripts + 38 legacy tests outside src/orbit_security/, stripped retired CLI subcommands (social, drafts, disclose), and verified 0 banned modules in uv build wheel (69 modules, 400.4 KB). Ready for live PyPI OIDC upload.",
                   "modules": [
                     "pyproject.toml",
                     "src/orbit_security/cli.py",
@@ -345,10 +345,10 @@
                     "tests/devStatus.test.mjs"
                   ],
                   "tasks": [
-                    { "id": "3.1.a", "title": "Move 19 retired briefing, social, and media modules from src/orbit_security/ to archive/legacy_ops/ excluded from wheel builds", "status": "pending" },
-                    { "id": "3.1.b", "title": "Move 44 retired outreach and campaign scripts from scripts/ to archive/legacy_scripts/ with zero product imports", "status": "pending" },
-                    { "id": "3.1.c", "title": "Strip retired subcommands (social, drafts, disclose, radar, email, telem) from src/orbit_security/cli.py", "status": "pending" },
-                    { "id": "3.1.d", "title": "Inspect uv build wheel contents for 0 retired modules and run first public PyPI publish via OIDC", "status": "pending" }
+                    { "id": "3.1.a", "title": "Move briefing package to ops/orbit_briefing/ and archive 17 retired social/media modules outside wheel builds", "status": "done" },
+                    { "id": "3.1.b", "title": "Move 43 retired outreach, roast, and social scripts to archive/legacy_scripts/ with zero product imports", "status": "done" },
+                    { "id": "3.1.c", "title": "Strip retired subcommands (social, drafts, disclose) from src/orbit_security/cli.py", "status": "done" },
+                    { "id": "3.1.d", "title": "Inspect uv build wheel contents for 0 retired modules (verified locally) and run first public PyPI publish via OIDC", "status": "pending" }
                   ]
                 }
               ]

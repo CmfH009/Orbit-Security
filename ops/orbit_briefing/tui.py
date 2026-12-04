@@ -27,7 +27,7 @@ from rich.table import Table
 from rich.text import Text
 from rich.theme import Theme
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _BRIEFINGS_DIR = _REPO_ROOT / "daily_briefings"
 _STATE_FILE = _BRIEFINGS_DIR / "briefing_state_latest.json"
 _PID_FILE = _BRIEFINGS_DIR / ".briefing_tui_viewer.json"

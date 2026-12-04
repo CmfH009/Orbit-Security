@@ -28,6 +28,12 @@ const RETIRED_SCRIPT_PATTERNS = [
   /lead_enrichment/i,
 ];
 
+const ACTIVE_AD_SCRIPTS = new Set([
+  'stage_x_ad_campaign.py',
+  'stage_meta_ad_campaign.py',
+  'stage_newsjack_ad_campaign.py',
+]);
+
 const RETIRED_MODULE_PATTERNS = [
   /(^|\/)briefing\//i,
   /social_daemon\.py$/i,
@@ -41,6 +47,12 @@ const RETIRED_MODULE_PATTERNS = [
   /hypernote_briefing\.py$/i,
   /growth_swarm\.py$/i,
   /marketing_strategy\.py$/i,
+  /content_queue\.py$/i,
+  /creative_engine\.py$/i,
+  /draft_manager\.py$/i,
+  /flywheel_optimizer\.py$/i,
+  /relevance_engine\.py$/i,
+  /feed_harvester\.py$/i,
 ];
 
 const VERIFICATION_SCRIPT_PATTERNS = [
@@ -404,7 +416,9 @@ export function summarizeScriptsSprawl(scriptStats = []) {
     const p = String(f.path || '').replace(/\\/g, '/');
     const name = path.posix.basename(p);
     counts.total += 1;
-    if (RETIRED_SCRIPT_PATTERNS.some((re) => re.test(name))) {
+    if (ACTIVE_AD_SCRIPTS.has(name)) {
+      counts.distribution += 1;
+    } else if (RETIRED_SCRIPT_PATTERNS.some((re) => re.test(name))) {
       counts.legacy_marketing += 1;
       legacyList.push({ path: p, name, lines: Number(f.lines) || 0 });
     } else if (VERIFICATION_SCRIPT_PATTERNS.some((re) => re.test(name))) {

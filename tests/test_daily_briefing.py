@@ -929,7 +929,7 @@ def test_known_expected_ports_includes_patch_desktop_app():
 
 def test_triage_listening_ports_whitelists_agy_and_antigravity(monkeypatch):
     from types import SimpleNamespace
-    import orbit_security.briefing.system_collectors as sc
+    import orbit_briefing.system_collectors as sc
 
     fake_conns = [
         SimpleNamespace(status="LISTEN", laddr=SimpleNamespace(ip="127.0.0.1", port=45321), pid=101),
@@ -956,7 +956,7 @@ def test_triage_listening_ports_whitelists_agy_and_antigravity(monkeypatch):
 
 
 def test_generate_briefing_accepts_injected_briefing_engine_in_memory(tmp_path, monkeypatch):
-    from orbit_security.briefing import BriefingEngine, CollectorAdapters
+    from orbit_briefing import BriefingEngine, CollectorAdapters
     import scripts.daily_briefing as db
 
     monkeypatch.setattr(db, "DEFAULT_BRIEFINGS_DIR", tmp_path)
@@ -978,7 +978,7 @@ def test_generate_briefing_accepts_injected_briefing_engine_in_memory(tmp_path, 
 
 
 def test_silent_generate_briefing_skips_delivery_marker(tmp_path, monkeypatch):
-    from orbit_security.briefing import BriefingEngine, CollectorAdapters
+    from orbit_briefing import BriefingEngine, CollectorAdapters
     import scripts.daily_briefing as db
 
     monkeypatch.setattr(db, "DEFAULT_BRIEFINGS_DIR", tmp_path)
@@ -1007,7 +1007,7 @@ def test_deliver_existing_briefing_missing_returns_false(tmp_path):
 def test_deliver_existing_briefing_opens_tui_and_writes_marker(tmp_path, monkeypatch):
     import json
     import scripts.daily_briefing as db
-    import orbit_security.briefing.tui as bt
+    import orbit_briefing.tui as bt
 
     dk = "2026-11-24"
     (tmp_path / f"briefing_{dk}.md").write_text("# Daily Briefing\nAll systems green.", encoding="utf-8")
@@ -1040,7 +1040,7 @@ def test_deliver_existing_briefing_opens_tui_and_writes_marker(tmp_path, monkeyp
 def test_query_google_calendar_excludes_past_and_far_future_events():
     import datetime
     import io
-    from orbit_security.briefing.email_cockpit import query_google_calendar
+    from orbit_briefing.email_cockpit import query_google_calendar
 
     today = datetime.date.today()
     past_dt = (today - datetime.timedelta(days=1)).strftime("%Y%m%d")
@@ -1091,7 +1091,7 @@ def test_query_google_calendar_excludes_past_and_far_future_events():
 
 
 def test_preserve_inline_markdown_links_strips_gmail_redirect_tail_and_backticks():
-    from orbit_security.briefing.email_cockpit import _preserve_inline_markdown_links
+    from orbit_briefing.email_cockpit import _preserve_inline_markdown_links
 
     case_a = (
         "- PyPI failed ([PyPI Run](https://www.google.com/url?q="
@@ -1129,7 +1129,7 @@ def test_preserve_inline_markdown_links_strips_gmail_redirect_tail_and_backticks
 
 
 def test_master_briefing_parser_drops_retired_paid_bounty_radar_section():
-    from orbit_security.briefing.email_cockpit import _extract_master_briefing_delta
+    from orbit_briefing.email_cockpit import _extract_master_briefing_delta
 
     msg = {
         "subject": "Combined Daily Master Briefing — 2026-12-02",

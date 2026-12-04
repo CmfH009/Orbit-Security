@@ -59,3 +59,38 @@ def test_action_yml_marketplace_constraints():
     assert action["branding"]["color"] == "green"
     assert action["runs"]["using"] == "composite"
     assert (ROOT / "docs" / "RELEASE_DISTRIBUTION.md").is_file()
+
+
+def test_src_package_excludes_retired_ops_and_cli_commands():
+    """Slice 3.1 invariant: PyPI package tree contains zero retired ops/social/briefing modules or CLI commands."""
+    src_pkg = ROOT / "src" / "orbit_security"
+    assert not (src_pkg / "briefing").exists(), "briefing/ must live in ops/, not src/orbit_security/"
+
+    banned_modules = {
+        "social_daemon.py",
+        "social_swarm.py",
+        "social_state.py",
+        "social_lead_enricher.py",
+        "desktop_x_bridge.py",
+        "voice_model.py",
+        "video_generator.py",
+        "media_generator.py",
+        "hypernote_briefing.py",
+        "growth_swarm.py",
+        "marketing_strategy.py",
+        "content_queue.py",
+        "creative_engine.py",
+        "draft_manager.py",
+        "flywheel_optimizer.py",
+        "relevance_engine.py",
+        "feed_harvester.py",
+    }
+    present = {p.name for p in src_pkg.glob("*.py")}
+    leaked = sorted(present & banned_modules)
+    assert not leaked, f"Retired modules leaked into src/orbit_security: {leaked}"
+
+    cli_source = (src_pkg / "cli.py").read_text(encoding="utf-8")
+    for retired_cmd in ('add_parser("social"', 'add_parser("drafts"', 'add_parser(\n        "disclose"'):
+        assert retired_cmd not in cli_source, f"Retired CLI subcommand found in cli.py: {retired_cmd}"
+    for active_cmd in ('add_parser("scan"', 'add_parser("remediate"', 'add_parser(\n        "pr-gate"'):
+        assert active_cmd in cli_source, f"Core CLI subcommand missing from cli.py: {active_cmd}"

@@ -111,7 +111,7 @@ def format_scheduled_ad_reminder(
     repo_root: Optional[Path] = None,
 ) -> tuple[str, str]:
     """Return (markdown_section, spoken_line) for any Orbit ad rollout scheduled on date_key."""
-    root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent.parent.parent
+    root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent.parent
     sched_path = root / "marketing" / "campaigns" / "dec2026_ad_schedule.json"
     if not sched_path.is_file():
         return "", ""

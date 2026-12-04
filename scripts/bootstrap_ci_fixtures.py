@@ -32,10 +32,15 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from orbit_security.report_verifier import compute_evidence_digest  # noqa: E402
-from scripts.reconcile_outreach_dispositions import (  # noqa: E402
-    ensure_baseline_outreach_state,
-    reconcile_dispositions,
-)
+
+try:
+    from archive.legacy_scripts.reconcile_outreach_dispositions import (  # noqa: E402
+        ensure_baseline_outreach_state,
+        reconcile_dispositions,
+    )
+except ImportError:  # pragma: no cover - legacy outreach scripts archived
+    ensure_baseline_outreach_state = None
+    reconcile_dispositions = None
 
 # Minimal valid single-page PDF placeholder so relative portal PDF href checks succeed in CI.
 _MINIMAL_PDF_BYTES = (
@@ -130,7 +135,9 @@ def normalize_bounty_programs_lf(repo_root: Path) -> bool:
 
 
 def ensure_outreach_baseline(repo_root: Path) -> bool:
-    """Seeds gitignored cohort/quarantine files when absent."""
+    """Seeds gitignored cohort/quarantine files when legacy reconciler is available."""
+    if ensure_baseline_outreach_state is None or reconcile_dispositions is None:
+        return False
     data_dir = repo_root / "data"
     q_path = data_dir / "quarantined_addresses.json"
     ledger_path = data_dir / "disposition_ledger.json"

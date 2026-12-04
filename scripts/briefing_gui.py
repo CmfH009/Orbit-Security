@@ -4,9 +4,16 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import sys
 from typing import Optional
 
-from orbit_security.briefing.tui import (
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+for _sub in ("ops", "src"):
+    _p = str(_REPO_ROOT / _sub)
+    if _p not in sys.path and (_REPO_ROOT / _sub).is_dir():
+        sys.path.insert(0, _p)
+
+from orbit_briefing.tui import (
     _BRIEFINGS_DIR,
     _HOOK_SCRIPT,
     _find_latest_briefing_file,
