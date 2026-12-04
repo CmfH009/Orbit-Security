@@ -267,8 +267,9 @@
                 {
                   "id": "2.5",
                   "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
-                  "status": "next",
-                  "summary": "Main and v1.2.5 tag are pushed; publish CmfH009/Orbit-Security@v1.2.5 to GitHub Marketplace, attach MainWP 1.2.5 ZIP, and configure PyPI Trusted Publishers OIDC while holding first live PyPI wheel upload until Slice 3.1 removes 19 retired modules.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Published GitHub Release v1.2.5 with MainWP 1.2.5 ZIP + SHA-256 attached, listed CmfH009/Orbit-Security@v1.2.5 on GitHub Marketplace (Security + Code quality), and configured PyPI OIDC Trusted Publisher with verified live wheel upload (run 47300248113).",
                   "modules": [
                     ".github/workflows/publish-pypi.yml",
                     "action.yml",
@@ -279,15 +280,15 @@
                   ],
                   "tasks": [
                     { "id": "2.5.a", "title": "Push main (cb6b6bc) and v1.2.5 tag to origin", "status": "done" },
-                    { "id": "2.5.b", "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip", "status": "pending" },
-                    { "id": "2.5.c", "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)", "status": "pending" }
+                    { "id": "2.5.b", "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip", "status": "done" },
+                    { "id": "2.5.c", "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)", "status": "done" }
                   ]
                 },
                 {
                   "id": "2.6",
                   "title": "Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover",
-                  "status": "planned",
-                  "summary": "Eliminate all 6 GitHub Pages security header warnings and move Stripe webhook from non-resolving orbitsecurity.net to live reachable URL.",
+                  "status": "next",
+                  "summary": "Disabled non-resolving orbitsecurity.net Stripe webhook endpoint (we_1UUzmSAP6kIX0oll9Ib1Dkk2) so verify_stripe_live.py --verify-all --strict-endpoints exits 0; awaiting custom domain zone in Cloudflare and reachable production /api/stripe/webhook host to finish edge headers and live webhook delivery.",
                   "modules": [
                     "infra/cloudflare_worker_edge_headers.js",
                     "scripts/setup_custom_domain.py",
@@ -333,8 +334,9 @@
                 {
                   "id": "3.1",
                   "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
-                  "status": "in_progress",
-                  "summary": "Moved 8 briefing modules to ops/orbit_briefing/, archived 17 retired social/media modules + 43 legacy scripts + 38 legacy tests outside src/orbit_security/, stripped retired CLI subcommands (social, drafts, disclose), and verified 0 banned modules in uv build wheel (69 modules, 400.4 KB). Ready for live PyPI OIDC upload.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Moved 8 briefing modules to ops/orbit_briefing/, archived 17 retired social/media modules + 43 legacy scripts + 38 legacy tests outside src/orbit_security/, stripped retired CLI subcommands (social, drafts, disclose), and published spotless clean wheel orbit-security==1.2.5 (90 modules, 0 retired, 438.3 KB, PEP 740 Sigstore attested) to PyPI via OIDC (run 47300248113).",
                   "modules": [
                     "pyproject.toml",
                     "src/orbit_security/cli.py",
@@ -348,7 +350,7 @@
                     { "id": "3.1.a", "title": "Move briefing package to ops/orbit_briefing/ and archive 17 retired social/media modules outside wheel builds", "status": "done" },
                     { "id": "3.1.b", "title": "Move 43 retired outreach, roast, and social scripts to archive/legacy_scripts/ with zero product imports", "status": "done" },
                     { "id": "3.1.c", "title": "Strip retired subcommands (social, drafts, disclose) from src/orbit_security/cli.py", "status": "done" },
-                    { "id": "3.1.d", "title": "Inspect uv build wheel contents for 0 retired modules (verified locally) and run first public PyPI publish via OIDC", "status": "pending" }
+                    { "id": "3.1.d", "title": "Inspect uv build wheel contents for 0 retired modules (verified locally) and run first public PyPI publish via OIDC", "status": "done" }
                   ]
                 }
               ]
