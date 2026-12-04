@@ -23,8 +23,21 @@ from orbit_security.perimeter.safety import (
     is_static_hosting_domain,
 )
 from orbit_security.perimeter.takeover import PassiveTakeoverDetector, TakeoverFinding
+from orbit_security.perimeter.tls_monitor import (
+    CtDeltaReport,
+    CtIssuanceRecord,
+    TlsCertificateMonitor,
+    TlsCertificateSnapshot,
+    detect_ct_delta,
+    evaluate_ct_delta,
+    evaluate_tls_snapshot,
+    findings_to_sarif,
+    parse_crtsh_entries,
+)
 
 __all__ = [
+    "CtDeltaReport",
+    "CtIssuanceRecord",
     "DnsAuthAuditMixin",
     "ExposureAuditMixin",
     "HttpSurfaceAuditMixin",
@@ -37,12 +50,19 @@ __all__ = [
     "RESERVED_TLDS",
     "RFC_2606_RESERVED_DOMAINS",
     "TakeoverFinding",
+    "TlsCertificateMonitor",
+    "TlsCertificateSnapshot",
     "_InMemoryRdata",
     "_ProbeResolverShim",
     "async_is_safe_host",
+    "detect_ct_delta",
+    "evaluate_ct_delta",
+    "evaluate_tls_snapshot",
+    "findings_to_sarif",
     "is_parked_or_reserved_domain",
     "is_reserved_domain",
     "is_safe_host",
     "is_safe_ip",
     "is_static_hosting_domain",
+    "parse_crtsh_entries",
 ]

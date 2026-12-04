@@ -503,10 +503,11 @@
                 {
                   "id": "5.1",
                   "title": "Passive TLS Certificate Expiry & Certificate Transparency Delta Monitor",
-                  "status": "planned",
-                  "summary": "Detect expiring SSL certificates, weak TLS protocols, and unexpected CT log subdomain issuances under strict SSRF IP guards.",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Shipped passive TLS handshake expiry/chain/protocol/cipher inspector and Certificate Transparency (crt.sh) delta monitor inside src/orbit_security/perimeter/tls_monitor.py with SSRF guards, tight batch timeouts, scoring/PDF pillar integration, SARIF 2.1.0 output, and offline fixture unit tests.",
                   "modules": [
-                    "src/orbit_security/scanner/tls_monitor.py",
+                    "src/orbit_security/perimeter/tls_monitor.py",
                     "src/orbit_security/scoring.py",
                     "src/orbit_security/reporter.py"
                   ],
@@ -515,9 +516,9 @@
                     "tests/test_audit_scoring.py"
                   ],
                   "tasks": [
-                    { "id": "5.1.a", "title": "Build passive TLS handshake expiry, chain validity, and weak-protocol inspector with SSRF IP validation and tight batch timeouts", "status": "pending" },
-                    { "id": "5.1.b", "title": "Add Certificate Transparency (crt.sh) subdomain delta detection for rogue or shadow cert alerts", "status": "pending" },
-                    { "id": "5.1.c", "title": "Wire TLS and CT findings into scoring, executive PDF reports, SARIF 2.1.0 output, and fixture unit tests", "status": "pending" }
+                    { "id": "5.1.a", "title": "Build passive TLS handshake expiry, chain validity, and weak-protocol inspector with SSRF IP validation and tight batch timeouts", "status": "done" },
+                    { "id": "5.1.b", "title": "Add Certificate Transparency (crt.sh) subdomain delta detection for rogue or shadow cert alerts", "status": "done" },
+                    { "id": "5.1.c", "title": "Wire TLS and CT findings into scoring, executive PDF reports, SARIF 2.1.0 output, and fixture unit tests", "status": "done" }
                   ]
                 },
                 {

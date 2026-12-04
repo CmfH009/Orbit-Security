@@ -41,6 +41,13 @@ from orbit_security.perimeter.safety import (
     is_static_hosting_domain,
 )
 from orbit_security.perimeter.takeover import PassiveTakeoverDetector, TakeoverFinding
+from orbit_security.perimeter.tls_monitor import (
+    CtDeltaReport,
+    CtIssuanceRecord,
+    TlsCertificateMonitor,
+    TlsCertificateSnapshot,
+    findings_to_sarif,
+)
 from orbit_security.scoring import STATIC_HOST_SUFFIXES
 from orbit_security.signatures import (
     SAAS_TAKEOVER_SIGNATURES,
@@ -124,6 +131,28 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
 
         return sorted(list(discovered))
 
+
+    def audit_tls(self, domain: str, port: int = 443) -> List[Finding]:
+        """Run enhanced passive TLS expiry, chain, and protocol/cipher inspection."""
+        monitor = TlsCertificateMonitor(timeout=min(self.timeout, 5.0))
+        return monitor.audit_tls(domain, port=port)
+
+    async def audit_ct_delta(
+        self,
+        domain: str,
+        *,
+        known_subdomains: Optional[List[str]] = None,
+        allowed_issuers: Optional[List[str]] = None,
+        client: Optional[httpx.AsyncClient] = None,
+    ) -> List[Finding]:
+        """Detect unexpected subdomain, wildcard, or CA issuances in CT logs."""
+        monitor = TlsCertificateMonitor(timeout=min(self.timeout, 5.0))
+        return await monitor.audit_ct_delta(
+            domain,
+            known_subdomains=known_subdomains,
+            allowed_issuers=allowed_issuers,
+            client=client,
+        )
 
     async def scan_domain(
         self,
