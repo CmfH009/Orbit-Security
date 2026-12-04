@@ -3,7 +3,7 @@
  * Plugin Name:       Orbit Security for MainWP
  * Plugin URI:        https://cmfh009.github.io/Orbit-Security/
  * Description:       Lightweight passive DNS, dangling CNAME, and DMARC/SPF hygiene widget for MainWP agency dashboards.
- * Version:           1.2.4
+ * Version:           1.2.5
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Orbit Security (Carson Haynes)

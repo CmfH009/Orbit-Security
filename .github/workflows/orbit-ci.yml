@@ -28,18 +28,12 @@ jobs:
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e .
+          python -m pip install -e ".[all]"
           # PEP 735 dependency group `dev` (pytest / pytest-asyncio / pyyaml).
           # Older pip releases do not understand --group, hence the fallback.
           python -m pip install --group dev || python -m pip install "pytest>=9.1.1" "pytest-asyncio>=1.4.0" "pyyaml>=6.0.3" "beautifulsoup4>=4.12.0"
-          # Runtime imports exercised by the suite that are imported at module
-          # level (including Windows/network/vector-search dependencies):
-          #   edge-tts -> src/orbit_security/voice_model.py
-          #   pywin32  -> src/orbit_security/desktop_x_bridge.py (Windows clipboard)
-          #   numpy    -> src/orbit_security/tools/embedding_search.py (re-exported via tools/__init__.py)
-          # Installed explicitly here as belt-and-braces so CI never depends on
-          # optional/local environment packages.
-          python -m pip install edge-tts pywin32 pillow duckdb requests beautifulsoup4 numpy ruff
+          # Belt-and-braces CI tooling install (ruff + optional suite deps).
+          python -m pip install edge-tts pywin32 pillow psutil pyperclip duckdb requests beautifulsoup4 numpy ruff
 
       - name: Ruff fatal syntax & undefined-name check
         run: ruff check --select E9,F63,F7,F82 src/orbit_security

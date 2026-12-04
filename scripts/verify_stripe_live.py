@@ -160,7 +160,12 @@ def verify_live_checkout_roundtrip(request_fn: StripeRequestFn, starter_price_id
     expired_status = str(expired.get("status") or "")
     ok = (
         session_id.startswith("cs_live_")
-        and checkout_url.startswith("https://checkout.stripe.com/c/pay/cs_live_")
+        and checkout_url.startswith(
+            (
+                "https://checkout.stripe.com/c/pay/cs_live_",
+                "https://checkout.stripe.com/g/pay/cs_live_",
+            )
+        )
         and expired_status == "expired"
     )
     return {

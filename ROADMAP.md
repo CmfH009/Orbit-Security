@@ -1,7 +1,7 @@
 # Orbit Security — Engineering & Revenue Roadmap
 
-> **Version:** `v1.2.4` | **Updated:** `2026-12-02` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
-> **Baseline:** Commit `43828d8` (Live Stripe tier reconciliation, deep landing audit remediation, 9 active partner portals)
+> **Version:** `v1.2.5` | **Updated:** `2026-12-03` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
+> **Baseline:** Patch `v1.2.5` (lean core CLI dependencies, live Stripe checkout verifier fix, MainWP/package.json parity, plus 27 post-v1.2.4 fixes)
 
 ---
 
@@ -23,8 +23,9 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
 - **Paid Subscribers (`data/subscribers.json`):** `0`
 - **Client Registry (`data/clients.json`):** `0` active client entries (`clean=True`, `0` synthetic leaks).
 - **Public Showcase & Parity:** Live on GitHub Pages at `https://cmfh009.github.io/Orbit-Security/` (`scripts/verify_release.py --live` passing; `landing/` <-> `docs/` parity verified; `tools/orbit-recon.py` scores `100/100 Grade A+` with 6 HTTP header warnings inherent to raw GitHub Pages hosting, targeted by Track C).
-- **Shipped in `v1.2.4`:**
-  - Dual-mode composite GitHub Action (`CmfH009/Orbit-Security@v1.2.4`) with SARIF 2.1.0 export (`--sarif-output`), AST Code Sentinel, CISA KEV PR Auditor, and External Perimeter Recon.
+- **Shipped in `v1.2.5`:**
+  - Dual-mode composite GitHub Action (`CmfH009/Orbit-Security@v1.2.5`) with SARIF 2.1.0 export (`--sarif-output`), AST Code Sentinel, CISA KEV PR Auditor, and External Perimeter Recon.
+  - Lean core CLI dependencies (`pyproject.toml` extras split), live Stripe checkout verifier `/g/pay/` fix, and full `package.json` / MainWP / PyPI `1.2.5` version parity.
   - Lightweight MainWP Agency Connector (`integrations/mainwp-orbit-security/`).
   - Live browser RFC-8484 DoH scanner + client-side `pdf-lib` white-label PDF export, `9` active partner portals, and `3` Agency GEO guides.
 
@@ -34,7 +35,7 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
 
 Orbit Security follows the open-core model (similar to Sentry, Plausible, and PostHog):
 
-1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover engine, 52-provider takeover table, BIND/Terraform fixpacks, GitHub Action (`CmfH009/Orbit-Security@v1.2.4`), and MainWP connector.
+1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover engine, 52-provider takeover table, BIND/Terraform fixpacks, GitHub Action (`CmfH009/Orbit-Security@v1.2.5`), and MainWP connector.
 2. **Managed Agency Cloud (`$29 / $59 / $99 per mo`):** Zero-ops continuous perimeter monitoring across `15`, `40`, or `100` client domains, hosted co-branded portals (`/portals/<agency>.html`), automated 1st-of-month executive PDF dispatch, and real-time Slack/Discord drift alerts.
 
 ---
@@ -46,7 +47,7 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
   - Live Stripe Checkout links and `COMMERCIAL_PRICING_CATALOG` reconciled (`$29 / $59 / $99`), KYC & payouts verified (`charges_enabled=True`, `payouts_enabled=True`), and `orbit_readiness_audit.py --verify-cutover` passing with `Active Blockers: NONE`.
   - Deep landing audit remediated across core pages, client JS, legal (`Missoula County, Montana` venue), GEO guides, and `9` partner portals; `Orbit Security CI`, `Perimeter Sentinel`, `Secure Deploy API`, and `pages-build-deployment` green.
 - **Gate 2 — Organic Distribution, Edge Hardening & First Paid Agency Account (`CURRENT`)**
-  1. **Organic Distribution (Track B):** Finalize PyPI Trusted Publisher workflow (`orbit-security==1.2.4`), GitHub Marketplace listing kit (`CmfH009/Orbit-Security@v1.2.4`), and MainWP connector ZIP packaging (`integrations/mainwp-orbit-security/`).
+  1. **Organic Distribution (Track B):** Finalize PyPI Trusted Publisher workflow (`orbit-security==1.2.5`), GitHub Marketplace listing kit (`CmfH009/Orbit-Security@v1.2.5`), and MainWP connector ZIP packaging (`integrations/mainwp-orbit-security/`).
   2. **Custom Domain, Edge Security Headers & Funnel Telemetry (Track C):** Stage Cloudflare Worker / Transform Rules to eliminate all `6` GitHub Pages HTTP security header warnings (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`), bind a custom domain, and ship privacy-safe conversion telemetry (`audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click`).
   3. **Live Stripe Fulfillment Cutover (Track D):** Verify live Checkout session creation, signed `stripe_webhook.py` provisioning, and update the Stripe webhook endpoint from the non-resolving `orbitsecurity.net` URL to the live API/custom-domain endpoint.
   4. **Exit Criteria:** First real `$29–$99/mo` Stripe subscription settled end-to-end with verified portal + SLA PDF + Fixpack ZIP delivery.
@@ -69,7 +70,7 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
 
 ## 4. Next 14 Days Action Plan
 
-1. **Publish Organic Channels (Track B):** Enable PyPI / TestPyPI Trusted Publishers, run `publish-pypi.yml`, publish `CmfH009/Orbit-Security@v1.2.4` to GitHub Marketplace, and distribute `orbit-security-mainwp-1.2.4.zip`.
+1. **Publish Organic Channels (Track B):** Enable PyPI / TestPyPI Trusted Publishers, run `publish-pypi.yml`, publish `CmfH009/Orbit-Security@v1.2.5` to GitHub Marketplace, and distribute `orbit-security-mainwp-1.2.5.zip`.
 2. **Cut Over Custom Domain & Security Headers (Track C):** Add domain to Cloudflare, run `scripts/setup_custom_domain.py <domain> --cloudflare-headers`, and verify `0` HTTP header warnings via `tools/orbit-recon.py <domain>`.
 3. **Cut Over Live Stripe Webhook (Track D):** Point the Stripe webhook endpoint to the live reachable `/api/stripe/webhook` URL and run `scripts/verify_stripe_live.py --verify-all` after each infrastructure change.
 4. **Convert Inbound Funnel Traffic:** Monitor privacy-safe `audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click` conversion steps and land the first paying agency subscriber.

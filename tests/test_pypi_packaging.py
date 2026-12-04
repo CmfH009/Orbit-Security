@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tomllib
 from pathlib import Path
 
@@ -12,7 +13,7 @@ def test_pyproject_metadata_for_pypi():
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     project = pyproject["project"]
     assert project["name"] == "orbit-security"
-    assert project["version"] == "1.2.4"
+    assert project["version"] == "1.2.5"
     assert project["requires-python"] == ">=3.12"
     assert (ROOT / "LICENSE").is_file()
     assert (ROOT / "README.md").is_file()
@@ -23,6 +24,15 @@ def test_pyproject_metadata_for_pypi():
     urls = project["urls"]
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
         assert urls.get(key), f"Missing project URL: {key}"
+
+    # Core CLI dependencies stay lean; desktop/media/AI packages live in optional extras.
+    core_deps = " ".join(project.get("dependencies", [])).lower()
+    for heavy in ("pywin32", "edge-tts", "pillow", "numpy", "pyperclip"):
+        assert heavy not in core_deps, f"Heavy optional dependency leaked into core: {heavy}"
+
+    pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert pkg["version"] == project["version"]
+    assert pkg["license"] == "MIT"
 
 
 def test_publish_pypi_workflow_oidc_and_verification():

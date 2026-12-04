@@ -839,6 +839,15 @@ def run_readiness_audit(repo_root: Path = REPO_ROOT, verify_cutover: bool = Fals
     return report
 
 
+def _read_project_version(repo_root: Path = REPO_ROOT) -> str:
+    pyproject = repo_root / "pyproject.toml"
+    if pyproject.is_file():
+        m = re.search(r'^\s*version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1).strip()
+    return "1.2.5"
+
+
 def _render_human_report(report: Dict[str, Any]) -> str:
     parity = report["landing_docs_parity"]
     stripe = report["stripe_config"]
@@ -847,9 +856,10 @@ def _render_human_report(report: Dict[str, Any]) -> str:
     disc = report["disclosures_and_radar"]
     ev = disc["ev_digest_coverage"]
     tb = report["track_b_funnel"]
+    version = _read_project_version()
     lines = [
         "========================================================================",
-        "Orbit Security v1.2.4 - Readiness & Revenue Groundwork Audit",
+        f"Orbit Security v{version} - Readiness & Revenue Groundwork Audit",
         "========================================================================",
         f"Revenue Focus               : {report['revenue_focus']}",
         f"Technical Floor Clean       : {report['technical_floor_clean']}",

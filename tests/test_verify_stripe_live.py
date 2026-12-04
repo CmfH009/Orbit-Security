@@ -86,3 +86,22 @@ def test_verify_stripe_live_all_checks_with_fake_transport(tmp_path):
     assert report["webhook_fulfillment"]["live_data_untouched"] is True
     assert report["webhook_endpoints"]["ok"] is False
     assert report["webhook_endpoints"]["unreachable_enabled"] == ["https://orbitsecurity.net/api/stripe/webhook"]
+
+
+def test_verify_live_checkout_roundtrip_accepts_g_pay_prefix():
+    mod = _load_mod()
+
+    def fake_request(method: str, endpoint: str, form_data):
+        if endpoint == "checkout/sessions":
+            return {
+                "id": "cs_live_gpay_456",
+                "url": "https://checkout.stripe.com/g/pay/cs_live_gpay_456#fidkdWxOYHwn",
+            }
+        if endpoint == "checkout/sessions/cs_live_gpay_456/expire":
+            return {"id": "cs_live_gpay_456", "status": "expired"}
+        raise AssertionError(f"Unexpected endpoint: {method} {endpoint}")
+
+    res = mod.verify_live_checkout_roundtrip(fake_request, "price_starter")
+    assert res["ok"] is True
+    assert res["session_id"] == "cs_live_gpay_456"
+    assert res["expired_status"] == "expired"
