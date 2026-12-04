@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:02:35.631Z",
+  "generatedAt": "2026-12-04T02:22:52.124Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.2.5",
   "roadmap": {
@@ -10,11 +10,11 @@
     "doneCount": 4,
     "inProgressCount": 0,
     "totalTasks": 18,
-    "doneTasks": 12,
+    "doneTasks": 13,
     "percent": 67,
     "nextSlice": {
       "id": "2.5",
-      "title": "Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP",
+      "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
       "phaseNumber": 3
     },
     "phases": [
@@ -250,7 +250,7 @@
         "id": "phase-2-3",
         "number": 3,
         "name": "Gate 2 — Organic Distribution & Live Revenue Cutover",
-        "goal": "Publish v1.2.5 to PyPI/Marketplace, bind custom domain with edge headers, and cut over live Stripe webhook.",
+        "goal": "Publish v1.2.5 to GitHub Marketplace/MainWP, configure PyPI OIDC (holding first PyPI wheel upload until Slice 3.1 strips retired modules), bind custom domain with edge headers, and cut over live Stripe webhook.",
         "totalSlices": 2,
         "doneCount": 0,
         "inProgressCount": 0,
@@ -258,10 +258,10 @@
         "slices": [
           {
             "id": "2.5",
-            "title": "Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP",
+            "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
             "status": "next",
             "completedAt": null,
-            "summary": "Push v1.2.5 tag, run TestPyPI/PyPI OIDC publish workflow, check GitHub Marketplace listing box, and attach MainWP 1.2.5 ZIP.",
+            "summary": "Main and v1.2.5 tag are pushed; publish CmfH009/Orbit-Security@v1.2.5 to GitHub Marketplace, attach MainWP 1.2.5 ZIP, and configure PyPI Trusted Publishers OIDC while holding first live PyPI wheel upload until Slice 3.1 removes 19 retired modules.",
             "moduleStatuses": [
               {
                 "path": ".github/workflows/publish-pypi.yml",
@@ -285,22 +285,22 @@
             "tasks": [
               {
                 "id": "2.5.a",
-                "title": "Push main and v1.2.5 tag to origin",
-                "status": "pending"
+                "title": "Push main (cb6b6bc) and v1.2.5 tag to origin",
+                "status": "done"
               },
               {
                 "id": "2.5.b",
-                "title": "Enable PyPI & TestPyPI Trusted Publishers and run publish-pypi.yml",
+                "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip",
                 "status": "pending"
               },
               {
                 "id": "2.5.c",
-                "title": "Publish v1.2.5 Action to GitHub Marketplace and attach MainWP ZIP",
+                "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)",
                 "status": "pending"
               }
             ],
             "tasksTotal": 3,
-            "tasksDone": 0
+            "tasksDone": 1
           },
           {
             "id": "2.6",
@@ -335,17 +335,17 @@
             "tasks": [
               {
                 "id": "2.6.a",
-                "title": "Deploy Cloudflare edge security headers worker on custom domain",
+                "title": "Deploy Cloudflare edge security headers worker on custom domain and verify 0 header warnings",
                 "status": "pending"
               },
               {
                 "id": "2.6.b",
-                "title": "Point live Stripe webhook endpoint to reachable /api/stripe/webhook",
+                "title": "Point live Stripe webhook endpoint from orbitsecurity.net to reachable /api/stripe/webhook",
                 "status": "pending"
               },
               {
                 "id": "2.6.c",
-                "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0",
+                "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and validate end-to-end subscription delivery",
                 "status": "pending"
               }
             ],
@@ -366,10 +366,24 @@
       },
       {
         "id": "stack-3",
-        "name": "Stack 3 — v1.3.0 Architecture Split, Multi-Page Showcase & New Modules",
-        "blockName": "Block 3 — v1.3.0 Modularization, Showcase Redesign & Agency Cloud",
+        "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
         "status": "planned",
-        "summary": "Planned for next session: archive retired outreach/briefing scripts out of product tree, split 308 KB landing monolith into fast modular pages, and design new v1.3.0 security modules."
+        "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI."
+      },
+      {
+        "id": "stack-4",
+        "name": "Stack 4 — Multi-Page GitHub Pages Showcase Redesign",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
+        "status": "planned",
+        "summary": "Add a tiny zero-dep Node partial assembler for shared chrome and split the 308 KB landing/index.html monolith into a sub-70 KB conversion hub plus focused subpages."
+      },
+      {
+        "id": "stack-5",
+        "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
+        "status": "planned",
+        "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch."
       }
     ]
   },
@@ -637,22 +651,22 @@
               },
               {
                 "id": "2.5",
-                "title": "Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP",
+                "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
                 "status": "next",
                 "tasks": [
                   {
                     "id": "2.5.a",
-                    "title": "Push main and v1.2.5 tag to origin",
-                    "status": "pending"
+                    "title": "Push main (cb6b6bc) and v1.2.5 tag to origin",
+                    "status": "done"
                   },
                   {
                     "id": "2.5.b",
-                    "title": "Enable PyPI & TestPyPI Trusted Publishers and run publish-pypi.yml",
+                    "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip",
                     "status": "pending"
                   },
                   {
                     "id": "2.5.c",
-                    "title": "Publish v1.2.5 Action to GitHub Marketplace and attach MainWP ZIP",
+                    "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)",
                     "status": "pending"
                   }
                 ]
@@ -664,17 +678,17 @@
                 "tasks": [
                   {
                     "id": "2.6.a",
-                    "title": "Deploy Cloudflare edge security headers worker on custom domain",
+                    "title": "Deploy Cloudflare edge security headers worker on custom domain and verify 0 header warnings",
                     "status": "pending"
                   },
                   {
                     "id": "2.6.b",
-                    "title": "Point live Stripe webhook endpoint to reachable /api/stripe/webhook",
+                    "title": "Point live Stripe webhook endpoint from orbitsecurity.net to reachable /api/stripe/webhook",
                     "status": "pending"
                   },
                   {
                     "id": "2.6.c",
-                    "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0",
+                    "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and validate end-to-end subscription delivery",
                     "status": "pending"
                   }
                 ]
@@ -685,16 +699,16 @@
       },
       {
         "id": "block-3",
-        "name": "Block 3 — v1.3.0 Modularization, Showcase Redesign & Agency Cloud",
+        "name": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
         "status": "planned",
         "stacks": [
           {
             "id": "stack-3",
-            "name": "Stack 3 — v1.3.0 Architecture Split, Multi-Page Showcase & New Modules",
+            "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
             "status": "planned",
             "row": 2,
             "col": 1,
-            "lane": "expansion",
+            "lane": "core",
             "dependsOn": [
               "stack-2"
             ],
@@ -705,60 +719,307 @@
               {
                 "id": "phase-3-1",
                 "number": 1,
-                "name": "Codebase Separation & Landing Page Refactor",
+                "name": "Retired Code Quarantine & Clean PyPI Publish",
                 "doneCount": 0,
-                "totalSlices": 3,
+                "totalSlices": 1,
+                "percent": 0
+              },
+              {
+                "id": "phase-3-2",
+                "number": 2,
+                "name": "Core Module Decomposition & CI Architecture Ratchet",
+                "doneCount": 0,
+                "totalSlices": 2,
                 "percent": 0
               }
             ],
             "slices": [
               {
                 "id": "3.1",
-                "title": "Separate Core Security Product from Internal Ops & Retired Scripts",
+                "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
                 "status": "planned",
                 "tasks": [
                   {
                     "id": "3.1.a",
-                    "title": "Audit and archive retired cold-outreach & social scripts",
+                    "title": "Move 19 retired briefing, social, and media modules from src/orbit_security/ to archive/legacy_ops/ excluded from wheel builds",
                     "status": "pending"
                   },
                   {
                     "id": "3.1.b",
-                    "title": "Split 1,992-line scanner.py and 1,716-line billing_onboarding.py into clean submodules",
+                    "title": "Move 44 retired outreach and campaign scripts from scripts/ to archive/legacy_scripts/ with zero product imports",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "3.1.c",
+                    "title": "Strip retired subcommands (social, drafts, disclose, radar, email, telem) from src/orbit_security/cli.py",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "3.1.d",
+                    "title": "Inspect uv build wheel contents for 0 retired modules and run first public PyPI publish via OIDC",
                     "status": "pending"
                   }
                 ]
               },
               {
                 "id": "3.2",
-                "title": "GitHub Pages Showcase Redesign & 308 KB Homepage Split",
+                "title": "Decompose Scanner, Billing Onboarding & CLI Behind Compatibility Shims",
                 "status": "planned",
                 "tasks": [
                   {
                     "id": "3.2.a",
-                    "title": "Design modular multi-page IA for GitHub landing & feature pages",
+                    "title": "Split scanner.py into scanner/safety.py, dns_auth.py, http_surface.py, takeover.py, and thin facade orchestrator",
                     "status": "pending"
                   },
                   {
                     "id": "3.2.b",
-                    "title": "Bring landing/index.html under 100 KB target budget",
+                    "title": "Split billing_onboarding.py into billing/catalog.py, stripe_client.py, and fulfillment.py with compatibility re-exports",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "3.2.c",
+                    "title": "Split cli.py into per-command handlers under src/orbit_security/cli/ (scan, remediate, pr_gate, recon, poc, sherlock)",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "3.2.d",
+                    "title": "Verify full pytest suite and packaging contracts pass with compatibility shims",
                     "status": "pending"
                   }
                 ]
               },
               {
                 "id": "3.3",
-                "title": "v1.3.0 Security Modules & Managed Agency Cloud Automation",
+                "title": "CI Architecture Budget Ratchet & Drift Gate",
                 "status": "planned",
                 "tasks": [
                   {
                     "id": "3.3.a",
-                    "title": "Finalize v1.3.0 module shortlist and domain specs",
+                    "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security",
                     "status": "pending"
                   },
                   {
                     "id": "3.3.b",
-                    "title": "Automate scheduled monthly PDF dispatch and Slack drift alerts",
+                    "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "3.3.c",
+                    "title": "Clean local scratch/ bloat and confirm Dev Status Deck Drift Radar reports 0 warnings",
+                    "status": "pending"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stack-4",
+            "name": "Stack 4 — Multi-Page GitHub Pages Showcase Redesign",
+            "status": "planned",
+            "row": 2,
+            "col": 2,
+            "lane": "showcase",
+            "dependsOn": [
+              "stack-3"
+            ],
+            "doneSlices": 0,
+            "totalSlices": 2,
+            "percent": 0,
+            "phases": [
+              {
+                "id": "phase-4-1",
+                "number": 1,
+                "name": "Zero-Dep Partial Assembler & Conversion Hub Split",
+                "doneCount": 0,
+                "totalSlices": 2,
+                "percent": 0
+              }
+            ],
+            "slices": [
+              {
+                "id": "4.1",
+                "title": "Zero-Dep Node HTML Partial Assembler & Shared Chrome Pipeline",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "4.1.a",
+                    "title": "Create landing/partials/ (header, nav, footer, meta) and zero-dep scripts/build-landing-partials.mjs",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.1.b",
+                    "title": "Wire partial assembly before npm run build:css and npm run sync:docs with byte-identical docs/ parity",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.1.c",
+                    "title": "Add automated tests verifying shared chrome injection, version token parity, and zero broken links",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "4.2",
+                "title": "Split 308 KB Homepage Monolith Into Fast Multi-Page Experience",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "4.2.a",
+                    "title": "Refactor landing/index.html under 70 KB (hero, quick-scan jump to audit.html, proof strip, 3-tier pricing, subpage navigation)",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.2.b",
+                    "title": "Move deep sections into landing/features.html, landing/showcase.html, and landing/faq.html under 60 KB each with sticky CTAs",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.2.c",
+                    "title": "Preserve legacy homepage anchors (#pricing, #audit-preview, #sentinels, #simple-cat, #faq) and pass npm run check:landing plus exploratory playtest QA",
+                    "status": "pending"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stack-5",
+            "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
+            "status": "planned",
+            "row": 3,
+            "col": 1,
+            "lane": "expansion",
+            "dependsOn": [
+              "stack-3"
+            ],
+            "doneSlices": 0,
+            "totalSlices": 5,
+            "percent": 0,
+            "phases": [
+              {
+                "id": "phase-5-1",
+                "number": 1,
+                "name": "Passive Security Engines & Fleet Drift CLI",
+                "doneCount": 0,
+                "totalSlices": 3,
+                "percent": 0
+              },
+              {
+                "id": "phase-5-2",
+                "number": 2,
+                "name": "GitHub Action PR Gate, Monthly PDF Cloud Dispatch & v1.3.0 Release",
+                "doneCount": 0,
+                "totalSlices": 2,
+                "percent": 0
+              }
+            ],
+            "slices": [
+              {
+                "id": "5.1",
+                "title": "Passive TLS Certificate Expiry & Certificate Transparency Delta Monitor",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "5.1.a",
+                    "title": "Build passive TLS handshake expiry, chain validity, and weak-protocol inspector with SSRF IP validation and tight batch timeouts",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.1.b",
+                    "title": "Add Certificate Transparency (crt.sh) subdomain delta detection for rogue or shadow cert alerts",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.1.c",
+                    "title": "Wire TLS and CT findings into scoring, executive PDF reports, SARIF 2.1.0 output, and fixture unit tests",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "5.2",
+                "title": "Fleet Baseline Diff CLI & Slack/Discord/Webhook Drift Alerts",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "5.2.a",
+                    "title": "Define versioned flat JSON baseline snapshot schema and implement orbit-security diff CLI subcommand",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.2.b",
+                    "title": "Implement Slack, Discord, and signed generic webhook drift alert emitters in notifications.py",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.2.c",
+                    "title": "Add regression tests covering net-new vs resolved findings, exit codes, and webhook payloads",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "5.3",
+                "title": "Passive WordPress/CMS KEV Risk Mapper & MainWP Connector Bridge",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "5.3.a",
+                    "title": "Implement passive checks for exposed xmlrpc.php, wp-json user enumeration, and CMS fingerprint hints mapped to CISA KEV",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.3.b",
+                    "title": "Tag inferred version matches with advisory confidence metadata to prevent false positives on backported patches",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.3.c",
+                    "title": "Align JSON report contract with MainWP connector widget and add offline unit test fixtures",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "5.4",
+                "title": "GitHub Action Sticky PR Scorecard & Legacy Baseline Suppression",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "5.4.a",
+                    "title": "Add opt-in comment-pr sticky scorecard mode and baseline-file suppression input to action.yml",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.4.b",
+                    "title": "Enforce fail-on-new-findings logic while surfacing suppressed legacy counts in Markdown summary and SARIF",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.4.c",
+                    "title": "Add unit tests covering sticky comment idempotency, minimal-permission fallback, and baseline matching",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "5.5",
+                "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "5.5.a",
+                    "title": "Build scheduled 1st-of-month batch executive PDF generator and delivery runner with dry-run audit logging",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.5.b",
+                    "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.5.c",
+                    "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP",
                     "status": "pending"
                   }
                 ]
@@ -1140,7 +1401,7 @@
   "versionParity": {
     "canonical": "1.2.5",
     "gitTag": "v1.2.5",
-    "commitsAheadOfTag": 1,
+    "commitsAheadOfTag": 2,
     "sources": [
       {
         "id": "pyproject",
@@ -1206,7 +1467,7 @@
         "id": "tag-ahead",
         "severity": "warn",
         "category": "Release Tag",
-        "title": "1 commit(s) ahead of v1.2.5",
+        "title": "2 commit(s) ahead of v1.2.5",
         "detail": "Unreleased commits sit on main past the latest version tag."
       },
       {
@@ -1350,7 +1611,7 @@
         "id": "version",
         "label": "Version Parity",
         "status": "warn",
-        "detail": "v1.2.5 (+1)"
+        "detail": "v1.2.5 (+2)"
       },
       {
         "id": "sarif",
@@ -1387,17 +1648,18 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 7,
+    "dirtyCount": 1,
     "dirtyFiles": [
-      "M docs/fleet.html",
-      "M docs/index.html",
-      "M landing/fleet.html",
-      "M landing/index.html",
-      "M marketing/campaigns/dec2026_newsjack_ad_pack.md",
-      "M marketing/campaigns/orbit_30s_ad_script.md",
-      "M scripts/stage_newsjack_ad_campaign.py"
+      "M roadmap.json"
     ],
     "recentCommits": [
+      {
+        "hash": "cb6b6bc",
+        "date": "2026-12-03T19:03:16-07:00",
+        "type": "chore",
+        "scope": "marketing",
+        "subject": "chore(marketing): align landing pages, ad copy, and Dec 2026 visuals to v1.2.5"
+      },
       {
         "hash": "886738d",
         "date": "2026-12-03T18:53:50-07:00",
@@ -1495,13 +1757,6 @@
         "type": "fix",
         "scope": "landing",
         "subject": "fix(landing): remediate deep-audit findings across core pages, client JS, legal, guides, and portals"
-      },
-      {
-        "hash": "e72237d",
-        "date": "2026-12-02T02:41:47-07:00",
-        "type": "chore",
-        "scope": "portals",
-        "subject": "chore(portals): retire 14 orphaned legacy portals and harden release allowlist"
       }
     ]
   },
@@ -1569,41 +1824,22 @@
       }
     ],
     "diffStat": {
-      "filesChanged": 7,
-      "insertions": 17,
-      "deletions": 17,
+      "filesChanged": 1,
+      "insertions": 249,
+      "deletions": 37,
       "entries": [
         {
-          "path": "docs/fleet.html",
-          "changes": "2 +-"
-        },
-        {
-          "path": "docs/index.html",
-          "changes": "6 +++---"
-        },
-        {
-          "path": "landing/fleet.html",
-          "changes": "2 +-"
-        },
-        {
-          "path": "landing/index.html",
-          "changes": "6 +++---"
-        },
-        {
-          "path": "marketing/campaigns/dec2026_newsjack_ad_pack.md",
-          "changes": "10 +++++-----"
-        },
-        {
-          "path": "marketing/campaigns/orbit_30s_ad_script.md",
-          "changes": "2 +-"
-        },
-        {
-          "path": "scripts/stage_newsjack_ad_campaign.py",
-          "changes": "6 +++---"
+          "path": "roadmap.json",
+          "changes": "286 +++++++++++++++++++++++++++++++++++++++++++++++++++--------"
         }
       ]
     },
     "retroLog": [
+      {
+        "date": "2026-12-03",
+        "title": "v1.3.0 Architecture & Roadmap Alignment",
+        "summary": "Locked Block 3 across 3 stacks (Modularization + Clean PyPI Wheel, Multi-Page Showcase Split with zero-dep Node partials, and 5 v1.3.0 security/automation capabilities) while sequencing Gate 2 Marketplace, custom domain headers, and Stripe webhook cutover ahead of first PyPI publish."
+      },
       {
         "date": "2026-12-03",
         "title": "v1.2.5 Patch & Engineering Status Deck",
@@ -1617,6 +1853,11 @@
     ]
   },
   "retroLog": [
+    {
+      "date": "2026-12-03",
+      "title": "v1.3.0 Architecture & Roadmap Alignment",
+      "summary": "Locked Block 3 across 3 stacks (Modularization + Clean PyPI Wheel, Multi-Page Showcase Split with zero-dep Node partials, and 5 v1.3.0 security/automation capabilities) while sequencing Gate 2 Marketplace, custom domain headers, and Stripe webhook cutover ahead of first PyPI publish."
+    },
     {
       "date": "2026-12-03",
       "title": "v1.2.5 Patch & Engineering Status Deck",
