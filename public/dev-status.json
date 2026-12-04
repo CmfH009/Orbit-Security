@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T08:47:38.079Z",
+  "generatedAt": "2026-12-04T09:13:23.903Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.2.5",
   "roadmap": {
@@ -8,7 +8,7 @@
     "activeBlockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
     "totalSlices": 6,
     "doneCount": 5,
-    "totalDoneSlicesAllStacks": 17,
+    "totalDoneSlicesAllStacks": 18,
     "inProgressCount": 0,
     "totalTasks": 18,
     "doneTasks": 15,
@@ -980,19 +980,15 @@
         "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
         "blockId": "block-3",
         "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "in_progress",
+        "status": "done",
         "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI.",
         "totalSlices": 3,
-        "doneCount": 2,
-        "inProgressCount": 1,
+        "doneCount": 3,
+        "inProgressCount": 0,
         "totalTasks": 11,
-        "doneTasks": 10,
-        "percent": 67,
-        "nextSlice": {
-          "id": "3.3",
-          "title": "CI Architecture Budget Ratchet & Drift Gate",
-          "phaseNumber": 2
-        },
+        "doneTasks": 11,
+        "percent": 100,
+        "nextSlice": null,
         "phases": [
           {
             "id": "phase-3-1",
@@ -1067,9 +1063,9 @@
             "name": "Core Module Decomposition & CI Architecture Ratchet",
             "goal": "Bring every core Python module under 800 lines with backward-compatible re-exports and lock line/HTML/retired-import budgets in CI.",
             "totalSlices": 2,
-            "doneCount": 1,
-            "inProgressCount": 1,
-            "percent": 50,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
             "slices": [
               {
                 "id": "3.2",
@@ -1185,9 +1181,9 @@
               {
                 "id": "3.3",
                 "title": "CI Architecture Budget Ratchet & Drift Gate",
-                "status": "in_progress",
-                "completedAt": null,
-                "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test. Only optional local scratch/ pruning remains.",
+                "status": "done",
+                "completedAt": "2026-12-04",
+                "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test; archived local scratch/ (254 files, 223.74 MB) to C:\\AgyHut\\archive\\orbit-security-scratch-2026-12-04.zip and cleared scratch/ to 0 bytes with operator sign-off.",
                 "moduleStatuses": [
                   {
                     "path": "scripts/check_architecture_ratchet.mjs",
@@ -1230,11 +1226,11 @@
                   {
                     "id": "3.3.c",
                     "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings",
-                    "status": "pending"
+                    "status": "done"
                   }
                 ],
                 "tasksTotal": 3,
-                "tasksDone": 2
+                "tasksDone": 3
               }
             ]
           }
@@ -1690,7 +1686,7 @@
         "id": "stack-3",
         "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
         "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "planned",
+        "status": "done",
         "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI."
       },
       {
@@ -2030,16 +2026,16 @@
             "id": "stack-3",
             "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
             "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI.",
-            "status": "in_progress",
+            "status": "done",
             "row": 2,
             "col": 1,
             "lane": "core",
             "dependsOn": [
               "stack-2"
             ],
-            "doneSlices": 2,
+            "doneSlices": 3,
             "totalSlices": 3,
-            "percent": 67,
+            "percent": 100,
             "phases": [
               {
                 "id": "phase-3-1",
@@ -2053,9 +2049,9 @@
                 "id": "phase-3-2",
                 "number": 2,
                 "name": "Core Module Decomposition & CI Architecture Ratchet",
-                "doneCount": 1,
+                "doneCount": 2,
                 "totalSlices": 2,
-                "percent": 50
+                "percent": 100
               }
             ],
             "slices": [
@@ -2116,7 +2112,7 @@
               {
                 "id": "3.3",
                 "title": "CI Architecture Budget Ratchet & Drift Gate",
-                "status": "in_progress",
+                "status": "done",
                 "tasks": [
                   {
                     "id": "3.3.a",
@@ -2131,7 +2127,7 @@
                   {
                     "id": "3.3.c",
                     "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings",
-                    "status": "pending"
+                    "status": "done"
                   }
                 ]
               }
@@ -2586,7 +2582,7 @@
   "versionParity": {
     "canonical": "1.2.5",
     "gitTag": "v1.2.5",
-    "commitsAheadOfTag": 13,
+    "commitsAheadOfTag": 14,
     "sources": [
       {
         "id": "pyproject",
@@ -2637,22 +2633,22 @@
     "mismatched": []
   },
   "scratchStats": {
-    "fileCount": 254,
-    "totalBytes": 234603794,
-    "sizeMb": 223.7,
-    "sizeLabel": "223.7 MB"
+    "fileCount": 0,
+    "totalBytes": 0,
+    "sizeMb": 0,
+    "sizeLabel": "0 B"
   },
   "driftRadar": {
     "status": "warn",
     "failCount": 0,
     "warnCount": 2,
-    "totalCount": 3,
+    "totalCount": 2,
     "alerts": [
       {
         "id": "tag-ahead",
         "severity": "warn",
         "category": "Release Tag",
-        "title": "13 commits ahead of v1.2.5",
+        "title": "14 commits ahead of v1.2.5",
         "detail": "Unreleased commits sit on main past the latest version tag."
       },
       {
@@ -2661,13 +2657,6 @@
         "category": "Module Budget",
         "title": "4 Python modules exceed 1,200 lines",
         "detail": "Heaviest: src/orbit_security/radar_telemetry.py (2,088L)"
-      },
-      {
-        "id": "scratch-bloat",
-        "severity": "info",
-        "category": "Disk Hygiene",
-        "title": "scratch/ holds 254 files (223.7 MB)",
-        "detail": "Exceeds 100 MB local scratch warning threshold."
       }
     ]
   },
@@ -2801,7 +2790,7 @@
         "id": "version",
         "label": "Version Parity",
         "status": "warn",
-        "detail": "v1.2.5 (+13)",
+        "detail": "v1.2.5 (+14)",
         "targetView": "security"
       },
       {
@@ -2820,7 +2809,7 @@
     "overdueGates": [],
     "lastReviewedAt": "2026-12-03",
     "lastReviewedSlice": "2.2",
-    "slicesSinceReview": 11,
+    "slicesSinceReview": 12,
     "cadenceSlices": 4,
     "reviewDue": true
   },
@@ -2839,6 +2828,13 @@
       "M roadmap.json"
     ],
     "recentCommits": [
+      {
+        "hash": "70c08b5",
+        "date": "2026-12-04T02:07:23-07:00",
+        "type": "chore",
+        "scope": "release",
+        "subject": "chore(release): mark Slice 2.5 Marketplace and Slice 3.1 PyPI publish complete"
+      },
       {
         "hash": "2c6382e",
         "date": "2026-12-04T00:42:30-07:00",
@@ -2936,13 +2932,6 @@
         "type": "chore",
         "scope": "release",
         "subject": "chore(release): cut v1.2.5 patch with lean CLI deps, Stripe verifier fix, and version parity"
-      },
-      {
-        "hash": "1f6417b",
-        "date": "2026-12-03T16:11:42-07:00",
-        "type": "fix",
-        "scope": "ci",
-        "subject": "fix(ci): keep daily_briefing.py under 450 lines and seed newsjack ad fixtures"
       }
     ]
   },
@@ -2950,9 +2939,9 @@
     "files": [
       {
         "path": "roadmap.json",
-        "lines": 642,
-        "mtimeMs": 1796374046843.333,
-        "updatedAt": "2026-12-04T08:47:26.843Z"
+        "lines": 643,
+        "mtimeMs": 1796375583950.046,
+        "updatedAt": "2026-12-04T09:13:03.950Z"
       },
       {
         "path": "tests/test_github_action_gate.py",
@@ -3011,12 +3000,12 @@
     ],
     "diffStat": {
       "filesChanged": 1,
-      "insertions": 11,
-      "deletions": 9,
+      "insertions": 5,
+      "deletions": 4,
       "entries": [
         {
           "path": "roadmap.json",
-          "changes": "20 +++++++++++---------"
+          "changes": "9 +++++----"
         }
       ]
     },

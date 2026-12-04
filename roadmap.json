@@ -318,7 +318,7 @@
         {
           "id": "stack-3",
           "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
-          "status": "planned",
+          "status": "done",
           "row": 2,
           "col": 1,
           "lane": "core",
@@ -400,8 +400,9 @@
                 {
                   "id": "3.3",
                   "title": "CI Architecture Budget Ratchet & Drift Gate",
-                  "status": "in_progress",
-                  "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test. Only optional local scratch/ pruning remains.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test; archived local scratch/ (254 files, 223.74 MB) to C:\\AgyHut\\archive\\orbit-security-scratch-2026-12-04.zip and cleared scratch/ to 0 bytes with operator sign-off.",
                   "modules": [
                     "scripts/check_architecture_ratchet.mjs",
                     "scripts/devStatusMetrics.mjs",
@@ -415,7 +416,7 @@
                   "tasks": [
                     { "id": "3.3.a", "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security", "status": "done" },
                     { "id": "3.3.b", "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test", "status": "done" },
-                    { "id": "3.3.c", "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings", "status": "pending" }
+                    { "id": "3.3.c", "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings", "status": "done" }
                   ]
                 }
               ]
