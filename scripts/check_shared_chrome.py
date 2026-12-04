@@ -14,6 +14,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SHARED_PAGES = [
     "index.html",
+    "features.html",
+    "showcase.html",
+    "faq.html",
     "labs.html",
     "audit.html",
     "fleet.html",

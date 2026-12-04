@@ -1,0 +1,40 @@
+<header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/90 border-b border-slate-800">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded bg-emerald-500 text-slate-950 font-bold text-xs">Skip to main content</a>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+<a href="{{HOME_HREF}}" class="flex items-center gap-2 flex-shrink-0">
+<img src="{{PREFIX}}assets/logo.png" alt="Orbit Security" width="36" height="36" class="w-9 h-9 rounded-xl object-contain bg-slate-900 border border-emerald-500/40 p-0.5" />
+<span class="text-base xl:text-lg font-bold tracking-tight text-white font-pixel whitespace-nowrap">Orbit Security</span>
+</a>
+{{NAV_PARTIAL}}
+<div class="hidden lg:flex items-center gap-1.5 xl:gap-2 flex-shrink-0">
+<button type="button" id="audio-toggle-btn" data-sc-action="toggle-sound" class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-2.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-emerald-300 font-mono text-xs cursor-pointer" aria-label="Toggle 8-Bit Audio SFX"><span aria-hidden="true">🔊</span></button>
+<a href="https://github.com/CmfH009/Orbit-Security" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex px-2.5 min-h-[40px] rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-mono text-xs items-center">GitHub</a>
+<button type="button" id="header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-md bg-slate-900 border border-slate-700 hover:border-cyan-400/70 text-cyan-300 font-mono text-xs font-medium cursor-pointer whitespace-nowrap" aria-label="Take Interactive Guided Tour"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span><span>Take Tour</span></button>
+<a href="{{PREFIX}}signup.html" class="px-3.5 min-h-[40px] rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide inline-flex items-center whitespace-nowrap">Start Retainer</a>
+</div>
+<div class="flex lg:hidden items-center gap-2 flex-shrink-0">
+<button type="button" id="mobile-header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-md bg-slate-900 border border-slate-700 text-cyan-300 font-mono text-xs cursor-pointer" aria-label="Take Interactive Guided Tour"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span><span>Tour</span></button>
+<button type="button" id="mobileMenuBtn" class="min-w-[48px] min-h-[48px] rounded-xl bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+<svg id="hamburgerIcon" aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+<svg id="closeIcon" aria-hidden="true" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+</button>
+</div>
+</div>
+<div id="mobileBackdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden opacity-0 pointer-events-none" aria-hidden="true"></div>
+<nav id="mobileMenu" class="fixed top-16 sm:top-20 left-0 right-0 z-50 lg:hidden bg-slate-950/98 border-b-2 border-emerald-500/50 px-5 pt-3 pb-6 space-y-1 shadow-2xl transition-all duration-300 transform -translate-y-4 opacity-0 pointer-events-none overflow-y-auto max-h-[calc(100dvh-4rem)]" aria-label="Mobile">
+<button type="button" data-sc-action="start-tour" data-sc-sfx="powerup" data-sc-close-mobile="1" class="w-full flex items-center justify-between min-h-[48px] px-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 text-sm font-bold cursor-pointer mb-2"><span>Start Guided Tour</span><span class="text-[9px] font-arcade text-cyan-300">TOUR</span></button>
+<a href="{{PREFIX}}index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Overview</a>
+<a href="{{PREFIX}}audit.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-cyan-300 hover:bg-slate-900 text-sm font-semibold">Instant DNS Audit</a>
+<a href="{{PREFIX}}features.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Features &amp; Sentinels</a>
+<a href="{{PREFIX}}showcase.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-emerald-300 hover:bg-slate-900 text-sm font-semibold">Simple Cat &amp; Portals</a>
+<a href="{{PREFIX}}labs.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-cyan-300 hover:bg-slate-900 text-sm font-semibold">Security Labs</a>
+<a href="{{PREFIX}}fleet.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-emerald-400 hover:bg-slate-900 text-sm font-semibold">Fleet Arena</a>
+<a href="{{PREFIX}}portals/index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Demo Portals</a>
+<a href="{{PREFIX}}benchmark/index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Open Benchmark</a>
+<a href="{{PRICING_HREF}}" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Pricing ($29-$99)</a>
+<a href="{{PREFIX}}faq.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">FAQ &amp; Safe Harbor</a>
+<a href="{{PREFIX}}about.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">About</a>
+<button type="button" id="sound-toggle-btn" data-sc-action="toggle-sound" class="w-full flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-300 hover:bg-slate-900 text-sm font-semibold cursor-pointer"><span>🔊 Audio SFX (Mute/Unmute)</span><span class="text-[10px] font-mono text-emerald-400">M</span></button>
+<a href="{{PREFIX}}signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs uppercase">Start Retainer ($29-$99/mo)</a>
+</nav>
+</header>

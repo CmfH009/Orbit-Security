@@ -301,7 +301,7 @@ test('evaluateArchitectureRatchet enforces zero retired modules and monotonic li
   const clean = evaluateArchitectureRatchet({
     codebase: { totalFiles: 86, withinTargetPct: 90, overWarnCount: 4, retiredFiles: 0, warnLines: 1200, topModules: [{ path: 'src/orbit_security/radar_telemetry.py', lines: 2088 }] },
     scriptsSprawl: { legacy_marketing: 0 },
-    landingPages: { warnKb: 100, bloatedCount: 1, bloatedPages: [{ path: 'landing/index.html', kb: 308.4 }] },
+    landingPages: { warnKb: 100, bloatedCount: 0, bloatedPages: [] },
     landingDocsParity: { inSync: true, mismatchedCount: 0 },
     roadmap: { driftWarnings: [] },
   });

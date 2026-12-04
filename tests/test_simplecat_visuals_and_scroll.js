@@ -33,6 +33,9 @@ const docsLandingUiPath = path.join(__dirname, '..', 'docs', 'assets', 'landing_
 const landingLandingUiPath = path.join(__dirname, '..', 'landing', 'assets', 'landing_ui.js');
 
 const docsIndexHtml = fs.readFileSync(docsIndexPath, 'utf8');
+const docsFeaturesHtml = fs.readFileSync(path.join(__dirname, '..', 'docs', 'features.html'), 'utf8');
+const docsShowcaseHtml = fs.readFileSync(path.join(__dirname, '..', 'docs', 'showcase.html'), 'utf8');
+const docsFaqHtml = fs.readFileSync(path.join(__dirname, '..', 'docs', 'faq.html'), 'utf8');
 const docsCatJs = fs.readFileSync(docsCatPath, 'utf8');
 const docsCatDataJs = fs.readFileSync(docsCatDataPath, 'utf8');
 const docsRadarJs = fs.readFileSync(docsRadarPath, 'utf8');
@@ -84,15 +87,15 @@ test('Audit HUD tabs in orbit_radar.js have horizontal scroll mask & cyber scrol
 });
 
 test('Scenario Simulator Report Views have horizontal scroll mask & cyber scrollbar', () => {
-    assert(docsIndexHtml.includes('overflow-x-auto pb-2 lg:pb-0 -mx-2 px-2 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Report views missing scroll classes');
+    assert(docsFeaturesHtml.includes('overflow-x-auto pb-2 lg:pb-0 -mx-2 px-2 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Report views missing scroll classes');
 });
 
 test('Steal Our Pitch drawer tabs have horizontal scroll mask & cyber scrollbar', () => {
-    assert(docsIndexHtml.includes('overflow-x-auto pb-1 md:pb-0 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Pitch tabs missing scroll classes');
+    assert(docsFeaturesHtml.includes('overflow-x-auto pb-1 md:pb-0 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Pitch tabs missing scroll classes');
 });
 
 test('Flipbook Page 2 Subdomain Matrix table has horizontal scroll mask & cyber scrollbar', () => {
-    assert(docsIndexHtml.includes('overflow-x-auto scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Flipbook table missing scroll classes');
+    assert(docsFeaturesHtml.includes('overflow-x-auto scroll-indicate-x scroll-fade-r scroll-cyber-x'), 'Flipbook table missing scroll classes');
 });
 
 // 3. SIMPLECAT FLOATING DOCK & MODAL COLLISION ISOLATION
@@ -160,12 +163,12 @@ test('SimpleCat public API exports initScrollIndicators and updateScrollMask', (
 
 // 7. WHITE-LABEL FLIPBOOK RESPONSIVE HEADER REFACTORING
 test('Flipbook modal header separates title and close button on mobile with dedicated scrollbar', () => {
-    assert(docsIndexHtml.includes('class="sm:hidden text-slate-400 hover:text-white font-arcade text-xs min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer flex items-center justify-center">✕</button>'), 'Flipbook modal missing mobile close button');
-    assert(docsIndexHtml.includes('class="hidden sm:inline-flex text-slate-400 hover:text-white font-arcade text-xs min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer items-center justify-center">✕</button>'), 'Flipbook modal missing desktop close button');
+    assert(docsFeaturesHtml.includes('class="sm:hidden text-slate-400 hover:text-white font-arcade text-xs min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer flex items-center justify-center">✕</button>'), 'Flipbook modal missing mobile close button');
+    assert(docsFeaturesHtml.includes('class="hidden sm:inline-flex text-slate-400 hover:text-white font-arcade text-xs min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer items-center justify-center">✕</button>'), 'Flipbook modal missing desktop close button');
 });
 
 test('Flipbook modal footer clean Tailwind classes without malformed inline styles', () => {
-    assert(!docsIndexHtml.includes('sm:flex-direction:row'), 'Malformed inline style sm:flex-direction:row must be removed');
+    assert(!docsFeaturesHtml.includes('sm:flex-direction:row'), 'Malformed inline style sm:flex-direction:row must be removed');
 });
 
 // 7b. SIMPLECAT CLOSE BUTTON & ARCADE STYLING
@@ -303,14 +306,14 @@ test('Above-the-fold Sentinel Patrol Bar showcases 4 Sentinel Roles with telemet
 });
 
 test('Creative Sentinels section showcases 4 dedicated Sentinel Roles with 16-bit badges and actions', () => {
-    assert(docsIndexHtml.includes('SYS.ID: SENTINEL-01'), 'Missing SENTINEL-01');
-    assert(docsIndexHtml.includes('SYS.ID: SENTINEL-02'), 'Missing SENTINEL-02');
-    assert(docsIndexHtml.includes('SYS.ID: SENTINEL-03'), 'Missing SENTINEL-03');
-    assert(docsIndexHtml.includes('SYS.ID: SENTINEL-04'), 'Missing SENTINEL-04');
-    assert(docsIndexHtml.includes('data-cat-term="dns"'), 'Radar Scout must link to dns term');
-    assert(docsIndexHtml.includes('data-cat-term="cname"'), 'Takeover Interceptor must link to cname term');
-    assert(docsIndexHtml.includes('data-cat-term="dmarc"'), 'Spoof Shield must link to dmarc term');
-    assert(docsIndexHtml.includes('data-cat-term="mx"'), 'MX Sentinel must link to mx term');
+    assert(docsFeaturesHtml.includes('SYS.ID: SENTINEL-01'), 'Missing SENTINEL-01');
+    assert(docsFeaturesHtml.includes('SYS.ID: SENTINEL-02'), 'Missing SENTINEL-02');
+    assert(docsFeaturesHtml.includes('SYS.ID: SENTINEL-03'), 'Missing SENTINEL-03');
+    assert(docsFeaturesHtml.includes('SYS.ID: SENTINEL-04'), 'Missing SENTINEL-04');
+    assert(docsFeaturesHtml.includes('data-cat-term="dns"'), 'Radar Scout must link to dns term');
+    assert(docsFeaturesHtml.includes('data-cat-term="cname"'), 'Takeover Interceptor must link to cname term');
+    assert(docsFeaturesHtml.includes('data-cat-term="dmarc"'), 'Spoof Shield must link to dmarc term');
+    assert(docsFeaturesHtml.includes('data-cat-term="mx"'), 'MX Sentinel must link to mx term');
 });
 
 // 7o. ARCADE PERIMETER DEFENSE MODE MINI-GAME
@@ -332,15 +335,15 @@ test('Arcade Perimeter Defense Mode mini-game engine, threats, controls & scorin
     assert(docsCatJs.includes('scanlines'), 'Missing CRT scanline styling in arcade overlay');
 });
 
-test('Arcade Perimeter Defense Mode overlay in index.html with >=44px touch targets', () => {
-    assert(docsIndexHtml.includes('id="arcadeDefenseMode"'), 'Missing #arcadeDefenseMode container in index.html');
-    assert(docsIndexHtml.includes('id="defenseCanvas"'), 'Missing #defenseCanvas in index.html');
-    assert(docsIndexHtml.includes('id="defense-touch-left"'), 'Missing #defense-touch-left touch control');
-    assert(docsIndexHtml.includes('id="defense-touch-right"'), 'Missing #defense-touch-right touch control');
-    assert(docsIndexHtml.includes('id="defense-touch-fire"'), 'Missing #defense-touch-fire touch control');
-    assert(docsIndexHtml.includes('min-h-[48px]'), 'Arcade defense touch targets must be >=44px (min-h-[48px])');
-    assert(docsIndexHtml.includes('id="defense-gameover-overlay"'), 'Missing game over overlay');
-    assert(docsIndexHtml.includes('id="defense-victory-overlay"'), 'Missing victory debrief overlay');
+test('Arcade Perimeter Defense Mode overlay in showcase.html with >=44px touch targets', () => {
+    assert(docsShowcaseHtml.includes('id="arcadeDefenseMode"'), 'Missing #arcadeDefenseMode container in showcase.html');
+    assert(docsShowcaseHtml.includes('id="defenseCanvas"'), 'Missing #defenseCanvas in showcase.html');
+    assert(docsShowcaseHtml.includes('id="defense-touch-left"'), 'Missing #defense-touch-left touch control');
+    assert(docsShowcaseHtml.includes('id="defense-touch-right"'), 'Missing #defense-touch-right touch control');
+    assert(docsShowcaseHtml.includes('id="defense-touch-fire"'), 'Missing #defense-touch-fire touch control');
+    assert(docsShowcaseHtml.includes('min-h-[48px]'), 'Arcade defense touch targets must be >=44px (min-h-[48px])');
+    assert(docsShowcaseHtml.includes('id="defense-gameover-overlay"'), 'Missing game over overlay');
+    assert(docsShowcaseHtml.includes('id="defense-victory-overlay"'), 'Missing victory debrief overlay');
 });
 
 test('Arcade Defense Mode public API exports and hash deep-linking', () => {
@@ -434,7 +437,7 @@ test('defense-touch-fire supports repeat pulse interval on hold with pointercanc
 test('triggerDefenseVictory dynamically updates victory-bonus element based on wave damage', () => {
     assert(docsCatJs.includes('const cleanBonus = defenseState.threatsDefeated === defenseState.threatsTotal ? 500 : 250;'), 'Computes 500 for flawless vs 250 for damage survived');
     assert(docsCatJs.includes('bVal.textContent = `+${cleanBonus} PTS`;'), 'Dynamically updates victory-bonus element text');
-    assert(docsIndexPath && fs.readFileSync(docsIndexPath, 'utf8').includes('id="victory-bonus"'), 'index.html contains victory-bonus element');
+    assert(docsShowcaseHtml.includes('id="victory-bonus"'), 'showcase.html contains victory-bonus element');
 });
 
 test('resizeDefenseCanvas adjusts threat coordinates, pulses, sparks, and trajectories on orientation change', () => {
@@ -459,10 +462,17 @@ test('toggleSound immediately triggers unlockAudio on audio enablement', () => {
 });
 
 // 8. STRICT 100% BYTE-FOR-BYTE SHA-256 PARITY BETWEEN DOCS/ AND LANDING/
-test('docs/index.html and landing/index.html have 100% SHA-256 parity', () => {
+test('docs/index.html and landing/index.html have 100% SHA-256 parity and < 70 KB budget', () => {
     const hDocs = sha256(docsIndexPath);
     const hLanding = sha256(landingIndexPath);
     assert.strictEqual(hDocs, hLanding, `index.html drift: docs=${hDocs} landing=${hLanding}`);
+    assert(fs.statSync(landingIndexPath).size < 70 * 1024, 'landing/index.html must stay under 70 KB');
+    for (const sub of ['features.html', 'showcase.html', 'faq.html']) {
+        const lSub = path.join(__dirname, '..', 'landing', sub);
+        const dSub = path.join(__dirname, '..', 'docs', sub);
+        assert.strictEqual(sha256(dSub), sha256(lSub), `${sub} drift between landing/ and docs/`);
+        assert(fs.statSync(lSub).size < 60 * 1024, `landing/${sub} must stay under 60 KB`);
+    }
 });
 
 test('docs/about.html and landing/about.html have 100% SHA-256 parity', () => {
@@ -546,8 +556,8 @@ test('Guided Tour polish & Explainer v4 integration verified in simple_cat.js an
     assert(docsCatDataJs.includes('product-walkthrough'), 'Tour must include product-walkthrough step');
     assert(docsCatJs.includes("if (copilot.state === 'tour') return;"), 'mouseleave must not auto-dismiss active tour');
     assert(docsCatJs.includes("if (copilot.state === 'tour') {\r\n                    exitSiteTour();\r\n                    return;\r\n                }") || docsCatJs.includes("if (copilot.state === 'tour') {\n                    exitSiteTour();\n                    return;\n                }"), 'bubbleClose must exit tour cleanly');
-    assert(docsIndexHtml.includes('id="orbit-explainer-video"'), 'index.html missing #orbit-explainer-video');
-    assert(docsIndexHtml.includes('orbit_security_explainer_v4.mp4'), 'index.html missing orbit_security_explainer_v4.mp4');
+    assert(docsFeaturesHtml.includes('id="orbit-explainer-video"'), 'features.html missing #orbit-explainer-video');
+    assert(docsFeaturesHtml.includes('orbit_security_explainer_v4.mp4'), 'features.html missing orbit_security_explainer_v4.mp4');
     assert(!docsIndexHtml.includes('orbit_security_ad_video'), 'Retired orbit_security_ad_video must be removed from index.html');
     assert(!docsIndexHtml.includes('orbit_astro_cat_gameplay_x'), 'Retired orbit_astro_cat_gameplay_x must be removed from index.html');
 });
@@ -571,14 +581,17 @@ test('Top-of-page Tour beacons & relocated animated dynamic Live Threat Wire ver
     assert(docsLandingUiJs.includes('tabindex') && docsLandingUiJs.includes('livewireDupGroup'), 'Duplicate marquee group must disable tab stops');
 });
 
-test('5-feature upgrade: CVE drawer, unified Tour beacons across all 8 pages, margin model, explainer sync, WebP <picture>', () => {
+test('5-feature upgrade: CVE drawer, unified Tour beacons across all 11 pages, margin model, explainer sync, WebP <picture>', () => {
     assert(docsIndexHtml.includes('id="threatWireDrawer"') && docsLandingUiJs.includes('openThreatWireDrawer'), 'Missing #threatWireDrawer or openThreatWireDrawer');
-    assert(docsIndexHtml.includes('id="explainerActiveChapterBadge"') && docsIndexHtml.includes('id="explainerProgressBar"'), 'Missing explainer chapter badge or progress bar');
-    assert(docsIndexHtml.includes('id="roiLaborMins"') && docsIndexHtml.includes('data-ui-action="applyRoiPreset"'), 'Missing ROI labor slider or preset buttons');
+    assert(docsFeaturesHtml.includes('id="explainerActiveChapterBadge"') && docsFeaturesHtml.includes('id="explainerProgressBar"'), 'Missing explainer chapter badge or progress bar');
+    assert(docsFeaturesHtml.includes('id="roiLaborMins"') && docsFeaturesHtml.includes('data-ui-action="applyRoiPreset"'), 'Missing ROI labor slider or preset buttons');
     assert(docsIndexHtml.includes('assets/orbit_cyber_command_deck.webp') && docsIndexHtml.includes('<picture'), 'Missing WebP <picture> delivery in index.html');
 
     const pages = [
         'index.html',
+        'features.html',
+        'showcase.html',
+        'faq.html',
         'labs.html',
         'audit.html',
         'fleet.html',
@@ -700,13 +713,14 @@ test('SimpleCat Jargon Decoder overhaul: 21 terms, fixed dns topic, inline stage
     assert(docsRadarJs.includes('SimpleCat.setScanContext(audit)'), 'orbit_radar.js must pass live scan context to SimpleCat');
     assert(!docsRadarJs.includes('<div class="text-[10px] text-emerald-400 cursor-pointer hover:underline" data-sc-action="explain"'), 'orbit_radar.js Simple Cat triggers must use semantic <button> elements');
 
-    // Inline landing decoder & semantic patrol cards in index.html
-    assert(docsIndexHtml.includes('id="simple-cat-inline-decoder"'), 'index.html missing #simple-cat-inline-decoder');
-    assert(docsIndexHtml.includes('id="inline-cat-search"'), 'index.html missing #inline-cat-search');
-    assert(docsIndexHtml.includes('id="inline-cat-copy-client-btn"'), 'index.html missing #inline-cat-copy-client-btn');
-    assert(docsIndexHtml.includes('id="inline-cat-copy-status" role="status"'), 'index.html missing external role=status live region for inline copy');
+    // Inline landing decoder on showcase.html & semantic patrol cards in index.html
+    assert(docsShowcaseHtml.includes('id="simple-cat-inline-decoder"'), 'showcase.html missing #simple-cat-inline-decoder');
+    assert(docsShowcaseHtml.includes('id="inline-cat-search"'), 'showcase.html missing #inline-cat-search');
+    assert(docsShowcaseHtml.includes('id="inline-cat-copy-client-btn"'), 'showcase.html missing #inline-cat-copy-client-btn');
+    assert(docsShowcaseHtml.includes('id="inline-cat-copy-status" role="status"'), 'showcase.html missing external role=status live region for inline copy');
     assert(docsIndexHtml.includes('<button type="button" class="sentinel-patrol-card'), 'Sentinel patrol bar cards must use semantic <button> elements');
-    assert(!docsIndexHtml.includes('12 CORE CYBER TOPICS INDEXED'), 'Stale 12-topic count label must be removed');
+    assert(!docsShowcaseHtml.includes('12 CORE CYBER TOPICS INDEXED'), 'Stale 12-topic count label must be removed');
+    assert(docsFaqHtml.includes('<details name="faq"'), 'faq.html must use native exclusive details accordion');
 });
 
 test('Clip Studio & Share to X overhaul: native <dialog>, XSS escaping, honest telemetry, double-start guard', () => {

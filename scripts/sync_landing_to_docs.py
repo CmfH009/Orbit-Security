@@ -98,6 +98,8 @@ def is_shared(rel_path: str) -> bool:
     """True when the relative path is a parity-relevant shared asset."""
     if rel_path in PROTECTED_DOCS_PATHS:
         return False
+    if rel_path.startswith("partials/"):
+        return False
     # Dot-files such as the `.nojekyll` marker are never synced. Only the FILE
     # name is checked, so `.well-known/security.txt` stays a normal shared
     # asset and is compared like any other.

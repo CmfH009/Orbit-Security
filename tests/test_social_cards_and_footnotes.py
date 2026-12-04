@@ -288,6 +288,9 @@ def test_top_level_pages_have_no_broken_links_or_hash_anchors():
     """Verify every relative href and #anchor across all 13 top-level pages resolves cleanly."""
     top_pages = (
         "index.html",
+        "features.html",
+        "showcase.html",
+        "faq.html",
         "audit.html",
         "fleet.html",
         "labs.html",
@@ -343,6 +346,9 @@ def test_slice1_defensive_and_copy_hygiene():
     """Verify Slice 1 typo/fact-check fixes, defensive stealthbridge copy, and persistent simple_cat.js."""
     top_pages = (
         "index.html",
+        "features.html",
+        "showcase.html",
+        "faq.html",
         "audit.html",
         "fleet.html",
         "labs.html",
@@ -476,12 +482,14 @@ def test_explainer_v4_and_retired_legacy_videos():
         for legacy in retired:
             assert not (assets_dir / legacy).exists(), f"Retired video {legacy} still exists in {assets_dir}"
 
+        feat_html = (base_dir / "features.html").read_text(encoding="utf-8")
+        assert 'id="orbit-explainer-video"' in feat_html
+        assert "assets/orbit_security_explainer_v4.mp4" in feat_html
+        assert "assets/orbit_security_explainer_v4_poster.jpg" in feat_html
         idx_html = (base_dir / "index.html").read_text(encoding="utf-8")
-        assert 'id="orbit-explainer-video"' in idx_html
-        assert "assets/orbit_security_explainer_v4.mp4" in idx_html
-        assert "assets/orbit_security_explainer_v4_poster.jpg" in idx_html
         for legacy in retired:
             assert legacy not in idx_html, f"Retired video reference {legacy} found in {base_dir.name}/index.html"
+            assert legacy not in feat_html, f"Retired video reference {legacy} found in {base_dir.name}/features.html"
 
 
 def test_orbit_core_portal_uses_tracked_sample_audit_pdf():

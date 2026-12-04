@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <!-- @partial:meta prefix="" -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a16">
+    <meta name="color-scheme" content="dark">
+    <meta name="author" content="Carson Haynes | Founder, Orbit Security">
+    <link rel="icon" href="favicon.ico">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/></svg>">
+    <link rel="preconnect" href="https://cloudflare-dns.com" crossorigin>
+    <link rel="preconnect" href="https://dns.google" crossorigin>
+    <link rel="stylesheet" href="assets/styles.min.css?v=20261202v2">
+    <!-- /@partial:meta -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://cmfh009.github.io; connect-src 'self' http://127.0.0.1:* http://localhost:* https://dns.google https://cloudflare-dns.com https://buy.stripe.com https://checkout.stripe.com https://*.run.app https://discord.com https://*.lhr.life https://raw.githubusercontent.com https://api.github.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://buy.stripe.com;">
+    <title>Platform Features &amp; Sentinels | Orbit Security</title>
+    <meta name="description" content="Explore Orbit Security's 72-second walkthrough, four autonomous Astro-Cat sentinels, co-branded PDF audit studio, and agency retainer ROI simulator.">
+    <link rel="canonical" href="https://cmfh009.github.io/Orbit-Security/features.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Orbit Security">
+    <meta property="og:url" content="https://cmfh009.github.io/Orbit-Security/features.html">
+    <meta property="og:title" content="Platform Features &amp; Sentinels | Orbit Security">
+    <meta property="og:description" content="Explore Orbit Security's 72-second walkthrough, four autonomous Astro-Cat sentinels, co-branded PDF audit studio, and agency retainer ROI simulator.">
+    <meta property="og:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Platform Features &amp; Sentinels | Orbit Security">
+    <meta name="twitter:description" content="Explore Orbit Security's 72-second walkthrough, four autonomous Astro-Cat sentinels, co-branded PDF audit studio, and agency retainer ROI simulator.">
+    <meta name="twitter:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+    <script src="assets/simple_cat_data.js?v=20261202v2" defer></script>
+    <script src="assets/simple_cat.js?v=20261202v2" defer></script>
+    <script src="assets/orbit_radar.js?v=20261202v2" defer></script>
+    <script src="assets/landing_ui.js?v=20261202v2" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white" style="background-color: #060a16;">
+    <!-- @partial:header active="features" prefix="" -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/90 border-b border-slate-800">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded bg-emerald-500 text-slate-950 font-bold text-xs">Skip to main content</a>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+    <a href="index.html" class="flex items-center gap-2 flex-shrink-0">
+    <img src="assets/logo.png" alt="Orbit Security" width="36" height="36" class="w-9 h-9 rounded-xl object-contain bg-slate-900 border border-emerald-500/40 p-0.5" />
+    <span class="text-base xl:text-lg font-bold tracking-tight text-white font-pixel whitespace-nowrap">Orbit Security</span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-2.5 xl:gap-4 text-xs xl:text-sm font-medium text-slate-300" style="white-space:nowrap;" aria-label="Primary">
+                <a href="audit.html" class="hover:text-emerald-400 transition-colors text-cyan-300">DNS Audit</a>
+                <a href="features.html" aria-current="page" class="hover:text-emerald-400 transition-colors">Features</a>
+                <a href="showcase.html" class="hover:text-emerald-400 transition-colors">Showcase</a>
+                <a href="labs.html" class="hover:text-emerald-400 transition-colors">Labs</a>
+                <a href="fleet.html" class="hover:text-emerald-400 transition-colors">Fleet</a>
+                <a href="index.html#pricing" class="hover:text-emerald-400 transition-colors font-semibold text-white">Pricing</a>
+                <a href="faq.html" class="hover:text-emerald-400 transition-colors">FAQ</a>
+                <a href="about.html" class="hover:text-emerald-400 transition-colors">About</a>
+            </nav>
+    <div class="hidden lg:flex items-center gap-1.5 xl:gap-2 flex-shrink-0">
+    <button type="button" id="audio-toggle-btn" data-sc-action="toggle-sound" class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] px-2.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-emerald-300 font-mono text-xs cursor-pointer" aria-label="Toggle 8-Bit Audio SFX"><span aria-hidden="true">🔊</span></button>
+    <a href="https://github.com/CmfH009/Orbit-Security" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex px-2.5 min-h-[40px] rounded-md bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-mono text-xs items-center">GitHub</a>
+    <button type="button" id="header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-md bg-slate-900 border border-slate-700 hover:border-cyan-400/70 text-cyan-300 font-mono text-xs font-medium cursor-pointer whitespace-nowrap" aria-label="Take Interactive Guided Tour"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span><span>Take Tour</span></button>
+    <a href="signup.html" class="px-3.5 min-h-[40px] rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide inline-flex items-center whitespace-nowrap">Start Retainer</a>
+    </div>
+    <div class="flex lg:hidden items-center gap-2 flex-shrink-0">
+    <button type="button" id="mobile-header-tour-btn" data-sc-action="start-tour" data-sc-sfx="powerup" class="tour-cta-beacon inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-md bg-slate-900 border border-slate-700 text-cyan-300 font-mono text-xs cursor-pointer" aria-label="Take Interactive Guided Tour"><span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span><span>Tour</span></button>
+    <button type="button" id="mobileMenuBtn" class="min-w-[48px] min-h-[48px] rounded-xl bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+    <svg id="hamburgerIcon" aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+    <svg id="closeIcon" aria-hidden="true" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    </div>
+    </div>
+    <div id="mobileBackdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden opacity-0 pointer-events-none" aria-hidden="true"></div>
+    <nav id="mobileMenu" class="fixed top-16 sm:top-20 left-0 right-0 z-50 lg:hidden bg-slate-950/98 border-b-2 border-emerald-500/50 px-5 pt-3 pb-6 space-y-1 shadow-2xl transition-all duration-300 transform -translate-y-4 opacity-0 pointer-events-none overflow-y-auto max-h-[calc(100dvh-4rem)]" aria-label="Mobile">
+    <button type="button" data-sc-action="start-tour" data-sc-sfx="powerup" data-sc-close-mobile="1" class="w-full flex items-center justify-between min-h-[48px] px-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 text-sm font-bold cursor-pointer mb-2"><span>Start Guided Tour</span><span class="text-[9px] font-arcade text-cyan-300">TOUR</span></button>
+    <a href="index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Overview</a>
+    <a href="audit.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-cyan-300 hover:bg-slate-900 text-sm font-semibold">Instant DNS Audit</a>
+    <a href="features.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Features &amp; Sentinels</a>
+    <a href="showcase.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-emerald-300 hover:bg-slate-900 text-sm font-semibold">Simple Cat &amp; Portals</a>
+    <a href="labs.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-cyan-300 hover:bg-slate-900 text-sm font-semibold">Security Labs</a>
+    <a href="fleet.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-emerald-400 hover:bg-slate-900 text-sm font-semibold">Fleet Arena</a>
+    <a href="portals/index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Demo Portals</a>
+    <a href="benchmark/index.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Open Benchmark</a>
+    <a href="index.html#pricing" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">Pricing ($29-$99)</a>
+    <a href="faq.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">FAQ &amp; Safe Harbor</a>
+    <a href="about.html" class="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-200 hover:bg-slate-900 text-sm font-semibold">About</a>
+    <button type="button" id="sound-toggle-btn" data-sc-action="toggle-sound" class="w-full flex items-center justify-between min-h-[44px] px-3 rounded-xl text-slate-300 hover:bg-slate-900 text-sm font-semibold cursor-pointer"><span>🔊 Audio SFX (Mute/Unmute)</span><span class="text-[10px] font-mono text-emerald-400">M</span></button>
+    <a href="signup.html" class="flex items-center justify-center min-h-[48px] mt-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs uppercase">Start Retainer ($29-$99/mo)</a>
+    </nav>
+    </header>
+    <!-- /@partial:header -->
+    <main id="main-content">
+      <section class="py-10 sm:py-12 border-b border-slate-800 bg-slate-950/90">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-400 mb-2">ORBIT SECURITY // PLATFORM DEEP DIVE</div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Walkthrough, Sentinels &amp; Retainer ROI</h1>
+            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">Everything your agency uses to audit client perimeters, export white-label executive PDFs, and back recurring care plans.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+            <a href="audit.html" class="min-h-[44px] px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs font-semibold inline-flex items-center">Free DNS Audit</a>
+            <a href="signup.html" class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase inline-flex items-center">Start Retainer &rarr;</a>
+          </div>
+        </div>
+      </section>
+<section id="product-walkthrough" class="scroll-mt-20 py-10 sm:py-14 bg-slate-950/90 border-t border-slate-800/80 relative overflow-hidden">
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(16,185,129,0.10),transparent_70%)] pointer-events-none"></div>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+<div class="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
+<div class="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-400 mb-2">
+STUDIO WALKTHROUGH // 1:12
+</div>
+<h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-2.5 tracking-tight">
+See Orbit Security in 72 Seconds
+</h2>
+<p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+Browser-native DoH DNS audits, co-branded client PDFs, CISA KEV + EPSS labs, and GitHub SARIF gates, walked through end to end.
+</p>
+</div>
+<div id="explainer-player-card" class="bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm card-glass">
+<div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+<span class="text-xs font-mono font-bold text-white tracking-wide">ORBIT SECURITY // EXPLAINER v4</span>
+<span id="explainerActiveChapterBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold whitespace-nowrap">CH 1/7 · Local Stakes</span>
+</div>
+<div class="flex items-center gap-2.5 text-[11px] font-mono">
+<span id="explainerTimeReadout" class="text-cyan-300 font-bold tabular-nums">0:00 / 1:12</span>
+<span class="text-emerald-400/90 font-semibold hidden sm:inline">1080P &middot; AUDIO + CAPTIONS</span>
+</div>
+</div>
+<div class="aspect-video relative bg-slate-950">
+<video id="orbit-explainer-video"
+class="w-full h-full object-contain bg-slate-950"
+controls
+playsinline
+preload="none"
+poster="assets/orbit_security_explainer_v4_poster.jpg">
+<source src="assets/orbit_security_explainer_v4.mp4" type="video/mp4">
+Your browser does not support the video tag.
+</video>
+<button type="button"
+id="explainerPlayOverlay"
+data-ui-action="play-explainer"
+class="absolute inset-0 m-auto w-fit h-fit min-h-[48px] px-5 py-3 rounded-full bg-slate-950/90 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border-2 border-emerald-400/80 font-mono text-xs sm:text-sm font-bold shadow-[0_0_30px_rgba(16,185,129,0.45)] backdrop-blur-md flex items-center gap-2.5 cursor-pointer transition-all z-20 pixel-btn">
+<span id="explainerPlayOverlayIcon" aria-hidden="true">▶</span>
+<span id="explainerPlayOverlayText">Play 72s Walkthrough (With Audio)</span>
+</button>
+</div>
+<div class="relative bg-slate-950/90 border-t border-slate-800/90">
+<div class="w-full h-0.5 bg-slate-900 overflow-hidden" aria-hidden="true">
+<div id="explainerProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 transition-all duration-150" style="width: 0%;"></div>
+</div>
+<div class="px-4 sm:px-5 py-3">
+<div id="explainerChapterBar" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x">
+<button type="button" data-chapter-time="0" aria-current="true" data-ui-action="seek-explainer" data-time="0" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-mono text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:00 Local Stakes</button>
+<button type="button" data-chapter-time="12.7" data-ui-action="seek-explainer" data-time="12.7" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:12 Montana &middot; DoH</button>
+<button type="button" data-chapter-time="24.8" data-ui-action="seek-explainer" data-time="24.8" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:25 Browser PDF</button>
+<button type="button" data-chapter-time="33.2" data-ui-action="seek-explainer" data-time="33.2" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:33 KEV + EPSS</button>
+<button type="button" data-chapter-time="42.0" data-ui-action="seek-explainer" data-time="42.0" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:42 Takeover Tree</button>
+<button type="button" data-chapter-time="50.5" data-ui-action="seek-explainer" data-time="50.5" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:50 GitHub SARIF</button>
+<button type="button" data-chapter-time="58.7" data-ui-action="seek-explainer" data-time="58.7" class="explainer-chapter-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white font-mono text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-all flex-shrink-0">0:59 Benchmarks</button>
+</div>
+</div>
+</div>
+<div class="px-4 sm:px-6 py-3 bg-slate-950/70 border-t border-slate-900 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+<button type="button" data-sc-action="start-tour" class="text-cyan-300 hover:text-cyan-200 font-bold cursor-pointer transition-colors">
+🗺️ Launch Interactive Guided Tour &rarr;
+</button>
+<div class="flex flex-wrap items-center gap-4">
+<a href="index.html#audit-terminal" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Try Free 5s Radar &uarr;</a>
+<a href="labs.html" class="text-slate-300 hover:text-white font-semibold transition-colors">Open Security Labs &rarr;</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="audit-preview" class="scroll-mt-20 py-10 sm:py-12 bg-slate-900/40 border-t border-slate-800 relative">
+<div class="max-w-6xl mx-auto px-4 sm:px-6">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+<div>
+<div class="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-400 mb-2">AGENCY RETAINER ENGINE // AUDIT STUDIO</div>
+<h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Co-Branded Deliverables &amp; Pitch Kit</h2>
+<p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl">Switch report views, customize your agency branding live, preview the 3-page white-label PDF flipbook, or copy client pitch emails.</p>
+</div>
+<button type="button" data-ui-action="open-flipbook" class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-bold cursor-pointer whitespace-nowrap flex-shrink-0">Open 3-Page PDF Flipbook</button>
+</div>
+<div class="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden card-glass">
+<div class="px-4 sm:px-6 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-2 px-2 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x" style="-webkit-overflow-scrolling: touch;">
+<button type="button" data-ui-action="switch-report-view" data-view="radar" id="viewBtn-radar" class="report-view-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 cursor-pointer whitespace-nowrap flex-shrink-0">Subdomain Radar</button>
+<button type="button" data-ui-action="switch-report-view" data-view="dmarc" id="viewBtn-dmarc" class="report-view-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer whitespace-nowrap flex-shrink-0">Email Spoofing (DMARC)</button>
+<button type="button" data-ui-action="switch-report-view" data-view="secrets" id="viewBtn-secrets" class="report-view-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer whitespace-nowrap flex-shrink-0">JS Bundle Secrets</button>
+<button type="button" data-ui-action="switch-report-view" data-view="compliance" id="viewBtn-compliance" class="report-view-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer whitespace-nowrap flex-shrink-0">Bulk Sender Compliance</button>
+</div>
+<div class="flex items-center gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-700/80 text-xs">
+<label for="customAgencyName" class="text-slate-400 font-mono text-[11px] whitespace-nowrap">Agency:</label>
+<input type="text" id="customAgencyName" value="Apex Digital Studio" data-ui-input="update-branding" class="bg-slate-950 border border-slate-800 rounded-lg min-h-[40px] px-3 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-emerald-400 w-44" />
+</div>
+</div>
+<div class="p-5 sm:p-6 space-y-5">
+<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+<div>
+<div class="text-xs font-mono text-emerald-400 uppercase">Executive Perimeter Audit (Demo)</div>
+<h3 class="text-lg font-bold text-white">Target: <span id="targetDomainDisplay" class="font-mono text-emerald-300">clientbrand.com</span> &middot; Certified by <span id="brandNameDisplay" class="text-emerald-400">Apex Digital Studio</span></h3>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<button type="button" id="btnExportPdf" data-ui-action="generate-instant-pdf" class="min-h-[42px] px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">Export Demo PDF</button>
+<button type="button" data-radar-action="share-tool" data-tool="audit-studio" data-channel="x" class="min-h-[42px] px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-white font-mono text-xs cursor-pointer">𝕏 Share Studio</button>
+<a href="audit.html" class="min-h-[42px] px-3.5 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-mono text-xs inline-flex items-center">Run Live Domain Scan &rarr;</a>
+</div>
+</div>
+<div id="reportView-radar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-white font-bold">clientbrand.com</div><div class="text-slate-400 mt-1">A &rarr; Cloudflare Edge</div><span class="inline-block mt-2 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px]">SECURE</span></div>
+<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-white font-bold">shop.clientbrand.com</div><div class="text-slate-400 mt-1">CNAME &rarr; shops.myshopify.com</div><span class="inline-block mt-2 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px]">ACTIVE STORE</span></div>
+<div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30"><div class="text-red-200 font-bold">promo.clientbrand.com</div><div class="text-red-300/80 mt-1">CNAME &rarr; unbouncepages.com</div><span class="inline-block mt-2 px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px]">TAKEOVER RISK</span></div>
+</div>
+<div id="reportView-dmarc" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono">
+<div class="text-emerald-400 font-bold mb-1">v=DMARC1; p=reject; sp=reject; pct=100;</div>
+<p class="text-slate-300 font-sans">Unauthorized senders attempting to spoof executive email or send fake wire-transfer invoices are dropped automatically by Gmail and Microsoft 365.</p>
+</div>
+<div id="reportView-secrets" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono">
+<div class="text-cyan-300 font-bold mb-1">/.env, /.git/HEAD, /wp-config.php.bak &rarr; 403/404 Verified</div>
+<p class="text-slate-300 font-sans">Passive exposure probes confirm zero leaked API tokens or environment manifests across production client hosts.</p>
+</div>
+<div id="reportView-compliance" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono">
+<div class="text-amber-300 font-bold mb-1">Google &amp; Yahoo Bulk Sender Gate: SPF + DKIM + DMARC Aligned</div>
+<p class="text-slate-300 font-sans">Keeps Shopify and Klaviyo promotional campaigns out of spam folders with RFC 7208 lookup-depth monitoring (&le;10 DNS lookups).</p>
+</div>
+<div class="pt-4 border-t border-slate-800">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+<div class="text-xs font-mono font-bold text-white">Steal Our Pitch &mdash; Agency Outreach Templates</div>
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar scroll-indicate-x scroll-fade-r scroll-cyber-x">
+<button type="button" id="pitchTab-upsell" data-ui-action="switch-pitch" data-pitch="upsell" class="min-h-[36px] px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold cursor-pointer whitespace-nowrap">Retainer Upsell</button>
+<button type="button" id="pitchTab-takeover" data-ui-action="switch-pitch" data-pitch="takeover" class="min-h-[36px] px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 text-[11px] font-mono cursor-pointer whitespace-nowrap">Takeover Alert</button>
+<button type="button" id="pitchTab-dmarc" data-ui-action="switch-pitch" data-pitch="dmarc" class="min-h-[36px] px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 text-[11px] font-mono cursor-pointer whitespace-nowrap">DMARC Audit</button>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
+<div class="font-mono text-emerald-300">Subject: <span id="pitchSubjectDisplay">Quick security upgrade for clientbrand.com (PDF attached)</span></div>
+<p id="pitchBodyDisplay" class="text-slate-300 leading-relaxed">Hi team, we ran a passive DNS and email anti-spoofing audit across your domain perimeter and compiled an executive PDF scorecard for your review.</p>
+<div class="flex flex-wrap items-center gap-2">
+<button type="button" data-ui-action="copy-pitch" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-bold cursor-pointer"><span id="copyPitchBtnText">Copy Client Pitch Email</span></button>
+<button type="button" data-radar-action="share-tool" data-tool="pitch-drawer" data-channel="x" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-mono text-[11px] cursor-pointer">𝕏 Share Pitch</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sentinels" class="defer-section scroll-mt-20 py-10 sm:py-12 bg-slate-950/60 border-t border-slate-800/80">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="text-center max-w-2xl mx-auto mb-8">
+<div class="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-400 mb-2">04 ACTIVE SENTINELS // AUTONOMOUS PATROL</div>
+<h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-2">Meet the Astro-Cat Sentinels</h2>
+<p class="text-slate-400 text-sm">Four specialized passive sentinels monitoring your agency client perimeters 24/7.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<article class="sentinel-card bg-slate-900 border border-emerald-500/40 rounded-2xl overflow-hidden flex flex-col justify-between">
+<div>
+<div class="h-44 overflow-hidden relative">
+<picture class="w-full h-full"><source srcset="assets/orbit_doh_encrypted_shield.webp" type="image/webp"><img src="assets/orbit_doh_encrypted_shield.jpg" alt="Astro-Cat Radar Scout Sentinel" width="960" height="536" loading="lazy" decoding="async" class="w-full h-full object-cover" /></picture>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/90 border border-emerald-500/50 text-[9px] font-arcade text-emerald-400">SYS.ID: SENTINEL-01</div>
+</div>
+<div class="p-4">
+<h3 class="text-base font-bold text-white mb-1.5" data-cat-term="dns">Radar Scout</h3>
+<p class="text-slate-400 text-xs leading-relaxed">Probes 16-subdomain perimeter grids via RFC-8484 DoH to map shadow IT and unmonitored client hosts.</p>
+</div>
+</div>
+<div class="px-4 pb-4"><button type="button" class="w-full min-h-[40px] rounded-lg bg-slate-950 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/40 text-emerald-400 font-mono text-xs cursor-pointer" data-sc-action="explain" data-sc-topic="dns">Explain DNS Probes</button></div>
+</article>
+<article class="sentinel-card bg-slate-900 border border-amber-500/40 rounded-2xl overflow-hidden flex flex-col justify-between">
+<div>
+<div class="h-44 overflow-hidden relative">
+<picture class="w-full h-full"><source srcset="assets/orbit_astrocat_laser_sentinel.webp" type="image/webp"><img src="assets/orbit_astrocat_laser_sentinel.jpg" alt="Takeover Interceptor Sentinel" width="960" height="536" loading="lazy" decoding="async" class="w-full h-full object-cover" /></picture>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/90 border border-amber-500/50 text-[9px] font-arcade text-amber-400">SYS.ID: SENTINEL-02</div>
+</div>
+<div class="p-4">
+<h3 class="text-base font-bold text-white mb-1.5" data-cat-term="cname">Takeover Interceptor</h3>
+<p class="text-slate-400 text-xs leading-relaxed">Catches dangling CNAME pointers, orphaned S3 buckets, and stale SaaS endpoints across 52 providers.</p>
+</div>
+</div>
+<div class="px-4 pb-4"><button type="button" class="w-full min-h-[40px] rounded-lg bg-slate-950 hover:bg-amber-500 hover:text-slate-950 border border-amber-500/40 text-amber-400 font-mono text-xs cursor-pointer" data-sc-action="explain" data-sc-topic="cname">Explain Takeovers</button></div>
+</article>
+<article class="sentinel-card bg-slate-900 border border-cyan-500/40 rounded-2xl overflow-hidden flex flex-col justify-between">
+<div>
+<div class="h-44 overflow-hidden relative">
+<picture class="w-full h-full"><source srcset="assets/orbit_cats_gatekeeper.webp" type="image/webp"><img src="assets/orbit_cats_gatekeeper.jpg" alt="Spoof Shield DMARC Sentinel" width="960" height="536" loading="lazy" decoding="async" class="w-full h-full object-cover" /></picture>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-500/50 text-[9px] font-arcade text-cyan-400">SYS.ID: SENTINEL-03</div>
+</div>
+<div class="p-4">
+<h3 class="text-base font-bold text-white mb-1.5" data-cat-term="dmarc">Spoof Shield</h3>
+<p class="text-slate-400 text-xs leading-relaxed">Verifies RFC 7489 DMARC enforcement, SPF lookup depth (&le;10), and subdomain inheritance rules.</p>
+</div>
+</div>
+<div class="px-4 pb-4"><button type="button" class="w-full min-h-[40px] rounded-lg bg-slate-950 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/40 text-cyan-300 font-mono text-xs cursor-pointer" data-sc-action="explain" data-sc-topic="dmarc">Explain DMARC</button></div>
+</article>
+<article class="sentinel-card bg-slate-900 border border-purple-500/40 rounded-2xl overflow-hidden flex flex-col justify-between">
+<div>
+<div class="h-44 overflow-hidden relative">
+<picture class="w-full h-full"><source srcset="assets/orbit_cname_blackhole.webp" type="image/webp"><img src="assets/orbit_cname_blackhole.jpg" alt="MX Sentinel RFC 7505 Guard" width="960" height="536" loading="lazy" decoding="async" class="w-full h-full object-cover" /></picture>
+<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/90 border border-purple-500/50 text-[9px] font-arcade text-purple-400">SYS.ID: SENTINEL-04</div>
+</div>
+<div class="p-4">
+<h3 class="text-base font-bold text-white mb-1.5" data-cat-term="mx">MX Sentinel</h3>
+<p class="text-slate-400 text-xs leading-relaxed">Validates RFC 7505 Null-MX declarations and mail routing posture so dormant domains cannot be spoofed.</p>
+</div>
+</div>
+<div class="px-4 pb-4"><button type="button" class="w-full min-h-[40px] rounded-lg bg-slate-950 hover:bg-purple-500 hover:text-slate-950 border border-purple-500/40 text-purple-300 font-mono text-xs cursor-pointer" data-sc-action="explain" data-sc-topic="mx">Explain Null-MX</button></div>
+</article>
+</div>
+</div>
+</section>
+      <section class="defer-section py-10 sm:py-12 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+<div class="mt-8 rounded-xl border border-slate-800 bg-slate-950/80 p-5 sm:p-6">
+<div id="roi-calculator" class="scroll-mt-24">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+<div>
+<div class="text-[10px] font-mono uppercase tracking-[0.14em] text-emerald-400 mb-1">UNIT ECONOMICS SIMULATOR</div>
+<h3 class="text-base sm:text-lg font-bold text-white">Calculate Your Agency's Exact Retainer Profit</h3>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+<span class="text-slate-500 mr-1 hidden sm:inline">Presets:</span>
+<button type="button" data-ui-action="applyRoiPreset" data-clients="10" data-fee="200" data-labor="0" class="min-h-[34px] px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 cursor-pointer transition-colors">Boutique (10 &times; $200)</button>
+<button type="button" data-ui-action="applyRoiPreset" data-clients="25" data-fee="250" data-labor="0" class="min-h-[34px] px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 cursor-pointer transition-colors">Growth (25 &times; $250)</button>
+<button type="button" data-ui-action="applyRoiPreset" data-clients="60" data-fee="350" data-labor="0" class="min-h-[34px] px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-300 cursor-pointer transition-colors">Shopify Fleet (60 &times; $350)</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-900/60 p-5 rounded-xl border border-slate-800">
+<div class="lg:col-span-7 space-y-4">
+<div>
+<div class="flex items-center justify-between text-xs font-mono mb-2">
+<label for="roiClientCount" class="text-slate-300">Active Client Domains on Care Plan:</label>
+<span id="roiClientCountVal" class="px-2 py-0.5 rounded bg-slate-950 text-emerald-300 font-bold text-xs border border-slate-700 tabular-nums">25 Clients</span>
+</div>
+<input type="range" id="roiClientCount" min="1" max="100" value="25" data-ui-input="update-roi" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400" />
+<div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+<span>1 Client</span>
+<span>15 (Starter)</span>
+<span>40 (Growth)</span>
+<span>100 (Pro Fleet)</span>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs font-mono mb-2">
+<label for="roiRetainerFee" class="text-slate-300">Monthly Security Retainer Charged per Client:</label>
+<span id="roiRetainerFeeVal" class="px-2 py-0.5 rounded bg-slate-950 text-slate-200 font-bold text-xs border border-slate-700 tabular-nums">$250 / mo</span>
+</div>
+<input type="range" id="roiRetainerFee" min="100" max="500" step="25" value="250" data-ui-input="update-roi" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400" />
+<div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+<span>$100/mo (Add-on)</span>
+<span>$250/mo (Standard)</span>
+<span>$500/mo (Enterprise)</span>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between text-xs font-mono mb-2">
+<label for="roiLaborMins" class="text-slate-300">Est. Manual Review per Client / mo (@ $75/hr):</label>
+<span id="roiLaborMinsVal" class="px-2 py-0.5 rounded bg-slate-950 text-slate-200 font-bold text-xs border border-slate-700 tabular-nums">0 min ($0/mo)</span>
+</div>
+<input type="range" id="roiLaborMins" min="0" max="45" step="5" value="0" data-ui-input="update-roi" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400" />
+<div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+<span>0m (Automated)</span>
+<span>15m (Light QA)</span>
+<span>30m (Consultative)</span>
+<span>45m (High-Touch)</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-3">
+<div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+<div>
+<div class="text-[10px] font-mono text-slate-400 uppercase">Gross Monthly Retainer MRR</div>
+<div id="roiMonthlyGross" class="text-2xl font-extrabold text-white font-sans tabular-nums">$6,250<span class="text-xs font-normal text-slate-400">/mo</span></div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-mono text-slate-400 uppercase">Orbit Stack Cost</div>
+<div id="roiOrbitCost" class="text-sm font-bold text-emerald-400 font-mono">$59/mo (Growth)</div>
+</div>
+</div>
+<div class="flex items-center justify-between gap-2">
+<div>
+<div class="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Annual Net Margin</div>
+<div id="roiAnnualNet" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-sans tabular-nums">+$74,292<span class="text-xs font-normal text-slate-300">/yr</span></div>
+</div>
+<div class="text-right">
+<span id="roiMultiplierBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-semibold" style="white-space: nowrap; display: inline-block;">1 client covers stack</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 space-y-2 text-[11px] font-mono">
+<div class="grid grid-cols-3 gap-2 text-center">
+<div>
+<div class="text-[9px] text-slate-400 uppercase">Net Monthly</div>
+<div id="roiNetMonthlyVal" class="text-emerald-300 font-bold tabular-nums">+$6,191/mo</div>
+</div>
+<div>
+<div class="text-[9px] text-slate-400 uppercase">Cost / Site</div>
+<div id="roiCostPerDomainVal" class="text-slate-200 font-bold tabular-nums">$2.36/site</div>
+</div>
+<div>
+<div class="text-[9px] text-slate-400 uppercase">Break-Even</div>
+<div id="roiBreakEvenVal" class="text-slate-200 font-bold tabular-nums">1 client</div>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between text-[10px] mb-1">
+<span class="text-slate-400">Net Margin %</span>
+<span id="roiMarginPctVal" class="text-emerald-400 font-bold tabular-nums">99.1%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+<div id="roiMarginBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 99.1%;"></div>
+</div>
+</div>
+</div>
+<a id="roiRecommendedCta" href="https://buy.stripe.com/4gM14m1Fq2QXetya4Qcs800" class="w-full min-h-[44px] py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase font-sans tracking-wide text-center transition-colors flex items-center justify-center gap-1.5">
+<span id="roiRecommendedCtaText">Deploy Recommended Growth Plan ($59/mo)</span>
+<span>&rarr;</span>
+</a>
+<div class="flex items-center justify-between gap-2 pt-1 font-mono text-[11px] text-slate-400">
+<span>Share calculation:</span>
+<div class="flex items-center gap-1">
+<button type="button" data-radar-action="share-tool" data-tool="roi-calculator" data-channel="x" class="px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer transition-colors">𝕏 Post</button>
+<button type="button" data-radar-action="share-tool" data-tool="roi-calculator" data-channel="linkedin" class="px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer transition-colors">LinkedIn</button>
+<button type="button" data-radar-action="share-tool" data-tool="roi-calculator" data-channel="native" class="px-2 py-1 rounded text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer transition-colors">Share</button>
+</div>
+</div>
+<p class="text-[10px] text-slate-400 font-mono leading-snug">
+Illustrative unit-economics model. Excludes sales acquisition, payment processing, and custom remediation engineering.
+</p>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-6 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col justify-between">
+<div class="aspect-video relative bg-slate-950 overflow-hidden">
+<picture class="w-full h-full">
+<source srcset="assets/orbit_agency_retainer_vault.webp" type="image/webp">
+<img src="assets/orbit_agency_retainer_vault.jpg"
+alt="Orbit Security Agency Retainer Vault Interface with Automated White-Label PDF Reports"
+width="1280"
+height="714"
+loading="lazy"
+decoding="async"
+class="w-full h-full object-cover object-center">
+</picture>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none"></div>
+</div>
+<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<div class="text-xs font-bold text-white">White-Label Retainer Vault</div>
+<div class="text-[11px] text-slate-400 mt-0.5">1st-of-month executive PDFs compiled in-browser.</div>
+</div>
+<div class="flex items-center gap-3 text-xs font-mono flex-shrink-0">
+<a href="audit.html" class="text-slate-300 hover:text-emerald-400 whitespace-nowrap">Free DNS Audit &rarr;</a>
+<a href="signup.html" class="text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap">Onboard &rarr;</a>
+</div>
+</div>
+</div>
+<div class="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col justify-between">
+<div class="aspect-video relative bg-slate-950 overflow-hidden">
+<picture class="w-full h-full">
+<source srcset="assets/fleet_arena_preview.webp" type="image/webp">
+<img src="assets/fleet_arena_preview.png"
+alt="Orbit Security Fleet Command Arena Multi-Domain Attack Surface Monitoring Dashboard"
+width="1920"
+height="889"
+loading="lazy"
+decoding="async"
+class="w-full h-full object-cover object-center">
+</picture>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none"></div>
+</div>
+<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<div class="text-xs font-bold text-white">Multi-Client Fleet Cockpit</div>
+<div class="text-[11px] text-slate-400 mt-0.5">Track 15 to 100+ client perimeters, DNSSEC, and CSV/PDF exports.</div>
+</div>
+<a href="fleet.html" class="text-xs font-mono text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap flex-shrink-0">
+Launch Fleet Cockpit &rarr;
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+        </div>
+      </section>
+    </main>
+    <!-- @partial:footer footnotes="false" prefix="" -->
+    <footer id="compliance" class="py-10 bg-slate-950 border-t border-slate-900 text-slate-400 text-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+    <div class="md:col-span-2 space-y-3">
+    <div class="flex items-center gap-2">
+    <img src="assets/logo.png" alt="Orbit Security" width="24" height="24" loading="lazy" decoding="async" class="w-6 h-6 rounded-lg object-contain bg-slate-900 border border-emerald-500/30" />
+    <span class="text-sm font-bold text-white">Orbit Security</span>
+    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-400">v1.2.5</span>
+    </div>
+    <p class="max-w-sm leading-relaxed">Autonomous attack surface hygiene &amp; white-label reporting sentinel for modern web agencies.</p>
+    <p>Operated by <span class="text-slate-300">Orbit Security Operations</span> &middot; <a href="mailto:carsonmail009@gmail.com?subject=Agency%20Security%20Audit%20Inquiry" class="text-emerald-400 hover:underline">carsonmail009@gmail.com</a></p>
+    <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+    <a href="https://x.com/_arsoncode" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">X (@_arsoncode)</a>
+    <a href="https://www.linkedin.com/in/arsoncarson/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">LinkedIn</a>
+    <a href="https://github.com/CmfH009/Orbit-Security" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400">GitHub</a>
+    </div>
+    </div>
+    <div>
+    <h2 class="text-white font-semibold text-sm mb-3">Platform</h2>
+    <ul class="space-y-2">
+    <li><a href="features.html" class="hover:text-emerald-400">Features &amp; Sentinels</a></li>
+    <li><a href="showcase.html" class="hover:text-emerald-400">Simple Cat &amp; Portals</a></li>
+    <li><a href="audit.html" class="hover:text-emerald-400">Instant DNS Audit</a></li>
+    <li><a href="labs.html" class="hover:text-emerald-400">Security Labs</a></li>
+    <li><a href="fleet.html" class="hover:text-emerald-400">Fleet Arena</a></li>
+    <li><a href="benchmark/index.html" class="hover:text-emerald-400">Open Benchmark</a></li>
+    <li><a href="faq.html" class="hover:text-emerald-400">Agency FAQ</a></li>
+    </ul>
+    </div>
+    <div>
+    <h2 class="text-white font-semibold text-sm mb-3">Legal &amp; Billing</h2>
+    <ul class="space-y-2 mb-3">
+    <li><a href="about.html" class="hover:text-emerald-400">About Us</a></li>
+    <li><a href="terms.html" class="hover:text-emerald-400">Terms of Service</a></li>
+    <li><a href="privacy.html" class="hover:text-emerald-400">Privacy Policy</a></li>
+    <li><a href="refunds.html" class="hover:text-emerald-400">Refund Policy</a></li>
+    <li><a href="disclaimer.html" class="hover:text-emerald-400">RFC Disclaimer</a></li>
+    </ul>
+    <div class="text-emerald-400 font-medium">✓ Stripe Billing &middot; 30-Day Guarantee</div>
+    </div>
+    </div>
+
+    <div class="border-t border-slate-900 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p>&copy; 2026 Orbit Security. All rights reserved.</p>
+    <p class="text-center sm:text-right">Non-intrusive RFC-compliant monitoring only. No unauthorized access attempts performed.</p>
+    </div>
+    </div>
+    </footer>
+    <!-- /@partial:footer -->
+<div id="pdfFlipbookModal"
+class="fixed inset-0 hidden items-center justify-center p-3 sm:p-6 transition-all"
+style="z-index: 999999 !important; background-color: rgba(4, 8, 18, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);"
+aria-modal="true"
+role="dialog"
+aria-labelledby="flipbookTitle">
+<div class="rounded-2xl w-full relative text-left overflow-hidden flex flex-col max-h-[90dvh]"
+style="max-width: 980px; background: #0b1329; border: 2px solid rgba(16, 185, 129, 0.7); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 40px rgba(16, 185, 129, 0.25);">
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none" style="z-index: 10;">
+<div style="transform: rotate(-15deg); opacity: 0.04; white-space: nowrap;">
+<span class="font-pixel text-amber-400 text-4xl font-bold tracking-wider">DEMO PREVIEW &bull; NOT A REAL SCAN &bull; DEMO PREVIEW</span>
+</div>
+</div>
+<div class="px-4 sm:px-6 py-3.5 bg-slate-950 border-b border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-20 min-w-0">
+<div class="flex items-center justify-between gap-3 min-w-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xl flex-shrink-0">📖</span>
+<div class="min-w-0">
+<h3 id="flipbookTitle" class="font-pixel text-emerald-400 text-xs sm:text-sm tracking-wide truncate" style="margin:0;">WHITE-LABEL EXECUTIVE AUDIT PREVIEW</h3>
+<p class="text-[10px] sm:text-[11px] text-amber-400 font-mono truncate" style="margin:0;">&#9888; DEMO MODE &mdash; Example Data Only &bull; Not a Real Audit</p>
+</div>
+</div>
+<button type="button" data-ui-action="close-flipbook" class="sm:hidden text-slate-400 hover:text-white font-arcade text-xs min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer flex items-center justify-center">✕</button>
+</div>
+<div class="flex flex-wrap items-center gap-2 pb-1 sm:pb-0 flex-shrink-0">
+<button type="button" data-ui-action="set-flipbook-page" data-page="1" id="flipBtn-1" class="flip-page-btn px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-mono text-xs font-bold cursor-pointer whitespace-nowrap">Page 1: Scorecard</button>
+<button type="button" data-ui-action="set-flipbook-page" data-page="2" id="flipBtn-2" class="flip-page-btn px-3 py-1.5 rounded bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400 font-mono text-xs cursor-pointer whitespace-nowrap">Page 2: Takeover Matrix</button>
+<button type="button" data-ui-action="set-flipbook-page" data-page="3" id="flipBtn-3" class="flip-page-btn px-3 py-1.5 rounded bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400 font-mono text-xs cursor-pointer whitespace-nowrap">Page 3: DMARC &amp; Headers</button>
+<button type="button" data-ui-action="close-flipbook" class="hidden sm:inline-flex text-slate-400 hover:text-white font-arcade text-xs min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 cursor-pointer items-center justify-center">✕</button>
+</div>
+</div>
+<div class="p-5 sm:p-8 overflow-y-auto space-y-6 bg-slate-900/90 flex-1">
+<div id="flipPage-1" class="flip-page bg-white text-slate-900 rounded-xl p-6 sm:p-8 shadow-2xl border-t-8 border-emerald-500">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+<div>
+<div class="text-[10px] font-mono uppercase tracking-widest text-emerald-700 font-bold">MONTHLY PERIMETER SECURITY & HYGIENE AUDIT</div>
+<div class="flex items-center gap-2 mt-1">
+<h4 class="text-2xl font-extrabold text-slate-900">Prepared for: <span class="text-emerald-600 font-mono">clientbrand.com</span></h4>
+<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-mono text-[10px] font-bold">DEMO DATA</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Audited & Certified by <strong class="flipbook-agency-name text-slate-800">Apex Digital Studio</strong> • Autonomous Care Plan</p>
+</div>
+<div class="px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+<div class="text-[10px] font-mono uppercase text-emerald-800 font-bold">OVERALL POSTURE</div>
+<div class="text-3xl font-black text-emerald-600">GRADE A</div>
+<div class="text-[11px] font-mono text-emerald-700">Score: 94 / 100</div>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200 relative">
+<div class="text-xs font-bold text-slate-700">Subdomain Routing</div>
+<div class="text-lg font-extrabold text-emerald-600 mt-1">17 / 17 Verified</div>
+<p class="text-[11px] text-slate-500 mt-1">Zero abandoned CNAMEs or vulnerable cloud buckets detected.</p>
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-mono text-[8px] font-bold">DEMO</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200 relative">
+<div class="text-xs font-bold text-slate-700">Email Anti-Spoofing</div>
+<div class="text-lg font-extrabold text-emerald-600 mt-1">p=reject Active</div>
+<p class="text-[11px] text-slate-500 mt-1">Strict DMARC & SPF enforcement blocking unauthorized senders.</p>
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-mono text-[8px] font-bold">DEMO</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200 relative">
+<div class="text-xs font-bold text-slate-700">SSL & Transport</div>
+<div class="text-lg font-extrabold text-emerald-600 mt-1">TLS 1.3 + HSTS</div>
+<p class="text-[11px] text-slate-500 mt-1">Certificate valid for 78 days. Strict transport headers enforced.</p>
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-mono text-[8px] font-bold">DEMO</span>
+</div>
+</div>
+<div class="p-4 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 leading-relaxed">
+<strong>Executive Summary for Stakeholders:</strong> During this billing cycle, <span class="flipbook-agency-name font-bold">Apex Digital Studio</span> executed 30 automated passive perimeter inspections across your root domain and marketing subdomains. All DNS pointers, Shopify storefront aliases, and executive email policies remain locked against external hijacking.
+</div>
+</div>
+<div id="flipPage-2" class="flip-page hidden bg-white text-slate-900 rounded-xl p-6 sm:p-8 shadow-2xl border-t-8 border-cyan-500">
+<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+<div>
+<div class="text-[10px] font-mono uppercase tracking-widest text-cyan-700 font-bold">SECTION 02 // DNS & SUBDOMAIN TOPOLOGY</div>
+<div class="flex items-center gap-2 mt-1">
+<h4 class="text-xl font-extrabold text-slate-900">External Attack Surface & CNAME Verification</h4>
+<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-mono text-[10px] font-bold">DEMO DATA</span>
+</div>
+</div>
+<span class="px-3 py-1 rounded bg-slate-100 text-slate-700 font-mono text-xs font-bold">Page 2 of 3</span>
+</div>
+<div class="overflow-x-auto scroll-indicate-x scroll-fade-r scroll-cyber-x">
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="border-b-2 border-slate-200 text-slate-600 font-mono uppercase text-[10px]">
+<th class="py-2.5 px-3">Subdomain</th>
+<th class="py-2.5 px-3">Record / Target</th>
+<th class="py-2.5 px-3">SaaS Fingerprint</th>
+<th class="py-2.5 px-3">Takeover Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 font-mono">
+<tr>
+<td class="py-3 px-3 font-bold text-slate-900">clientbrand.com</td>
+<td class="py-3 px-3 text-slate-600">A &rarr; 104.21.45.12</td>
+<td class="py-3 px-3 text-slate-600">Cloudflare Edge</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">PROTECTED (DEMO)</span></td>
+</tr>
+<tr>
+<td class="py-3 px-3 font-bold text-slate-900">shop.clientbrand.com</td>
+<td class="py-3 px-3 text-slate-600">CNAME &rarr; shops.myshopify.com</td>
+<td class="py-3 px-3 text-slate-600">Shopify Plus</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">VERIFIED (DEMO)</span></td>
+</tr>
+<tr class="bg-red-50/70">
+<td class="py-3 px-3 font-bold text-red-900">promo.clientbrand.com</td>
+<td class="py-3 px-3 text-red-700">CNAME &rarr; unbouncepages.com</td>
+<td class="py-3 px-3 text-red-700">Unbounce (Orphaned)</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-red-200 text-red-900 font-bold">REMEDIATED (DEMO)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="flipPage-3" class="flip-page hidden bg-white text-slate-900 rounded-xl p-6 sm:p-8 shadow-2xl border-t-8 border-purple-500">
+<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+<div>
+<div class="text-[10px] font-mono uppercase tracking-widest text-purple-700 font-bold">SECTION 03 // CRYPTOGRAPHIC EMAIL & HEADER HYGIENE</div>
+<h4 class="text-xl font-extrabold text-slate-900 mt-0.5">Executive Anti-Phishing & Compliance</h4>
+</div>
+<span class="px-3 py-1 rounded bg-slate-100 text-slate-700 font-mono text-xs font-bold">Page 3 of 3</span>
+</div>
+<div class="space-y-4 text-xs text-slate-700">
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+<div class="font-bold text-slate-900 mb-1">1. DMARC Enforcement Record (_dmarc.clientbrand.com)</div>
+<code class="block p-2 rounded bg-slate-900 text-emerald-400 font-mono mb-2">v=DMARC1; p=reject; sp=reject; pct=100; adkim=s; aspf=s;</code>
+<p>Plain-English Impact: Unauthorized third parties attempting to spoof executive emails or send fake wire-transfer invoices using your domain are rejected outright by Gmail and Office 365.</p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+<div class="font-bold text-slate-900 mb-1">2. Exposed Environment & Git Secrets Check</div>
+<p>Probed <code class="font-mono text-slate-900">/.env</code>, <code class="font-mono text-slate-900">/.git/HEAD</code>, and <code class="font-mono text-slate-900">/wp-config.php.bak</code>. All sensitive paths properly return HTTP 403/404 with zero credential leakage.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="px-4 sm:px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+<span class="text-xs text-amber-400 font-mono text-center md:text-left">⚠ DEMO PREVIEW — Not a real scan. Example data only.</span>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-wrap">
+<a href="sample_audit.pdf" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono font-bold transition-colors text-center whitespace-nowrap">Download Sample PDF</a>
+<button type="button" data-ui-action="flipbook-export-pdf" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold uppercase tracking-wide cursor-pointer pixel-btn whitespace-nowrap" title="Generates a DEMO PREVIEW PDF with example data — not a real scan">Export Demo PDF Preview</button>
+<div class="flex items-center gap-2 w-full sm:w-auto">
+<input
+type="text"
+id="flipbookRealScanDomain"
+aria-label="Domain to scan in flipbook"
+placeholder="Domain (e.g. example.com)"
+class="bg-slate-950 border border-slate-700 rounded-lg min-h-[42px] px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-400 flex-1 min-w-[215px]"
+value=""
+/>
+<button type="button" data-ui-action="flipbook-real-scan" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold uppercase tracking-wide cursor-pointer pixel-btn whitespace-nowrap" title="Runs a real perimeter scan via API and generates a branded PDF with actual findings">Generate Real Audit PDF</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+    <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "23ee790084674d81a9e3f9d2175ee153"}'></script>
+</body>
+</html>

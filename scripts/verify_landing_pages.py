@@ -172,6 +172,9 @@ def verify_directory(dir_path, name):
         print("[✓] GitHub Pages .nojekyll marker verified.")
 
     subpages = [
+        "features.html",
+        "showcase.html",
+        "faq.html",
         "signup.html",
         "audit.html",
         "fleet.html",

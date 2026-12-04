@@ -541,13 +541,23 @@ async function runTests() {
     assert(simpleCatJs.includes('function isMobileOrTouchDevice()'), 'simple_cat.js defines isMobileOrTouchDevice()');
     assert(simpleCatJs.includes('function showClipSavedShareBanner('), 'simple_cat.js defines showClipSavedShareBanner() with native phone share');
 
-    // Verify landing/index.html, landing/labs.html, and landing/ghostdns/index.html have share buttons across all free tools
+    // Verify landing/index.html, features.html, showcase.html, labs.html, and ghostdns/index.html have share buttons across all free tools
     const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'landing', 'index.html'), 'utf8');
+    const featuresHtml = fs.readFileSync(path.join(__dirname, '..', 'landing', 'features.html'), 'utf8');
+    const showcaseHtml = fs.readFileSync(path.join(__dirname, '..', 'landing', 'showcase.html'), 'utf8');
     const labsHtml = fs.readFileSync(path.join(__dirname, '..', 'landing', 'labs.html'), 'utf8');
-    const indexToolKeys = ['radar', 'audit-studio', 'pitch-drawer', 'simple-cat', 'legal-rider', 'roi-calculator'];
+    const indexToolKeys = ['radar', 'legal-rider'];
+    const featuresToolKeys = ['audit-studio', 'pitch-drawer', 'roi-calculator'];
+    const showcaseToolKeys = ['simple-cat'];
     const labsToolKeys = ['kev-radar', 'zk-scorecard', 'takeover-poc', 'epss-horizon'];
     for (const tk of indexToolKeys) {
         assert(indexHtml.includes(`data-radar-action="share-tool" data-tool="${tk}"`), `landing/index.html includes social share button for '${tk}'`);
+    }
+    for (const tk of featuresToolKeys) {
+        assert(featuresHtml.includes(`data-radar-action="share-tool" data-tool="${tk}"`), `landing/features.html includes social share button for '${tk}'`);
+    }
+    for (const tk of showcaseToolKeys) {
+        assert(showcaseHtml.includes(`data-radar-action="share-tool" data-tool="${tk}"`), `landing/showcase.html includes social share button for '${tk}'`);
     }
     for (const tk of labsToolKeys) {
         assert(labsHtml.includes(`data-radar-action="share-tool" data-tool="${tk}"`), `landing/labs.html includes social share button for '${tk}'`);
@@ -680,31 +690,31 @@ async function runTests() {
     // ==========================================
     console.log('\nTesting Scenario 10: Interactive White-Label Portal Customizer Sandbox');
 
-    // 1. Verify Sandbox Controls in landing/index.html
-    assert(indexHtml.includes('id="portals"'), 'landing/index.html includes #portals section');
-    assert(indexHtml.includes('id="portalAgencyNameInput"'), 'landing/index.html includes #portalAgencyNameInput');
-    assert(indexHtml.includes('id="portalSwatch-emerald"'), 'landing/index.html includes Orbit Emerald swatch');
-    assert(indexHtml.includes('id="portalSwatch-cyan"'), 'landing/index.html includes Cyber Cyan swatch');
-    assert(indexHtml.includes('id="portalSwatch-indigo"'), 'landing/index.html includes Indigo swatch');
-    assert(indexHtml.includes('id="portalSwatch-violet"'), 'landing/index.html includes Electric Violet swatch');
-    assert(indexHtml.includes('id="portalSwatch-amber"'), 'landing/index.html includes Amber Gold swatch');
-    assert(indexHtml.includes('id="portalSwatch-crimson"'), 'landing/index.html includes Crimson swatch');
-    assert(indexHtml.includes('id="portalColorPicker"'), 'landing/index.html includes custom hex color picker');
-    assert(indexHtml.includes('id="portalColorHexInput"'), 'landing/index.html includes custom hex text input');
-    assert(indexHtml.includes('id="portalLogoDropzone"'), 'landing/index.html includes logo drag-and-drop zone');
-    assert(indexHtml.includes('id="portalLogoInput"'), 'landing/index.html includes hidden logo file input');
-    assert(indexHtml.includes('id="portalResetLogoBtn"'), 'landing/index.html includes 1-click Reset Logo button');
-    assert(indexHtml.includes('id="portalMockupCard"'), 'landing/index.html includes Live Portal Mockup card');
-    assert(indexHtml.includes('id="portalMockupAgencyName"'), 'landing/index.html includes mockup agency name header');
-    assert(indexHtml.includes('id="portalMockupLogoImg"'), 'landing/index.html includes mockup custom logo image');
-    assert(indexHtml.includes('id="portalMockupDefaultMark"'), 'landing/index.html includes mockup default shield brand mark');
-    assert(indexHtml.includes('id="portalMockupTierBadge"'), 'landing/index.html includes mockup tier badge');
-    assert(indexHtml.includes('id="portalMockupScoreVal"'), 'landing/index.html includes mockup score ring value');
-    assert(indexHtml.includes('id="portalMockupScoreRingCircle"'), 'landing/index.html includes mockup SVG circular score ring');
-    assert(indexHtml.includes('id="portalMockupGradeBadge"'), 'landing/index.html includes mockup health grade badge');
-    assert(indexHtml.includes('id="portalMockupLaunchBtn"'), 'landing/index.html includes Launch Live Demo Portal button');
-    assert(indexHtml.includes('id="portalMockupInviteBtn"'), 'landing/index.html includes Copy Client Invite Link button');
-    assert(indexHtml.includes('id="portalMockupResetBtn"'), 'landing/index.html includes Reset Branding button');
+    // 1. Verify Sandbox Controls in landing/showcase.html
+    assert(showcaseHtml.includes('id="portals"'), 'landing/showcase.html includes #portals section');
+    assert(showcaseHtml.includes('id="portalAgencyNameInput"'), 'landing/showcase.html includes #portalAgencyNameInput');
+    assert(showcaseHtml.includes('id="portalSwatch-emerald"'), 'landing/showcase.html includes Orbit Emerald swatch');
+    assert(showcaseHtml.includes('id="portalSwatch-cyan"'), 'landing/showcase.html includes Cyber Cyan swatch');
+    assert(showcaseHtml.includes('id="portalSwatch-indigo"'), 'landing/showcase.html includes Indigo swatch');
+    assert(showcaseHtml.includes('id="portalSwatch-violet"'), 'landing/showcase.html includes Electric Violet swatch');
+    assert(showcaseHtml.includes('id="portalSwatch-amber"'), 'landing/showcase.html includes Amber Gold swatch');
+    assert(showcaseHtml.includes('id="portalSwatch-crimson"'), 'landing/showcase.html includes Crimson swatch');
+    assert(showcaseHtml.includes('id="portalColorPicker"'), 'landing/showcase.html includes custom hex color picker');
+    assert(showcaseHtml.includes('id="portalColorHexInput"'), 'landing/showcase.html includes custom hex text input');
+    assert(showcaseHtml.includes('id="portalLogoDropzone"'), 'landing/showcase.html includes logo drag-and-drop zone');
+    assert(showcaseHtml.includes('id="portalLogoInput"'), 'landing/showcase.html includes hidden logo file input');
+    assert(showcaseHtml.includes('id="portalResetLogoBtn"'), 'landing/showcase.html includes 1-click Reset Logo button');
+    assert(showcaseHtml.includes('id="portalMockupCard"'), 'landing/showcase.html includes Live Portal Mockup card');
+    assert(showcaseHtml.includes('id="portalMockupAgencyName"'), 'landing/showcase.html includes mockup agency name header');
+    assert(showcaseHtml.includes('id="portalMockupLogoImg"'), 'landing/showcase.html includes mockup custom logo image');
+    assert(showcaseHtml.includes('id="portalMockupDefaultMark"'), 'landing/showcase.html includes mockup default shield brand mark');
+    assert(showcaseHtml.includes('id="portalMockupTierBadge"'), 'landing/showcase.html includes mockup tier badge');
+    assert(showcaseHtml.includes('id="portalMockupScoreVal"'), 'landing/showcase.html includes mockup score ring value');
+    assert(showcaseHtml.includes('id="portalMockupScoreRingCircle"'), 'landing/showcase.html includes mockup SVG circular score ring');
+    assert(showcaseHtml.includes('id="portalMockupGradeBadge"'), 'landing/showcase.html includes mockup health grade badge');
+    assert(showcaseHtml.includes('id="portalMockupLaunchBtn"'), 'landing/showcase.html includes Launch Live Demo Portal button');
+    assert(showcaseHtml.includes('id="portalMockupInviteBtn"'), 'landing/showcase.html includes Copy Client Invite Link button');
+    assert(showcaseHtml.includes('id="portalMockupResetBtn"'), 'landing/showcase.html includes Reset Branding button');
 
     // 2. Verify Exposed Customizer API on window
     assert(typeof sandbox.window.applyPortalBrandColor === 'function', 'applyPortalBrandColor is exposed on window');

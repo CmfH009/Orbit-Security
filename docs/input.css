@@ -1022,3 +1022,98 @@ header nav a {
                 0% { transform: translateY(-5px); }
                 100% { transform: translateY(5px); }
             }
+
+/* Shared Multi-Page Showcase & Flipbook Utilities (Hoisted from index.html in Slice 4.2) */
+:target {
+  scroll-margin-top: 5.5rem;
+}
+#auditHUD {
+  contain: layout;
+}
+.crt-telemetry-screen {
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  background-size: 100% 4px, 6px 100%;
+}
+.defer-section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 38rem;
+}
+@keyframes sentinelBeamSweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  50% { opacity: 0.6; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+.sentinel-card:hover .radar-sweep-beam {
+  animation: sentinelBeamSweep 1.8s ease-in-out infinite;
+}
+#audit-terminal .radar-sweep-beam {
+  animation: sentinelBeamSweep 4s ease-in-out infinite;
+}
+.hero-deck-backdrop {
+  mix-blend-mode: luminosity;
+  opacity: 0.16;
+  filter: contrast(120%) brightness(80%);
+  transform: scale(1.02);
+  pointer-events: none;
+  user-select: none;
+}
+.terminal-deck-backdrop {
+  mix-blend-mode: luminosity;
+  opacity: 0.12;
+  filter: contrast(125%) brightness(85%);
+  pointer-events: none;
+  user-select: none;
+}
+.advisory-flex-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: stretch;
+}
+.advisory-cta-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .advisory-flex-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+}
+#roiClientCount { accent-color: #10b981; }
+#roiRetainerFee { accent-color: #06b6d4; }
+#flipbookTitle {
+  color: #34d399 !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+.flip-page-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.flip-page {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-top-width: 8px !important;
+  border-top-style: solid !important;
+}
+.flip-page h4, .flip-page strong, .flip-page td, .flip-page th {
+  color: #0f172a !important;
+}
+.flip-page p {
+  color: #334155 !important;
+}
+.flip-page .bg-slate-50 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+.flip-page .bg-emerald-50, .flip-page .bg-emerald-50\/70 {
+  background-color: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+}
+#flipPage-1 { border-top-color: #10b981 !important; }
+#flipPage-2 { border-top-color: #06b6d4 !important; }
+#flipPage-3 { border-top-color: #a855f7 !important; }
+

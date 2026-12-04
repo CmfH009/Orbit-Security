@@ -423,12 +423,12 @@
         {
           "id": "stack-4",
           "name": "Stack 4 — Multi-Page GitHub Pages Showcase Redesign",
-          "status": "planned",
+          "status": "done",
           "row": 2,
           "col": 2,
           "lane": "showcase",
           "dependsOn": ["stack-3"],
-          "summary": "Add a tiny zero-dep Node partial assembler for shared chrome and split the 308 KB landing/index.html monolith into a sub-70 KB conversion hub plus focused subpages.",
+          "summary": "Shipped zero-dep Node HTML partial assembler for shared chrome and split the 308.4 KB landing/index.html monolith into a 67.5 KB conversion hub plus focused features.html (58.3 KB), showcase.html (59.9 KB), and faq.html (28.3 KB) subpages.",
           "phases": [
             {
               "id": "phase-4-1",
@@ -439,28 +439,31 @@
                 {
                   "id": "4.1",
                   "title": "Zero-Dep Node HTML Partial Assembler & Shared Chrome Pipeline",
-                  "status": "planned",
-                  "summary": "Assemble shared nav, footer, canonical tags, and version strings from landing/partials/ before Tailwind v4 CSS builds and docs/ sync.",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Built zero-dep scripts/build-landing-partials.mjs and landing/partials/ (meta, nav, header, footer) with idempotent --check CI drift detection, relative prefix & aria-current resolution, and version parity.",
                   "modules": [
                     "scripts/build-landing-partials.mjs",
                     "scripts/check_shared_chrome.py",
                     "package.json"
                   ],
                   "tests": [
+                    "tests/landingPartials.test.mjs",
                     "tests/devStatus.test.mjs",
                     "tests/test_radar_parity_suite.js"
                   ],
                   "tasks": [
-                    { "id": "4.1.a", "title": "Create landing/partials/ (header, nav, footer, meta) and zero-dep scripts/build-landing-partials.mjs", "status": "pending" },
-                    { "id": "4.1.b", "title": "Wire partial assembly before npm run build:css and npm run sync:docs with byte-identical docs/ parity", "status": "pending" },
-                    { "id": "4.1.c", "title": "Add automated tests verifying shared chrome injection, version token parity, and zero broken links", "status": "pending" }
+                    { "id": "4.1.a", "title": "Create landing/partials/ (header, nav, footer, meta) and zero-dep scripts/build-landing-partials.mjs", "status": "done" },
+                    { "id": "4.1.b", "title": "Wire partial assembly before npm run build:css and npm run sync:docs with byte-identical docs/ parity", "status": "done" },
+                    { "id": "4.1.c", "title": "Add automated tests verifying shared chrome injection, version token parity, and zero broken links", "status": "done" }
                   ]
                 },
                 {
                   "id": "4.2",
                   "title": "Split 308 KB Homepage Monolith Into Fast Multi-Page Experience",
-                  "status": "planned",
-                  "summary": "Shrink landing/index.html below 70 KB as a focused agency conversion hub and extract deep walkthrough, sentinel catalog, SimpleCat showcase, and FAQ into dedicated subpages.",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Shrank landing/index.html from 308.4 KB to 67.5 KB and extracted walkthrough/sentinels/ROI/flipbook into features.html (58.3 KB), SimpleCat/portals/arcade into showcase.html (59.9 KB), and exclusive details FAQ/legal into faq.html (28.3 KB) with 97/97 docs parity and 5/5 exploratory playtest QA pass.",
                   "modules": [
                     "landing/index.html",
                     "landing/features.html",
@@ -472,9 +475,9 @@
                     "tests/test_simplecat_visuals_and_scroll.js"
                   ],
                   "tasks": [
-                    { "id": "4.2.a", "title": "Refactor landing/index.html under 70 KB (hero, quick-scan jump to audit.html, proof strip, 3-tier pricing, subpage navigation)", "status": "pending" },
-                    { "id": "4.2.b", "title": "Move deep sections into landing/features.html, landing/showcase.html, and landing/faq.html under 60 KB each with sticky CTAs", "status": "pending" },
-                    { "id": "4.2.c", "title": "Preserve legacy homepage anchors (#pricing, #audit-preview, #sentinels, #simple-cat, #faq) and pass npm run check:landing plus exploratory playtest QA", "status": "pending" }
+                    { "id": "4.2.a", "title": "Refactor landing/index.html under 70 KB (hero, quick-scan jump to audit.html, proof strip, 3-tier pricing, subpage navigation)", "status": "done" },
+                    { "id": "4.2.b", "title": "Move deep sections into landing/features.html, landing/showcase.html, and landing/faq.html under 60 KB each with sticky CTAs", "status": "done" },
+                    { "id": "4.2.c", "title": "Preserve legacy homepage anchors (#pricing, #audit-preview, #sentinels, #simple-cat, #faq) and pass npm run check:landing plus exploratory playtest QA", "status": "done" }
                   ]
                 }
               ]

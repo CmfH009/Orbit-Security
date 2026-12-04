@@ -19,9 +19,7 @@ const GRANDFATHERED_PY_CAPS = Object.freeze({
   'src/orbit_security/inbox_agent.py': 1271,
 });
 
-const GRANDFATHERED_HTML_KB_CAPS = Object.freeze({
-  'landing/index.html': 310.0,
-});
+const GRANDFATHERED_HTML_KB_CAPS = Object.freeze({});
 
 export function evaluateArchitectureRatchet(snapshot) {
   const failures = [];
