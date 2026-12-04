@@ -7,8 +7,9 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "npm run check:landing && npm run test:status",
+    "test": "npm run check:landing && npm run test:status && npm run check:ratchet",
     "test:status": "node --test tests/devStatus.test.mjs",
+    "check:ratchet": "node scripts/check_architecture_ratchet.mjs",
     "status": "node scripts/generate-dev-status.mjs",
     "status:fast": "node scripts/generate-dev-status.mjs --skip-tests",
     "status:serve": "node scripts/dev-status-server.mjs",

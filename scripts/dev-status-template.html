@@ -885,6 +885,7 @@
         <span class="kpi-label" style="margin: 0 6px 0 0">Gates:</span>
         <button class="btn btn-primary gate-btn" data-gate="landing" type="button">Landing Check</button>
         <button class="btn gate-btn" data-gate="pytest-core" type="button">Core Pytest</button>
+        <button class="btn gate-btn" data-gate="pytest-full" type="button">Full Pytest</button>
         <button class="btn gate-btn" data-gate="readiness" type="button">Readiness Audit</button>
         <button class="btn gate-btn" data-gate="release" type="button">Release Gate</button>
         <button class="btn gate-btn" data-gate="mainwp" type="button">MainWP Check</button>
@@ -1000,12 +1001,17 @@
       </section>
 
       <!-- ROADMAP TAB -->
+      <section class="card section-block" data-view-group="roadmap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px" aria-label="Roadmap Stack Selector">
+        <div id="stack-switcher" class="filter-group"></div>
+        <span id="selected-stack-meta" class="badge badge-next">Stack 2</span>
+      </section>
+
       <section class="controls-bar" data-view-group="roadmap" aria-label="Roadmap Filters">
         <div id="filter-pills" class="filter-group"></div>
         <input id="slice-search" class="search-input" type="search" placeholder="Filter slices, files, or tasks..." aria-label="Filter slices" />
       </section>
 
-      <section id="phases-container" data-view-group="roadmap" aria-label="Active Stack Phases"></section>
+      <section id="phases-container" data-view-group="roadmap" aria-label="Selected Stack Phases"></section>
 
       <section class="card section-block" data-view-group="roadmap" data-collapsible="stack-matrix" aria-label="Block and Stack Matrix">
         <h2 class="section-title collapse-head">
@@ -1014,8 +1020,6 @@
         </h2>
         <div class="collapse-body" id="stack-matrix"></div>
       </section>
-
-      <section id="backburner-container" data-view-group="roadmap"></section>
 
       <!-- CODE & OPS TAB -->
       <section class="two-col" data-view-group="code" aria-label="Codebase Weight and Script Sprawl">
@@ -1204,6 +1208,7 @@
       const INITIAL_SNAPSHOT = __SNAPSHOT_JSON__;
       let currentSnapshot = INITIAL_SNAPSHOT;
       let activeFilter = 'all';
+      let selectedStackId = INITIAL_SNAPSHOT?.roadmap?.activeStackId || 'stack-2';
       let searchQuery = '';
       let activeDiffFile = null;
       let activeDiffMode = 'working';
@@ -1349,7 +1354,8 @@
         verBadge.className = `badge badge-${s.versionParity?.status === 'fail' ? 'fail' : s.versionParity?.status === 'warn' ? 'warn' : 'done'}`;
 
         const rm = s.roadmap || {};
-        document.getElementById('stack-badge').textContent = rm.activeStackId || 'stack-2';
+        const stackLabel = String(rm.activeStackId || 'stack-2').replace(/^stack-/i, 'Stack ');
+        document.getElementById('stack-badge').textContent = stackLabel;
         document.getElementById('nav-summary-pill').textContent = `${rm.doneCount || 0}/${rm.totalSlices || 0} slices (${rm.percent || 0}%)`;
 
         const streamBadge = document.getElementById('stream-badge');
@@ -1371,9 +1377,11 @@
         const radar = s.driftRadar || { failCount: 0, warnCount: 0, alerts: [] };
         if (radar.failCount > 0) {
           const first = radar.alerts.find((a) => a.severity === 'fail');
-          driftEl.innerHTML = `<div class="drift-banner"><span><strong>Drift Alert (${radar.failCount} blocking):</strong> ${esc(first?.title || '')} — ${esc(first?.detail || '')}</span><button class="btn" type="button" onclick="setView('security')">Inspect Drift</button></div>`;
+          driftEl.innerHTML = `<div class="drift-banner"><span><strong>Drift Alert (${radar.failCount} blocking):</strong> ${esc(first?.title || '')} — ${esc(first?.detail || '')}</span><button class="btn" type="button" data-nav-view="security">Inspect Drift</button></div>`;
         } else if (radar.warnCount > 0) {
-          driftEl.innerHTML = `<div class="drift-banner warn"><span><strong>Hygiene Radar (${radar.warnCount} advisories):</strong> ${esc(radar.alerts[0]?.title || '')}</span><button class="btn" type="button" onclick="setView('security')">Inspect Radar</button></div>`;
+          const firstWarn = radar.alerts.find((a) => a.severity === 'warn') || radar.alerts[0];
+          const advWord = radar.warnCount === 1 ? 'advisory' : 'advisories';
+          driftEl.innerHTML = `<div class="drift-banner warn"><span><strong>Hygiene Radar (${radar.warnCount} ${advWord}):</strong> ${esc(firstWarn?.title || '')}</span><button class="btn" type="button" data-nav-view="security">Inspect Radar</button></div>`;
         } else {
           driftEl.innerHTML = '';
         }
@@ -1385,20 +1393,21 @@
 
         // KPI 2: Tests
         const tests = s.tests;
+        const testScope = tests?.scope === 'full' ? 'Full suite' : 'Core suite';
         document.getElementById('kpi-tests').textContent = tests ? `${tests.passedTests}/${tests.totalTests}` : '—';
         document.getElementById('kpi-tests-sub').textContent = tests
-          ? `${tests.failedTests === 0 ? 'PASS' : `${tests.failedTests} FAIL`} · ${((tests.durationMs || 0) / 1000).toFixed(1)}s`
+          ? `${testScope} · ${tests.failedTests === 0 ? 'PASS' : `${tests.failedTests} FAIL`} · ${((tests.durationMs || 0) / 1000).toFixed(1)}s`
           : 'Click Core Pytest to verify';
         renderSparkline(document.getElementById('kpi-tests-spark'), s.testHistory);
 
         // KPI 3: Codebase
         const cb = s.codebase || {};
-        document.getElementById('kpi-code').textContent = `${cb.totalFiles || 0} py`;
-        document.getElementById('kpi-code-sub').textContent = `${(cb.totalLines || 0).toLocaleString()} lines · ${cb.overWarnCount || 0} > ${cb.warnLines || 1200}L · ${cb.retiredFiles || 0} retired`;
+        const withinPct = typeof cb.withinTargetPct === 'number' ? cb.withinTargetPct : 100;
+        document.getElementById('kpi-code').textContent = `${cb.totalFiles || 0} modules`;
+        document.getElementById('kpi-code-sub').textContent = `${(cb.totalLines || 0).toLocaleString()} lines · ${cb.withinTargetCount ?? 0}/${cb.totalFiles || 0} ≤${cb.targetLines || 800}L · ${cb.overWarnCount || 0} >${(cb.warnLines || 1200).toLocaleString()}L`;
         const fillEl = document.getElementById('kpi-code-fill');
-        const ratio = cb.warnLines ? Math.min(100, Math.round(((cb.heaviest?.lines || 0) / cb.warnLines) * 100)) : 0;
-        fillEl.style.width = `${ratio}%`;
-        fillEl.className = `budget-fill ${cb.status === 'over' ? 'over' : cb.status === 'warn' ? 'warn' : ''}`;
+        fillEl.style.width = `${withinPct}%`;
+        fillEl.className = `budget-fill ${cb.overWarnCount > 0 ? 'warn' : ''}`;
 
         // KPI 4: Parity & Drift
         const p = s.landingDocsParity || {};
@@ -1413,8 +1422,12 @@
           .map((g) => {
             const dotCls = g.status === 'ok' ? 'dot-ok' : g.status === 'fail' ? 'dot-fail' : 'dot-warn';
             const behind = typeof g.commitsBehind === 'number' && g.commitsBehind > 0 ? ` (-${g.commitsBehind}c)` : '';
-            const clickAttr = g.gateKey ? `data-log-gate="${esc(g.gateKey)}"` : '';
-            return `<button type="button" class="gate-chip ${esc(g.status)}" ${clickAttr} title="${esc(g.detail)}"><span class="dot ${dotCls}"></span><span>${esc(g.label)}: ${esc(g.detail)}${esc(behind)}</span></button>`;
+            const actionAttr = g.gateKey
+              ? `data-log-gate="${esc(g.gateKey)}"`
+              : g.targetView
+                ? `data-nav-view="${esc(g.targetView)}"`
+                : '';
+            return `<button type="button" class="gate-chip ${esc(g.status)}" ${actionAttr} title="${esc(g.detail)}"><span class="dot ${dotCls}"></span><span>${esc(g.label)}: ${esc(g.detail)}${esc(behind)}</span></button>`;
           })
           .join('');
 
@@ -1510,10 +1523,11 @@
         lpBadge.textContent = lp.inSync ? `${lp.identicalCount}/${lp.sharedCount} identical` : `${lp.mismatchedCount} drifted`;
         lpBadge.className = `badge badge-${lp.inSync ? 'done' : 'fail'}`;
         const sarif = s.sarifSummary;
+        const sarifDate = sarif?.updatedAt ? new Date(sarif.updatedAt).toLocaleDateString() : null;
         document.getElementById('landing-parity-body').innerHTML = `
           <div class="chip-row" style="margin-bottom:10px">
             <span class="badge badge-${lp.inSync ? 'done' : 'fail'}">landing/ &harr; docs/: ${lp.identicalCount || 0}/${lp.sharedCount || 0}</span>
-            <span class="badge badge-${!sarif ? 'warn' : sarif.findings === 0 ? 'done' : 'fail'}">SARIF: ${sarif ? `${sarif.findings} findings (${sarif.rules} rules)` : 'not generated'}</span>
+            <span class="badge badge-${!sarif ? 'warn' : sarif.findings === 0 ? 'done' : 'fail'}">SARIF: ${sarif ? `${sarif.findings} findings (${sarif.rules} rules${sarifDate ? ` · ${sarifDate}` : ''})` : 'not generated'}</span>
             <span class="badge badge-planned">Scratch: ${s.scratchStats?.fileCount || 0} files (${s.scratchStats?.sizeMb || 0} MB)</span>
           </div>
           ${lp.mismatched?.length ? `<div class="note-msg">Drifted files: ${esc(lp.mismatched.join(', '))}</div>` : '<div class="note-msg">All shared public HTML, CSS, JS, and media assets in landing/ and docs/ are byte-identical.</div>'}
@@ -1522,9 +1536,14 @@
         const retiredMods = s.codebase?.retiredList || [];
         const retiredScripts = s.scriptsSprawl?.legacyTop || [];
         const retTotal = (s.codebase?.retiredFiles || 0) + (s.scriptsSprawl?.legacy_marketing || 0);
-        document.getElementById('retired-badge').textContent = `${retTotal} candidates`;
-        document.getElementById('retired-surface-body').innerHTML = `
-          <div class="note-msg" style="margin-bottom:8px">Retired briefing, outreach, and social modules/scripts still inside repo (targets for Block 3 cleanup):</div>
+        const retBadge = document.getElementById('retired-badge');
+        retBadge.textContent = retTotal === 0 ? 'Clean (0)' : `${retTotal} flagged`;
+        retBadge.className = `badge badge-${retTotal === 0 ? 'done' : 'warn'}`;
+        document.getElementById('retired-surface-body').innerHTML =
+          retTotal === 0
+            ? '<div class="note-msg">Clean: zero retired briefing, outreach, or social modules remain inside src/orbit_security/ or scripts/. Archived legacy code lives safely under archive/ and ops/.</div>'
+            : `
+          <div class="note-msg" style="margin-bottom:8px">Retired briefing, outreach, and social modules/scripts still inside repo:</div>
           <div class="chip-row">
             ${retiredMods.slice(0, 8).map((m) => `<span class="file-chip" data-open-file="${esc(m.path)}">${esc(m.path.replace('src/orbit_security/', ''))} (${m.lines}L)</span>`).join('')}
             ${retiredScripts.slice(0, 8).map((sc) => `<span class="file-chip" data-open-file="${esc(sc.path)}">${esc(sc.name)} (${sc.lines}L)</span>`).join('')}
@@ -1538,10 +1557,13 @@
         srBadge.textContent = comm.stripeConfigured && comm.kycVerified ? 'Live KYC + Keys' : 'Config Needed';
         srBadge.className = `badge badge-${comm.stripeConfigured && comm.kycVerified ? 'done' : 'warn'}`;
 
+        const stripeLiveRun = s.gateRuns?.['stripe-live'];
+        const webhookOk = stripeLiveRun?.detail === 'ALL OK';
         document.getElementById('commercial-body').innerHTML = `
           <div class="chip-row" style="margin-bottom:10px">
             <span class="badge badge-${comm.paidSubscribers > 0 ? 'done' : 'warn'}">Paid Subscribers: ${comm.paidSubscribers || 0}</span>
             <span class="badge badge-planned">Active Clients: ${comm.activeClients || 0}</span>
+            <span class="badge badge-${webhookOk ? 'done' : 'warn'}">Webhook: ${webhookOk ? 'Live Verified' : 'Cutover Pending'}</span>
             <span class="badge badge-next">Partner Portals: ${s.landingPages?.portalCount || 0}</span>
             <span class="badge badge-next">GEO Guides: ${s.landingPages?.guideCount || 0}</span>
           </div>
@@ -1554,9 +1576,13 @@
         `;
 
         const channels = comm.channels || [];
-        document.getElementById('dist-badge').textContent = `${channels.filter((c) => c.ready).length}/${channels.length} ready`;
+        document.getElementById('dist-badge').textContent = `${channels.filter((c) => c.ready).length}/${channels.length} staged`;
         document.getElementById('distribution-body').innerHTML = channels
-          .map((ch) => `<div class="alert-item ${ch.ready ? '' : 'warn'}"><div><strong>${esc(ch.label)}</strong><div class="note-msg">${esc(ch.detail)}</div></div><span class="badge badge-${ch.artifactPresent ? 'done' : ch.ready ? 'next' : 'warn'}">${ch.artifactPresent ? 'BUILT' : ch.ready ? 'READY' : 'PENDING'}</span></div>`)
+          .map((ch) => {
+            const label = ch.badgeText || (ch.artifactPresent ? 'BUILT' : ch.ready ? 'READY' : 'PENDING');
+            const tone = ch.badgeTone || (ch.artifactPresent ? 'done' : ch.ready ? 'next' : 'warn');
+            return `<div class="alert-item ${tone === 'warn' ? 'warn' : ''}"><div><strong>${esc(ch.label)}</strong><div class="note-msg">${esc(ch.detail)}</div></div><span class="badge badge-${esc(tone)}">${esc(label)}</span></div>`;
+          })
           .join('');
 
         const pages = s.landingPages || { topPages: [], totalPages: 0, warnKb: 100 };
@@ -1574,6 +1600,28 @@
 
       function renderRoadmap(s) {
         const rm = s.roadmap || {};
+        const allStacks = Array.isArray(rm.allStacks) && rm.allStacks.length > 0 ? rm.allStacks : [];
+        const selectedStack =
+          allStacks.find((st) => st.id === selectedStackId) ||
+          allStacks.find((st) => st.id === rm.activeStackId) ||
+          { id: rm.activeStackId, name: rm.activeStackName, phases: rm.phases || [], doneCount: rm.doneCount || 0, totalSlices: rm.totalSlices || 0, doneTasks: rm.doneTasks || 0, totalTasks: rm.totalTasks || 0, percent: rm.percent || 0 };
+        selectedStackId = selectedStack.id;
+
+        const switcherEl = document.getElementById('stack-switcher');
+        if (switcherEl && allStacks.length > 0) {
+          switcherEl.innerHTML = allStacks
+            .map((st) => {
+              const short = String(st.id || '').replace(/^stack-/i, 'Stack ');
+              const isActive = st.id === selectedStack.id;
+              return `<button type="button" class="pill ${isActive ? 'active' : ''}" data-select-stack="${esc(st.id)}">${esc(short)} (${st.doneCount}/${st.totalSlices})</button>`;
+            })
+            .join('');
+        }
+        const metaEl = document.getElementById('selected-stack-meta');
+        if (metaEl) {
+          metaEl.textContent = `${selectedStack.doneCount}/${selectedStack.totalSlices} slices · ${selectedStack.doneTasks}/${selectedStack.totalTasks} tasks (${selectedStack.percent}%)`;
+        }
+
         const statuses = ['all', 'done', 'in_progress', 'next', 'planned'];
         const labels = { all: 'All', done: 'Done', in_progress: 'In Progress', next: 'Next', planned: 'Planned' };
         document.getElementById('filter-pills').innerHTML = statuses
@@ -1581,7 +1629,7 @@
           .join('');
 
         const q = searchQuery.trim().toLowerCase();
-        const phasesHtml = (rm.phases || [])
+        const phasesHtml = (selectedStack.phases || [])
           .map((ph) => {
             const filteredSlices = (ph.slices || []).filter((sl) => {
               if (activeFilter !== 'all' && sl.status !== activeFilter) return false;
@@ -1609,7 +1657,7 @@
                 return `<div class="slice-card">
                   <div class="slice-head">
                     <div class="slice-title">${esc(sl.id)} · ${esc(sl.title)}</div>
-                    <span class="badge badge-${stCls}">${esc(sl.status)}</span>
+                    <span class="badge badge-${stCls}">${esc(sl.status.replace('_', ' '))}</span>
                   </div>
                   <div class="slice-summary">${esc(sl.summary)}</div>
                   <div class="chip-row">${chips}</div>
@@ -1633,42 +1681,44 @@
           .join('');
         document.getElementById('phases-container').innerHTML = phasesHtml || '<div class="card note-msg">No slices match the current filter.</div>';
 
-        // Block -> Stack Matrix
+        // Block -> Stack Matrix (clickable stack cards)
         const blocks = s.stackMatrix?.blocks || [];
         const totalStacks = blocks.reduce((acc, b) => acc + (b.stacks?.length || 0), 0);
         document.getElementById('matrix-badge').textContent = `${blocks.length} blocks · ${totalStacks} stacks`;
         document.getElementById('stack-matrix').innerHTML = blocks
-          .map((b) => `<div class="matrix-block">
+          .map((b) => {
+            const bTone = b.status === 'done' ? 'done' : b.status === 'active' ? 'next' : b.status === 'in_progress' ? 'progress' : 'planned';
+            return `<div class="matrix-block">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <strong>${esc(b.name)}</strong>
-              <span class="badge badge-${b.status === 'done' ? 'done' : b.status === 'active' ? 'next' : 'planned'}">${esc(b.status)}</span>
+              <span class="badge badge-${bTone}">${esc(b.status.replace('_', ' '))}</span>
             </div>
             <div class="matrix-stacks">
-              ${(b.stacks || []).map((st) => `<div class="matrix-stack">
+              ${(b.stacks || []).map((st) => {
+                const stTone = st.status === 'done' ? 'done' : st.status === 'active' ? 'next' : st.status === 'in_progress' ? 'progress' : 'planned';
+                const activeBorder = st.id === selectedStack.id ? 'border-color:var(--accent)' : '';
+                return `<div class="matrix-stack" data-select-stack="${esc(st.id)}" style="cursor:pointer;${activeBorder}" title="Click to inspect ${esc(st.name)}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
                   <strong style="font-size:0.82rem">${esc(st.name)}</strong>
-                  <span class="badge badge-${st.status === 'done' ? 'done' : st.status === 'active' ? 'next' : 'planned'}">${st.doneSlices}/${st.totalSlices} (${st.percent}%)</span>
+                  <span class="badge badge-${stTone}">${st.doneSlices}/${st.totalSlices} (${st.percent}%)</span>
                 </div>
+                ${st.summary ? `<div class="note-msg" style="margin-top:4px;font-size:0.73rem">${esc(st.summary)}</div>` : ''}
                 <div class="progress-track"><div class="progress-fill" style="width:${st.percent}%"></div></div>
                 <div class="chip-row" style="margin-top:8px">
                   ${(st.slices || []).map((sl) => `<span class="badge badge-${sl.status === 'done' ? 'done' : sl.status === 'next' ? 'next' : sl.status === 'in_progress' ? 'progress' : 'planned'}" title="${esc(sl.title)}">${esc(sl.id)}</span>`).join('')}
                 </div>
-              </div>`).join('')}
+              </div>`;
+              }).join('')}
             </div>
-          </div>`)
+          </div>`;
+          })
           .join('');
-
-        // Backburner stacks
-        const bb = rm.backburnerStacks || [];
-        document.getElementById('backburner-container').innerHTML = bb.length
-          ? `<div class="card section-block"><h2 class="section-title"><span>Other Stacks (Completed &amp; Upcoming)</span><span class="badge badge-planned">${bb.length} stacks</span></h2><div class="slice-grid">${bb.map((st) => `<div class="slice-card"><div class="slice-head"><div class="slice-title">${esc(st.name)}</div><span class="badge badge-${st.status === 'done' ? 'done' : 'planned'}">${esc(st.status)}</span></div><div class="slice-summary">${esc(st.summary)}</div></div>`).join('')}</div></div>`
-          : '';
       }
 
       function renderCodeAndOps(s) {
         const cb = s.codebase || {};
         const mbBadge = document.getElementById('module-budget-badge');
-        mbBadge.textContent = `Target <=${cb.targetLines || 800}L · ${cb.overWarnCount || 0} >${cb.warnLines || 1200}L`;
+        mbBadge.textContent = `Target ≤${cb.targetLines || 800}L · ${cb.overWarnCount || 0} >${(cb.warnLines || 1200).toLocaleString()}L`;
         mbBadge.className = `badge badge-${cb.status === 'over' ? 'fail' : cb.status === 'warn' ? 'warn' : 'done'}`;
 
         const maxL = Math.max(cb.warnLines || 1200, ...(cb.topModules || []).map((m) => m.lines));
@@ -1676,22 +1726,28 @@
           .map((m) => {
             const pct = Math.min(100, Math.round((m.lines / maxL) * 100));
             const tag = m.retired ? ' <span class="badge badge-warn" style="font-size:0.62rem">retired</span>' : '';
-            return `<div class="bar-row"><span class="bar-link" data-open-file="${esc(m.path)}">${esc(m.path.replace('src/orbit_security/', ''))}${tag}</span><div class="bar-track"><div class="bar-fill ${m.budgetStatus === 'over' ? 'over' : m.budgetStatus === 'warn' ? 'warn' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${m.lines}L</span></div>`;
+            return `<div class="bar-row"><span class="bar-link" data-open-file="${esc(m.path)}">${esc(m.path.replace('src/orbit_security/', ''))}${tag}</span><div class="bar-track"><div class="bar-fill ${m.budgetStatus === 'over' ? 'over' : m.budgetStatus === 'warn' ? 'warn' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${m.lines.toLocaleString()}L</span></div>`;
           })
           .join('');
 
         const sp = s.scriptsSprawl || {};
-        document.getElementById('scripts-badge').textContent = `${sp.total || 0} scripts · ${sp.legacyRatioPct || 0}% legacy`;
+        const spBadge = document.getElementById('scripts-badge');
+        spBadge.textContent = `${sp.total || 0} scripts · ${sp.legacyRatioPct || 0}% legacy`;
+        spBadge.className = `badge badge-${(sp.legacy_marketing || 0) === 0 ? 'done' : 'warn'}`;
+        const legacySection =
+          (sp.legacyTop || []).length > 0
+            ? `<div class="note-msg" style="margin-bottom:6px">Heaviest legacy scripts ready for cleanup:</div>` +
+              sp.legacyTop.slice(0, 6).map((sc) => `<div class="bar-row" style="grid-template-columns:1fr 64px"><span class="bar-link" data-open-file="${esc(sc.path)}">${esc(sc.name)}</span><span class="bar-val">${sc.lines}L</span></div>`).join('')
+            : '<div class="note-msg">Clean: zero retired outreach or social scripts remain inside scripts/.</div>';
         document.getElementById('scripts-sprawl-body').innerHTML = `
           <div class="chip-row" style="margin-bottom:10px">
             <span class="badge badge-done">Core: ${sp.core || 0}</span>
             <span class="badge badge-next">Verification: ${sp.verification || 0}</span>
             <span class="badge badge-next">Distribution: ${sp.distribution || 0}</span>
-            <span class="badge badge-warn">Retired/Marketing: ${sp.legacy_marketing || 0} (${sp.legacyRatioPct || 0}%)</span>
+            <span class="badge badge-${(sp.legacy_marketing || 0) === 0 ? 'done' : 'warn'}">Legacy: ${sp.legacy_marketing || 0} (${sp.legacyRatioPct || 0}%)</span>
             <span class="badge badge-planned">scratch/: ${s.scratchStats?.fileCount || 0} files (${s.scratchStats?.sizeMb || 0} MB)</span>
           </div>
-          <div class="note-msg" style="margin-bottom:6px">Heaviest legacy scripts ready for Block 3 cleanup:</div>
-          ${(sp.legacyTop || []).slice(0, 6).map((sc) => `<div class="bar-row" style="grid-template-columns:1fr 64px"><span class="bar-link" data-open-file="${esc(sc.path)}">${esc(sc.name)}</span><span class="bar-val">${sc.lines}L</span></div>`).join('')}
+          ${legacySection}
         `;
 
         const gov = s.governance || {};
@@ -1703,7 +1759,7 @@
           <div class="chip-row" style="margin-bottom:8px">
             ${(gov.adrs || []).map((a) => `<span class="file-chip" data-open-file="docs/adr/${esc(a)}">${esc(a)}</span>`).join('') || '<span class="note-msg">No ADRs found</span>'}
           </div>
-          <div class="note-msg">Last harness review: ${esc(hh.lastReviewedAt || '—')} (slice ${esc(hh.lastReviewedSlice || '—')}) · Cadence: every ${hh.cadenceSlices || 4} slices.</div>
+          <div class="note-msg">Last harness review: ${esc(hh.lastReviewedAt || '—')} (slice ${esc(hh.lastReviewedSlice || '—')}) · ${hh.slicesSinceReview || 0}/${hh.cadenceSlices || 4} slices since review.</div>
         `;
       }
 
@@ -1734,11 +1790,11 @@
           badge.className = `badge badge-${d.ollama?.online ? 'done' : 'warn'}`;
           strip.innerHTML = `<div class="chip-row">
             <span class="badge badge-${d.ollama?.online ? 'done' : 'warn'}">Ollama :11434 ${d.ollama?.online ? `(${d.ollama.latencyMs}ms)` : 'OFF'}</span>
-            <span class="badge badge-${d.python?.available ? 'done' : 'fail'}">Python: ${esc(d.python?.version || 'missing')}</span>
-            <span class="badge badge-done">Node: ${esc(d.node?.version || '')}</span>
-            <span class="badge badge-${d.uv?.available ? 'done' : 'warn'}">uv: ${esc(d.uv?.version || 'missing')}</span>
-            <span class="badge badge-${d.ruff?.available ? 'done' : 'warn'}">ruff: ${esc(d.ruff?.version || 'missing')}</span>
-            <span class="badge badge-${d.gh?.available ? 'done' : 'warn'}">gh: ${esc(d.gh?.version || 'missing')}</span>
+            <span class="badge badge-${d.python?.available ? 'done' : 'fail'}">Python ${esc(d.python?.version || 'missing')}</span>
+            <span class="badge badge-done">Node ${esc(d.node?.version || '')}</span>
+            <span class="badge badge-${d.uv?.available ? 'done' : 'warn'}">uv ${esc(d.uv?.version || 'missing')}</span>
+            <span class="badge badge-${d.ruff?.available ? 'done' : 'warn'}">ruff ${esc(d.ruff?.version || 'missing')}</span>
+            <span class="badge badge-${d.gh?.available ? 'done' : 'warn'}">gh ${esc(d.gh?.version || 'missing')}</span>
           </div>`;
         } catch {
           badge.textContent = 'Probe Failed';
@@ -1821,9 +1877,19 @@
       }
 
       async function refreshLive() {
-        if (!currentSnapshot.liveServer) return;
+        const note = document.getElementById('refresh-note');
+        if (!currentSnapshot.liveServer) {
+          if (note) note.textContent = 'Static snapshot — run npm run status:serve for live refresh';
+          return;
+        }
         const res = await fetch('/api/status');
-        if (res.ok) renderAll(await res.json());
+        if (res.ok) {
+          renderAll(await res.json());
+          if (note) {
+            note.textContent = 'Refreshed';
+            setTimeout(() => { if (note.textContent === 'Refreshed') note.textContent = ''; }, 2500);
+          }
+        }
       }
 
       function connectSse() {
@@ -1855,11 +1921,14 @@
         { label: 'Tab: All Sections', hint: '6', run: () => setView('all') },
         { label: 'Gate: Run Landing Check', hint: 'gate', run: () => triggerGate('landing') },
         { label: 'Gate: Run Core Pytest', hint: 'gate', run: () => triggerGate('pytest-core') },
+        { label: 'Gate: Run Full Pytest Suite', hint: 'gate', run: () => triggerGate('pytest-full') },
         { label: 'Gate: Run Readiness Audit', hint: 'gate', run: () => triggerGate('readiness') },
         { label: 'Gate: Run Release Gate', hint: 'gate', run: () => triggerGate('release') },
         { label: 'Gate: Run MainWP Check', hint: 'gate', run: () => triggerGate('mainwp') },
         { label: 'Gate: Run AST/KEV SARIF Gate', hint: 'gate', run: () => triggerGate('ast-gate') },
+        { label: 'Gate: Run Ruff Syntax Check', hint: 'gate', run: () => triggerGate('ruff') },
         { label: 'Gate: Run Live Stripe Verifier', hint: 'gate', run: () => triggerGate('stripe-live') },
+        { label: 'Gate: Run Orbit Sec Scan', hint: 'gate', run: () => triggerGate('sec') },
         { label: 'Open Working Git Diff', hint: 'diff', run: () => openDiffModal(null, 'working') },
         { label: 'Collapse All Cards', hint: 'c', run: () => setAllCollapsed(true) },
         { label: 'Expand All Cards', hint: 'e', run: () => setAllCollapsed(false) },
@@ -1885,6 +1954,16 @@
       document.addEventListener('click', async (ev) => {
         const navBtn = ev.target.closest('#section-nav .nav-pill');
         if (navBtn) { setView(navBtn.dataset.view); return; }
+
+        const navViewTrigger = ev.target.closest('[data-nav-view]');
+        if (navViewTrigger) { setView(navViewTrigger.getAttribute('data-nav-view')); return; }
+
+        const selectStackEl = ev.target.closest('[data-select-stack]');
+        if (selectStackEl) {
+          selectedStackId = selectStackEl.getAttribute('data-select-stack');
+          renderRoadmap(currentSnapshot);
+          return;
+        }
 
         const collapseHead = ev.target.closest('.collapse-head');
         if (collapseHead) {

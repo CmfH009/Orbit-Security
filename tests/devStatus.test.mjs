@@ -262,4 +262,58 @@ test('repository roadmap.json parses and references real disk paths with zero dr
   walk(ROOT_DIR, '');
   const progress = computeRoadmapProgress(roadmap, existing);
   assert.deepEqual(progress.driftWarnings, []);
+  assert.ok(Array.isArray(progress.allStacks) && progress.allStacks.length >= 5);
+  assert.ok(progress.totalDoneSlicesAllStacks >= progress.doneCount);
+});
+
+test('pluralization, SARIF staleness, and harness multi-stack cadence compute accurately', async () => {
+  const { plural, evaluateHarnessHealth } = await import('../scripts/devStatusMetrics.mjs');
+  assert.equal(plural(1, 'commit'), '1 commit');
+  assert.equal(plural(4, 'commit'), '4 commits');
+  assert.equal(plural(1, 'mismatch', 'mismatches'), '1 mismatch');
+  assert.equal(plural(2, 'mismatch', 'mismatches'), '2 mismatches');
+
+  const hh = evaluateHarnessHealth({
+    gates: { items: [] },
+    roadmap: { doneCount: 4, totalDoneSlicesAllStacks: 8 },
+    harnessReview: { lastReviewedDoneCount: 6, cadenceSlices: 4, lastReviewedAt: '2026-12-03', lastReviewedSlice: '2.2' },
+  });
+  assert.equal(hh.slicesSinceReview, 2);
+  assert.equal(hh.reviewDue, false);
+
+  const staleGates = summarizeGates({
+    tests: { passedTests: 73, totalTests: 73, failedTests: 0, scope: 'core', ranAt: '2026-12-03T10:00:00Z' },
+    landingDocsParity: { inSync: true, identicalCount: 94, sharedCount: 94 },
+    versionParity: { status: 'ok', canonical: '1.2.5', mismatches: [], commitsAheadOfTag: 0 },
+    sarifSummary: { findings: 0, rules: 6, updatedAt: '2026-11-01T00:00:00Z' },
+    headCommitAt: '2026-12-03T19:00:00Z',
+  });
+  const sarifGate = staleGates.items.find((g) => g.id === 'sarif');
+  assert.equal(sarifGate.status, 'warn');
+  assert.ok(sarifGate.detail.includes('stale'));
+  const pytestGate = staleGates.items.find((g) => g.id === 'pytest');
+  assert.equal(pytestGate.label, 'Core Pytest');
+  assert.equal(pytestGate.status, 'warn');
+});
+
+test('evaluateArchitectureRatchet enforces zero retired modules and monotonic line/HTML caps', async () => {
+  const { evaluateArchitectureRatchet } = await import('../scripts/check_architecture_ratchet.mjs');
+  const clean = evaluateArchitectureRatchet({
+    codebase: { totalFiles: 86, withinTargetPct: 90, overWarnCount: 4, retiredFiles: 0, warnLines: 1200, topModules: [{ path: 'src/orbit_security/radar_telemetry.py', lines: 2088 }] },
+    scriptsSprawl: { legacy_marketing: 0 },
+    landingPages: { warnKb: 100, bloatedCount: 1, bloatedPages: [{ path: 'landing/index.html', kb: 308.4 }] },
+    landingDocsParity: { inSync: true, mismatchedCount: 0 },
+    roadmap: { driftWarnings: [] },
+  });
+  assert.equal(clean.ok, true);
+
+  const regressed = evaluateArchitectureRatchet({
+    codebase: { totalFiles: 87, withinTargetPct: 88, overWarnCount: 5, retiredFiles: 1, warnLines: 1200, topModules: [{ path: 'src/orbit_security/new_monolith.py', lines: 1350 }] },
+    scriptsSprawl: { legacy_marketing: 1 },
+    landingPages: { warnKb: 100, bloatedCount: 2, bloatedPages: [{ path: 'landing/features.html', kb: 125.0 }] },
+    landingDocsParity: { inSync: true, mismatchedCount: 0 },
+    roadmap: { driftWarnings: [] },
+  });
+  assert.equal(regressed.ok, false);
+  assert.equal(regressed.failures.length, 4);
 });

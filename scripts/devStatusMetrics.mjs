@@ -83,6 +83,10 @@ const SENSITIVE_FILE_PATTERNS = [
   /(^|\/)storage_state\.json$/i,
 ];
 
+export function plural(count, singular, pluralWord = `${singular}s`) {
+  return `${count} ${Number(count) === 1 ? singular : pluralWord}`;
+}
+
 export function formatByteSize(bytes) {
   const n = Number(bytes) || 0;
   if (n < 1024) return `${n} B`;
@@ -131,142 +135,152 @@ export function computeRoadmapProgress(roadmap, existingPaths = new Set()) {
       summary: s.summary || '',
     }));
 
-  const rawPhases = Array.isArray(activeStack.phases)
-    ? activeStack.phases
-    : Array.isArray(activeStack.slices)
-      ? [
-          {
-            id: activeStack.id,
-            number: 1,
-            name: activeStack.name,
-            goal: activeStack.summary || '',
-            slices: activeStack.slices,
-          },
-        ]
-      : [];
+  // Build normalized phase/slice/task views for every stack so the UI can switch stacks interactively
+  const normalizeStackPhases = (targetStack, collectDrift = false) => {
+    const stRawPhases = Array.isArray(targetStack.phases)
+      ? targetStack.phases
+      : Array.isArray(targetStack.slices)
+        ? [
+            {
+              id: targetStack.id,
+              number: 1,
+              name: targetStack.name,
+              goal: targetStack.summary || '',
+              slices: targetStack.slices,
+            },
+          ]
+        : [];
 
-  const driftWarnings = [];
-  let totalSlices = 0;
-  let doneCount = 0;
-  let inProgressCount = 0;
-  let totalTasks = 0;
-  let doneTasks = 0;
-  let firstInProgress = null;
-  let firstNext = null;
-  let firstPlanned = null;
+    let stTotalSlices = 0;
+    let stDoneCount = 0;
+    let stInProgressCount = 0;
+    let stTotalTasks = 0;
+    let stDoneTasks = 0;
+    let stFirstInProgress = null;
+    let stFirstNext = null;
+    let stFirstPlanned = null;
 
-  const phases = rawPhases.map((phase) => {
-    let phaseDone = 0;
-    let phaseInProgress = 0;
-    const rawSlices = Array.isArray(phase.slices) ? phase.slices : [];
+    const stPhases = stRawPhases.map((phase) => {
+      let phaseDone = 0;
+      let phaseInProgress = 0;
+      const rawSlices = Array.isArray(phase.slices) ? phase.slices : [];
 
-    const slices = rawSlices.map((sl) => {
-      totalSlices += 1;
-      const status = sl.status || 'planned';
-      if (status === 'done') {
-        doneCount += 1;
-        phaseDone += 1;
-      } else if (status === 'in_progress') {
-        inProgressCount += 1;
-        phaseInProgress += 1;
-        if (!firstInProgress) firstInProgress = { id: sl.id, title: sl.title, phaseNumber: phase.number };
-      } else if (status === 'next') {
-        if (!firstNext) firstNext = { id: sl.id, title: sl.title, phaseNumber: phase.number };
-      } else if (status === 'planned') {
-        if (!firstPlanned) firstPlanned = { id: sl.id, title: sl.title, phaseNumber: phase.number };
-      }
-
-      const moduleStatuses = (sl.modules || []).map((p) => {
-        const exists = existing.has(p);
-        if (status === 'done' && !exists) {
-          driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'module', path: p });
+      const slices = rawSlices.map((sl) => {
+        stTotalSlices += 1;
+        const status = sl.status || 'planned';
+        if (status === 'done') {
+          stDoneCount += 1;
+          phaseDone += 1;
+        } else if (status === 'in_progress') {
+          stInProgressCount += 1;
+          phaseInProgress += 1;
+          if (!stFirstInProgress) stFirstInProgress = { id: sl.id, title: sl.title, phaseNumber: phase.number };
+        } else if (status === 'next') {
+          if (!stFirstNext) stFirstNext = { id: sl.id, title: sl.title, phaseNumber: phase.number };
+        } else if (status === 'planned') {
+          if (!stFirstPlanned) stFirstPlanned = { id: sl.id, title: sl.title, phaseNumber: phase.number };
         }
-        return { path: p, exists };
+
+        const moduleStatuses = (sl.modules || []).map((p) => {
+          const exists = existing.has(p);
+          if (collectDrift && status === 'done' && !exists) {
+            driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'module', path: p });
+          }
+          return { path: p, exists };
+        });
+
+        const testStatuses = (sl.tests || []).map((p) => {
+          const exists = existing.has(p);
+          if (collectDrift && status === 'done' && !exists) {
+            driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'test', path: p });
+          }
+          return { path: p, exists };
+        });
+
+        const rawTasks = Array.isArray(sl.tasks) ? sl.tasks : [];
+        const tasks = rawTasks.map((t) => ({
+          id: String(t?.id || ''),
+          title: String(t?.title || ''),
+          status: String(t?.status || 'pending'),
+        }));
+        const tasksDone = tasks.filter((t) => t.status === 'done').length;
+        stTotalTasks += tasks.length;
+        stDoneTasks += tasksDone;
+
+        return {
+          id: sl.id,
+          title: sl.title,
+          status,
+          completedAt: sl.completedAt || null,
+          summary: sl.summary || '',
+          moduleStatuses,
+          testStatuses,
+          tasks,
+          tasksTotal: tasks.length,
+          tasksDone,
+        };
       });
 
-      const testStatuses = (sl.tests || []).map((p) => {
-        const exists = existing.has(p);
-        if (status === 'done' && !exists) {
-          driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'test', path: p });
-        }
-        return { path: p, exists };
-      });
-
-      const rawTasks = Array.isArray(sl.tasks) ? sl.tasks : [];
-      const tasks = rawTasks.map((t) => ({
-        id: String(t?.id || ''),
-        title: String(t?.title || ''),
-        status: String(t?.status || 'pending'),
-      }));
-      const tasksDone = tasks.filter((t) => t.status === 'done').length;
-      totalTasks += tasks.length;
-      doneTasks += tasksDone;
-
+      const phaseTotal = slices.length;
       return {
-        id: sl.id,
-        title: sl.title,
-        status,
-        completedAt: sl.completedAt || null,
-        summary: sl.summary || '',
-        moduleStatuses,
-        testStatuses,
-        tasks,
-        tasksTotal: tasks.length,
-        tasksDone,
+        id: phase.id,
+        number: phase.number,
+        name: phase.name,
+        goal: phase.goal || '',
+        totalSlices: phaseTotal,
+        doneCount: phaseDone,
+        inProgressCount: phaseInProgress,
+        percent: phaseTotal > 0 ? Math.round((phaseDone / phaseTotal) * 100) : 0,
+        slices,
       };
     });
 
-    const phaseTotal = slices.length;
+    const computedStatus =
+      targetStack.status === 'done'
+        ? 'done'
+        : targetStack.status === 'active'
+          ? 'active'
+          : stInProgressCount > 0
+            ? 'in_progress'
+            : targetStack.status || 'planned';
+
     return {
-      id: phase.id,
-      number: phase.number,
-      name: phase.name,
-      goal: phase.goal || '',
-      totalSlices: phaseTotal,
-      doneCount: phaseDone,
-      inProgressCount: phaseInProgress,
-      percent: phaseTotal > 0 ? Math.round((phaseDone / phaseTotal) * 100) : 0,
-      slices,
+      id: targetStack.id,
+      name: targetStack.name,
+      blockId: targetStack.blockId || '',
+      blockName: targetStack.blockName || '',
+      status: computedStatus,
+      summary: targetStack.summary || '',
+      totalSlices: stTotalSlices,
+      doneCount: stDoneCount,
+      inProgressCount: stInProgressCount,
+      totalTasks: stTotalTasks,
+      doneTasks: stDoneTasks,
+      percent: stTotalSlices > 0 ? Math.round((stDoneCount / stTotalSlices) * 100) : 0,
+      nextSlice: stFirstNext || stFirstInProgress || stFirstPlanned || null,
+      phases: stPhases,
     };
-  });
+  };
 
-  // Also check disk drift across completed non-active stacks (e.g. Stack 1)
-  for (const st of stacks) {
-    if (st.id === activeStack.id) continue;
-    const stSlices = Array.isArray(st.phases)
-      ? st.phases.flatMap((ph) => (Array.isArray(ph?.slices) ? ph.slices : []))
-      : Array.isArray(st.slices)
-        ? st.slices
-        : [];
-    for (const sl of stSlices) {
-      if (sl?.status !== 'done') continue;
-      for (const p of sl.modules || []) {
-        if (!existing.has(p)) {
-          driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'module', path: p });
-        }
-      }
-      for (const p of sl.tests || []) {
-        if (!existing.has(p)) {
-          driftWarnings.push({ sliceId: sl.id, title: sl.title, kind: 'test', path: p });
-        }
-      }
-    }
-  }
-
-  const nextSlice = firstNext || firstInProgress || firstPlanned || null;
+  const driftWarnings = [];
+  const allStacks = stacks.map((st) => normalizeStackPhases(st, true));
+  const activeNorm = allStacks.find((s) => s.id === activeStack.id) || normalizeStackPhases(activeStack, false);
+  const totalDoneSlicesAllStacks = allStacks.reduce((acc, st) => acc + st.doneCount, 0);
 
   return {
-    activeStackId: activeStack.id,
-    activeStackName: activeStack.name,
-    activeBlockName: activeStack.blockName || '',
-    totalSlices,
-    doneCount,
-    inProgressCount,
-    totalTasks,
-    doneTasks,
-    percent: totalSlices > 0 ? Math.round((doneCount / totalSlices) * 100) : 0,
-    nextSlice,
-    phases,
+    activeStackId: activeNorm.id,
+    activeStackName: activeNorm.name,
+    activeBlockName: activeNorm.blockName || '',
+    totalSlices: activeNorm.totalSlices,
+    doneCount: activeNorm.doneCount,
+    totalDoneSlicesAllStacks,
+    inProgressCount: activeNorm.inProgressCount,
+    totalTasks: activeNorm.totalTasks,
+    doneTasks: activeNorm.doneTasks,
+    percent: activeNorm.percent,
+    nextSlice: activeNorm.nextSlice,
+    phases: activeNorm.phases,
+    allStacks,
     driftWarnings,
     backburnerStacks,
   };
@@ -311,6 +325,15 @@ export function buildStackMatrix(roadmap) {
         };
       });
       const doneSlices = normSlices.filter((s) => s.status === 'done').length;
+      const hasInProgress = normSlices.some((s) => s.status === 'in_progress');
+      const derivedStatus =
+        st?.status === 'done'
+          ? 'done'
+          : st?.status === 'active'
+            ? 'active'
+            : hasInProgress
+              ? 'in_progress'
+              : String(st?.status || 'planned');
       const phases = Array.isArray(st?.phases)
         ? st.phases.map((ph, pIdx) => {
             const pSlices = Array.isArray(ph?.slices) ? ph.slices : [];
@@ -328,7 +351,8 @@ export function buildStackMatrix(roadmap) {
       return {
         id: String(st?.id || `stack-${sIdx + 1}`),
         name: String(st?.name || `Stack ${sIdx + 1}`),
-        status: String(st?.status || 'planned'),
+        summary: String(st?.summary || ''),
+        status: derivedStatus,
         row: Number(st?.row) || 1,
         col: Number(st?.col) || sIdx + 1,
         lane: String(st?.lane || 'core'),
@@ -340,10 +364,19 @@ export function buildStackMatrix(roadmap) {
         slices: normSlices,
       };
     });
+    const blockHasProgress = stacks.some((s) => s.status === 'active' || s.status === 'in_progress');
+    const blockStatus =
+      block?.status === 'done'
+        ? 'done'
+        : block?.status === 'active'
+          ? 'active'
+          : blockHasProgress
+            ? 'in_progress'
+            : String(block?.status || 'planned');
     return {
       id: String(block?.id || `block-${bIdx + 1}`),
       name: String(block?.name || `Block ${bIdx + 1}`),
-      status: String(block?.status || 'active'),
+      status: blockStatus,
       stacks,
     };
   });
@@ -374,6 +407,8 @@ export function summarizePythonModules(fileStats = [], budgets = {}, topLimit = 
   const totalLines = sorted.reduce((acc, f) => acc + f.lines, 0);
   const overWarnCount = sorted.filter((f) => f.lines > warnLines).length;
   const overTargetCount = sorted.filter((f) => f.lines > targetLines).length;
+  const withinTargetCount = sorted.length - overTargetCount;
+  const withinTargetPct = sorted.length > 0 ? Math.round((withinTargetCount / sorted.length) * 100) : 100;
   const retiredModules = sorted.filter((f) => f.retired);
   const retiredLines = retiredModules.reduce((acc, f) => acc + f.lines, 0);
   const coreModules = sorted.filter((f) => !f.retired);
@@ -389,6 +424,8 @@ export function summarizePythonModules(fileStats = [], budgets = {}, topLimit = 
     retiredFiles: retiredModules.length,
     totalLines,
     retiredLines,
+    withinTargetCount,
+    withinTargetPct,
     overTargetCount,
     overWarnCount,
     targetLines,
@@ -570,7 +607,7 @@ export function buildDriftRadar({
       id: 'version-mismatch',
       severity: 'fail',
       category: 'Version Parity',
-      title: `${versionParity.mismatches.length} version source(s) drifted from ${versionParity.canonical}`,
+      title: `${plural(versionParity.mismatches.length, 'version source')} drifted from ${versionParity.canonical}`,
       detail: versionParity.mismatches.map((m) => `${m.label}=${m.version || 'missing'}`).join(', '),
     });
   } else if (versionParity && versionParity.commitsAheadOfTag > 0) {
@@ -578,7 +615,7 @@ export function buildDriftRadar({
       id: 'tag-ahead',
       severity: 'warn',
       category: 'Release Tag',
-      title: `${versionParity.commitsAheadOfTag} commit(s) ahead of ${versionParity.gitTag || 'latest tag'}`,
+      title: `${plural(versionParity.commitsAheadOfTag, 'commit')} ahead of ${versionParity.gitTag || 'latest tag'}`,
       detail: 'Unreleased commits sit on main past the latest version tag.',
     });
   }
@@ -588,7 +625,7 @@ export function buildDriftRadar({
       id: 'landing-docs-drift',
       severity: 'fail',
       category: 'Landing Parity',
-      title: `${landingDocsParity.mismatchedCount} drifted file(s) between landing/ and docs/`,
+      title: `${plural(landingDocsParity.mismatchedCount, 'drifted file')} between landing/ and docs/`,
       detail: landingDocsParity.mismatched.slice(0, 5).join(', ') || 'Run npm run sync:docs',
     });
   }
@@ -598,18 +635,19 @@ export function buildDriftRadar({
       id: 'roadmap-disk-drift',
       severity: 'fail',
       category: 'Roadmap Drift',
-      title: `${roadmapDrift.length} missing file(s) referenced by completed roadmap slices`,
+      title: `${plural(roadmapDrift.length, 'missing file')} referenced by completed roadmap slices`,
       detail: roadmapDrift.slice(0, 4).map((d) => `${d.sliceId}: ${d.path}`).join(' · '),
     });
   }
 
   if (modulesSummary && modulesSummary.overWarnCount > 0) {
+    const verb = modulesSummary.overWarnCount === 1 ? 'exceeds' : 'exceed';
     alerts.push({
       id: 'module-bloat',
       severity: 'warn',
       category: 'Module Budget',
-      title: `${modulesSummary.overWarnCount} Python module(s) exceed ${modulesSummary.warnLines} lines`,
-      detail: `Heaviest: ${modulesSummary.heaviest.path} (${modulesSummary.heaviest.lines}L)`,
+      title: `${plural(modulesSummary.overWarnCount, 'Python module')} ${verb} ${modulesSummary.warnLines.toLocaleString()} lines`,
+      detail: `Heaviest: ${modulesSummary.heaviest.path} (${modulesSummary.heaviest.lines.toLocaleString()}L)`,
     });
   }
 
@@ -618,7 +656,7 @@ export function buildDriftRadar({
       id: 'retired-src-modules',
       severity: 'warn',
       category: 'Redundancy',
-      title: `${modulesSummary.retiredFiles} retired/ops module(s) still in src/orbit_security (${modulesSummary.retiredLines.toLocaleString()} lines)`,
+      title: `${plural(modulesSummary.retiredFiles, 'retired/ops module')} still in src/orbit_security (${modulesSummary.retiredLines.toLocaleString()} lines)`,
       detail: 'Candidate for Block 3 separation from the open-core security engine.',
     });
   }
@@ -634,11 +672,12 @@ export function buildDriftRadar({
   }
 
   if (landingPages && landingPages.bloatedCount > 0) {
+    const verb = landingPages.bloatedCount === 1 ? 'exceeds' : 'exceed';
     alerts.push({
       id: 'landing-html-bloat',
       severity: 'warn',
       category: 'Landing Weight',
-      title: `${landingPages.bloatedCount} HTML page(s) exceed ${landingPages.warnKb} KB`,
+      title: `${plural(landingPages.bloatedCount, 'HTML page')} ${verb} ${landingPages.warnKb} KB`,
       detail: landingPages.bloatedPages.map((p) => `${p.name} (${p.kb} KB)`).join(', '),
     });
   }
@@ -648,7 +687,7 @@ export function buildDriftRadar({
       id: 'scratch-bloat',
       severity: 'info',
       category: 'Disk Hygiene',
-      title: `scratch/ holds ${scratchStats.fileCount} files (${scratchStats.sizeMb} MB)`,
+      title: `scratch/ holds ${plural(scratchStats.fileCount, 'file')} (${scratchStats.sizeMb} MB)`,
       detail: `Exceeds ${scratchWarnMb} MB local scratch warning threshold.`,
     });
   }
@@ -833,14 +872,21 @@ export function summarizeGates({
   headCommitAt = null,
   gateCommitsBehind = null,
 } = {}) {
+  const headMs = headCommitAt ? Date.parse(headCommitAt) : NaN;
+  const testRanMs = tests?.ranAt ? Date.parse(tests.ranAt) : NaN;
+  const testStale = Boolean(tests && Number.isFinite(headMs) && Number.isFinite(testRanMs) && testRanMs < headMs - 60_000);
+  const testScopeLabel = tests?.scope === 'full' ? 'Full Pytest' : 'Core Pytest';
+
   const testStatus = !tests
     ? 'warn'
-    : tests.failedTests === 0
-      ? 'ok'
-      : 'fail';
+    : tests.failedTests > 0
+      ? 'fail'
+      : testStale
+        ? 'warn'
+        : 'ok';
   const testDetail = !tests
     ? 'Not run yet'
-    : `${tests.passedTests}/${tests.totalTests} passed`;
+    : `${tests.passedTests}/${tests.totalTests} passed${testStale ? ' (stale)' : ''}`;
 
   const parityStatus = landingDocsParity?.inSync ? 'ok' : 'fail';
   const parityDetail = landingDocsParity
@@ -850,27 +896,34 @@ export function summarizeGates({
   const verStatus = versionParity?.status || 'warn';
   const verDetail = versionParity
     ? versionParity.mismatches.length > 0
-      ? `${versionParity.mismatches.length} mismatch`
+      ? plural(versionParity.mismatches.length, 'mismatch', 'mismatches')
       : versionParity.commitsAheadOfTag > 0
         ? `v${versionParity.canonical} (+${versionParity.commitsAheadOfTag})`
         : `v${versionParity.canonical} synced`
     : 'Unknown';
 
+  const sarifMs = sarifSummary?.updatedAt ? Date.parse(sarifSummary.updatedAt) : NaN;
+  const sarifStale = Boolean(
+    sarifSummary &&
+      ((Number.isFinite(headMs) && Number.isFinite(sarifMs) && sarifMs < headMs - 24 * 3600 * 1000) ||
+        (Number.isFinite(sarifMs) && Date.now() - sarifMs > 7 * 24 * 3600 * 1000))
+  );
   const sarifStatus = !sarifSummary
     ? 'warn'
-    : sarifSummary.findings === 0
-      ? 'ok'
-      : 'fail';
+    : sarifSummary.findings > 0
+      ? 'fail'
+      : sarifStale
+        ? 'warn'
+        : 'ok';
   const sarifDetail = !sarifSummary
     ? 'No SARIF report'
-    : `${sarifSummary.findings} finding(s)`;
+    : `${plural(sarifSummary.findings, 'finding')}${sarifStale ? ' (stale)' : ''}`;
 
   const items = [
-    { id: 'pytest', label: 'Pytest', status: testStatus, detail: testDetail },
-    { id: 'parity', label: 'Landing/Docs', status: parityStatus, detail: parityDetail },
-    { id: 'version', label: 'Version Parity', status: verStatus, detail: verDetail },
-    { id: 'sarif', label: 'AST/KEV SARIF', status: sarifStatus, detail: sarifDetail },
-    { id: 'adrs', label: 'ADRs', status: adrsCount > 0 ? 'ok' : 'warn', detail: `${adrsCount} recorded` },
+    { id: 'pytest', label: testScopeLabel, status: testStatus, detail: testDetail, targetView: 'overview' },
+    { id: 'parity', label: 'Landing/Docs', status: parityStatus, detail: parityDetail, targetView: 'security' },
+    { id: 'version', label: 'Version Parity', status: verStatus, detail: verDetail, targetView: 'security' },
+    { id: 'sarif', label: 'AST/KEV SARIF', status: sarifStatus, detail: sarifDetail, targetView: 'security' },
   ];
 
   const gateLabels = {
@@ -942,7 +995,10 @@ export function evaluateHarnessHealth({ gates = null, roadmap = null, harnessRev
     typeof harnessReview?.lastReviewedDoneCount === 'number'
       ? harnessReview.lastReviewedDoneCount
       : 0;
-  const doneCount = Number(roadmap?.doneCount) || 0;
+  const doneCount =
+    typeof roadmap?.totalDoneSlicesAllStacks === 'number'
+      ? roadmap.totalDoneSlicesAllStacks
+      : Number(roadmap?.doneCount) || 0;
   const slicesSinceReview = Math.max(0, doneCount - lastReviewedDoneCount);
   const reviewDue = slicesSinceReview >= cadenceSlices || overdueGates.length >= 2;
 

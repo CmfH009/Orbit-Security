@@ -199,7 +199,19 @@ function collectVersionParity() {
 }
 
 function collectSarifSummary() {
-  const sarif = readJsonSafe('reports/orbit-security.sarif', null);
+  const candidates = [
+    path.join(ROOT_DIR, 'reports', 'orbit-security.sarif'),
+    path.join(ROOT_DIR, 'orbit-security.sarif'),
+  ].filter((p) => fs.existsSync(p));
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  const abs = candidates[0];
+  let sarif = null;
+  try {
+    sarif = JSON.parse(fs.readFileSync(abs, 'utf8'));
+  } catch {
+    return null;
+  }
   if (!sarif || !Array.isArray(sarif.runs)) return null;
   let findings = 0;
   let rules = 0;
@@ -207,11 +219,11 @@ function collectSarifSummary() {
     if (Array.isArray(run?.results)) findings += run.results.length;
     if (Array.isArray(run?.tool?.driver?.rules)) rules += run.tool.driver.rules.length;
   }
-  const abs = path.join(ROOT_DIR, 'reports', 'orbit-security.sarif');
-  const mtimeMs = fs.existsSync(abs) ? fs.statSync(abs).mtimeMs : 0;
+  const mtimeMs = fs.statSync(abs).mtimeMs;
   return {
     findings,
     rules,
+    sourcePath: path.relative(ROOT_DIR, abs).replace(/\\/g, '/'),
     updatedAt: mtimeMs > 0 ? new Date(mtimeMs).toISOString() : null,
   };
 }
@@ -239,16 +251,20 @@ function collectCommercialAndDistribution(versionParity) {
       label: 'PyPI Trusted Publisher',
       ready: fs.existsSync(path.join(ROOT_DIR, '.github', 'workflows', 'publish-pypi.yml')),
       artifactPresent: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl')),
+      badgeText: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl')) ? 'WHEEL BUILT' : 'OIDC READY',
+      badgeTone: 'next',
       detail: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl'))
-        ? `wheel built (${ver})`
-        : 'OIDC workflow ready (uv build to emit wheel)',
+        ? `Clean wheel built (${ver}); configure OIDC to publish`
+        : 'Clean package ready; configure PyPI Trusted Publisher OIDC',
     },
     {
       id: 'marketplace',
       label: 'GitHub Action Marketplace',
       ready: fs.existsSync(path.join(ROOT_DIR, 'action.yml')),
       artifactPresent: Boolean(versionParity?.gitTag === `v${ver}`),
-      detail: `CmfH009/Orbit-Security@${versionParity?.gitTag || `v${ver}`}`,
+      badgeText: versionParity?.gitTag === `v${ver}` ? 'TAGGED' : 'STAGED',
+      badgeTone: 'next',
+      detail: `CmfH009/Orbit-Security@${versionParity?.gitTag || `v${ver}`} (publish listing pending)`,
     },
     {
       id: 'mainwp',
@@ -258,16 +274,20 @@ function collectCommercialAndDistribution(versionParity) {
         versionParity?.sources?.find((s) => s.id === 'mainwpReadme')?.matches
       ),
       artifactPresent: distFiles.includes(`orbit-security-mainwp-${ver}.zip`),
+      badgeText: distFiles.includes(`orbit-security-mainwp-${ver}.zip`) ? 'ZIP BUILT' : 'SYNCED',
+      badgeTone: distFiles.includes(`orbit-security-mainwp-${ver}.zip`) ? 'done' : 'next',
       detail: distFiles.includes(`orbit-security-mainwp-${ver}.zip`)
-        ? `orbit-security-mainwp-${ver}.zip built`
-        : `PHP/readme synced to ${ver}`,
+        ? `dist/orbit-security-mainwp-${ver}.zip ready for release upload`
+        : `PHP & readme synced to ${ver}`,
     },
     {
       id: 'cloudflare',
       label: 'Cloudflare Edge Headers Worker',
       ready: fs.existsSync(path.join(ROOT_DIR, 'infra', 'cloudflare_worker_edge_headers.js')),
       artifactPresent: fs.existsSync(path.join(ROOT_DIR, 'infra', 'wrangler.edge-headers.toml')),
-      detail: 'Staged in infra/ (custom domain cutover pending)',
+      badgeText: 'CUTOVER PENDING',
+      badgeTone: 'warn',
+      detail: 'Staged in infra/ (custom domain & worker deploy pending)',
     },
   ];
 
@@ -332,7 +352,8 @@ export function runCorePytestSync() {
       encoding: 'utf8',
       maxBuffer: 8 * 1024 * 1024,
     });
-    return parsePytestOutput(`${proc.stdout || ''}\n${proc.stderr || ''}`);
+    const parsed = parsePytestOutput(`${proc.stdout || ''}\n${proc.stderr || ''}`);
+    return parsed ? { ...parsed, scope: 'core' } : null;
   } catch {
     return null;
   }
@@ -345,7 +366,10 @@ export function runCorePytestAsync() {
     const child = spawn(py, ['-m', 'pytest', '-o', 'addopts=', '--tb=short', ...CORE_PYTEST_FILES], { cwd: ROOT_DIR });
     child.stdout?.on('data', (d) => { combined += d.toString(); });
     child.stderr?.on('data', (d) => { combined += d.toString(); });
-    child.on('close', () => resolve(parsePytestOutput(combined)));
+    child.on('close', () => {
+      const parsed = parsePytestOutput(combined);
+      resolve(parsed ? { ...parsed, scope: 'core' } : null);
+    });
     child.on('error', () => resolve(null));
   });
 }
@@ -362,9 +386,10 @@ export function collectDevStatus({
 } = {}) {
   const roadmap = JSON.parse(fs.readFileSync(ROADMAP_PATH, 'utf8'));
   const srcStats = scanDirFiles('src/orbit_security', PY_EXT);
+  const opsStats = scanDirFiles('ops', PY_EXT);
   const scriptStats = scanDirFiles('scripts', SCRIPT_EXT);
   const allScriptPaths = scanDirFiles('scripts', null, { readLines: false });
-  const testStats = scanDirFiles('tests', TEST_EXT, { readLines: false });
+  const testStats = scanDirFiles('tests', TEST_EXT, { readLines: true });
   const landingHtmlStats = scanDirFiles('landing', HTML_EXT);
   const publicStats = scanDirFiles('public', null, { readLines: false });
   const integrationStats = scanDirFiles('integrations', null, { readLines: false });
@@ -380,6 +405,7 @@ export function collectDevStatus({
   const existingPaths = new Set([
     ...rootFiles,
     ...srcStats.map((f) => f.path),
+    ...opsStats.map((f) => f.path),
     ...allScriptPaths.map((f) => f.path),
     ...testStats.map((f) => f.path),
     ...landingHtmlStats.map((f) => f.path),
@@ -432,8 +458,20 @@ export function collectDevStatus({
   const rawDiffStat = runGit(['diff', '--stat'], '');
   const diffStat = parseGitDiffStat(rawDiffStat);
 
+  const roadmapStat = fs.existsSync(ROADMAP_PATH) ? fs.statSync(ROADMAP_PATH) : null;
+  const roadmapEntry = roadmapStat
+    ? [
+        {
+          path: 'roadmap.json',
+          lines: countFileLines(fs.readFileSync(ROADMAP_PATH, 'utf8')),
+          sizeBytes: roadmapStat.size,
+          mtimeMs: roadmapStat.mtimeMs,
+        },
+      ]
+    : [];
+
   const latestFiles = summarizeRecentFiles(
-    [...srcStats, ...scriptStats, ...landingHtmlStats, ...testStats],
+    [...srcStats, ...opsStats, ...scriptStats, ...landingHtmlStats, ...testStats, ...roadmapEntry],
     10
   );
 

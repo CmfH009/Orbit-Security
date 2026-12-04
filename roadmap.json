@@ -362,31 +362,46 @@
                 {
                   "id": "3.2",
                   "title": "Decompose Scanner, Billing Onboarding & CLI Behind Compatibility Shims",
-                  "status": "planned",
-                  "summary": "Split 1,992-line scanner.py, 1,716-line billing_onboarding.py, and 1,140-line cli.py into cohesive subpackages while keeping re-export shims for existing tests.",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Split 1,992-line scanner.py into perimeter/ (290L facade + 6 submodules <=536L), 1,716-line billing_onboarding.py into billing/ (52L facade + 5 submodules <=495L), and 692-line cli.py into cli_handlers/ (212L facade + 2 submodules <=280L) with 100% monkeypatch and import compatibility.",
                   "modules": [
                     "src/orbit_security/scanner.py",
+                    "src/orbit_security/perimeter/safety.py",
+                    "src/orbit_security/perimeter/dns_auth.py",
+                    "src/orbit_security/perimeter/exposures.py",
+                    "src/orbit_security/perimeter/http_surface.py",
                     "src/orbit_security/billing_onboarding.py",
-                    "src/orbit_security/cli.py"
+                    "src/orbit_security/billing/catalog.py",
+                    "src/orbit_security/billing/stripe_client.py",
+                    "src/orbit_security/billing/fulfillment.py",
+                    "src/orbit_security/billing/onboarding.py",
+                    "src/orbit_security/billing/webhooks.py",
+                    "src/orbit_security/cli.py",
+                    "src/orbit_security/cli_handlers/scan_cmd.py",
+                    "src/orbit_security/cli_handlers/commands.py"
                   ],
                   "tests": [
                     "tests/test_scanner.py",
                     "tests/test_audit_scoring.py",
-                    "tests/test_stripe_webhook.py"
+                    "tests/test_billing_onboarding.py",
+                    "tests/test_stripe_webhook.py",
+                    "tests/test_cli_fixpack_export.py"
                   ],
                   "tasks": [
-                    { "id": "3.2.a", "title": "Split scanner.py into scanner/safety.py, dns_auth.py, http_surface.py, takeover.py, and thin facade orchestrator", "status": "pending" },
-                    { "id": "3.2.b", "title": "Split billing_onboarding.py into billing/catalog.py, stripe_client.py, and fulfillment.py with compatibility re-exports", "status": "pending" },
-                    { "id": "3.2.c", "title": "Split cli.py into per-command handlers under src/orbit_security/cli/ (scan, remediate, pr_gate, recon, poc, sherlock)", "status": "pending" },
-                    { "id": "3.2.d", "title": "Verify full pytest suite and packaging contracts pass with compatibility shims", "status": "pending" }
+                    { "id": "3.2.a", "title": "Split scanner.py into perimeter/ (safety, takeover, probes, dns_auth, exposures, http_surface) and thin facade orchestrator", "status": "done" },
+                    { "id": "3.2.b", "title": "Split billing_onboarding.py into billing/ (catalog, stripe_client, fulfillment, webhooks, onboarding) with compatibility re-exports", "status": "done" },
+                    { "id": "3.2.c", "title": "Split cli.py into cli_handlers/ (scan_cmd, commands) behind thin parser/dispatch facade", "status": "done" },
+                    { "id": "3.2.d", "title": "Verify full pytest suite, ruff, and clean wheel packaging pass with compatibility shims", "status": "done" }
                   ]
                 },
                 {
                   "id": "3.3",
                   "title": "CI Architecture Budget Ratchet & Drift Gate",
-                  "status": "planned",
-                  "summary": "Promote 800-line target, 1,200-line ceiling, 100 KB HTML cap, and zero-retired-import checks from the status deck into CI.",
+                  "status": "in_progress",
+                  "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test. Only optional local scratch/ pruning remains.",
                   "modules": [
+                    "scripts/check_architecture_ratchet.mjs",
                     "scripts/devStatusMetrics.mjs",
                     ".github/workflows/orbit-ci.yml",
                     "package.json"
@@ -396,9 +411,9 @@
                     "tests/test_dev_status_dashboard.py"
                   ],
                   "tasks": [
-                    { "id": "3.3.a", "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security", "status": "pending" },
-                    { "id": "3.3.b", "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test", "status": "pending" },
-                    { "id": "3.3.c", "title": "Clean local scratch/ bloat and confirm Dev Status Deck Drift Radar reports 0 warnings", "status": "pending" }
+                    { "id": "3.3.a", "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security", "status": "done" },
+                    { "id": "3.3.b", "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test", "status": "done" },
+                    { "id": "3.3.c", "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings", "status": "pending" }
                   ]
                 }
               ]

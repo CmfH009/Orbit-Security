@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:38:31.888Z",
+  "generatedAt": "2026-12-04T04:05:53.385Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.2.5",
   "roadmap": {
@@ -8,6 +8,7 @@
     "activeBlockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
     "totalSlices": 6,
     "doneCount": 4,
+    "totalDoneSlicesAllStacks": 9,
     "inProgressCount": 0,
     "totalTasks": 18,
     "doneTasks": 13,
@@ -355,6 +356,1319 @@
         ]
       }
     ],
+    "allStacks": [
+      {
+        "id": "stack-1",
+        "name": "Stack 1 — Passive Scanner, Fixpacks, White-Label PDF & CI Action",
+        "blockId": "block-1",
+        "blockName": "Block 1 — Open-Core Perimeter Engine & Public Trust Surface",
+        "status": "done",
+        "summary": "Shipped passive DoH/DMARC/SPF/takeover scanner, 52-provider table, BIND/Terraform fixpacks, white-label executive PDFs, GitHub Action with SARIF 2.1.0, and MainWP connector.",
+        "totalSlices": 4,
+        "doneCount": 4,
+        "inProgressCount": 0,
+        "totalTasks": 12,
+        "doneTasks": 12,
+        "percent": 100,
+        "nextSlice": null,
+        "phases": [
+          {
+            "id": "phase-1",
+            "number": 1,
+            "name": "Passive Perimeter Scanner & Remediation Engine",
+            "goal": "Zero-noise external DNS, DMARC/SPF, subdomain takeover, and fixpack generation.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "1.1",
+                "title": "Passive DoH Scanner, Scoring & 52-Provider Takeover Table",
+                "status": "done",
+                "completedAt": "2026-11-20",
+                "summary": "Async DNS-over-HTTPS auditing, RFC 7489/7208/7505 scoring, and passive subdomain takeover signatures.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/scanner.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/scoring.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/signatures.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/models.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_scanner.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_audit_scoring.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_saas_takeover_2026.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "1.1.a",
+                    "title": "Async DoH & SPF lookup tree resolver",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.1.b",
+                    "title": "52-provider passive takeover fingerprints",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.1.c",
+                    "title": "RFC 7505 Null-MX and subdomain inheritance scoring",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "1.2",
+                "title": "White-Label Executive PDF & Agency Remediation Fixpacks",
+                "status": "done",
+                "completedAt": "2026-12-01",
+                "summary": "ReportLab white-label executive PDFs, BIND/Terraform fixpacks, and co-branded client portals.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/reporter.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/remediation.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/client_bundle_exporter.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/reporting/client_portal.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_reporter.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_remediation.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "1.2.a",
+                    "title": "Vector monogram white-label executive PDF",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.2.b",
+                    "title": "BIND and Terraform DNS fixpack exports",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.2.c",
+                    "title": "SHA-256 verified client onboarding ZIP bundles",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              }
+            ]
+          },
+          {
+            "id": "phase-2",
+            "number": 2,
+            "name": "Dual-Mode CI/CD Action, AST Sentinel & MainWP Connector",
+            "goal": "Distribute open-core CLI, GitHub Action SARIF gate, and WordPress MainWP agency widget.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "1.3",
+                "title": "Composite GitHub Action, AST Sentinel & CISA KEV SARIF Gate",
+                "status": "done",
+                "completedAt": "2026-12-01",
+                "summary": "Dual-mode action.yml supporting AST, secret, CISA KEV PR gating with SARIF 2.1.0 upload and perimeter recon.",
+                "moduleStatuses": [
+                  {
+                    "path": "action.yml",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/ast_sentinel.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cisa_kev.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/github_action_entrypoint.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_orbit_recon.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "1.3.a",
+                    "title": "AST symbol & import hygiene sentinel",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.3.b",
+                    "title": "CISA KEV + EPSS live threat wire integration",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.3.c",
+                    "title": "SARIF 2.1.0 output for GitHub Code Scanning",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "1.4",
+                "title": "MainWP Agency Connector & Public Showcase Parity",
+                "status": "done",
+                "completedAt": "2026-12-02",
+                "summary": "WordPress/MainWP passive DoH plugin with deterministic ZIP packager plus 9 partner portals and 3 GEO guides.",
+                "moduleStatuses": [
+                  {
+                    "path": "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/package_mainwp_connector.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/sync_landing_to_docs.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/verify_release.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_radar_parity_suite.js",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_simplecat_visuals_and_scroll.js",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "1.4.a",
+                    "title": "MainWP PHP security invariants & uninstall guard",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.4.b",
+                    "title": "9 partner portals with Schema.org JSON-LD",
+                    "status": "done"
+                  },
+                  {
+                    "id": "1.4.c",
+                    "title": "landing/ to docs/ byte-identical parity verifier",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stack-2",
+        "name": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
+        "blockId": "block-2",
+        "blockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
+        "status": "active",
+        "summary": "Button up v1.2.5 loose ends, ship the lightweight Studio-One-inspired SSE Dev Status Deck, and finish Gate 2 live distribution and Stripe webhook cutover.",
+        "totalSlices": 6,
+        "doneCount": 4,
+        "inProgressCount": 0,
+        "totalTasks": 18,
+        "doneTasks": 13,
+        "percent": 67,
+        "nextSlice": {
+          "id": "2.5",
+          "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
+          "phaseNumber": 3
+        },
+        "phases": [
+          {
+            "id": "phase-2-1",
+            "number": 1,
+            "name": "v1.2.5 Patch & Technical Floor Polish",
+            "goal": "Ship all post-v1.2.4 fixes with lean core CLI deps, green Stripe verifier, and strict version parity.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "2.1",
+                "title": "Lean Core CLI Dependencies & Package Metadata Parity",
+                "status": "done",
+                "completedAt": "2026-12-03",
+                "summary": "Moved desktop/media/AI packages into pyproject.toml optional extras, synced package.json to 1.2.5 MIT, and verified MainWP parity.",
+                "moduleStatuses": [
+                  {
+                    "path": "pyproject.toml",
+                    "exists": true
+                  },
+                  {
+                    "path": "package.json",
+                    "exists": true
+                  },
+                  {
+                    "path": "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/orbit_readiness_audit.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_orbit_readiness_audit.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.1.a",
+                    "title": "Split heavy optional extras out of pyproject.toml core deps",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.1.b",
+                    "title": "Align package.json, MainWP, README, and ROADMAP to v1.2.5",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.1.c",
+                    "title": "Read project version dynamically in orbit_readiness_audit.py",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "2.2",
+                "title": "Live Stripe Checkout Verifier Fix & Local v1.2.5 Tag",
+                "status": "done",
+                "completedAt": "2026-12-03",
+                "summary": "Accepted both /c/pay/ and /g/pay/ Stripe checkout URL prefixes, added regression test, verified live $29/$59/$99 roundtrip, and tagged v1.2.5 locally.",
+                "moduleStatuses": [
+                  {
+                    "path": "scripts/verify_stripe_live.py",
+                    "exists": true
+                  },
+                  {
+                    "path": ".github/workflows/orbit-ci.yml",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_verify_stripe_live.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.2.a",
+                    "title": "Support /g/pay/cs_live_ checkout URL prefix in verify_stripe_live.py",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.2.b",
+                    "title": "Verify core_checkout_and_fulfillment_ok=true against live Stripe",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.2.c",
+                    "title": "Commit and tag v1.2.5 locally with full gate green",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              }
+            ]
+          },
+          {
+            "id": "phase-2-2",
+            "number": 2,
+            "name": "Studio-One-Style SSE Engineering & Drift Dashboard",
+            "goal": "Replace cluttered dashboards with one fast, zero-dependency, collapsible tabbed deck built for Orbit Security.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "2.3",
+                "title": "Structured Roadmap Schema & Pure Metrics / Drift Engine",
+                "status": "done",
+                "completedAt": "2026-12-03",
+                "summary": "Created Block/Stack/Phase/Slice/Task roadmap.json plus zero-side-effect metrics, version parity, script sprawl, landing bloat, and secret-safe file guard.",
+                "moduleStatuses": [
+                  {
+                    "path": "roadmap.json",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/devStatusMetrics.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/devStatusCollector.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/generate-dev-status.mjs",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_dev_status_dashboard.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.3.a",
+                    "title": "Author roadmap.json with Blocks, Stacks, Slices, and Atomic Tasks",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.3.b",
+                    "title": "Implement pure metrics, version parity, and retired-script drift radar",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.3.c",
+                    "title": "Add node --test suite covering drift, parity, and .env path guards",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "2.4",
+                "title": "Zero-Dep SSE Server & Single-Page Collapsible Tabbed UI",
+                "status": "done",
+                "completedAt": "2026-12-03",
+                "summary": "Built localhost:5185 SSE server with live gate streaming, interactive task toggles, diff viewer, 5 themes, and AgyHut portfolio auto-discovery.",
+                "moduleStatuses": [
+                  {
+                    "path": "scripts/dev-status-server.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/dev-status-template.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "public/dev-status.json",
+                    "exists": true
+                  },
+                  {
+                    "path": "public/dev-status.html",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_dev_status_dashboard.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.4.a",
+                    "title": "Wire allowlisted Orbit gate runner with live SSE log stream",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.4.b",
+                    "title": "Build 6 collapsible views, command palette, diff viewer, and theme switcher",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.4.c",
+                    "title": "Verify live rendered UI in headless browser across desktop and mobile",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              }
+            ]
+          },
+          {
+            "id": "phase-2-3",
+            "number": 3,
+            "name": "Gate 2 — Organic Distribution & Live Revenue Cutover",
+            "goal": "Publish v1.2.5 to GitHub Marketplace/MainWP, configure PyPI OIDC (holding first PyPI wheel upload until Slice 3.1 strips retired modules), bind custom domain with edge headers, and cut over live Stripe webhook.",
+            "totalSlices": 2,
+            "doneCount": 0,
+            "inProgressCount": 0,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "2.5",
+                "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
+                "status": "next",
+                "completedAt": null,
+                "summary": "Main and v1.2.5 tag are pushed; publish CmfH009/Orbit-Security@v1.2.5 to GitHub Marketplace, attach MainWP 1.2.5 ZIP, and configure PyPI Trusted Publishers OIDC while holding first live PyPI wheel upload until Slice 3.1 removes 19 retired modules.",
+                "moduleStatuses": [
+                  {
+                    "path": ".github/workflows/publish-pypi.yml",
+                    "exists": true
+                  },
+                  {
+                    "path": "action.yml",
+                    "exists": true
+                  },
+                  {
+                    "path": "docs/RELEASE_DISTRIBUTION.md",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.5.a",
+                    "title": "Push main (cb6b6bc) and v1.2.5 tag to origin",
+                    "status": "done"
+                  },
+                  {
+                    "id": "2.5.b",
+                    "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "2.5.c",
+                    "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 1
+              },
+              {
+                "id": "2.6",
+                "title": "Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Eliminate all 6 GitHub Pages security header warnings and move Stripe webhook from non-resolving orbitsecurity.net to live reachable URL.",
+                "moduleStatuses": [
+                  {
+                    "path": "infra/cloudflare_worker_edge_headers.js",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/setup_custom_domain.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/stripe_webhook.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_stripe_webhook.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_verify_stripe_live.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "2.6.a",
+                    "title": "Deploy Cloudflare edge security headers worker on custom domain and verify 0 header warnings",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "2.6.b",
+                    "title": "Point live Stripe webhook endpoint from orbitsecurity.net to reachable /api/stripe/webhook",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "2.6.c",
+                    "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and validate end-to-end subscription delivery",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stack-3",
+        "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
+        "blockId": "block-3",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
+        "status": "in_progress",
+        "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI.",
+        "totalSlices": 3,
+        "doneCount": 1,
+        "inProgressCount": 2,
+        "totalTasks": 11,
+        "doneTasks": 9,
+        "percent": 33,
+        "nextSlice": {
+          "id": "3.1",
+          "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
+          "phaseNumber": 1
+        },
+        "phases": [
+          {
+            "id": "phase-3-1",
+            "number": 1,
+            "name": "Retired Code Quarantine & Clean PyPI Publish",
+            "goal": "Strip internal ops, briefing, social, and outreach code from src/orbit_security and cli.py before the first public PyPI upload.",
+            "totalSlices": 1,
+            "doneCount": 0,
+            "inProgressCount": 1,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "3.1",
+                "title": "Archive Retired Modules & Scripts + Publish Clean PyPI Wheel",
+                "status": "in_progress",
+                "completedAt": null,
+                "summary": "Moved 8 briefing modules to ops/orbit_briefing/, archived 17 retired social/media modules + 43 legacy scripts + 38 legacy tests outside src/orbit_security/, stripped retired CLI subcommands (social, drafts, disclose), and verified 0 banned modules in uv build wheel (69 modules, 400.4 KB). Ready for live PyPI OIDC upload.",
+                "moduleStatuses": [
+                  {
+                    "path": "pyproject.toml",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli.py",
+                    "exists": true
+                  },
+                  {
+                    "path": ".github/workflows/publish-pypi.yml",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "3.1.a",
+                    "title": "Move briefing package to ops/orbit_briefing/ and archive 17 retired social/media modules outside wheel builds",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.1.b",
+                    "title": "Move 43 retired outreach, roast, and social scripts to archive/legacy_scripts/ with zero product imports",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.1.c",
+                    "title": "Strip retired subcommands (social, drafts, disclose) from src/orbit_security/cli.py",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.1.d",
+                    "title": "Inspect uv build wheel contents for 0 retired modules (verified locally) and run first public PyPI publish via OIDC",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 4,
+                "tasksDone": 3
+              }
+            ]
+          },
+          {
+            "id": "phase-3-2",
+            "number": 2,
+            "name": "Core Module Decomposition & CI Architecture Ratchet",
+            "goal": "Bring every core Python module under 800 lines with backward-compatible re-exports and lock line/HTML/retired-import budgets in CI.",
+            "totalSlices": 2,
+            "doneCount": 1,
+            "inProgressCount": 1,
+            "percent": 50,
+            "slices": [
+              {
+                "id": "3.2",
+                "title": "Decompose Scanner, Billing Onboarding & CLI Behind Compatibility Shims",
+                "status": "done",
+                "completedAt": "2026-12-03",
+                "summary": "Split 1,992-line scanner.py into perimeter/ (290L facade + 6 submodules <=536L), 1,716-line billing_onboarding.py into billing/ (52L facade + 5 submodules <=495L), and 692-line cli.py into cli_handlers/ (212L facade + 2 submodules <=280L) with 100% monkeypatch and import compatibility.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/scanner.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/perimeter/safety.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/perimeter/dns_auth.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/perimeter/exposures.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/perimeter/http_surface.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing_onboarding.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/catalog.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/stripe_client.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/fulfillment.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/onboarding.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/webhooks.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli_handlers/scan_cmd.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli_handlers/commands.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_scanner.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_audit_scoring.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_billing_onboarding.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_stripe_webhook.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_cli_fixpack_export.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "3.2.a",
+                    "title": "Split scanner.py into perimeter/ (safety, takeover, probes, dns_auth, exposures, http_surface) and thin facade orchestrator",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.2.b",
+                    "title": "Split billing_onboarding.py into billing/ (catalog, stripe_client, fulfillment, webhooks, onboarding) with compatibility re-exports",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.2.c",
+                    "title": "Split cli.py into cli_handlers/ (scan_cmd, commands) behind thin parser/dispatch facade",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.2.d",
+                    "title": "Verify full pytest suite, ruff, and clean wheel packaging pass with compatibility shims",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 4,
+                "tasksDone": 4
+              },
+              {
+                "id": "3.3",
+                "title": "CI Architecture Budget Ratchet & Drift Gate",
+                "status": "in_progress",
+                "completedAt": null,
+                "summary": "Implemented monotonic CI ratchet script (scripts/check_architecture_ratchet.mjs) enforcing zero retired modules/scripts, zero landing/docs drift, and strict line/HTML caps; wired into orbit-ci.yml and npm test. Only optional local scratch/ pruning remains.",
+                "moduleStatuses": [
+                  {
+                    "path": "scripts/check_architecture_ratchet.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/devStatusMetrics.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": ".github/workflows/orbit-ci.yml",
+                    "exists": true
+                  },
+                  {
+                    "path": "package.json",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_dev_status_dashboard.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "3.3.a",
+                    "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.3.b",
+                    "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test",
+                    "status": "done"
+                  },
+                  {
+                    "id": "3.3.c",
+                    "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stack-4",
+        "name": "Stack 4 — Multi-Page GitHub Pages Showcase Redesign",
+        "blockId": "block-3",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
+        "status": "planned",
+        "summary": "Add a tiny zero-dep Node partial assembler for shared chrome and split the 308 KB landing/index.html monolith into a sub-70 KB conversion hub plus focused subpages.",
+        "totalSlices": 2,
+        "doneCount": 0,
+        "inProgressCount": 0,
+        "totalTasks": 6,
+        "doneTasks": 0,
+        "percent": 0,
+        "nextSlice": {
+          "id": "4.1",
+          "title": "Zero-Dep Node HTML Partial Assembler & Shared Chrome Pipeline",
+          "phaseNumber": 1
+        },
+        "phases": [
+          {
+            "id": "phase-4-1",
+            "number": 1,
+            "name": "Zero-Dep Partial Assembler & Conversion Hub Split",
+            "goal": "Eliminate duplicated nav/footer HTML drift and bring every page under 70 KB while preserving byte-identical docs/ sync and SEO anchors.",
+            "totalSlices": 2,
+            "doneCount": 0,
+            "inProgressCount": 0,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "4.1",
+                "title": "Zero-Dep Node HTML Partial Assembler & Shared Chrome Pipeline",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Assemble shared nav, footer, canonical tags, and version strings from landing/partials/ before Tailwind v4 CSS builds and docs/ sync.",
+                "moduleStatuses": [
+                  {
+                    "path": "scripts/build-landing-partials.mjs",
+                    "exists": false
+                  },
+                  {
+                    "path": "scripts/check_shared_chrome.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "package.json",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_radar_parity_suite.js",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "4.1.a",
+                    "title": "Create landing/partials/ (header, nav, footer, meta) and zero-dep scripts/build-landing-partials.mjs",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.1.b",
+                    "title": "Wire partial assembly before npm run build:css and npm run sync:docs with byte-identical docs/ parity",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.1.c",
+                    "title": "Add automated tests verifying shared chrome injection, version token parity, and zero broken links",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              },
+              {
+                "id": "4.2",
+                "title": "Split 308 KB Homepage Monolith Into Fast Multi-Page Experience",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Shrink landing/index.html below 70 KB as a focused agency conversion hub and extract deep walkthrough, sentinel catalog, SimpleCat showcase, and FAQ into dedicated subpages.",
+                "moduleStatuses": [
+                  {
+                    "path": "landing/index.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "landing/features.html",
+                    "exists": false
+                  },
+                  {
+                    "path": "landing/showcase.html",
+                    "exists": false
+                  },
+                  {
+                    "path": "landing/faq.html",
+                    "exists": false
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_radar_parity_suite.js",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_simplecat_visuals_and_scroll.js",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "4.2.a",
+                    "title": "Refactor landing/index.html under 70 KB (hero, quick-scan jump to audit.html, proof strip, 3-tier pricing, subpage navigation)",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.2.b",
+                    "title": "Move deep sections into landing/features.html, landing/showcase.html, and landing/faq.html under 60 KB each with sticky CTAs",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "4.2.c",
+                    "title": "Preserve legacy homepage anchors (#pricing, #audit-preview, #sentinels, #simple-cat, #faq) and pass npm run check:landing plus exploratory playtest QA",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stack-5",
+        "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
+        "blockId": "block-3",
+        "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
+        "status": "planned",
+        "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch.",
+        "totalSlices": 5,
+        "doneCount": 0,
+        "inProgressCount": 0,
+        "totalTasks": 15,
+        "doneTasks": 0,
+        "percent": 0,
+        "nextSlice": {
+          "id": "5.1",
+          "title": "Passive TLS Certificate Expiry & Certificate Transparency Delta Monitor",
+          "phaseNumber": 1
+        },
+        "phases": [
+          {
+            "id": "phase-5-1",
+            "number": 1,
+            "name": "Passive Security Engines & Fleet Drift CLI",
+            "goal": "Add high-signal agency perimeter modules inside the newly modularized scanner package.",
+            "totalSlices": 3,
+            "doneCount": 0,
+            "inProgressCount": 0,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "5.1",
+                "title": "Passive TLS Certificate Expiry & Certificate Transparency Delta Monitor",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Detect expiring SSL certificates, weak TLS protocols, and unexpected CT log subdomain issuances under strict SSRF IP guards.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/scanner/tls_monitor.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "src/orbit_security/scoring.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/reporter.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_tls_monitor.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "tests/test_audit_scoring.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "5.1.a",
+                    "title": "Build passive TLS handshake expiry, chain validity, and weak-protocol inspector with SSRF IP validation and tight batch timeouts",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.1.b",
+                    "title": "Add Certificate Transparency (crt.sh) subdomain delta detection for rogue or shadow cert alerts",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.1.c",
+                    "title": "Wire TLS and CT findings into scoring, executive PDF reports, SARIF 2.1.0 output, and fixture unit tests",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              },
+              {
+                "id": "5.2",
+                "title": "Fleet Baseline Diff CLI & Slack/Discord/Webhook Drift Alerts",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Compare scan snapshots against versioned flat JSON baselines to surface regressions only and dispatch real-time agency alerts.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/baseline_diff.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "src/orbit_security/notifications.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli/diff_cmd.py",
+                    "exists": false
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_baseline_diff.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "tests/test_notifications.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "5.2.a",
+                    "title": "Define versioned flat JSON baseline snapshot schema and implement orbit-security diff CLI subcommand",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.2.b",
+                    "title": "Implement Slack, Discord, and signed generic webhook drift alert emitters in notifications.py",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.2.c",
+                    "title": "Add regression tests covering net-new vs resolved findings, exit codes, and webhook payloads",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              },
+              {
+                "id": "5.3",
+                "title": "Passive WordPress/CMS KEV Risk Mapper & MainWP Connector Bridge",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Passively detect exposed WordPress/CMS surfaces and map advisory plugin/theme risk hints to CISA KEV with MainWP widget parity.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/scanner/cms_kev.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "src/orbit_security/cisa_kev.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_cms_kev.py",
+                    "exists": false
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "5.3.a",
+                    "title": "Implement passive checks for exposed xmlrpc.php, wp-json user enumeration, and CMS fingerprint hints mapped to CISA KEV",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.3.b",
+                    "title": "Tag inferred version matches with advisory confidence metadata to prevent false positives on backported patches",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.3.c",
+                    "title": "Align JSON report contract with MainWP connector widget and add offline unit test fixtures",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              }
+            ]
+          },
+          {
+            "id": "phase-5-2",
+            "number": 2,
+            "name": "GitHub Action PR Gate, Monthly PDF Cloud Dispatch & v1.3.0 Release",
+            "goal": "Upgrade CI/CD ergonomics, automate recurring agency deliverables, and cut the unified v1.3.0 release.",
+            "totalSlices": 2,
+            "doneCount": 0,
+            "inProgressCount": 0,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "5.4",
+                "title": "GitHub Action Sticky PR Scorecard & Legacy Baseline Suppression",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Upgrade action.yml with opt-in sticky PR summary comments and .orbit-baseline.json suppression so CI gates only net-new findings.",
+                "moduleStatuses": [
+                  {
+                    "path": "action.yml",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/github_action_entrypoint.py",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_github_action_pr_gate.py",
+                    "exists": false
+                  },
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "5.4.a",
+                    "title": "Add opt-in comment-pr sticky scorecard mode and baseline-file suppression input to action.yml",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.4.b",
+                    "title": "Enforce fail-on-new-findings logic while surfacing suppressed legacy counts in Markdown summary and SARIF",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.4.c",
+                    "title": "Add unit tests covering sticky comment idempotency, minimal-permission fallback, and baseline matching",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              },
+              {
+                "id": "5.5",
+                "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Automate recurring monthly executive PDF delivery for Managed Agency Cloud subscribers and ship unified v1.3.0 across PyPI, Marketplace, MainWP, and multi-page showcase.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/fleet.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/reporter.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "pyproject.toml",
+                    "exists": true
+                  },
+                  {
+                    "path": "package.json",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_tier2_roadmap.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_pypi_packaging.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "5.5.a",
+                    "title": "Build scheduled 1st-of-month batch executive PDF generator and delivery runner with dry-run audit logging",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.5.b",
+                    "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "5.5.c",
+                    "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "driftWarnings": [],
     "backburnerStacks": [
       {
@@ -397,6 +1711,7 @@
           {
             "id": "stack-1",
             "name": "Stack 1 — Passive Scanner, Fixpacks, White-Label PDF & CI Action",
+            "summary": "Shipped passive DoH/DMARC/SPF/takeover scanner, 52-provider table, BIND/Terraform fixpacks, white-label executive PDFs, GitHub Action with SARIF 2.1.0, and MainWP connector.",
             "status": "done",
             "row": 1,
             "col": 1,
@@ -524,6 +1839,7 @@
           {
             "id": "stack-2",
             "name": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
+            "summary": "Button up v1.2.5 loose ends, ship the lightweight Studio-One-inspired SSE Dev Status Deck, and finish Gate 2 live distribution and Stripe webhook cutover.",
             "status": "active",
             "row": 1,
             "col": 2,
@@ -700,21 +2016,22 @@
       {
         "id": "block-3",
         "name": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "planned",
+        "status": "in_progress",
         "stacks": [
           {
             "id": "stack-3",
             "name": "Stack 3 — Core Modularization, Spotless PyPI Wheel & CI Ratchet",
-            "status": "planned",
+            "summary": "Quarantine 19 retired modules and 44 legacy scripts outside the PyPI wheel, publish the first clean wheel, decompose core god-modules behind compatibility shims, and enforce architecture budgets in CI.",
+            "status": "in_progress",
             "row": 2,
             "col": 1,
             "lane": "core",
             "dependsOn": [
               "stack-2"
             ],
-            "doneSlices": 0,
+            "doneSlices": 1,
             "totalSlices": 3,
-            "percent": 0,
+            "percent": 33,
             "phases": [
               {
                 "id": "phase-3-1",
@@ -728,9 +2045,9 @@
                 "id": "phase-3-2",
                 "number": 2,
                 "name": "Core Module Decomposition & CI Architecture Ratchet",
-                "doneCount": 0,
+                "doneCount": 1,
                 "totalSlices": 2,
-                "percent": 0
+                "percent": 50
               }
             ],
             "slices": [
@@ -764,48 +2081,48 @@
               {
                 "id": "3.2",
                 "title": "Decompose Scanner, Billing Onboarding & CLI Behind Compatibility Shims",
-                "status": "planned",
+                "status": "done",
                 "tasks": [
                   {
                     "id": "3.2.a",
-                    "title": "Split scanner.py into scanner/safety.py, dns_auth.py, http_surface.py, takeover.py, and thin facade orchestrator",
-                    "status": "pending"
+                    "title": "Split scanner.py into perimeter/ (safety, takeover, probes, dns_auth, exposures, http_surface) and thin facade orchestrator",
+                    "status": "done"
                   },
                   {
                     "id": "3.2.b",
-                    "title": "Split billing_onboarding.py into billing/catalog.py, stripe_client.py, and fulfillment.py with compatibility re-exports",
-                    "status": "pending"
+                    "title": "Split billing_onboarding.py into billing/ (catalog, stripe_client, fulfillment, webhooks, onboarding) with compatibility re-exports",
+                    "status": "done"
                   },
                   {
                     "id": "3.2.c",
-                    "title": "Split cli.py into per-command handlers under src/orbit_security/cli/ (scan, remediate, pr_gate, recon, poc, sherlock)",
-                    "status": "pending"
+                    "title": "Split cli.py into cli_handlers/ (scan_cmd, commands) behind thin parser/dispatch facade",
+                    "status": "done"
                   },
                   {
                     "id": "3.2.d",
-                    "title": "Verify full pytest suite and packaging contracts pass with compatibility shims",
-                    "status": "pending"
+                    "title": "Verify full pytest suite, ruff, and clean wheel packaging pass with compatibility shims",
+                    "status": "done"
                   }
                 ]
               },
               {
                 "id": "3.3",
                 "title": "CI Architecture Budget Ratchet & Drift Gate",
-                "status": "planned",
+                "status": "in_progress",
                 "tasks": [
                   {
                     "id": "3.3.a",
                     "title": "Add CI ratchet script enforcing module line budgets, HTML weight caps, and zero retired imports in src/orbit_security",
-                    "status": "pending"
+                    "status": "done"
                   },
                   {
                     "id": "3.3.b",
                     "title": "Wire architecture ratchet gate into .github/workflows/orbit-ci.yml and npm test",
-                    "status": "pending"
+                    "status": "done"
                   },
                   {
                     "id": "3.3.c",
-                    "title": "Clean local scratch/ bloat and confirm Dev Status Deck Drift Radar reports 0 warnings",
+                    "title": "Clean local scratch/ bloat (223.7 MB) with operator sign-off and confirm Dev Status Deck Drift Radar reports 0 disk warnings",
                     "status": "pending"
                   }
                 ]
@@ -815,6 +2132,7 @@
           {
             "id": "stack-4",
             "name": "Stack 4 — Multi-Page GitHub Pages Showcase Redesign",
+            "summary": "Add a tiny zero-dep Node partial assembler for shared chrome and split the 308 KB landing/index.html monolith into a sub-70 KB conversion hub plus focused subpages.",
             "status": "planned",
             "row": 2,
             "col": 2,
@@ -885,6 +2203,7 @@
           {
             "id": "stack-5",
             "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
+            "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch.",
             "status": "planned",
             "row": 3,
             "col": 1,
@@ -1031,13 +2350,15 @@
     ]
   },
   "codebase": {
-    "totalFiles": 69,
-    "coreFiles": 69,
+    "totalFiles": 86,
+    "coreFiles": 86,
     "retiredFiles": 0,
-    "totalLines": 36003,
+    "totalLines": 36601,
     "retiredLines": 0,
-    "overTargetCount": 11,
-    "overWarnCount": 6,
+    "withinTargetCount": 77,
+    "withinTargetPct": 90,
+    "overTargetCount": 9,
+    "overWarnCount": 4,
     "targetLines": 800,
     "warnLines": 1200,
     "status": "over",
@@ -1051,18 +2372,6 @@
       {
         "path": "src/orbit_security/radar_telemetry.py",
         "lines": 2088,
-        "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/scanner.py",
-        "lines": 1992,
-        "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/billing_onboarding.py",
-        "lines": 1716,
         "retired": false,
         "budgetStatus": "over"
       },
@@ -1119,15 +2428,27 @@
         "lines": 710,
         "retired": false,
         "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/reporting/client_portal.py",
+        "lines": 691,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/ast_sentinel.py",
+        "lines": 661,
+        "retired": false,
+        "budgetStatus": "ok"
       }
     ],
     "retiredList": [],
     "testFilesCount": 136,
-    "scriptsCount": 80
+    "scriptsCount": 81
   },
   "scriptsSprawl": {
-    "total": 80,
-    "verification": 20,
+    "total": 81,
+    "verification": 21,
     "distribution": 14,
     "legacy_marketing": 0,
     "core": 46,
@@ -1333,21 +2654,21 @@
         "id": "tag-ahead",
         "severity": "warn",
         "category": "Release Tag",
-        "title": "4 commit(s) ahead of v1.2.5",
+        "title": "4 commits ahead of v1.2.5",
         "detail": "Unreleased commits sit on main past the latest version tag."
       },
       {
         "id": "module-bloat",
         "severity": "warn",
         "category": "Module Budget",
-        "title": "6 Python module(s) exceed 1200 lines",
-        "detail": "Heaviest: src/orbit_security/radar_telemetry.py (2088L)"
+        "title": "4 Python modules exceed 1,200 lines",
+        "detail": "Heaviest: src/orbit_security/radar_telemetry.py (2,088L)"
       },
       {
         "id": "landing-html-bloat",
         "severity": "warn",
         "category": "Landing Weight",
-        "title": "1 HTML page(s) exceed 100 KB",
+        "title": "1 HTML page exceeds 100 KB",
         "detail": "index.html (308.4 KB)"
       },
       {
@@ -1362,7 +2683,8 @@
   "sarifSummary": {
     "findings": 0,
     "rules": 6,
-    "updatedAt": "2026-11-07T00:18:29.325Z"
+    "sourcePath": "reports/orbit-security.sarif",
+    "updatedAt": "2026-12-04T04:03:56.814Z"
   },
   "commercial": {
     "paidSubscribers": 0,
@@ -1393,28 +2715,36 @@
         "label": "PyPI Trusted Publisher",
         "ready": true,
         "artifactPresent": false,
-        "detail": "OIDC workflow ready (uv build to emit wheel)"
+        "badgeText": "OIDC READY",
+        "badgeTone": "next",
+        "detail": "Clean package ready; configure PyPI Trusted Publisher OIDC"
       },
       {
         "id": "marketplace",
         "label": "GitHub Action Marketplace",
         "ready": true,
         "artifactPresent": true,
-        "detail": "CmfH009/Orbit-Security@v1.2.5"
+        "badgeText": "TAGGED",
+        "badgeTone": "next",
+        "detail": "CmfH009/Orbit-Security@v1.2.5 (publish listing pending)"
       },
       {
         "id": "mainwp",
         "label": "MainWP Agency Connector",
         "ready": true,
         "artifactPresent": true,
-        "detail": "orbit-security-mainwp-1.2.5.zip built"
+        "badgeText": "ZIP BUILT",
+        "badgeTone": "done",
+        "detail": "dist/orbit-security-mainwp-1.2.5.zip ready for release upload"
       },
       {
         "id": "cloudflare",
         "label": "Cloudflare Edge Headers Worker",
         "ready": true,
         "artifactPresent": true,
-        "detail": "Staged in infra/ (custom domain cutover pending)"
+        "badgeText": "CUTOVER PENDING",
+        "badgeTone": "warn",
+        "detail": "Staged in infra/ (custom domain & worker deploy pending)"
       }
     ]
   },
@@ -1422,12 +2752,13 @@
     "totalSuites": 1,
     "passedSuites": 1,
     "failedSuites": 0,
-    "totalTests": 72,
-    "passedTests": 72,
+    "totalTests": 73,
+    "passedTests": 73,
     "failedTests": 0,
     "pendingTests": 0,
-    "durationMs": 6150,
-    "ranAt": "2026-12-04T01:50:09.292Z"
+    "durationMs": 4420,
+    "ranAt": "2026-12-04T04:04:04.188Z",
+    "scope": "core"
   },
   "testHistory": [
     {
@@ -1443,39 +2774,51 @@
       "totalTests": 72,
       "failedTests": 0,
       "durationMs": 6150
+    },
+    {
+      "ts": "2026-12-04T02:46:59.967Z",
+      "passedTests": 73,
+      "totalTests": 73,
+      "failedTests": 0,
+      "durationMs": 3670
+    },
+    {
+      "ts": "2026-12-04T04:04:04.188Z",
+      "passedTests": 73,
+      "totalTests": 73,
+      "failedTests": 0,
+      "durationMs": 4420
     }
   ],
   "gates": {
     "items": [
       {
         "id": "pytest",
-        "label": "Pytest",
+        "label": "Core Pytest",
         "status": "ok",
-        "detail": "72/72 passed"
+        "detail": "73/73 passed",
+        "targetView": "overview"
       },
       {
         "id": "parity",
         "label": "Landing/Docs",
         "status": "ok",
-        "detail": "94/94 identical"
+        "detail": "94/94 identical",
+        "targetView": "security"
       },
       {
         "id": "version",
         "label": "Version Parity",
         "status": "warn",
-        "detail": "v1.2.5 (+4)"
+        "detail": "v1.2.5 (+4)",
+        "targetView": "security"
       },
       {
         "id": "sarif",
         "label": "AST/KEV SARIF",
         "status": "ok",
-        "detail": "0 finding(s)"
-      },
-      {
-        "id": "adrs",
-        "label": "ADRs",
-        "status": "ok",
-        "detail": "1 recorded"
+        "detail": "0 findings",
+        "targetView": "security"
       }
     ]
   },
@@ -1486,7 +2829,7 @@
     "overdueGates": [],
     "lastReviewedAt": "2026-12-03",
     "lastReviewedSlice": "2.2",
-    "slicesSinceReview": 0,
+    "slicesSinceReview": 3,
     "cadenceSlices": 4,
     "reviewDue": false
   },
@@ -1500,12 +2843,31 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 0,
-    "dirtyFiles": [],
+    "dirtyCount": 18,
+    "dirtyFiles": [
+      "M .github/workflows/orbit-ci.yml",
+      "M package.json",
+      "MM public/dev-status-history.json",
+      "MM public/dev-status.html",
+      "MM public/dev-status.json",
+      "M roadmap.json",
+      "M  scripts/dev-status-server.mjs",
+      "M  scripts/dev-status-template.html",
+      "M  scripts/devStatusCollector.mjs",
+      "M  scripts/devStatusMetrics.mjs",
+      "M src/orbit_security/billing_onboarding.py",
+      "M src/orbit_security/cli.py",
+      "M src/orbit_security/scanner.py",
+      "MM tests/devStatus.test.mjs",
+      "?? scripts/check_architecture_ratchet.mjs",
+      "?? src/orbit_security/billing/",
+      "?? src/orbit_security/cli_handlers/",
+      "?? src/orbit_security/perimeter/"
+    ],
     "recentCommits": [
       {
-        "hash": "7a048d1",
-        "date": "2026-12-03T19:38:16-07:00",
+        "hash": "843e43e",
+        "date": "2026-12-03T19:38:34-07:00",
         "type": "refactor",
         "scope": "core",
         "subject": "refactor(core): quarantine retired ops/scripts outside PyPI wheel and trim CLI (Slice 3.1)"
@@ -1613,71 +2975,112 @@
   "latest": {
     "files": [
       {
-        "path": "tests/test_pypi_packaging.py",
-        "lines": 0,
-        "mtimeMs": 1796351727182.1277,
-        "updatedAt": "2026-12-04T02:35:27.182Z"
+        "path": "roadmap.json",
+        "lines": 631,
+        "mtimeMs": 1796357137357.3853,
+        "updatedAt": "2026-12-04T04:05:37.357Z"
       },
       {
-        "path": "scripts/devStatusMetrics.mjs",
-        "lines": 1042,
-        "mtimeMs": 1796351648704.9026,
-        "updatedAt": "2026-12-04T02:34:08.704Z"
+        "path": "tests/devStatus.test.mjs",
+        "lines": 319,
+        "mtimeMs": 1796357135253.039,
+        "updatedAt": "2026-12-04T04:05:35.253Z"
       },
       {
-        "path": "tests/test_daily_briefing.py",
-        "lines": 0,
-        "mtimeMs": 1796351633645.7788,
-        "updatedAt": "2026-12-04T02:33:53.645Z"
+        "path": "scripts/check_architecture_ratchet.mjs",
+        "lines": 102,
+        "mtimeMs": 1796357105636.8823,
+        "updatedAt": "2026-12-04T04:05:05.636Z"
       },
       {
-        "path": "tests/test_briefing_web_analytics.py",
-        "lines": 0,
-        "mtimeMs": 1796351632328.1355,
-        "updatedAt": "2026-12-04T02:33:52.328Z"
+        "path": "src/orbit_security/cli.py",
+        "lines": 211,
+        "mtimeMs": 1796356978192.0332,
+        "updatedAt": "2026-12-04T04:02:58.192Z"
       },
       {
-        "path": "tests/test_briefing_tui.py",
-        "lines": 0,
-        "mtimeMs": 1796351630992.4978,
-        "updatedAt": "2026-12-04T02:33:50.992Z"
+        "path": "src/orbit_security/cli_handlers/commands.py",
+        "lines": 310,
+        "mtimeMs": 1796356976511.562,
+        "updatedAt": "2026-12-04T04:02:56.511Z"
       },
       {
-        "path": "tests/test_briefing_engine.py",
-        "lines": 0,
-        "mtimeMs": 1796351629425.894,
-        "updatedAt": "2026-12-04T02:33:49.425Z"
+        "path": "src/orbit_security/cli_handlers/scan_cmd.py",
+        "lines": 258,
+        "mtimeMs": 1796356974997.843,
+        "updatedAt": "2026-12-04T04:02:54.997Z"
       },
       {
-        "path": "scripts/unified_morning_cockpit.py",
-        "lines": 144,
-        "mtimeMs": 1796351617757.9648,
-        "updatedAt": "2026-12-04T02:33:37.757Z"
+        "path": "src/orbit_security/cli_handlers/__init__.py",
+        "lines": 35,
+        "mtimeMs": 1796356973778.3904,
+        "updatedAt": "2026-12-04T04:02:53.778Z"
       },
       {
-        "path": "scripts/briefing_gui.py",
-        "lines": 76,
-        "mtimeMs": 1796351616352.125,
-        "updatedAt": "2026-12-04T02:33:36.352Z"
+        "path": "src/orbit_security/billing/webhooks.py",
+        "lines": 372,
+        "mtimeMs": 1796356827998.3523,
+        "updatedAt": "2026-12-04T04:00:27.998Z"
       },
       {
-        "path": "scripts/briefing_tui.py",
-        "lines": 18,
-        "mtimeMs": 1796351615146.2695,
-        "updatedAt": "2026-12-04T02:33:35.146Z"
+        "path": "src/orbit_security/billing/stripe_client.py",
+        "lines": 316,
+        "mtimeMs": 1796356826736.494,
+        "updatedAt": "2026-12-04T04:00:26.736Z"
       },
       {
-        "path": "scripts/daily_briefing.py",
-        "lines": 440,
-        "mtimeMs": 1796351613777.188,
-        "updatedAt": "2026-12-04T02:33:33.777Z"
+        "path": "src/orbit_security/billing/onboarding.py",
+        "lines": 497,
+        "mtimeMs": 1796356825255.849,
+        "updatedAt": "2026-12-04T04:00:25.255Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 0,
-      "insertions": 0,
-      "deletions": 0,
-      "entries": []
+      "filesChanged": 10,
+      "insertions": 384,
+      "deletions": 4131,
+      "entries": [
+        {
+          "path": ".github/workflows/orbit-ci.yml",
+          "changes": "5 +"
+        },
+        {
+          "path": "package.json",
+          "changes": "3 +-"
+        },
+        {
+          "path": "public/dev-status-history.json",
+          "changes": "7 +"
+        },
+        {
+          "path": "public/dev-status.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "public/dev-status.json",
+          "changes": "328 +++---"
+        },
+        {
+          "path": "roadmap.json",
+          "changes": "41 +-"
+        },
+        {
+          "path": "src/orbit_security/billing_onboarding.py",
+          "changes": "1748 +----------------------------"
+        },
+        {
+          "path": "src/orbit_security/cli.py",
+          "changes": "587 +---------"
+        },
+        {
+          "path": "src/orbit_security/scanner.py",
+          "changes": "1772 +-----------------------------"
+        },
+        {
+          "path": "tests/devStatus.test.mjs",
+          "changes": "22 +"
+        }
+      ]
     },
     "retroLog": [
       {

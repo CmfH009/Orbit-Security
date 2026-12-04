@@ -90,6 +90,11 @@ jobs:
       - name: Verify Landing & Docs Pages
         run: python scripts/verify_landing_pages.py
 
+      - name: Architecture Budget Ratchet & Status Deck Tests
+        run: |
+          node --test tests/devStatus.test.mjs
+          node scripts/check_architecture_ratchet.mjs
+
       - name: AST Code Sentinel, Secret & CISA KEV PR Security Gate
         run: |
           python scripts/github_action_entrypoint.py \

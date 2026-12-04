@@ -230,6 +230,13 @@ async function probeEndpoint(url, timeoutMs = 1200) {
   }
 }
 
+function cleanBinaryVersion(rawLine = '') {
+  const first = String(rawLine || '').split(/\r?\n/)[0].trim();
+  const verMatch = /v?\d+\.\d+(?:\.\d+)?/.exec(first);
+  if (verMatch) return verMatch[0];
+  return first.slice(0, 32);
+}
+
 function probeBinary(cmd, args = ['--version']) {
   try {
     const out = execFileSync(cmd, args, {
@@ -238,7 +245,7 @@ function probeBinary(cmd, args = ['--version']) {
       timeout: 3000,
       shell: process.platform === 'win32' && !path.isAbsolute(cmd),
     }).trim();
-    return { available: true, version: out.split(/\r?\n/)[0].slice(0, 64) };
+    return { available: true, version: cleanBinaryVersion(out) };
   } catch {
     return { available: false, version: null };
   }
@@ -251,7 +258,9 @@ function setupWatchers() {
     path.join(ROOT_DIR, 'package.json'),
     path.join(ROOT_DIR, 'ROADMAP.md'),
     path.join(ROOT_DIR, 'src', 'orbit_security'),
+    path.join(ROOT_DIR, 'ops'),
     path.join(ROOT_DIR, 'scripts'),
+    path.join(ROOT_DIR, 'tests'),
     path.join(ROOT_DIR, 'landing'),
     path.join(ROOT_DIR, 'docs'),
     path.join(ROOT_DIR, 'integrations'),
@@ -389,7 +398,7 @@ const server = http.createServer(async (req, res) => {
       } else if (gateId === 'pytest-core' || gateId === 'pytest-full') {
         const parsed = parsePytestOutput(result.output);
         if (parsed) {
-          parsedTests = parsed;
+          parsedTests = { ...parsed, scope: gateId === 'pytest-full' ? 'full' : 'core' };
           detail = `${parsed.passedTests}/${parsed.totalTests} passed`;
         }
       } else if (gateId === 'stripe-live') {
