@@ -1,0 +1,404 @@
+{
+  "project": {
+    "name": "Orbit Security · Engineering & Ops Deck",
+    "repo": "orbit-security",
+    "activeStack": "stack-2"
+  },
+  "architectureBudgets": {
+    "moduleTargetLines": 800,
+    "moduleWarnLines": 1200,
+    "landingHtmlWarnKb": 100,
+    "scratchWarnMb": 100
+  },
+  "harnessReview": {
+    "lastReviewedAt": "2026-12-03",
+    "lastReviewedSlice": "2.2",
+    "lastReviewedDoneCount": 6,
+    "cadenceSlices": 4,
+    "notes": "v1.2.5 patch cut with lean core CLI deps, Stripe /g/pay/ checkout verifier fix, and full package/MainWP/PyPI version parity; new Studio-One-inspired SSE Dev Status Deck shipped."
+  },
+  "blocks": [
+    {
+      "id": "block-1",
+      "name": "Block 1 — Open-Core Perimeter Engine & Public Trust Surface",
+      "status": "done",
+      "stacks": [
+        {
+          "id": "stack-1",
+          "name": "Stack 1 — Passive Scanner, Fixpacks, White-Label PDF & CI Action",
+          "status": "done",
+          "row": 1,
+          "col": 1,
+          "lane": "core",
+          "dependsOn": [],
+          "summary": "Shipped passive DoH/DMARC/SPF/takeover scanner, 52-provider table, BIND/Terraform fixpacks, white-label executive PDFs, GitHub Action with SARIF 2.1.0, and MainWP connector.",
+          "phases": [
+            {
+              "id": "phase-1",
+              "number": 1,
+              "name": "Passive Perimeter Scanner & Remediation Engine",
+              "goal": "Zero-noise external DNS, DMARC/SPF, subdomain takeover, and fixpack generation.",
+              "slices": [
+                {
+                  "id": "1.1",
+                  "title": "Passive DoH Scanner, Scoring & 52-Provider Takeover Table",
+                  "status": "done",
+                  "completedAt": "2026-11-20",
+                  "summary": "Async DNS-over-HTTPS auditing, RFC 7489/7208/7505 scoring, and passive subdomain takeover signatures.",
+                  "modules": [
+                    "src/orbit_security/scanner.py",
+                    "src/orbit_security/scoring.py",
+                    "src/orbit_security/signatures.py",
+                    "src/orbit_security/models.py"
+                  ],
+                  "tests": [
+                    "tests/test_scanner.py",
+                    "tests/test_audit_scoring.py",
+                    "tests/test_saas_takeover_2026.py"
+                  ],
+                  "tasks": [
+                    { "id": "1.1.a", "title": "Async DoH & SPF lookup tree resolver", "status": "done" },
+                    { "id": "1.1.b", "title": "52-provider passive takeover fingerprints", "status": "done" },
+                    { "id": "1.1.c", "title": "RFC 7505 Null-MX and subdomain inheritance scoring", "status": "done" }
+                  ]
+                },
+                {
+                  "id": "1.2",
+                  "title": "White-Label Executive PDF & Agency Remediation Fixpacks",
+                  "status": "done",
+                  "completedAt": "2026-12-01",
+                  "summary": "ReportLab white-label executive PDFs, BIND/Terraform fixpacks, and co-branded client portals.",
+                  "modules": [
+                    "src/orbit_security/reporter.py",
+                    "src/orbit_security/remediation.py",
+                    "src/orbit_security/client_bundle_exporter.py",
+                    "src/orbit_security/reporting/client_portal.py"
+                  ],
+                  "tests": [
+                    "tests/test_reporter.py",
+                    "tests/test_remediation.py"
+                  ],
+                  "tasks": [
+                    { "id": "1.2.a", "title": "Vector monogram white-label executive PDF", "status": "done" },
+                    { "id": "1.2.b", "title": "BIND and Terraform DNS fixpack exports", "status": "done" },
+                    { "id": "1.2.c", "title": "SHA-256 verified client onboarding ZIP bundles", "status": "done" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "phase-2",
+              "number": 2,
+              "name": "Dual-Mode CI/CD Action, AST Sentinel & MainWP Connector",
+              "goal": "Distribute open-core CLI, GitHub Action SARIF gate, and WordPress MainWP agency widget.",
+              "slices": [
+                {
+                  "id": "1.3",
+                  "title": "Composite GitHub Action, AST Sentinel & CISA KEV SARIF Gate",
+                  "status": "done",
+                  "completedAt": "2026-12-01",
+                  "summary": "Dual-mode action.yml supporting AST, secret, CISA KEV PR gating with SARIF 2.1.0 upload and perimeter recon.",
+                  "modules": [
+                    "action.yml",
+                    "src/orbit_security/ast_sentinel.py",
+                    "src/orbit_security/cisa_kev.py",
+                    "scripts/github_action_entrypoint.py"
+                  ],
+                  "tests": [
+                    "tests/test_pypi_packaging.py",
+                    "tests/test_orbit_recon.py"
+                  ],
+                  "tasks": [
+                    { "id": "1.3.a", "title": "AST symbol & import hygiene sentinel", "status": "done" },
+                    { "id": "1.3.b", "title": "CISA KEV + EPSS live threat wire integration", "status": "done" },
+                    { "id": "1.3.c", "title": "SARIF 2.1.0 output for GitHub Code Scanning", "status": "done" }
+                  ]
+                },
+                {
+                  "id": "1.4",
+                  "title": "MainWP Agency Connector & Public Showcase Parity",
+                  "status": "done",
+                  "completedAt": "2026-12-02",
+                  "summary": "WordPress/MainWP passive DoH plugin with deterministic ZIP packager plus 9 partner portals and 3 GEO guides.",
+                  "modules": [
+                    "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+                    "scripts/package_mainwp_connector.py",
+                    "scripts/sync_landing_to_docs.py",
+                    "scripts/verify_release.py"
+                  ],
+                  "tests": [
+                    "tests/test_radar_parity_suite.js",
+                    "tests/test_simplecat_visuals_and_scroll.js"
+                  ],
+                  "tasks": [
+                    { "id": "1.4.a", "title": "MainWP PHP security invariants & uninstall guard", "status": "done" },
+                    { "id": "1.4.b", "title": "9 partner portals with Schema.org JSON-LD", "status": "done" },
+                    { "id": "1.4.c", "title": "landing/ to docs/ byte-identical parity verifier", "status": "done" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "block-2",
+      "name": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
+      "status": "active",
+      "stacks": [
+        {
+          "id": "stack-2",
+          "name": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
+          "status": "active",
+          "row": 1,
+          "col": 2,
+          "lane": "core",
+          "dependsOn": ["stack-1"],
+          "summary": "Button up v1.2.5 loose ends, ship the lightweight Studio-One-inspired SSE Dev Status Deck, and finish Gate 2 live distribution and Stripe webhook cutover.",
+          "phases": [
+            {
+              "id": "phase-2-1",
+              "number": 1,
+              "name": "v1.2.5 Patch & Technical Floor Polish",
+              "goal": "Ship all post-v1.2.4 fixes with lean core CLI deps, green Stripe verifier, and strict version parity.",
+              "slices": [
+                {
+                  "id": "2.1",
+                  "title": "Lean Core CLI Dependencies & Package Metadata Parity",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Moved desktop/media/AI packages into pyproject.toml optional extras, synced package.json to 1.2.5 MIT, and verified MainWP parity.",
+                  "modules": [
+                    "pyproject.toml",
+                    "package.json",
+                    "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+                    "scripts/orbit_readiness_audit.py"
+                  ],
+                  "tests": [
+                    "tests/test_pypi_packaging.py",
+                    "tests/test_orbit_readiness_audit.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.1.a", "title": "Split heavy optional extras out of pyproject.toml core deps", "status": "done" },
+                    { "id": "2.1.b", "title": "Align package.json, MainWP, README, and ROADMAP to v1.2.5", "status": "done" },
+                    { "id": "2.1.c", "title": "Read project version dynamically in orbit_readiness_audit.py", "status": "done" }
+                  ]
+                },
+                {
+                  "id": "2.2",
+                  "title": "Live Stripe Checkout Verifier Fix & Local v1.2.5 Tag",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Accepted both /c/pay/ and /g/pay/ Stripe checkout URL prefixes, added regression test, verified live $29/$59/$99 roundtrip, and tagged v1.2.5 locally.",
+                  "modules": [
+                    "scripts/verify_stripe_live.py",
+                    ".github/workflows/orbit-ci.yml"
+                  ],
+                  "tests": [
+                    "tests/test_verify_stripe_live.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.2.a", "title": "Support /g/pay/cs_live_ checkout URL prefix in verify_stripe_live.py", "status": "done" },
+                    { "id": "2.2.b", "title": "Verify core_checkout_and_fulfillment_ok=true against live Stripe", "status": "done" },
+                    { "id": "2.2.c", "title": "Commit and tag v1.2.5 locally with full gate green", "status": "done" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "phase-2-2",
+              "number": 2,
+              "name": "Studio-One-Style SSE Engineering & Drift Dashboard",
+              "goal": "Replace cluttered dashboards with one fast, zero-dependency, collapsible tabbed deck built for Orbit Security.",
+              "slices": [
+                {
+                  "id": "2.3",
+                  "title": "Structured Roadmap Schema & Pure Metrics / Drift Engine",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Created Block/Stack/Phase/Slice/Task roadmap.json plus zero-side-effect metrics, version parity, script sprawl, landing bloat, and secret-safe file guard.",
+                  "modules": [
+                    "roadmap.json",
+                    "scripts/devStatusMetrics.mjs",
+                    "scripts/devStatusCollector.mjs",
+                    "scripts/generate-dev-status.mjs"
+                  ],
+                  "tests": [
+                    "tests/devStatus.test.mjs",
+                    "tests/test_dev_status_dashboard.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.3.a", "title": "Author roadmap.json with Blocks, Stacks, Slices, and Atomic Tasks", "status": "done" },
+                    { "id": "2.3.b", "title": "Implement pure metrics, version parity, and retired-script drift radar", "status": "done" },
+                    { "id": "2.3.c", "title": "Add node --test suite covering drift, parity, and .env path guards", "status": "done" }
+                  ]
+                },
+                {
+                  "id": "2.4",
+                  "title": "Zero-Dep SSE Server & Single-Page Collapsible Tabbed UI",
+                  "status": "done",
+                  "completedAt": "2026-12-03",
+                  "summary": "Built localhost:5185 SSE server with live gate streaming, interactive task toggles, diff viewer, 5 themes, and AgyHut portfolio auto-discovery.",
+                  "modules": [
+                    "scripts/dev-status-server.mjs",
+                    "scripts/dev-status-template.html",
+                    "public/dev-status.json",
+                    "public/dev-status.html"
+                  ],
+                  "tests": [
+                    "tests/devStatus.test.mjs",
+                    "tests/test_dev_status_dashboard.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.4.a", "title": "Wire allowlisted Orbit gate runner with live SSE log stream", "status": "done" },
+                    { "id": "2.4.b", "title": "Build 6 collapsible views, command palette, diff viewer, and theme switcher", "status": "done" },
+                    { "id": "2.4.c", "title": "Verify live rendered UI in headless browser across desktop and mobile", "status": "done" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "phase-2-3",
+              "number": 3,
+              "name": "Gate 2 — Organic Distribution & Live Revenue Cutover",
+              "goal": "Publish v1.2.5 to PyPI/Marketplace, bind custom domain with edge headers, and cut over live Stripe webhook.",
+              "slices": [
+                {
+                  "id": "2.5",
+                  "title": "Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP",
+                  "status": "next",
+                  "summary": "Push v1.2.5 tag, run TestPyPI/PyPI OIDC publish workflow, check GitHub Marketplace listing box, and attach MainWP 1.2.5 ZIP.",
+                  "modules": [
+                    ".github/workflows/publish-pypi.yml",
+                    "action.yml",
+                    "docs/RELEASE_DISTRIBUTION.md"
+                  ],
+                  "tests": [
+                    "tests/test_pypi_packaging.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.5.a", "title": "Push main and v1.2.5 tag to origin", "status": "pending" },
+                    { "id": "2.5.b", "title": "Enable PyPI & TestPyPI Trusted Publishers and run publish-pypi.yml", "status": "pending" },
+                    { "id": "2.5.c", "title": "Publish v1.2.5 Action to GitHub Marketplace and attach MainWP ZIP", "status": "pending" }
+                  ]
+                },
+                {
+                  "id": "2.6",
+                  "title": "Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover",
+                  "status": "planned",
+                  "summary": "Eliminate all 6 GitHub Pages security header warnings and move Stripe webhook from non-resolving orbitsecurity.net to live reachable URL.",
+                  "modules": [
+                    "infra/cloudflare_worker_edge_headers.js",
+                    "scripts/setup_custom_domain.py",
+                    "src/orbit_security/stripe_webhook.py"
+                  ],
+                  "tests": [
+                    "tests/test_stripe_webhook.py",
+                    "tests/test_verify_stripe_live.py"
+                  ],
+                  "tasks": [
+                    { "id": "2.6.a", "title": "Deploy Cloudflare edge security headers worker on custom domain", "status": "pending" },
+                    { "id": "2.6.b", "title": "Point live Stripe webhook endpoint to reachable /api/stripe/webhook", "status": "pending" },
+                    { "id": "2.6.c", "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0", "status": "pending" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "block-3",
+      "name": "Block 3 — v1.3.0 Modularization, Showcase Redesign & Agency Cloud",
+      "status": "planned",
+      "stacks": [
+        {
+          "id": "stack-3",
+          "name": "Stack 3 — v1.3.0 Architecture Split, Multi-Page Showcase & New Modules",
+          "status": "planned",
+          "row": 2,
+          "col": 1,
+          "lane": "expansion",
+          "dependsOn": ["stack-2"],
+          "summary": "Planned for next session: archive retired outreach/briefing scripts out of product tree, split 308 KB landing monolith into fast modular pages, and design new v1.3.0 security modules.",
+          "phases": [
+            {
+              "id": "phase-3-1",
+              "number": 1,
+              "name": "Codebase Separation & Landing Page Refactor",
+              "goal": "Cut repo sprawl and bring every core module under 800 lines and every HTML page under 100 KB.",
+              "slices": [
+                {
+                  "id": "3.1",
+                  "title": "Separate Core Security Product from Internal Ops & Retired Scripts",
+                  "status": "planned",
+                  "summary": "Quarantine or extract retired outreach, social video, and legacy briefing code so src/orbit_security stays laser-focused.",
+                  "modules": [
+                    "src/orbit_security/cli.py",
+                    "src/orbit_security/scanner.py"
+                  ],
+                  "tests": [
+                    "tests/test_scanner.py"
+                  ],
+                  "tasks": [
+                    { "id": "3.1.a", "title": "Audit and archive retired cold-outreach & social scripts", "status": "pending" },
+                    { "id": "3.1.b", "title": "Split 1,992-line scanner.py and 1,716-line billing_onboarding.py into clean submodules", "status": "pending" }
+                  ]
+                },
+                {
+                  "id": "3.2",
+                  "title": "GitHub Pages Showcase Redesign & 308 KB Homepage Split",
+                  "status": "planned",
+                  "summary": "Break up the 3,405-line index.html into crisp, fast-loading subpages with shared chrome and higher conversion clarity.",
+                  "modules": [
+                    "landing/index.html",
+                    "landing/fleet.html",
+                    "landing/audit.html"
+                  ],
+                  "tests": [
+                    "tests/test_radar_parity_suite.js"
+                  ],
+                  "tasks": [
+                    { "id": "3.2.a", "title": "Design modular multi-page IA for GitHub landing & feature pages", "status": "pending" },
+                    { "id": "3.2.b", "title": "Bring landing/index.html under 100 KB target budget", "status": "pending" }
+                  ]
+                },
+                {
+                  "id": "3.3",
+                  "title": "v1.3.0 Security Modules & Managed Agency Cloud Automation",
+                  "status": "planned",
+                  "summary": "Brainstorm and spec next-gen perimeter modules, scheduled 1st-of-month PDF dispatch, and Slack/Discord drift alerts.",
+                  "modules": [
+                    "src/orbit_security/fleet.py",
+                    "src/orbit_security/notifications.py"
+                  ],
+                  "tests": [
+                    "tests/test_tier2_roadmap.py"
+                  ],
+                  "tasks": [
+                    { "id": "3.3.a", "title": "Finalize v1.3.0 module shortlist and domain specs", "status": "pending" },
+                    { "id": "3.3.b", "title": "Automate scheduled monthly PDF dispatch and Slack drift alerts", "status": "pending" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "retroLog": [
+    {
+      "date": "2026-12-03",
+      "title": "v1.2.5 Patch & Engineering Status Deck",
+      "summary": "Moved heavy optional deps out of pyproject core, fixed live Stripe /g/pay/ URL verification, unified 1.2.5 version parity across Python/Node/MainWP, and built the Orbit Security SSE Dev Status Deck modeled on Studio One."
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Gate 1 Clean Technical Floor & Live Stripe Reconciliation",
+      "summary": "Completed hermetic test isolation, reconciled live $29/$59/$99 Stripe Checkout tiers, remediated landing audit findings across all 9 partner portals, and retired 14 orphaned legacy portals."
+    }
+  ]
+}

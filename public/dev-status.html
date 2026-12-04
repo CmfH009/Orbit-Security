@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbit Security · Engineering &amp; Ops Deck</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --panel: #111827;
+        --panel-2: #0f1622;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --dim: #64748b;
+        --accent: #10b981;
+        --accent-bg: rgba(16, 185, 129, 0.14);
+        --emerald: #10b981;
+        --emerald-bg: rgba(16, 185, 129, 0.14);
+        --sky: #38bdf8;
+        --sky-bg: rgba(56, 189, 248, 0.14);
+        --amber: #f59e0b;
+        --amber-bg: rgba(245, 158, 11, 0.14);
+        --rose: #f43f5e;
+        --rose-bg: rgba(244, 63, 94, 0.14);
+        --slate: #64748b;
+        --slate-bg: rgba(100, 116, 139, 0.15);
+        --grid-line: rgba(16, 185, 129, 0.035);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+
+      [data-theme='obsidian'] {
+        --bg: #050608;
+        --panel: #0c0e13;
+        --panel-2: #090b10;
+        --border: #1a1f2b;
+        --border-strong: #2c3548;
+      }
+
+      [data-theme='nord'] {
+        --bg: #1e2430;
+        --panel: #252c3a;
+        --panel-2: #202735;
+        --border: #333e52;
+        --border-strong: #46556f;
+        --text: #eceff4;
+        --muted: #aeb8c9;
+      }
+
+      [data-theme='amber'] {
+        --bg: #120f0c;
+        --panel: #1a1510;
+        --panel-2: #15110d;
+        --border: #2e251c;
+        --border-strong: #473828;
+        --text: #f3eadc;
+        --muted: #b6a690;
+      }
+
+      [data-theme='paper'] {
+        --bg: #f4f6f9;
+        --panel: #ffffff;
+        --panel-2: #f8fafc;
+        --border: #d8e1ec;
+        --border-strong: #b8c5d6;
+        --text: #0f172a;
+        --muted: #475569;
+        --dim: #64748b;
+        --grid-line: rgba(15, 23, 42, 0.04);
+      }
+
+      [data-accent='sky'] { --accent: #38bdf8; --accent-bg: rgba(56, 189, 248, 0.15); }
+      [data-accent='emerald'] { --accent: #10b981; --accent-bg: rgba(16, 185, 129, 0.15); }
+      [data-accent='violet'] { --accent: #a78bfa; --accent-bg: rgba(167, 139, 250, 0.16); }
+      [data-accent='amber'] { --accent: #f59e0b; --accent-bg: rgba(245, 158, 11, 0.16); }
+      [data-accent='rose'] { --accent: #fb7185; --accent-bg: rgba(251, 113, 133, 0.16); }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.45;
+        overflow-x: hidden;
+      }
+
+      body.grid-on {
+        background-image:
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      body.compact .shell { padding: 12px 12px 32px; }
+      body.compact .card { padding: 11px 13px; }
+      body.compact .topbar { padding: 11px 14px; margin-bottom: 10px; }
+
+      .shell {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 18px 18px 48px;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 15px 18px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+
+      .title-block h1 {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .subtitle {
+        margin-top: 4px;
+        font-size: 0.79rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        font-family: var(--mono);
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+
+      .badge-done, .badge-ok { color: var(--emerald); background: var(--emerald-bg); border-color: rgba(16, 185, 129, 0.32); }
+      .badge-next, .badge-info { color: var(--sky); background: var(--sky-bg); border-color: rgba(56, 189, 248, 0.32); }
+      .badge-progress, .badge-warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.34); }
+      .badge-fail, .badge-over { color: var(--rose); background: var(--rose-bg); border-color: rgba(244, 63, 94, 0.35); }
+      .badge-planned { color: var(--muted); background: var(--slate-bg); border-color: var(--border-strong); }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-bg); }
+      .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .btn-primary {
+        background: var(--accent-bg);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .kbd {
+        font-family: var(--mono);
+        font-size: 0.67rem;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--border-strong);
+        color: var(--muted);
+      }
+
+      .section-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 14px;
+        position: sticky;
+        top: 8px;
+        z-index: 20;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .nav-pill, .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .nav-pill.active, .pill.active {
+        color: var(--accent);
+        background: var(--accent-bg);
+        border-color: var(--accent);
+      }
+
+      .nav-kbd {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        opacity: 0.7;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        .kpi-grid { grid-template-columns: 1fr; }
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .two-col { grid-template-columns: 1fr; }
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 15px 16px;
+      }
+
+      .section-block { margin-bottom: 14px; }
+
+      .section-title {
+        margin: 0 0 10px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .collapse-head {
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .collapse-caret {
+        display: inline-block;
+        width: 14px;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+        transition: transform 0.15s ease;
+      }
+
+      .card.is-collapsed .collapse-caret { transform: rotate(-90deg); }
+      .card.is-collapsed .collapse-body { display: none !important; }
+      .card.is-collapsed .section-title { margin-bottom: 0; }
+
+      .kpi-label {
+        font-size: 0.73rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .kpi-value {
+        font-size: 1.55rem;
+        font-weight: 700;
+        font-family: var(--mono);
+        line-height: 1.15;
+      }
+
+      .kpi-sub {
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .progress-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-top: 8px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.25s ease;
+      }
+
+      .budget-meter {
+        position: relative;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-top: 8px;
+      }
+
+      .budget-fill { height: 100%; background: var(--emerald); }
+      .budget-fill.warn { background: var(--amber); }
+      .budget-fill.over { background: var(--rose); }
+
+      .sparkline-svg {
+        width: 100%;
+        height: 24px;
+        margin-top: 6px;
+        display: block;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .gate-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.73rem;
+        font-family: var(--mono);
+        border: 1px solid var(--border-strong);
+        background: var(--panel-2);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .gate-chip.ok { border-color: rgba(16, 185, 129, 0.4); }
+      .gate-chip.warn { border-color: rgba(245, 158, 11, 0.45); }
+      .gate-chip.fail { border-color: rgba(244, 63, 94, 0.5); }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .dot-ok { background: var(--emerald); }
+      .dot-warn { background: var(--amber); }
+      .dot-fail { background: var(--rose); }
+      .dot-info { background: var(--sky); }
+
+      .cmd-deck {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+
+      .drift-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(244, 63, 94, 0.45);
+        background: rgba(244, 63, 94, 0.1);
+        margin-bottom: 14px;
+        font-size: 0.82rem;
+      }
+
+      .drift-banner.warn {
+        border-color: rgba(245, 158, 11, 0.45);
+        background: rgba(245, 158, 11, 0.09);
+      }
+
+      .log-wrap {
+        background: #070b11;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        margin-bottom: 14px;
+        overflow: hidden;
+        display: none;
+      }
+      .log-wrap.open { display: block; }
+
+      .log-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.76rem;
+        font-family: var(--mono);
+        color: var(--muted);
+      }
+
+      .log-drawer {
+        margin: 0;
+        padding: 10px 12px;
+        max-height: 280px;
+        overflow: auto;
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        line-height: 1.4;
+        color: #cbd5e1;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+
+      .data-table th, .data-table td {
+        text-align: left;
+        padding: 7px 9px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .data-table th {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .mono { font-family: var(--mono); }
+      .note-msg { font-size: 0.79rem; color: var(--muted); }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) minmax(90px, 180px) 74px;
+        gap: 10px;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.78rem;
+      }
+
+      .bar-row:last-child { border-bottom: none; }
+
+      .bar-link {
+        color: var(--text);
+        text-decoration: none;
+        font-family: var(--mono);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .bar-link:hover { color: var(--accent); text-decoration: underline; }
+
+      .bar-track {
+        height: 7px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+      .bar-fill.warn { background: var(--amber); }
+      .bar-fill.over { background: var(--rose); }
+
+      .bar-val {
+        text-align: right;
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .controls-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .search-input, .settings-input {
+        background: var(--panel-2);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 0.79rem;
+      }
+      .search-input { min-width: 240px; }
+
+      .phase-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+
+      .phase-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .phase-goal {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin: 4px 0 10px;
+      }
+
+      .slice-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .slice-card {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 13px;
+      }
+
+      .slice-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .slice-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .slice-summary {
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin: 5px 0 8px;
+      }
+
+      .file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 0.69rem;
+        font-family: var(--mono);
+        background: var(--panel);
+        border: 1px solid var(--border-strong);
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .file-chip:hover { color: var(--accent); border-color: var(--accent); }
+      .file-chip.missing { color: var(--rose); border-color: rgba(244, 63, 94, 0.5); }
+
+      .task-list {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px dashed var(--border-strong);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.76rem;
+        cursor: pointer;
+      }
+      .task-item.done { color: var(--muted); text-decoration: line-through; }
+
+      .matrix-block {
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+      }
+
+      .matrix-stacks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .matrix-stack {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+
+      .alert-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        margin-bottom: 7px;
+        font-size: 0.79rem;
+      }
+      .alert-item.fail { border-color: rgba(244, 63, 94, 0.45); }
+      .alert-item.warn { border-color: rgba(245, 158, 11, 0.4); }
+
+      .commit-row {
+        display: grid;
+        grid-template-columns: 62px 58px 1fr;
+        gap: 8px;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.77rem;
+      }
+      .commit-row:last-child { border-bottom: none; }
+
+      .retro-box {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .retro-item {
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        margin-bottom: 6px;
+        font-size: 0.77rem;
+      }
+
+      .lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 14, 0.76);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 60;
+        padding: 18px;
+      }
+      .lightbox-backdrop.open { display: flex; }
+
+      .lightbox-dialog {
+        background: var(--panel);
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .lightbox-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+
+      .lightbox-body {
+        padding: 14px;
+        overflow: auto;
+      }
+
+      .diff-pre {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .diff-add { color: #34d399; }
+      .diff-del { color: #fb7185; }
+      .diff-hunk { color: #38bdf8; }
+
+      .settings-grid { display: flex; flex-direction: column; gap: 10px; }
+      .settings-group-title {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        font-weight: 700;
+        margin-top: 6px;
+      }
+      .settings-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+      }
+      .settings-desc { font-size: 0.74rem; color: var(--muted); }
+      .swatch-row { display: flex; gap: 8px; }
+      .accent-swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .accent-swatch.active { border-color: #ffffff; transform: scale(1.1); }
+
+      .cmd-list { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; max-height: 320px; overflow: auto; }
+      .cmd-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 0.8rem;
+        cursor: pointer;
+        text-align: left;
+      }
+      .cmd-row:hover { border-color: var(--accent); background: var(--accent-bg); }
+
+      .view-hidden { display: none !important; }
+    </style>
+  </head>
+  <body class="grid-on">
+    <main class="shell">
+      <header class="topbar">
+        <div class="title-block">
+          <h1>
+            <span id="project-name">Orbit Security · Engineering &amp; Ops Deck</span>
+            <span id="version-badge" class="badge badge-done">v1.2.5</span>
+            <span id="stack-badge" class="badge badge-next">Stack 2</span>
+            <span id="stream-badge" class="badge badge-planned">Static Snapshot</span>
+          </h1>
+          <div class="subtitle">
+            <span id="git-meta">Branch: main</span>
+            <span id="generated-at">Updated: —</span>
+            <span id="refresh-note" class="note-msg"></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="run-tests-btn" class="btn btn-primary" type="button" style="display: none">Run Core Tests</button>
+          <button id="refresh-btn" class="btn" type="button">Refresh</button>
+          <button id="cmd-palette-btn" class="btn" type="button" title="Command Palette (Ctrl+K)">Commands <span class="kbd">Ctrl+K</span></button>
+          <button id="shortcuts-btn" class="btn" type="button" title="Keyboard Shortcuts (?)">?</button>
+          <button id="settings-btn" class="btn" type="button" title="Dashboard Settings">Settings</button>
+        </div>
+      </header>
+
+      <div id="drift-container"></div>
+
+      <nav id="section-nav" class="section-nav" aria-label="Dashboard Workspace Views">
+        <div class="filter-group">
+          <button class="nav-pill active" data-view="overview" type="button">Overview <span class="nav-kbd">1</span></button>
+          <button class="nav-pill" data-view="security" type="button">Security &amp; Drift <span class="nav-kbd">2</span></button>
+          <button class="nav-pill" data-view="release" type="button">Release &amp; Cloud <span class="nav-kbd">3</span></button>
+          <button class="nav-pill" data-view="roadmap" type="button">Roadmap <span class="nav-kbd">4</span></button>
+          <button class="nav-pill" data-view="code" type="button">Code &amp; Ops <span class="nav-kbd">5</span></button>
+          <button class="nav-pill" data-view="all" type="button">All <span class="nav-kbd">6</span></button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <button id="collapse-all-btn" class="pill" type="button">Collapse All</button>
+          <button id="expand-all-btn" class="pill" type="button">Expand All</button>
+          <span id="nav-summary-pill" class="badge badge-planned">Active Stack</span>
+        </div>
+      </nav>
+
+      <!-- OVERVIEW KPI STRIP -->
+      <section class="kpi-grid" data-view-group="overview" aria-label="Key Metrics">
+        <article class="card">
+          <div class="kpi-label">Active Stack Completion</div>
+          <div id="kpi-progress" class="kpi-value">0%</div>
+          <div id="kpi-progress-sub" class="kpi-sub">0 / 0 slices · 0 / 0 tasks</div>
+          <div class="progress-track"><div id="kpi-progress-bar" class="progress-fill" style="width: 0%"></div></div>
+        </article>
+
+        <article class="card">
+          <div class="kpi-label">Pytest Verification</div>
+          <div id="kpi-tests" class="kpi-value">—</div>
+          <div id="kpi-tests-sub" class="kpi-sub">Run npm run status</div>
+          <svg id="kpi-tests-spark" class="sparkline-svg" viewBox="0 0 180 24" preserveAspectRatio="none" style="display: none"></svg>
+        </article>
+
+        <article class="card">
+          <div class="kpi-label">Codebase &amp; Module Budget</div>
+          <div id="kpi-code" class="kpi-value">—</div>
+          <div id="kpi-code-sub" class="kpi-sub">src/orbit_security modules</div>
+          <div class="budget-meter"><div id="kpi-code-fill" class="budget-fill" style="width: 0%"></div></div>
+        </article>
+
+        <article class="card">
+          <div class="kpi-label">Parity &amp; Drift Integrity</div>
+          <div id="kpi-integrity" class="kpi-value">—</div>
+          <div id="kpi-integrity-sub" class="kpi-sub">0 drift alerts</div>
+        </article>
+      </section>
+
+      <!-- QUALITY GATES & GOVERNANCE -->
+      <section class="card section-block" data-view-group="overview" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between" aria-label="Quality Gates">
+        <div id="gates-strip" class="chip-row"></div>
+        <div id="governance-strip" class="chip-row"></div>
+      </section>
+
+      <!-- GATE COMMAND DECK -->
+      <section id="command-deck" class="card cmd-deck" data-view-group="overview" aria-label="Gate Command Deck">
+        <span class="kpi-label" style="margin: 0 6px 0 0">Gates:</span>
+        <button class="btn btn-primary gate-btn" data-gate="landing" type="button">Landing Check</button>
+        <button class="btn gate-btn" data-gate="pytest-core" type="button">Core Pytest</button>
+        <button class="btn gate-btn" data-gate="readiness" type="button">Readiness Audit</button>
+        <button class="btn gate-btn" data-gate="release" type="button">Release Gate</button>
+        <button class="btn gate-btn" data-gate="mainwp" type="button">MainWP Check</button>
+        <button class="btn gate-btn" data-gate="ast-gate" type="button">AST/KEV SARIF</button>
+        <button class="btn gate-btn" data-gate="ruff" type="button">Ruff Syntax</button>
+        <button class="btn gate-btn" data-gate="stripe-live" type="button">Stripe Live</button>
+        <button class="btn gate-btn" data-gate="sec" type="button">Orbit Sec</button>
+        <button id="view-diff-btn" class="btn" type="button">Working Diff</button>
+        <span id="gate-timer-badge" class="badge badge-progress" style="display: none; margin-left: auto"></span>
+      </section>
+
+      <div id="live-log-wrap" class="log-wrap" data-view-group="overview">
+        <div class="log-head">
+          <span id="log-title">Gate Output Stream</span>
+          <div style="display: flex; gap: 6px">
+            <button id="log-clear-btn" class="btn" type="button" style="padding: 2px 8px; font-size: 0.7rem">Clear</button>
+            <button id="log-hide-btn" class="btn" type="button" style="padding: 2px 8px; font-size: 0.7rem">Hide</button>
+          </div>
+        </div>
+        <pre id="live-log-output" class="log-drawer"></pre>
+      </div>
+
+      <!-- OVERVIEW ACTIVITY -->
+      <section class="two-col" data-view-group="overview" aria-label="Latest Activity">
+        <article class="card" data-collapsible="latest-files">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Latest Modified Files</span>
+            <span id="diff-stat-badge" class="badge badge-planned">0 changed</span>
+          </h2>
+          <div class="collapse-body" id="latest-files-list"></div>
+        </article>
+
+        <article class="card" data-collapsible="git-activity">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Recent Git Activity &amp; Retro Log</span>
+            <span id="dirty-badge" class="badge badge-done">Clean</span>
+          </h2>
+          <div class="collapse-body">
+            <div id="dirty-files" class="chip-row" style="margin-bottom: 8px"></div>
+            <div id="git-commits"></div>
+            <div id="retro-box" class="retro-box"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECURITY & DRIFT TAB -->
+      <section class="two-col" data-view-group="security" aria-label="Drift and Redundancy Radar">
+        <article class="card" data-collapsible="drift-radar">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Redundancy &amp; Drift Radar</span>
+            <span id="drift-radar-badge" class="badge badge-done">Clean</span>
+          </h2>
+          <div class="collapse-body" id="drift-radar-list"></div>
+        </article>
+
+        <article class="card" data-collapsible="version-parity">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Single-Source Version Parity</span>
+            <span id="version-parity-badge" class="badge badge-done">Synced</span>
+          </h2>
+          <div class="collapse-body">
+            <table class="data-table">
+              <thead><tr><th>Source</th><th>Version</th><th>Status</th></tr></thead>
+              <tbody id="version-parity-rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="two-col" data-view-group="security" aria-label="Landing Parity and Retired Surface">
+        <article class="card" data-collapsible="landing-parity">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Landing &harr; Docs Parity &amp; SARIF</span>
+            <span id="landing-parity-badge" class="badge badge-done">In Sync</span>
+          </h2>
+          <div class="collapse-body" id="landing-parity-body"></div>
+        </article>
+
+        <article class="card" data-collapsible="retired-surface">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Retired / Legacy Surface Detector</span>
+            <span id="retired-badge" class="badge badge-warn">0 flagged</span>
+          </h2>
+          <div class="collapse-body" id="retired-surface-body"></div>
+        </article>
+      </section>
+
+      <!-- RELEASE & CLOUD TAB -->
+      <section class="two-col" data-view-group="release" aria-label="Commercial and Distribution">
+        <article class="card" data-collapsible="commercial-status">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Agency Cloud &amp; Gate 2 Cutover</span>
+            <span id="stripe-ready-badge" class="badge badge-done">Stripe Ready</span>
+          </h2>
+          <div class="collapse-body" id="commercial-body"></div>
+        </article>
+
+        <article class="card" data-collapsible="distribution-channels">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Organic Distribution Channels</span>
+            <span id="dist-badge" class="badge badge-next">4 channels</span>
+          </h2>
+          <div class="collapse-body" id="distribution-body"></div>
+        </article>
+      </section>
+
+      <section class="card section-block" data-view-group="release" data-collapsible="landing-pages" aria-label="Landing Pages Health">
+        <h2 class="section-title collapse-head">
+          <span><span class="collapse-caret">&#9662;</span> GitHub Pages &amp; Landing Weight Audit</span>
+          <span id="landing-weight-badge" class="badge badge-planned">0 pages</span>
+        </h2>
+        <div class="collapse-body" id="landing-pages-bars"></div>
+      </section>
+
+      <!-- ROADMAP TAB -->
+      <section class="controls-bar" data-view-group="roadmap" aria-label="Roadmap Filters">
+        <div id="filter-pills" class="filter-group"></div>
+        <input id="slice-search" class="search-input" type="search" placeholder="Filter slices, files, or tasks..." aria-label="Filter slices" />
+      </section>
+
+      <section id="phases-container" data-view-group="roadmap" aria-label="Active Stack Phases"></section>
+
+      <section class="card section-block" data-view-group="roadmap" data-collapsible="stack-matrix" aria-label="Block and Stack Matrix">
+        <h2 class="section-title collapse-head">
+          <span><span class="collapse-caret">&#9662;</span> Block &rarr; Stack &rarr; Slice Matrix</span>
+          <span id="matrix-badge" class="badge badge-planned">0 stacks</span>
+        </h2>
+        <div class="collapse-body" id="stack-matrix"></div>
+      </section>
+
+      <section id="backburner-container" data-view-group="roadmap"></section>
+
+      <!-- CODE & OPS TAB -->
+      <section class="two-col" data-view-group="code" aria-label="Codebase Weight and Script Sprawl">
+        <article class="card" data-collapsible="python-modules">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Heaviest Python Modules (src/orbit_security)</span>
+            <span id="module-budget-badge" class="badge badge-warn">Budget</span>
+          </h2>
+          <div class="collapse-body" id="modules-bars"></div>
+        </article>
+
+        <article class="card" data-collapsible="script-sprawl">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Scripts Classification &amp; Scratch Disk</span>
+            <span id="scripts-badge" class="badge badge-planned">0 scripts</span>
+          </h2>
+          <div class="collapse-body" id="scripts-sprawl-body"></div>
+        </article>
+      </section>
+
+      <section class="two-col" data-view-group="code" aria-label="Local Tooling and Governance">
+        <article class="card" data-collapsible="local-tooling">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Local-First AI &amp; CLI Tooling</span>
+            <span id="tooling-badge" class="badge badge-planned">Probing...</span>
+          </h2>
+          <div class="collapse-body" id="tooling-health-strip"></div>
+        </article>
+
+        <article class="card" data-collapsible="governance-panel">
+          <h2 class="section-title collapse-head">
+            <span><span class="collapse-caret">&#9662;</span> Governance, ADRs &amp; Harness Review</span>
+            <span id="harness-badge" class="badge badge-done">Healthy</span>
+          </h2>
+          <div class="collapse-body" id="governance-body"></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- DIFF / FILE MODAL -->
+    <div id="diff-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Git Diff and File Viewer">
+      <div class="lightbox-dialog" style="width: min(92vw, 960px)">
+        <div class="lightbox-head">
+          <span id="diff-modal-title">Working Diff</span>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+            <button class="pill diff-mode-btn active" data-diff-mode="working" type="button">Working</button>
+            <button class="pill diff-mode-btn" data-diff-mode="staged" type="button">Staged</button>
+            <button class="pill diff-mode-btn" data-diff-mode="last" type="button">Last Commit</button>
+            <button class="pill diff-mode-btn" data-diff-mode="file" type="button">File</button>
+            <button id="diff-modal-close" class="btn" type="button">Close</button>
+          </div>
+        </div>
+        <div class="lightbox-body"><pre id="diff-modal-pre" class="diff-pre"></pre></div>
+      </div>
+    </div>
+
+    <!-- COMMAND PALETTE MODAL -->
+    <div id="cmd-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="lightbox-dialog" style="width: min(92vw, 560px)">
+        <div class="lightbox-head">
+          <span>Command Palette</span>
+          <button id="cmd-close-btn" class="btn" type="button">Esc</button>
+        </div>
+        <div class="lightbox-body">
+          <input id="cmd-search-input" class="search-input" style="width: 100%" type="search" placeholder="Jump to tab, run gate, toggle panels..." />
+          <div id="cmd-list" class="cmd-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHORTCUTS MODAL -->
+    <div id="shortcuts-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+      <div class="lightbox-dialog" style="width: min(92vw, 480px)">
+        <div class="lightbox-head">
+          <span>Keyboard Shortcuts</span>
+          <button id="shortcuts-close-btn" class="btn" type="button">Close</button>
+        </div>
+        <div class="lightbox-body">
+          <table class="data-table">
+            <tbody>
+              <tr><td><span class="kbd">1</span> .. <span class="kbd">6</span></td><td>Switch dashboard workspace tabs</td></tr>
+              <tr><td><span class="kbd">Ctrl+K</span></td><td>Open Command Palette</td></tr>
+              <tr><td><span class="kbd">r</span></td><td>Refresh live snapshot</td></tr>
+              <tr><td><span class="kbd">c</span> / <span class="kbd">e</span></td><td>Collapse All / Expand All cards</td></tr>
+              <tr><td><span class="kbd">?</span></td><td>Toggle Keyboard Shortcuts</td></tr>
+              <tr><td><span class="kbd">Esc</span></td><td>Close active modal</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Dashboard Settings">
+      <div class="lightbox-dialog" style="width: min(92vw, 620px)">
+        <div class="lightbox-head">
+          <span>Dashboard Settings</span>
+          <div style="display: flex; gap: 6px">
+            <button id="pref-reset-btn" class="btn" type="button">Reset Defaults</button>
+            <button id="settings-close-btn" class="btn" type="button">Close</button>
+          </div>
+        </div>
+        <div class="lightbox-body">
+          <div class="settings-grid">
+            <div class="settings-group-title">Appearance</div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-theme-select">Color Theme</label>
+                <div class="settings-desc">Switch between Midnight Slate, Obsidian, Nord, Amber, or Daylight Paper.</div>
+              </div>
+              <select id="pref-theme-select" class="settings-input">
+                <option value="midnight">Midnight Slate</option>
+                <option value="obsidian">Obsidian Terminal</option>
+                <option value="nord">Nord Frost</option>
+                <option value="amber">Amber Workshop</option>
+                <option value="paper">Daylight Paper</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label>Accent Color</label>
+                <div class="settings-desc">Highlight color for active tabs, progress bars, and focus borders.</div>
+              </div>
+              <div id="pref-accent-swatches" class="swatch-row">
+                <button type="button" class="accent-swatch active" data-accent-val="emerald" style="background:#10b981" title="Emerald"></button>
+                <button type="button" class="accent-swatch" data-accent-val="sky" style="background:#38bdf8" title="Sky"></button>
+                <button type="button" class="accent-swatch" data-accent-val="violet" style="background:#a78bfa" title="Violet"></button>
+                <button type="button" class="accent-swatch" data-accent-val="amber" style="background:#f59e0b" title="Amber"></button>
+                <button type="button" class="accent-swatch" data-accent-val="rose" style="background:#fb7185" title="Rose"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-font-scale">UI Font Scale</label>
+                <div class="settings-desc">Adjust base text density across cards and tables.</div>
+              </div>
+              <select id="pref-font-scale" class="settings-input">
+                <option value="90">90% (Compact)</option>
+                <option value="100">100% (Default)</option>
+                <option value="110">110% (Large)</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-grid-toggle">Blueprint Background Grid</label>
+                <div class="settings-desc">Toggle subtle grid lines behind the deck.</div>
+              </div>
+              <input id="pref-grid-toggle" type="checkbox" checked />
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-compact-toggle">Compact Layout Density</label>
+                <div class="settings-desc">Tighter card padding for dense monitoring.</div>
+              </div>
+              <input id="pref-compact-toggle" type="checkbox" />
+            </div>
+
+            <div class="settings-group-title">Workspace</div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-default-view">Default Landing View</label>
+                <div class="settings-desc">Choose which workspace tab opens on load.</div>
+              </div>
+              <select id="pref-default-view" class="settings-input">
+                <option value="overview">Overview</option>
+                <option value="security">Security &amp; Drift</option>
+                <option value="release">Release &amp; Cloud</option>
+                <option value="roadmap">Roadmap</option>
+                <option value="code">Code &amp; Ops</option>
+                <option value="all">All Sections</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="pref-sse-pause">Pause Live SSE Updates</label>
+                <div class="settings-desc">Freeze automatic DOM updates while inspecting diffs or logs.</div>
+              </div>
+              <input id="pref-sse-pause" type="checkbox" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const INITIAL_SNAPSHOT = {"generatedAt":"2026-12-04T01:53:48.727Z","projectName":"Orbit Security · Engineering & Ops Deck","version":"1.2.5","roadmap":{"activeStackId":"stack-2","activeStackName":"Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover","activeBlockName":"Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover","totalSlices":6,"doneCount":4,"inProgressCount":0,"totalTasks":18,"doneTasks":12,"percent":67,"nextSlice":{"id":"2.5","title":"Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP","phaseNumber":3},"phases":[{"id":"phase-2-1","number":1,"name":"v1.2.5 Patch & Technical Floor Polish","goal":"Ship all post-v1.2.4 fixes with lean core CLI deps, green Stripe verifier, and strict version parity.","totalSlices":2,"doneCount":2,"inProgressCount":0,"percent":100,"slices":[{"id":"2.1","title":"Lean Core CLI Dependencies & Package Metadata Parity","status":"done","completedAt":"2026-12-03","summary":"Moved desktop/media/AI packages into pyproject.toml optional extras, synced package.json to 1.2.5 MIT, and verified MainWP parity.","moduleStatuses":[{"path":"pyproject.toml","exists":true},{"path":"package.json","exists":true},{"path":"integrations/mainwp-orbit-security/orbit-security-mainwp.php","exists":true},{"path":"scripts/orbit_readiness_audit.py","exists":true}],"testStatuses":[{"path":"tests/test_pypi_packaging.py","exists":true},{"path":"tests/test_orbit_readiness_audit.py","exists":true}],"tasks":[{"id":"2.1.a","title":"Split heavy optional extras out of pyproject.toml core deps","status":"done"},{"id":"2.1.b","title":"Align package.json, MainWP, README, and ROADMAP to v1.2.5","status":"done"},{"id":"2.1.c","title":"Read project version dynamically in orbit_readiness_audit.py","status":"done"}],"tasksTotal":3,"tasksDone":3},{"id":"2.2","title":"Live Stripe Checkout Verifier Fix & Local v1.2.5 Tag","status":"done","completedAt":"2026-12-03","summary":"Accepted both /c/pay/ and /g/pay/ Stripe checkout URL prefixes, added regression test, verified live $29/$59/$99 roundtrip, and tagged v1.2.5 locally.","moduleStatuses":[{"path":"scripts/verify_stripe_live.py","exists":true},{"path":".github/workflows/orbit-ci.yml","exists":true}],"testStatuses":[{"path":"tests/test_verify_stripe_live.py","exists":true}],"tasks":[{"id":"2.2.a","title":"Support /g/pay/cs_live_ checkout URL prefix in verify_stripe_live.py","status":"done"},{"id":"2.2.b","title":"Verify core_checkout_and_fulfillment_ok=true against live Stripe","status":"done"},{"id":"2.2.c","title":"Commit and tag v1.2.5 locally with full gate green","status":"done"}],"tasksTotal":3,"tasksDone":3}]},{"id":"phase-2-2","number":2,"name":"Studio-One-Style SSE Engineering & Drift Dashboard","goal":"Replace cluttered dashboards with one fast, zero-dependency, collapsible tabbed deck built for Orbit Security.","totalSlices":2,"doneCount":2,"inProgressCount":0,"percent":100,"slices":[{"id":"2.3","title":"Structured Roadmap Schema & Pure Metrics / Drift Engine","status":"done","completedAt":"2026-12-03","summary":"Created Block/Stack/Phase/Slice/Task roadmap.json plus zero-side-effect metrics, version parity, script sprawl, landing bloat, and secret-safe file guard.","moduleStatuses":[{"path":"roadmap.json","exists":true},{"path":"scripts/devStatusMetrics.mjs","exists":true},{"path":"scripts/devStatusCollector.mjs","exists":true},{"path":"scripts/generate-dev-status.mjs","exists":true}],"testStatuses":[{"path":"tests/devStatus.test.mjs","exists":true},{"path":"tests/test_dev_status_dashboard.py","exists":true}],"tasks":[{"id":"2.3.a","title":"Author roadmap.json with Blocks, Stacks, Slices, and Atomic Tasks","status":"done"},{"id":"2.3.b","title":"Implement pure metrics, version parity, and retired-script drift radar","status":"done"},{"id":"2.3.c","title":"Add node --test suite covering drift, parity, and .env path guards","status":"done"}],"tasksTotal":3,"tasksDone":3},{"id":"2.4","title":"Zero-Dep SSE Server & Single-Page Collapsible Tabbed UI","status":"done","completedAt":"2026-12-03","summary":"Built localhost:5185 SSE server with live gate streaming, interactive task toggles, diff viewer, 5 themes, and AgyHut portfolio auto-discovery.","moduleStatuses":[{"path":"scripts/dev-status-server.mjs","exists":true},{"path":"scripts/dev-status-template.html","exists":true},{"path":"public/dev-status.json","exists":true},{"path":"public/dev-status.html","exists":true}],"testStatuses":[{"path":"tests/devStatus.test.mjs","exists":true},{"path":"tests/test_dev_status_dashboard.py","exists":true}],"tasks":[{"id":"2.4.a","title":"Wire allowlisted Orbit gate runner with live SSE log stream","status":"done"},{"id":"2.4.b","title":"Build 6 collapsible views, command palette, diff viewer, and theme switcher","status":"done"},{"id":"2.4.c","title":"Verify live rendered UI in headless browser across desktop and mobile","status":"done"}],"tasksTotal":3,"tasksDone":3}]},{"id":"phase-2-3","number":3,"name":"Gate 2 — Organic Distribution & Live Revenue Cutover","goal":"Publish v1.2.5 to PyPI/Marketplace, bind custom domain with edge headers, and cut over live Stripe webhook.","totalSlices":2,"doneCount":0,"inProgressCount":0,"percent":0,"slices":[{"id":"2.5","title":"Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP","status":"next","completedAt":null,"summary":"Push v1.2.5 tag, run TestPyPI/PyPI OIDC publish workflow, check GitHub Marketplace listing box, and attach MainWP 1.2.5 ZIP.","moduleStatuses":[{"path":".github/workflows/publish-pypi.yml","exists":true},{"path":"action.yml","exists":true},{"path":"docs/RELEASE_DISTRIBUTION.md","exists":true}],"testStatuses":[{"path":"tests/test_pypi_packaging.py","exists":true}],"tasks":[{"id":"2.5.a","title":"Push main and v1.2.5 tag to origin","status":"pending"},{"id":"2.5.b","title":"Enable PyPI & TestPyPI Trusted Publishers and run publish-pypi.yml","status":"pending"},{"id":"2.5.c","title":"Publish v1.2.5 Action to GitHub Marketplace and attach MainWP ZIP","status":"pending"}],"tasksTotal":3,"tasksDone":0},{"id":"2.6","title":"Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover","status":"planned","completedAt":null,"summary":"Eliminate all 6 GitHub Pages security header warnings and move Stripe webhook from non-resolving orbitsecurity.net to live reachable URL.","moduleStatuses":[{"path":"infra/cloudflare_worker_edge_headers.js","exists":true},{"path":"scripts/setup_custom_domain.py","exists":true},{"path":"src/orbit_security/stripe_webhook.py","exists":true}],"testStatuses":[{"path":"tests/test_stripe_webhook.py","exists":true},{"path":"tests/test_verify_stripe_live.py","exists":true}],"tasks":[{"id":"2.6.a","title":"Deploy Cloudflare edge security headers worker on custom domain","status":"pending"},{"id":"2.6.b","title":"Point live Stripe webhook endpoint to reachable /api/stripe/webhook","status":"pending"},{"id":"2.6.c","title":"Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0","status":"pending"}],"tasksTotal":3,"tasksDone":0}]}],"driftWarnings":[],"backburnerStacks":[{"id":"stack-1","name":"Stack 1 — Passive Scanner, Fixpacks, White-Label PDF & CI Action","blockName":"Block 1 — Open-Core Perimeter Engine & Public Trust Surface","status":"done","summary":"Shipped passive DoH/DMARC/SPF/takeover scanner, 52-provider table, BIND/Terraform fixpacks, white-label executive PDFs, GitHub Action with SARIF 2.1.0, and MainWP connector."},{"id":"stack-3","name":"Stack 3 — v1.3.0 Architecture Split, Multi-Page Showcase & New Modules","blockName":"Block 3 — v1.3.0 Modularization, Showcase Redesign & Agency Cloud","status":"planned","summary":"Planned for next session: archive retired outreach/briefing scripts out of product tree, split 308 KB landing monolith into fast modular pages, and design new v1.3.0 security modules."}]},"stackMatrix":{"blocks":[{"id":"block-1","name":"Block 1 — Open-Core Perimeter Engine & Public Trust Surface","status":"done","stacks":[{"id":"stack-1","name":"Stack 1 — Passive Scanner, Fixpacks, White-Label PDF & CI Action","status":"done","row":1,"col":1,"lane":"core","dependsOn":[],"doneSlices":4,"totalSlices":4,"percent":100,"phases":[{"id":"phase-1","number":1,"name":"Passive Perimeter Scanner & Remediation Engine","doneCount":2,"totalSlices":2,"percent":100},{"id":"phase-2","number":2,"name":"Dual-Mode CI/CD Action, AST Sentinel & MainWP Connector","doneCount":2,"totalSlices":2,"percent":100}],"slices":[{"id":"1.1","title":"Passive DoH Scanner, Scoring & 52-Provider Takeover Table","status":"done","tasks":[{"id":"1.1.a","title":"Async DoH & SPF lookup tree resolver","status":"done"},{"id":"1.1.b","title":"52-provider passive takeover fingerprints","status":"done"},{"id":"1.1.c","title":"RFC 7505 Null-MX and subdomain inheritance scoring","status":"done"}]},{"id":"1.2","title":"White-Label Executive PDF & Agency Remediation Fixpacks","status":"done","tasks":[{"id":"1.2.a","title":"Vector monogram white-label executive PDF","status":"done"},{"id":"1.2.b","title":"BIND and Terraform DNS fixpack exports","status":"done"},{"id":"1.2.c","title":"SHA-256 verified client onboarding ZIP bundles","status":"done"}]},{"id":"1.3","title":"Composite GitHub Action, AST Sentinel & CISA KEV SARIF Gate","status":"done","tasks":[{"id":"1.3.a","title":"AST symbol & import hygiene sentinel","status":"done"},{"id":"1.3.b","title":"CISA KEV + EPSS live threat wire integration","status":"done"},{"id":"1.3.c","title":"SARIF 2.1.0 output for GitHub Code Scanning","status":"done"}]},{"id":"1.4","title":"MainWP Agency Connector & Public Showcase Parity","status":"done","tasks":[{"id":"1.4.a","title":"MainWP PHP security invariants & uninstall guard","status":"done"},{"id":"1.4.b","title":"9 partner portals with Schema.org JSON-LD","status":"done"},{"id":"1.4.c","title":"landing/ to docs/ byte-identical parity verifier","status":"done"}]}]}]},{"id":"block-2","name":"Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover","status":"active","stacks":[{"id":"stack-2","name":"Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover","status":"active","row":1,"col":2,"lane":"core","dependsOn":["stack-1"],"doneSlices":4,"totalSlices":6,"percent":67,"phases":[{"id":"phase-2-1","number":1,"name":"v1.2.5 Patch & Technical Floor Polish","doneCount":2,"totalSlices":2,"percent":100},{"id":"phase-2-2","number":2,"name":"Studio-One-Style SSE Engineering & Drift Dashboard","doneCount":2,"totalSlices":2,"percent":100},{"id":"phase-2-3","number":3,"name":"Gate 2 — Organic Distribution & Live Revenue Cutover","doneCount":0,"totalSlices":2,"percent":0}],"slices":[{"id":"2.1","title":"Lean Core CLI Dependencies & Package Metadata Parity","status":"done","tasks":[{"id":"2.1.a","title":"Split heavy optional extras out of pyproject.toml core deps","status":"done"},{"id":"2.1.b","title":"Align package.json, MainWP, README, and ROADMAP to v1.2.5","status":"done"},{"id":"2.1.c","title":"Read project version dynamically in orbit_readiness_audit.py","status":"done"}]},{"id":"2.2","title":"Live Stripe Checkout Verifier Fix & Local v1.2.5 Tag","status":"done","tasks":[{"id":"2.2.a","title":"Support /g/pay/cs_live_ checkout URL prefix in verify_stripe_live.py","status":"done"},{"id":"2.2.b","title":"Verify core_checkout_and_fulfillment_ok=true against live Stripe","status":"done"},{"id":"2.2.c","title":"Commit and tag v1.2.5 locally with full gate green","status":"done"}]},{"id":"2.3","title":"Structured Roadmap Schema & Pure Metrics / Drift Engine","status":"done","tasks":[{"id":"2.3.a","title":"Author roadmap.json with Blocks, Stacks, Slices, and Atomic Tasks","status":"done"},{"id":"2.3.b","title":"Implement pure metrics, version parity, and retired-script drift radar","status":"done"},{"id":"2.3.c","title":"Add node --test suite covering drift, parity, and .env path guards","status":"done"}]},{"id":"2.4","title":"Zero-Dep SSE Server & Single-Page Collapsible Tabbed UI","status":"done","tasks":[{"id":"2.4.a","title":"Wire allowlisted Orbit gate runner with live SSE log stream","status":"done"},{"id":"2.4.b","title":"Build 6 collapsible views, command palette, diff viewer, and theme switcher","status":"done"},{"id":"2.4.c","title":"Verify live rendered UI in headless browser across desktop and mobile","status":"done"}]},{"id":"2.5","title":"Push v1.2.5 & Publish PyPI, GitHub Marketplace, MainWP ZIP","status":"next","tasks":[{"id":"2.5.a","title":"Push main and v1.2.5 tag to origin","status":"pending"},{"id":"2.5.b","title":"Enable PyPI & TestPyPI Trusted Publishers and run publish-pypi.yml","status":"pending"},{"id":"2.5.c","title":"Publish v1.2.5 Action to GitHub Marketplace and attach MainWP ZIP","status":"pending"}]},{"id":"2.6","title":"Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover","status":"planned","tasks":[{"id":"2.6.a","title":"Deploy Cloudflare edge security headers worker on custom domain","status":"pending"},{"id":"2.6.b","title":"Point live Stripe webhook endpoint to reachable /api/stripe/webhook","status":"pending"},{"id":"2.6.c","title":"Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0","status":"pending"}]}]}]},{"id":"block-3","name":"Block 3 — v1.3.0 Modularization, Showcase Redesign & Agency Cloud","status":"planned","stacks":[{"id":"stack-3","name":"Stack 3 — v1.3.0 Architecture Split, Multi-Page Showcase & New Modules","status":"planned","row":2,"col":1,"lane":"expansion","dependsOn":["stack-2"],"doneSlices":0,"totalSlices":3,"percent":0,"phases":[{"id":"phase-3-1","number":1,"name":"Codebase Separation & Landing Page Refactor","doneCount":0,"totalSlices":3,"percent":0}],"slices":[{"id":"3.1","title":"Separate Core Security Product from Internal Ops & Retired Scripts","status":"planned","tasks":[{"id":"3.1.a","title":"Audit and archive retired cold-outreach & social scripts","status":"pending"},{"id":"3.1.b","title":"Split 1,992-line scanner.py and 1,716-line billing_onboarding.py into clean submodules","status":"pending"}]},{"id":"3.2","title":"GitHub Pages Showcase Redesign & 308 KB Homepage Split","status":"planned","tasks":[{"id":"3.2.a","title":"Design modular multi-page IA for GitHub landing & feature pages","status":"pending"},{"id":"3.2.b","title":"Bring landing/index.html under 100 KB target budget","status":"pending"}]},{"id":"3.3","title":"v1.3.0 Security Modules & Managed Agency Cloud Automation","status":"planned","tasks":[{"id":"3.3.a","title":"Finalize v1.3.0 module shortlist and domain specs","status":"pending"},{"id":"3.3.b","title":"Automate scheduled monthly PDF dispatch and Slack drift alerts","status":"pending"}]}]}]}]},"codebase":{"totalFiles":94,"coreFiles":75,"retiredFiles":19,"totalLines":52097,"retiredLines":13164,"overTargetCount":17,"overWarnCount":9,"targetLines":800,"warnLines":1200,"status":"over","heaviest":{"path":"src/orbit_security/briefing/email_cockpit.py","lines":2304,"retired":true,"budgetStatus":"over"},"topModules":[{"path":"src/orbit_security/briefing/email_cockpit.py","lines":2304,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/radar_telemetry.py","lines":2088,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/scanner.py","lines":1992,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/billing_onboarding.py","lines":1716,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/system_collectors.py","lines":1688,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/pipeline.py","lines":1629,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/client_bundle_exporter.py","lines":1436,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/cloud_sentinels.py","lines":1405,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/inbox_agent.py","lines":1271,"retired":false,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/tui.py","lines":1160,"retired":true,"budgetStatus":"warn"},{"path":"src/orbit_security/cli.py","lines":1140,"retired":false,"budgetStatus":"warn"},{"path":"src/orbit_security/blackboard.py","lines":940,"retired":false,"budgetStatus":"warn"}],"retiredList":[{"path":"src/orbit_security/briefing/email_cockpit.py","lines":2304,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/system_collectors.py","lines":1688,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/pipeline.py","lines":1629,"retired":true,"budgetStatus":"over"},{"path":"src/orbit_security/briefing/tui.py","lines":1160,"retired":true,"budgetStatus":"warn"},{"path":"src/orbit_security/desktop_x_bridge.py","lines":848,"retired":true,"budgetStatus":"warn"},{"path":"src/orbit_security/hypernote_briefing.py","lines":766,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/social_state.py","lines":721,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/social_daemon.py","lines":636,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/social_swarm.py","lines":604,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/media_generator.py","lines":537,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/voice_model.py","lines":466,"retired":true,"budgetStatus":"ok"},{"path":"src/orbit_security/growth_swarm.py","lines":375,"retired":true,"budgetStatus":"ok"}],"testFilesCount":174,"scriptsCount":123},"scriptsSprawl":{"total":123,"verification":20,"distribution":11,"legacy_marketing":44,"core":48,"legacyRatioPct":36,"legacyTop":[{"path":"scripts/post_x_roast_f_grades.py","name":"post_x_roast_f_grades.py","lines":1091},{"path":"scripts/curate_99_prospects.py","name":"curate_99_prospects.py","lines":748},{"path":"scripts/stage_cohort_11.py","name":"stage_cohort_11.py","lines":744},{"path":"scripts/reconcile_outreach_dispositions.py","name":"reconcile_outreach_dispositions.py","lines":568},{"path":"scripts/run_reconnect_campaign.py","name":"run_reconnect_campaign.py","lines":448},{"path":"scripts/stage_newsjack_ad_campaign.py","name":"stage_newsjack_ad_campaign.py","lines":419},{"path":"scripts/run_cohort_outreach.py","name":"run_cohort_outreach.py","lines":415},{"path":"scripts/update_cohort_5_arena_matrix.py","name":"update_cohort_5_arena_matrix.py","lines":396},{"path":"scripts/apply_cohort_5_rewrites.py","name":"apply_cohort_5_rewrites.py","lines":385},{"path":"scripts/stage_x_thread.py","name":"stage_x_thread.py","lines":361},{"path":"scripts/outreach_metrics.py","name":"outreach_metrics.py","lines":261},{"path":"scripts/run_followup_campaign.py","name":"run_followup_campaign.py","lines":252}]},"landingPages":{"totalPages":27,"portalCount":9,"guideCount":3,"totalBytes":991366,"totalSizeLabel":"968.1 KB","warnKb":100,"bloatedCount":1,"bloatedPages":[{"path":"landing/index.html","name":"index.html","kind":"core","sizeBytes":315846,"kb":308.4,"lines":3405,"bloated":true}],"topPages":[{"path":"landing/index.html","name":"index.html","kind":"core","sizeBytes":315846,"kb":308.4,"lines":3405,"bloated":true},{"path":"landing/benchmark/index.html","name":"benchmark/index.html","kind":"microsite","sizeBytes":80918,"kb":79,"lines":540,"bloated":false},{"path":"landing/labs.html","name":"labs.html","kind":"core","sizeBytes":60807,"kb":59.4,"lines":616,"bloated":false},{"path":"landing/about.html","name":"about.html","kind":"core","sizeBytes":55206,"kb":53.9,"lines":670,"bloated":false},{"path":"landing/fleet.html","name":"fleet.html","kind":"core","sizeBytes":49208,"kb":48.1,"lines":585,"bloated":false},{"path":"landing/portals/index.html","name":"portals/index.html","kind":"portal","sizeBytes":34076,"kb":33.3,"lines":399,"bloated":false},{"path":"landing/ghostdns/index.html","name":"ghostdns/index.html","kind":"microsite","sizeBytes":32008,"kb":31.3,"lines":416,"bloated":false},{"path":"landing/signup.html","name":"signup.html","kind":"core","sizeBytes":28147,"kb":27.5,"lines":365,"bloated":false},{"path":"landing/audit.html","name":"audit.html","kind":"core","sizeBytes":27555,"kb":26.9,"lines":380,"bloated":false},{"path":"landing/disclaimer.html","name":"disclaimer.html","kind":"core","sizeBytes":23674,"kb":23.1,"lines":295,"bloated":false},{"path":"landing/portals/orbit-core.html","name":"portals/orbit-core.html","kind":"portal","sizeBytes":23091,"kb":22.5,"lines":415,"bloated":false},{"path":"landing/terms.html","name":"terms.html","kind":"core","sizeBytes":22469,"kb":21.9,"lines":289,"bloated":false}]},"versionParity":{"canonical":"1.2.5","gitTag":"v1.2.5","commitsAheadOfTag":0,"sources":[{"id":"pyproject","label":"pyproject.toml","version":"1.2.5","matches":true},{"id":"packageJson","label":"package.json","version":"1.2.5","matches":true},{"id":"mainwpPhp","label":"MainWP PHP","version":"1.2.5","matches":true},{"id":"mainwpReadme","label":"MainWP readme.txt","version":"1.2.5","matches":true},{"id":"roadmapMd","label":"ROADMAP.md","version":"1.2.5","matches":true},{"id":"gitTag","label":"Latest Git Tag","version":"1.2.5","matches":true}],"mismatches":[],"ok":true,"status":"ok"},"landingDocsParity":{"inSync":true,"sharedCount":94,"identicalCount":94,"mismatchedCount":0,"mismatched":[]},"scratchStats":{"fileCount":254,"totalBytes":234603794,"sizeMb":223.7,"sizeLabel":"223.7 MB"},"driftRadar":{"status":"warn","failCount":0,"warnCount":4,"totalCount":5,"alerts":[{"id":"module-bloat","severity":"warn","category":"Module Budget","title":"9 Python module(s) exceed 1200 lines","detail":"Heaviest: src/orbit_security/briefing/email_cockpit.py (2304L)"},{"id":"retired-src-modules","severity":"warn","category":"Redundancy","title":"19 retired/ops module(s) still in src/orbit_security (13,164 lines)","detail":"Candidate for Block 3 separation from the open-core security engine."},{"id":"legacy-scripts","severity":"warn","category":"Script Sprawl","title":"44/123 scripts (36%) are retired outreach or campaign utilities","detail":"Archive or move out of scripts/ in v1.3.0 to keep tooling crisp."},{"id":"landing-html-bloat","severity":"warn","category":"Landing Weight","title":"1 HTML page(s) exceed 100 KB","detail":"index.html (308.4 KB)"},{"id":"scratch-bloat","severity":"info","category":"Disk Hygiene","title":"scratch/ holds 254 files (223.7 MB)","detail":"Exceeds 100 MB local scratch warning threshold."}]},"sarifSummary":{"findings":0,"rules":6,"updatedAt":"2026-11-07T00:18:29.325Z"},"commercial":{"paidSubscribers":0,"activeClients":0,"partnerAgencies":9,"stripeConfigured":true,"kycVerified":true,"tiers":[{"name":"Agency Starter","price":"$29/mo","domains":15},{"name":"Agency Growth","price":"$59/mo","domains":40},{"name":"Agency Pro","price":"$99/mo","domains":100}],"channels":[{"id":"pypi","label":"PyPI Trusted Publisher","ready":true,"artifactPresent":false,"detail":"OIDC workflow ready (uv build to emit wheel)"},{"id":"marketplace","label":"GitHub Action Marketplace","ready":true,"artifactPresent":true,"detail":"CmfH009/Orbit-Security@v1.2.5"},{"id":"mainwp","label":"MainWP Agency Connector","ready":true,"artifactPresent":false,"detail":"PHP/readme synced to 1.2.5"},{"id":"cloudflare","label":"Cloudflare Edge Headers Worker","ready":true,"artifactPresent":true,"detail":"Staged in infra/ (custom domain cutover pending)"}]},"tests":{"totalSuites":1,"passedSuites":1,"failedSuites":0,"totalTests":72,"passedTests":72,"failedTests":0,"pendingTests":0,"durationMs":6150,"ranAt":"2026-12-04T01:50:09.292Z"},"testHistory":[{"ts":"2026-12-04T01:48:56.152Z","passedTests":72,"totalTests":72,"failedTests":0,"durationMs":3440},{"ts":"2026-12-04T01:50:09.292Z","passedTests":72,"totalTests":72,"failedTests":0,"durationMs":6150}],"gates":{"items":[{"id":"pytest","label":"Pytest","status":"ok","detail":"72/72 passed"},{"id":"parity","label":"Landing/Docs","status":"ok","detail":"94/94 identical"},{"id":"version","label":"Version Parity","status":"ok","detail":"v1.2.5 synced"},{"id":"sarif","label":"AST/KEV SARIF","status":"ok","detail":"0 finding(s)"},{"id":"adrs","label":"ADRs","status":"ok","detail":"1 recorded"}]},"gateRuns":{},"harnessHealth":{"status":"ok","overdueCount":0,"overdueGates":[],"lastReviewedAt":"2026-12-03","lastReviewedSlice":"2.2","slicesSinceReview":0,"cadenceSlices":4,"reviewDue":false},"governance":{"adrCount":1,"adrs":["ADR-0004-dhh-loop-orbit-security-monolith.md"],"trapCount":0,"traps":[]},"git":{"branch":"main","dirtyCount":12,"dirtyFiles":["M  package.json","A  public/dev-status-history.json","A  public/dev-status.html","A  public/dev-status.json","AM roadmap.json","A  scripts/dev-status-server.mjs","A  scripts/dev-status-template.html","A  scripts/devStatusCollector.mjs","A  scripts/devStatusMetrics.mjs","A  scripts/generate-dev-status.mjs","A  tests/devStatus.test.mjs","?? tests/test_dev_status_dashboard.py"],"recentCommits":[{"hash":"43b093a","date":"2026-12-03T18:40:04-07:00","type":"chore","scope":"release","subject":"chore(release): cut v1.2.5 patch with lean CLI deps, Stripe verifier fix, and version parity"},{"hash":"1f6417b","date":"2026-12-03T16:11:42-07:00","type":"fix","scope":"ci","subject":"fix(ci): keep daily_briefing.py under 450 lines and seed newsjack ad fixtures"},{"hash":"fb36839","date":"2026-12-03T01:15:02-07:00","type":"feat","scope":"briefing","subject":"feat(briefing): forward legacy daily_briefing.py CLI to standalone daily-briefing"},{"hash":"0d97e37","date":"2026-12-03T01:15:02-07:00","type":"feat","scope":"marketing","subject":"feat(marketing): add Dec 2026 news-jacking ad pack and daily briefing queue"},{"hash":"cf1a15e","date":"2026-12-03T07:10:52Z","type":"chore","scope":"intel","subject":"chore(intel): auto-refresh CISA KEV + EPSS live threat wire"},{"hash":"f2041c6","date":"2026-12-02T14:17:29-07:00","type":"chore","scope":"briefing","subject":"chore(briefing): drop retired PAID_BOUNTY_RADAR section and dead local bounty renderer"},{"hash":"326f1b8","date":"2026-12-02T13:56:16-07:00","type":"fix","scope":"briefing","subject":"fix(briefing): filter past calendar events and strip Gmail redirect link tails"},{"hash":"227f94b","date":"2026-12-02T03:16:51-07:00","type":"fix","scope":"billing","subject":"fix(billing): align Stripe price IDs to live $29/$59/$99 tiers and add live fulfillment verifier"},{"hash":"4f0ea8b","date":"2026-12-02T03:13:08-07:00","type":"feat","scope":"edge","subject":"feat(edge): stage Cloudflare security headers worker and privacy-safe funnel telemetry"},{"hash":"dfcb325","date":"2026-12-02T03:07:05-07:00","type":"feat","scope":"packaging","subject":"feat(packaging): harden PyPI workflow, GitHub Marketplace kit, and MainWP 1.2.4 packager"},{"hash":"87ae844","date":"2026-12-02T03:05:39-07:00","type":"docs","scope":"roadmap","subject":"docs(roadmap): refresh roadmap to v1.2.4 and align legal venue to Missoula County"},{"hash":"43828d8","date":"2026-12-02T02:42:50-07:00","type":"fix","scope":"billing","subject":"fix(billing): reconcile deal-desk catalog with live Stripe tiers and clean README and benchmark metadata"},{"hash":"1441198","date":"2026-12-02T02:42:15-07:00","type":"fix","scope":"landing","subject":"fix(landing): remediate deep-audit findings across core pages, client JS, legal, guides, and portals"},{"hash":"e72237d","date":"2026-12-02T02:41:47-07:00","type":"chore","scope":"portals","subject":"chore(portals): retire 14 orphaned legacy portals and harden release allowlist"},{"hash":"cf06513","date":"2026-12-02T01:31:25-07:00","type":"feat","scope":"seo","subject":"feat(seo): add Schema.org JSON-LD to all 9 partner portals and retire bug bounty from task.md"}]},"latest":{"files":[{"path":"tests/test_dev_status_dashboard.py","lines":0,"mtimeMs":1796349207619.8533,"updatedAt":"2026-12-04T01:53:27.619Z"},{"path":"scripts/dev-status-server.mjs","lines":615,"mtimeMs":1796348922432.9841,"updatedAt":"2026-12-04T01:48:42.432Z"},{"path":"scripts/devStatusCollector.mjs","lines":547,"mtimeMs":1796348921160.6802,"updatedAt":"2026-12-04T01:48:41.160Z"},{"path":"tests/devStatus.test.mjs","lines":0,"mtimeMs":1796348868830.9653,"updatedAt":"2026-12-04T01:47:48.830Z"},{"path":"scripts/generate-dev-status.mjs","lines":30,"mtimeMs":1796348665159.796,"updatedAt":"2026-12-04T01:44:25.159Z"},{"path":"scripts/devStatusMetrics.mjs","lines":1028,"mtimeMs":1796348578380.9268,"updatedAt":"2026-12-04T01:42:58.380Z"},{"path":"tests/test_pypi_packaging.py","lines":0,"mtimeMs":1796348298182.495,"updatedAt":"2026-12-04T01:38:18.182Z"},{"path":"scripts/orbit_readiness_audit.py","lines":921,"mtimeMs":1796348296846.984,"updatedAt":"2026-12-04T01:38:16.846Z"},{"path":"tests/test_verify_stripe_live.py","lines":0,"mtimeMs":1796348261903.7517,"updatedAt":"2026-12-04T01:37:41.903Z"},{"path":"scripts/verify_stripe_live.py","lines":361,"mtimeMs":1796348260911.4824,"updatedAt":"2026-12-04T01:37:40.911Z"}],"diffStat":{"filesChanged":1,"insertions":4,"deletions":2,"entries":[{"path":"roadmap.json","changes":"6 ++++--"}]},"retroLog":[{"date":"2026-12-03","title":"v1.2.5 Patch & Engineering Status Deck","summary":"Moved heavy optional deps out of pyproject core, fixed live Stripe /g/pay/ URL verification, unified 1.2.5 version parity across Python/Node/MainWP, and built the Orbit Security SSE Dev Status Deck modeled on Studio One."},{"date":"2026-12-02","title":"Gate 1 Clean Technical Floor & Live Stripe Reconciliation","summary":"Completed hermetic test isolation, reconciled live $29/$59/$99 Stripe Checkout tiers, remediated landing audit findings across all 9 partner portals, and retired 14 orphaned legacy portals."}]},"retroLog":[{"date":"2026-12-03","title":"v1.2.5 Patch & Engineering Status Deck","summary":"Moved heavy optional deps out of pyproject core, fixed live Stripe /g/pay/ URL verification, unified 1.2.5 version parity across Python/Node/MainWP, and built the Orbit Security SSE Dev Status Deck modeled on Studio One."},{"date":"2026-12-02","title":"Gate 1 Clean Technical Floor & Live Stripe Reconciliation","summary":"Completed hermetic test isolation, reconciled live $29/$59/$99 Stripe Checkout tiers, remediated landing audit findings across all 9 partner portals, and retired 14 orphaned legacy portals."}]};
+      let currentSnapshot = INITIAL_SNAPSHOT;
+      let activeFilter = 'all';
+      let searchQuery = '';
+      let activeDiffFile = null;
+      let activeDiffMode = 'working';
+      let gateTimerInterval = null;
+      let sseSource = null;
+
+      const PREF_KEY = 'orbit_dev_status_prefs_v1';
+      const COLLAPSE_KEY = 'orbit_dev_status_collapsed_v1';
+
+      const DEFAULT_PREFS = {
+        theme: 'midnight',
+        accent: 'emerald',
+        fontScale: '100',
+        grid: true,
+        compact: false,
+        defaultView: 'overview',
+        ssePause: false,
+      };
+
+      function loadPrefs() {
+        try {
+          return { ...DEFAULT_PREFS, ...(JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}) };
+        } catch {
+          return { ...DEFAULT_PREFS };
+        }
+      }
+
+      let prefs = loadPrefs();
+      let activeView = prefs.defaultView || 'overview';
+
+      function loadCollapsed() {
+        try {
+          return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}') || {};
+        } catch {
+          return {};
+        }
+      }
+
+      let collapsedMap = loadCollapsed();
+
+      function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {}
+      }
+
+      function saveCollapsed() {
+        try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsedMap)); } catch {}
+      }
+
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return '—';
+        try { return new Date(iso).toLocaleString(); } catch { return iso; }
+      }
+
+      function applyPrefs() {
+        document.documentElement.setAttribute('data-theme', prefs.theme || 'midnight');
+        document.documentElement.setAttribute('data-accent', prefs.accent || 'emerald');
+        document.documentElement.style.fontSize = `${Number(prefs.fontScale) || 100}%`;
+        document.body.classList.toggle('grid-on', Boolean(prefs.grid));
+        document.body.classList.toggle('compact', Boolean(prefs.compact));
+
+        const themeSel = document.getElementById('pref-theme-select');
+        if (themeSel) themeSel.value = prefs.theme;
+        const scaleSel = document.getElementById('pref-font-scale');
+        if (scaleSel) scaleSel.value = String(prefs.fontScale);
+        const gridCb = document.getElementById('pref-grid-toggle');
+        if (gridCb) gridCb.checked = Boolean(prefs.grid);
+        const compactCb = document.getElementById('pref-compact-toggle');
+        if (compactCb) compactCb.checked = Boolean(prefs.compact);
+        const viewSel = document.getElementById('pref-default-view');
+        if (viewSel) viewSel.value = prefs.defaultView;
+        const pauseCb = document.getElementById('pref-sse-pause');
+        if (pauseCb) pauseCb.checked = Boolean(prefs.ssePause);
+        document.querySelectorAll('.accent-swatch').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.accentVal === prefs.accent);
+        });
+      }
+
+      function setView(view) {
+        activeView = view;
+        document.querySelectorAll('#section-nav .nav-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === view);
+        });
+        document.querySelectorAll('[data-view-group]').forEach((el) => {
+          const grp = el.getAttribute('data-view-group');
+          const show = view === 'all' || grp === view;
+          el.classList.toggle('view-hidden', !show);
+        });
+      }
+
+      function applyCollapsedState() {
+        document.querySelectorAll('[data-collapsible]').forEach((card) => {
+          const key = card.getAttribute('data-collapsible');
+          card.classList.toggle('is-collapsed', Boolean(collapsedMap[key]));
+        });
+      }
+
+      function setAllCollapsed(collapsed) {
+        document.querySelectorAll('[data-collapsible]').forEach((card) => {
+          const key = card.getAttribute('data-collapsible');
+          if (key) collapsedMap[key] = collapsed;
+        });
+        document.querySelectorAll('.phase-card[data-phase-id]').forEach((ph) => {
+          collapsedMap[`phase:${ph.dataset.phaseId}`] = collapsed;
+        });
+        saveCollapsed();
+        applyCollapsedState();
+        renderRoadmap(currentSnapshot);
+      }
+
+      function renderSparkline(svgEl, history) {
+        if (!Array.isArray(history) || history.length < 2) {
+          svgEl.style.display = 'none';
+          return;
+        }
+        svgEl.style.display = 'block';
+        const vals = history.map((h) => Number(h.passedTests) || 0);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const span = Math.max(1, max - min);
+        const pts = vals
+          .map((v, i) => {
+            const x = (i / (vals.length - 1)) * 176 + 2;
+            const y = 21 - ((v - min) / span) * 18;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+        svgEl.innerHTML = `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts}" />`;
+      }
+
+      function renderHeaderAndKpis(s) {
+        document.getElementById('project-name').textContent = s.projectName || 'Orbit Security · Engineering & Ops Deck';
+        const verBadge = document.getElementById('version-badge');
+        verBadge.textContent = `v${s.version || '1.2.5'}`;
+        verBadge.className = `badge badge-${s.versionParity?.status === 'fail' ? 'fail' : s.versionParity?.status === 'warn' ? 'warn' : 'done'}`;
+
+        const rm = s.roadmap || {};
+        document.getElementById('stack-badge').textContent = rm.activeStackId || 'stack-2';
+        document.getElementById('nav-summary-pill').textContent = `${rm.doneCount || 0}/${rm.totalSlices || 0} slices (${rm.percent || 0}%)`;
+
+        const streamBadge = document.getElementById('stream-badge');
+        if (s.liveServer) {
+          streamBadge.textContent = `SSE Live :${s.serverPort || 5185}`;
+          streamBadge.className = 'badge badge-done';
+          document.getElementById('run-tests-btn').style.display = '';
+        } else {
+          streamBadge.textContent = 'Static Snapshot';
+          streamBadge.className = 'badge badge-planned';
+        }
+
+        const git = s.git || {};
+        document.getElementById('git-meta').textContent = `Branch: ${git.branch || 'main'} · ${git.dirtyCount || 0} dirty · Tag: ${s.versionParity?.gitTag || 'none'}`;
+        document.getElementById('generated-at').textContent = `Updated: ${fmtTime(s.generatedAt)}`;
+
+        // Drift top banner
+        const driftEl = document.getElementById('drift-container');
+        const radar = s.driftRadar || { failCount: 0, warnCount: 0, alerts: [] };
+        if (radar.failCount > 0) {
+          const first = radar.alerts.find((a) => a.severity === 'fail');
+          driftEl.innerHTML = `<div class="drift-banner"><span><strong>Drift Alert (${radar.failCount} blocking):</strong> ${esc(first?.title || '')} — ${esc(first?.detail || '')}</span><button class="btn" type="button" onclick="setView('security')">Inspect Drift</button></div>`;
+        } else if (radar.warnCount > 0) {
+          driftEl.innerHTML = `<div class="drift-banner warn"><span><strong>Hygiene Radar (${radar.warnCount} advisories):</strong> ${esc(radar.alerts[0]?.title || '')}</span><button class="btn" type="button" onclick="setView('security')">Inspect Radar</button></div>`;
+        } else {
+          driftEl.innerHTML = '';
+        }
+
+        // KPI 1: Roadmap
+        document.getElementById('kpi-progress').textContent = `${rm.percent || 0}%`;
+        document.getElementById('kpi-progress-sub').textContent = `${rm.doneCount || 0}/${rm.totalSlices || 0} slices · ${rm.doneTasks || 0}/${rm.totalTasks || 0} tasks · Next: ${rm.nextSlice?.id || 'done'}`;
+        document.getElementById('kpi-progress-bar').style.width = `${rm.percent || 0}%`;
+
+        // KPI 2: Tests
+        const tests = s.tests;
+        document.getElementById('kpi-tests').textContent = tests ? `${tests.passedTests}/${tests.totalTests}` : '—';
+        document.getElementById('kpi-tests-sub').textContent = tests
+          ? `${tests.failedTests === 0 ? 'PASS' : `${tests.failedTests} FAIL`} · ${((tests.durationMs || 0) / 1000).toFixed(1)}s`
+          : 'Click Core Pytest to verify';
+        renderSparkline(document.getElementById('kpi-tests-spark'), s.testHistory);
+
+        // KPI 3: Codebase
+        const cb = s.codebase || {};
+        document.getElementById('kpi-code').textContent = `${cb.totalFiles || 0} py`;
+        document.getElementById('kpi-code-sub').textContent = `${(cb.totalLines || 0).toLocaleString()} lines · ${cb.overWarnCount || 0} > ${cb.warnLines || 1200}L · ${cb.retiredFiles || 0} retired`;
+        const fillEl = document.getElementById('kpi-code-fill');
+        const ratio = cb.warnLines ? Math.min(100, Math.round(((cb.heaviest?.lines || 0) / cb.warnLines) * 100)) : 0;
+        fillEl.style.width = `${ratio}%`;
+        fillEl.className = `budget-fill ${cb.status === 'over' ? 'over' : cb.status === 'warn' ? 'warn' : ''}`;
+
+        // KPI 4: Parity & Drift
+        const p = s.landingDocsParity || {};
+        document.getElementById('kpi-integrity').textContent = p.inSync ? `${p.identicalCount}/${p.sharedCount}` : `DRIFT (${p.mismatchedCount || 0})`;
+        document.getElementById('kpi-integrity-sub').textContent = `${radar.failCount} fail · ${radar.warnCount} warn · ${s.scratchStats?.sizeMb || 0} MB scratch`;
+      }
+
+      function renderGatesAndGovernance(s) {
+        const strip = document.getElementById('gates-strip');
+        const items = s.gates?.items || [];
+        strip.innerHTML = items
+          .map((g) => {
+            const dotCls = g.status === 'ok' ? 'dot-ok' : g.status === 'fail' ? 'dot-fail' : 'dot-warn';
+            const behind = typeof g.commitsBehind === 'number' && g.commitsBehind > 0 ? ` (-${g.commitsBehind}c)` : '';
+            const clickAttr = g.gateKey ? `data-log-gate="${esc(g.gateKey)}"` : '';
+            return `<button type="button" class="gate-chip ${esc(g.status)}" ${clickAttr} title="${esc(g.detail)}"><span class="dot ${dotCls}"></span><span>${esc(g.label)}: ${esc(g.detail)}${esc(behind)}</span></button>`;
+          })
+          .join('');
+
+        const gov = s.governance || {};
+        const hh = s.harnessHealth || {};
+        document.getElementById('governance-strip').innerHTML = [
+          `<span class="badge badge-planned">ADRs: ${gov.adrCount || 0}</span>`,
+          `<span class="badge badge-planned">Tests: ${s.codebase?.testFilesCount || 0} files</span>`,
+          `<span class="badge badge-${hh.status === 'ok' ? 'done' : 'warn'}">Harness: ${hh.reviewDue ? 'Review Due' : 'Healthy'}</span>`,
+        ].join('');
+
+        // Gate buttons state
+        const running = Boolean(s.activeGate || s.testRunInProgress);
+        document.querySelectorAll('.gate-btn').forEach((btn) => {
+          btn.disabled = !s.liveServer || running;
+        });
+        const runTestsBtn = document.getElementById('run-tests-btn');
+        if (runTestsBtn) runTestsBtn.disabled = running;
+
+        const timerBadge = document.getElementById('gate-timer-badge');
+        if (gateTimerInterval) { clearInterval(gateTimerInterval); gateTimerInterval = null; }
+        if (s.activeGate && s.activeGateStartedAt) {
+          timerBadge.style.display = '';
+          const startMs = Date.parse(s.activeGateStartedAt);
+          const tick = () => {
+            const sec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+            timerBadge.textContent = `Running ${s.activeGate}... ${sec}s`;
+          };
+          tick();
+          gateTimerInterval = setInterval(tick, 1000);
+        } else {
+          timerBadge.style.display = 'none';
+        }
+      }
+
+      function renderActivity(s) {
+        const files = s.latest?.files || [];
+        const diffStat = s.latest?.diffStat || {};
+        document.getElementById('diff-stat-badge').textContent = `${diffStat.filesChanged || 0} changed (+${diffStat.insertions || 0}/-${diffStat.deletions || 0})`;
+        document.getElementById('latest-files-list').innerHTML = files.length
+          ? files
+              .map((f) => `<div class="bar-row" style="grid-template-columns: 1fr 64px 135px"><span class="bar-link" data-open-file="${esc(f.path)}">${esc(f.path)}</span><span class="bar-val">${f.lines ? `${f.lines}L` : '—'}</span><span class="bar-val">${esc(f.updatedAt ? new Date(f.updatedAt).toLocaleTimeString() : '—')}</span></div>`)
+              .join('')
+          : '<div class="note-msg">No recent files.</div>';
+
+        const git = s.git || {};
+        const dirtyBadge = document.getElementById('dirty-badge');
+        dirtyBadge.textContent = git.dirtyCount > 0 ? `${git.dirtyCount} dirty` : 'Clean';
+        dirtyBadge.className = `badge badge-${git.dirtyCount > 0 ? 'warn' : 'done'}`;
+
+        document.getElementById('dirty-files').innerHTML = (git.dirtyFiles || [])
+          .slice(0, 12)
+          .map((line) => {
+            const p = line.replace(/^[A-Z? ]+\s+/, '').trim();
+            return `<span class="file-chip" data-open-diff="${esc(p)}">${esc(line)}</span>`;
+          })
+          .join('');
+
+        document.getElementById('git-commits').innerHTML = (git.recentCommits || [])
+          .slice(0, 8)
+          .map((c) => `<div class="commit-row"><span class="mono" style="color: var(--accent)">${esc(c.hash)}</span><span class="badge badge-planned" style="justify-content:center">${esc(c.type)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.subject)}">${esc(c.subject)}</span></div>`)
+          .join('');
+
+        const retros = s.retroLog || [];
+        document.getElementById('retro-box').innerHTML = retros.length
+          ? `<div class="kpi-label" style="margin-bottom:6px">Retro Log</div>` +
+            retros.slice(0, 3).map((r) => `<div class="retro-item"><strong>${esc(r.date)} · ${esc(r.title)}</strong><div class="note-msg" style="margin-top:2px">${esc(r.summary)}</div></div>`).join('')
+          : '';
+      }
+
+      function renderSecurityAndDrift(s) {
+        const radar = s.driftRadar || { alerts: [], status: 'ok', totalCount: 0 };
+        const badge = document.getElementById('drift-radar-badge');
+        badge.textContent = radar.totalCount === 0 ? '0 alerts' : `${radar.failCount} fail · ${radar.warnCount} warn`;
+        badge.className = `badge badge-${radar.status === 'fail' ? 'fail' : radar.status === 'warn' ? 'warn' : 'done'}`;
+
+        document.getElementById('drift-radar-list').innerHTML = radar.alerts.length
+          ? radar.alerts
+              .map((a) => `<div class="alert-item ${esc(a.severity)}"><div><strong>${esc(a.title)}</strong><div class="note-msg" style="margin-top:2px">${esc(a.detail)}</div></div><span class="badge badge-${a.severity === 'fail' ? 'fail' : a.severity === 'warn' ? 'warn' : 'info'}">${esc(a.category)}</span></div>`)
+              .join('')
+          : '<div class="note-msg">Zero drift or redundancy alerts detected.</div>';
+
+        const vp = s.versionParity || { sources: [], status: 'ok', canonical: '—' };
+        const vpBadge = document.getElementById('version-parity-badge');
+        vpBadge.textContent = vp.ok ? `v${vp.canonical} synced` : vp.mismatches.length ? `${vp.mismatches.length} mismatch` : `+${vp.commitsAheadOfTag} ahead of ${vp.gitTag}`;
+        vpBadge.className = `badge badge-${vp.status === 'fail' ? 'fail' : vp.status === 'warn' ? 'warn' : 'done'}`;
+        document.getElementById('version-parity-rows').innerHTML = (vp.sources || [])
+          .map((src) => `<tr><td>${esc(src.label)}</td><td class="mono">${esc(src.version || 'missing')}</td><td><span class="badge badge-${src.matches ? 'done' : 'fail'}">${src.matches ? 'MATCH' : 'DRIFT'}</span></td></tr>`)
+          .join('');
+
+        const lp = s.landingDocsParity || {};
+        const lpBadge = document.getElementById('landing-parity-badge');
+        lpBadge.textContent = lp.inSync ? `${lp.identicalCount}/${lp.sharedCount} identical` : `${lp.mismatchedCount} drifted`;
+        lpBadge.className = `badge badge-${lp.inSync ? 'done' : 'fail'}`;
+        const sarif = s.sarifSummary;
+        document.getElementById('landing-parity-body').innerHTML = `
+          <div class="chip-row" style="margin-bottom:10px">
+            <span class="badge badge-${lp.inSync ? 'done' : 'fail'}">landing/ &harr; docs/: ${lp.identicalCount || 0}/${lp.sharedCount || 0}</span>
+            <span class="badge badge-${!sarif ? 'warn' : sarif.findings === 0 ? 'done' : 'fail'}">SARIF: ${sarif ? `${sarif.findings} findings (${sarif.rules} rules)` : 'not generated'}</span>
+            <span class="badge badge-planned">Scratch: ${s.scratchStats?.fileCount || 0} files (${s.scratchStats?.sizeMb || 0} MB)</span>
+          </div>
+          ${lp.mismatched?.length ? `<div class="note-msg">Drifted files: ${esc(lp.mismatched.join(', '))}</div>` : '<div class="note-msg">All shared public HTML, CSS, JS, and media assets in landing/ and docs/ are byte-identical.</div>'}
+        `;
+
+        const retiredMods = s.codebase?.retiredList || [];
+        const retiredScripts = s.scriptsSprawl?.legacyTop || [];
+        const retTotal = (s.codebase?.retiredFiles || 0) + (s.scriptsSprawl?.legacy_marketing || 0);
+        document.getElementById('retired-badge').textContent = `${retTotal} candidates`;
+        document.getElementById('retired-surface-body').innerHTML = `
+          <div class="note-msg" style="margin-bottom:8px">Retired briefing, outreach, and social modules/scripts still inside repo (targets for Block 3 cleanup):</div>
+          <div class="chip-row">
+            ${retiredMods.slice(0, 8).map((m) => `<span class="file-chip" data-open-file="${esc(m.path)}">${esc(m.path.replace('src/orbit_security/', ''))} (${m.lines}L)</span>`).join('')}
+            ${retiredScripts.slice(0, 8).map((sc) => `<span class="file-chip" data-open-file="${esc(sc.path)}">${esc(sc.name)} (${sc.lines}L)</span>`).join('')}
+          </div>
+        `;
+      }
+
+      function renderReleaseAndCloud(s) {
+        const comm = s.commercial || {};
+        const srBadge = document.getElementById('stripe-ready-badge');
+        srBadge.textContent = comm.stripeConfigured && comm.kycVerified ? 'Live KYC + Keys' : 'Config Needed';
+        srBadge.className = `badge badge-${comm.stripeConfigured && comm.kycVerified ? 'done' : 'warn'}`;
+
+        document.getElementById('commercial-body').innerHTML = `
+          <div class="chip-row" style="margin-bottom:10px">
+            <span class="badge badge-${comm.paidSubscribers > 0 ? 'done' : 'warn'}">Paid Subscribers: ${comm.paidSubscribers || 0}</span>
+            <span class="badge badge-planned">Active Clients: ${comm.activeClients || 0}</span>
+            <span class="badge badge-next">Partner Portals: ${s.landingPages?.portalCount || 0}</span>
+            <span class="badge badge-next">GEO Guides: ${s.landingPages?.guideCount || 0}</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Tier</th><th>Monthly</th><th>Domain Cap</th></tr></thead>
+            <tbody>
+              ${(comm.tiers || []).map((t) => `<tr><td>${esc(t.name)}</td><td class="mono">${esc(t.price)}</td><td class="mono">${esc(t.domains)} domains</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+
+        const channels = comm.channels || [];
+        document.getElementById('dist-badge').textContent = `${channels.filter((c) => c.ready).length}/${channels.length} ready`;
+        document.getElementById('distribution-body').innerHTML = channels
+          .map((ch) => `<div class="alert-item ${ch.ready ? '' : 'warn'}"><div><strong>${esc(ch.label)}</strong><div class="note-msg">${esc(ch.detail)}</div></div><span class="badge badge-${ch.artifactPresent ? 'done' : ch.ready ? 'next' : 'warn'}">${ch.artifactPresent ? 'BUILT' : ch.ready ? 'READY' : 'PENDING'}</span></div>`)
+          .join('');
+
+        const pages = s.landingPages || { topPages: [], totalPages: 0, warnKb: 100 };
+        const lwBadge = document.getElementById('landing-weight-badge');
+        lwBadge.textContent = `${pages.totalPages} HTML · ${pages.totalSizeLabel || '0 B'} · ${pages.bloatedCount || 0} > ${pages.warnKb} KB`;
+        lwBadge.className = `badge badge-${pages.bloatedCount > 0 ? 'warn' : 'done'}`;
+        const maxKb = Math.max(pages.warnKb, ...(pages.topPages || []).map((p) => p.kb));
+        document.getElementById('landing-pages-bars').innerHTML = (pages.topPages || [])
+          .map((p) => {
+            const pct = Math.min(100, Math.round((p.kb / maxKb) * 100));
+            return `<div class="bar-row"><span class="bar-link" data-open-file="${esc(p.path)}">${esc(p.name)} <span class="badge badge-planned" style="font-size:0.64rem">${esc(p.kind)}</span></span><div class="bar-track"><div class="bar-fill ${p.bloated ? 'over' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${p.kb} KB</span></div>`;
+          })
+          .join('');
+      }
+
+      function renderRoadmap(s) {
+        const rm = s.roadmap || {};
+        const statuses = ['all', 'done', 'in_progress', 'next', 'planned'];
+        const labels = { all: 'All', done: 'Done', in_progress: 'In Progress', next: 'Next', planned: 'Planned' };
+        document.getElementById('filter-pills').innerHTML = statuses
+          .map((st) => `<button type="button" class="pill ${activeFilter === st ? 'active' : ''}" data-filter="${st}">${labels[st]}</button>`)
+          .join('');
+
+        const q = searchQuery.trim().toLowerCase();
+        const phasesHtml = (rm.phases || [])
+          .map((ph) => {
+            const filteredSlices = (ph.slices || []).filter((sl) => {
+              if (activeFilter !== 'all' && sl.status !== activeFilter) return false;
+              if (!q) return true;
+              const hay = [
+                sl.id, sl.title, sl.summary,
+                ...(sl.moduleStatuses || []).map((m) => m.path),
+                ...(sl.testStatuses || []).map((t) => t.path),
+                ...(sl.tasks || []).map((t) => t.title),
+              ].join(' ').toLowerCase();
+              return hay.includes(q);
+            });
+            if (filteredSlices.length === 0 && (activeFilter !== 'all' || q)) return '';
+            const isCollapsed = Boolean(collapsedMap[`phase:${ph.id}`]);
+            const sliceCards = filteredSlices
+              .map((sl) => {
+                const stCls = sl.status === 'done' ? 'done' : sl.status === 'in_progress' ? 'progress' : sl.status === 'next' ? 'next' : 'planned';
+                const chips = [
+                  ...(sl.moduleStatuses || []).map((m) => `<span class="file-chip ${m.exists ? '' : 'missing'}" data-open-file="${esc(m.path)}">${m.exists ? '' : 'MISSING: '}${esc(m.path)}</span>`),
+                  ...(sl.testStatuses || []).map((t) => `<span class="file-chip ${t.exists ? '' : 'missing'}" data-open-file="${esc(t.path)}">${t.exists ? 'test: ' : 'MISSING TEST: '}${esc(t.path.replace('tests/', ''))}</span>`),
+                ].join('');
+                const tasksHtml = (sl.tasks || []).length
+                  ? `<div class="task-list">${sl.tasks.map((t) => `<label class="task-item ${t.status === 'done' ? 'done' : ''}"><input type="checkbox" data-toggle-slice="${esc(sl.id)}" data-toggle-task="${esc(t.id)}" ${t.status === 'done' ? 'checked' : ''} ${s.liveServer ? '' : 'disabled'} /><span>${esc(t.id)} · ${esc(t.title)}</span></label>`).join('')}</div>`
+                  : '';
+                return `<div class="slice-card">
+                  <div class="slice-head">
+                    <div class="slice-title">${esc(sl.id)} · ${esc(sl.title)}</div>
+                    <span class="badge badge-${stCls}">${esc(sl.status)}</span>
+                  </div>
+                  <div class="slice-summary">${esc(sl.summary)}</div>
+                  <div class="chip-row">${chips}</div>
+                  ${tasksHtml}
+                </div>`;
+              })
+              .join('');
+
+            return `<article class="phase-card ${isCollapsed ? 'is-collapsed' : ''}" data-phase-id="${esc(ph.id)}">
+              <div class="phase-head" data-phase-toggle="${esc(ph.id)}">
+                <div><strong><span class="collapse-caret">&#9662;</span> Phase ${esc(ph.number)} — ${esc(ph.name)}</strong></div>
+                <span class="badge badge-${ph.percent === 100 ? 'done' : 'next'}">${ph.doneCount}/${ph.totalSlices} (${ph.percent}%)</span>
+              </div>
+              <div class="collapse-body">
+                <div class="phase-goal">${esc(ph.goal)}</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${ph.percent}%"></div></div>
+                <div class="slice-grid">${sliceCards}</div>
+              </div>
+            </article>`;
+          })
+          .join('');
+        document.getElementById('phases-container').innerHTML = phasesHtml || '<div class="card note-msg">No slices match the current filter.</div>';
+
+        // Block -> Stack Matrix
+        const blocks = s.stackMatrix?.blocks || [];
+        const totalStacks = blocks.reduce((acc, b) => acc + (b.stacks?.length || 0), 0);
+        document.getElementById('matrix-badge').textContent = `${blocks.length} blocks · ${totalStacks} stacks`;
+        document.getElementById('stack-matrix').innerHTML = blocks
+          .map((b) => `<div class="matrix-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>${esc(b.name)}</strong>
+              <span class="badge badge-${b.status === 'done' ? 'done' : b.status === 'active' ? 'next' : 'planned'}">${esc(b.status)}</span>
+            </div>
+            <div class="matrix-stacks">
+              ${(b.stacks || []).map((st) => `<div class="matrix-stack">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                  <strong style="font-size:0.82rem">${esc(st.name)}</strong>
+                  <span class="badge badge-${st.status === 'done' ? 'done' : st.status === 'active' ? 'next' : 'planned'}">${st.doneSlices}/${st.totalSlices} (${st.percent}%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${st.percent}%"></div></div>
+                <div class="chip-row" style="margin-top:8px">
+                  ${(st.slices || []).map((sl) => `<span class="badge badge-${sl.status === 'done' ? 'done' : sl.status === 'next' ? 'next' : sl.status === 'in_progress' ? 'progress' : 'planned'}" title="${esc(sl.title)}">${esc(sl.id)}</span>`).join('')}
+                </div>
+              </div>`).join('')}
+            </div>
+          </div>`)
+          .join('');
+
+        // Backburner stacks
+        const bb = rm.backburnerStacks || [];
+        document.getElementById('backburner-container').innerHTML = bb.length
+          ? `<div class="card section-block"><h2 class="section-title"><span>Other Stacks (Completed &amp; Upcoming)</span><span class="badge badge-planned">${bb.length} stacks</span></h2><div class="slice-grid">${bb.map((st) => `<div class="slice-card"><div class="slice-head"><div class="slice-title">${esc(st.name)}</div><span class="badge badge-${st.status === 'done' ? 'done' : 'planned'}">${esc(st.status)}</span></div><div class="slice-summary">${esc(st.summary)}</div></div>`).join('')}</div></div>`
+          : '';
+      }
+
+      function renderCodeAndOps(s) {
+        const cb = s.codebase || {};
+        const mbBadge = document.getElementById('module-budget-badge');
+        mbBadge.textContent = `Target <=${cb.targetLines || 800}L · ${cb.overWarnCount || 0} >${cb.warnLines || 1200}L`;
+        mbBadge.className = `badge badge-${cb.status === 'over' ? 'fail' : cb.status === 'warn' ? 'warn' : 'done'}`;
+
+        const maxL = Math.max(cb.warnLines || 1200, ...(cb.topModules || []).map((m) => m.lines));
+        document.getElementById('modules-bars').innerHTML = (cb.topModules || [])
+          .map((m) => {
+            const pct = Math.min(100, Math.round((m.lines / maxL) * 100));
+            const tag = m.retired ? ' <span class="badge badge-warn" style="font-size:0.62rem">retired</span>' : '';
+            return `<div class="bar-row"><span class="bar-link" data-open-file="${esc(m.path)}">${esc(m.path.replace('src/orbit_security/', ''))}${tag}</span><div class="bar-track"><div class="bar-fill ${m.budgetStatus === 'over' ? 'over' : m.budgetStatus === 'warn' ? 'warn' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${m.lines}L</span></div>`;
+          })
+          .join('');
+
+        const sp = s.scriptsSprawl || {};
+        document.getElementById('scripts-badge').textContent = `${sp.total || 0} scripts · ${sp.legacyRatioPct || 0}% legacy`;
+        document.getElementById('scripts-sprawl-body').innerHTML = `
+          <div class="chip-row" style="margin-bottom:10px">
+            <span class="badge badge-done">Core: ${sp.core || 0}</span>
+            <span class="badge badge-next">Verification: ${sp.verification || 0}</span>
+            <span class="badge badge-next">Distribution: ${sp.distribution || 0}</span>
+            <span class="badge badge-warn">Retired/Marketing: ${sp.legacy_marketing || 0} (${sp.legacyRatioPct || 0}%)</span>
+            <span class="badge badge-planned">scratch/: ${s.scratchStats?.fileCount || 0} files (${s.scratchStats?.sizeMb || 0} MB)</span>
+          </div>
+          <div class="note-msg" style="margin-bottom:6px">Heaviest legacy scripts ready for Block 3 cleanup:</div>
+          ${(sp.legacyTop || []).slice(0, 6).map((sc) => `<div class="bar-row" style="grid-template-columns:1fr 64px"><span class="bar-link" data-open-file="${esc(sc.path)}">${esc(sc.name)}</span><span class="bar-val">${sc.lines}L</span></div>`).join('')}
+        `;
+
+        const gov = s.governance || {};
+        const hh = s.harnessHealth || {};
+        const hb = document.getElementById('harness-badge');
+        hb.textContent = hh.reviewDue ? 'Review Due' : 'Healthy';
+        hb.className = `badge badge-${hh.reviewDue ? 'warn' : 'done'}`;
+        document.getElementById('governance-body').innerHTML = `
+          <div class="chip-row" style="margin-bottom:8px">
+            ${(gov.adrs || []).map((a) => `<span class="file-chip" data-open-file="docs/adr/${esc(a)}">${esc(a)}</span>`).join('') || '<span class="note-msg">No ADRs found</span>'}
+          </div>
+          <div class="note-msg">Last harness review: ${esc(hh.lastReviewedAt || '—')} (slice ${esc(hh.lastReviewedSlice || '—')}) · Cadence: every ${hh.cadenceSlices || 4} slices.</div>
+        `;
+      }
+
+      function renderAll(snapshot) {
+        currentSnapshot = snapshot;
+        renderHeaderAndKpis(snapshot);
+        renderGatesAndGovernance(snapshot);
+        renderActivity(snapshot);
+        renderSecurityAndDrift(snapshot);
+        renderReleaseAndCloud(snapshot);
+        renderRoadmap(snapshot);
+        renderCodeAndOps(snapshot);
+        applyCollapsedState();
+      }
+
+      async function probeToolingHealth() {
+        const badge = document.getElementById('tooling-badge');
+        const strip = document.getElementById('tooling-health-strip');
+        if (!currentSnapshot.liveServer) {
+          badge.textContent = 'Static Mode';
+          strip.innerHTML = '<div class="note-msg">Run npm run status:serve to probe live Ollama, Python, uv, ruff, and gh CLI health.</div>';
+          return;
+        }
+        try {
+          const res = await fetch('/api/tooling-health');
+          const d = await res.json();
+          badge.textContent = d.ollama?.online ? `Ollama Online (${d.ollama.modelCount})` : 'Ollama Offline';
+          badge.className = `badge badge-${d.ollama?.online ? 'done' : 'warn'}`;
+          strip.innerHTML = `<div class="chip-row">
+            <span class="badge badge-${d.ollama?.online ? 'done' : 'warn'}">Ollama :11434 ${d.ollama?.online ? `(${d.ollama.latencyMs}ms)` : 'OFF'}</span>
+            <span class="badge badge-${d.python?.available ? 'done' : 'fail'}">Python: ${esc(d.python?.version || 'missing')}</span>
+            <span class="badge badge-done">Node: ${esc(d.node?.version || '')}</span>
+            <span class="badge badge-${d.uv?.available ? 'done' : 'warn'}">uv: ${esc(d.uv?.version || 'missing')}</span>
+            <span class="badge badge-${d.ruff?.available ? 'done' : 'warn'}">ruff: ${esc(d.ruff?.version || 'missing')}</span>
+            <span class="badge badge-${d.gh?.available ? 'done' : 'warn'}">gh: ${esc(d.gh?.version || 'missing')}</span>
+          </div>`;
+        } catch {
+          badge.textContent = 'Probe Failed';
+        }
+      }
+
+      function renderColoredDiff(text) {
+        return esc(text || '(empty)')
+          .split('\n')
+          .map((line) => {
+            if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${line}</span>`;
+            if (line.startsWith('-') && !line.startsWith('---')) return `<span class="diff-del">${line}</span>`;
+            if (line.startsWith('@@')) return `<span class="diff-hunk">${line}</span>`;
+            return line;
+          })
+          .join('\n');
+      }
+
+      async function openDiffModal(file = null, mode = 'working') {
+        activeDiffFile = file;
+        activeDiffMode = mode;
+        const modal = document.getElementById('diff-modal');
+        const title = document.getElementById('diff-modal-title');
+        const pre = document.getElementById('diff-modal-pre');
+        modal.classList.add('open');
+        document.querySelectorAll('.diff-mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.diffMode === mode);
+        });
+        title.textContent = file ? `${mode.toUpperCase()}: ${file}` : `${mode.toUpperCase()} Diff`;
+        if (!currentSnapshot.liveServer) {
+          pre.textContent = 'Start live server (npm run status:serve) to inspect diffs and file contents.';
+          return;
+        }
+        pre.textContent = 'Loading...';
+        try {
+          const url = mode === 'file' && file
+            ? `/api/file?path=${encodeURIComponent(file)}`
+            : `/api/diff?mode=${encodeURIComponent(mode)}${file ? `&file=${encodeURIComponent(file)}` : ''}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data.ok) {
+            pre.textContent = `Blocked/Error: ${data.message}`;
+            return;
+          }
+          if (mode === 'file') {
+            pre.textContent = data.content || '(empty file)';
+          } else {
+            pre.innerHTML = renderColoredDiff(data.diff || 'No diff changes.');
+          }
+        } catch (err) {
+          pre.textContent = `Failed to load: ${err.message}`;
+        }
+      }
+
+      async function triggerGate(gateId) {
+        if (!currentSnapshot.liveServer) return;
+        const logWrap = document.getElementById('live-log-wrap');
+        const logOut = document.getElementById('live-log-output');
+        document.getElementById('log-title').textContent = `Gate Output Stream · ${gateId}`;
+        logOut.textContent = `[${gateId}] Dispatching...\n`;
+        logWrap.classList.add('open');
+        try {
+          await fetch('/api/run-gate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gate: gateId }),
+          });
+        } catch (err) {
+          logOut.textContent += `\nRequest error: ${err.message}\n`;
+        }
+      }
+
+      async function openGateLog(gateId) {
+        if (!currentSnapshot.liveServer) return;
+        const res = await fetch(`/api/gate-log?gate=${encodeURIComponent(gateId)}`);
+        const data = await res.json();
+        document.getElementById('log-title').textContent = `Gate Log · ${gateId}`;
+        document.getElementById('live-log-output').textContent = data.log || '(No captured log yet in this server session)';
+        document.getElementById('live-log-wrap').classList.add('open');
+      }
+
+      async function refreshLive() {
+        if (!currentSnapshot.liveServer) return;
+        const res = await fetch('/api/status');
+        if (res.ok) renderAll(await res.json());
+      }
+
+      function connectSse() {
+        if (!currentSnapshot.liveServer || typeof EventSource === 'undefined') return;
+        if (sseSource) sseSource.close();
+        sseSource = new EventSource('/api/events');
+        sseSource.addEventListener('status', (ev) => {
+          if (prefs.ssePause) return;
+          try { renderAll(JSON.parse(ev.data)); } catch {}
+        });
+        sseSource.addEventListener('log', (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            const logWrap = document.getElementById('live-log-wrap');
+            const logOut = document.getElementById('live-log-output');
+            logWrap.classList.add('open');
+            logOut.textContent += payload.text || '';
+            logOut.scrollTop = logOut.scrollHeight;
+          } catch {}
+        });
+      }
+
+      const COMMANDS = [
+        { label: 'Tab: Overview', hint: '1', run: () => setView('overview') },
+        { label: 'Tab: Security & Drift Radar', hint: '2', run: () => setView('security') },
+        { label: 'Tab: Release & Agency Cloud', hint: '3', run: () => setView('release') },
+        { label: 'Tab: Roadmap (Blocks/Stacks/Slices)', hint: '4', run: () => setView('roadmap') },
+        { label: 'Tab: Code & Ops', hint: '5', run: () => setView('code') },
+        { label: 'Tab: All Sections', hint: '6', run: () => setView('all') },
+        { label: 'Gate: Run Landing Check', hint: 'gate', run: () => triggerGate('landing') },
+        { label: 'Gate: Run Core Pytest', hint: 'gate', run: () => triggerGate('pytest-core') },
+        { label: 'Gate: Run Readiness Audit', hint: 'gate', run: () => triggerGate('readiness') },
+        { label: 'Gate: Run Release Gate', hint: 'gate', run: () => triggerGate('release') },
+        { label: 'Gate: Run MainWP Check', hint: 'gate', run: () => triggerGate('mainwp') },
+        { label: 'Gate: Run AST/KEV SARIF Gate', hint: 'gate', run: () => triggerGate('ast-gate') },
+        { label: 'Gate: Run Live Stripe Verifier', hint: 'gate', run: () => triggerGate('stripe-live') },
+        { label: 'Open Working Git Diff', hint: 'diff', run: () => openDiffModal(null, 'working') },
+        { label: 'Collapse All Cards', hint: 'c', run: () => setAllCollapsed(true) },
+        { label: 'Expand All Cards', hint: 'e', run: () => setAllCollapsed(false) },
+        { label: 'Refresh Live Telemetry', hint: 'r', run: () => refreshLive() },
+      ];
+
+      function renderCommandPalette(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const matches = COMMANDS.filter((c) => !q || c.label.toLowerCase().includes(q));
+        document.getElementById('cmd-list').innerHTML = matches
+          .map((c, idx) => `<button type="button" class="cmd-row" data-cmd-idx="${idx}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`)
+          .join('');
+        document.querySelectorAll('#cmd-list .cmd-row').forEach((btn) => {
+          btn.onclick = () => {
+            const item = matches[Number(btn.dataset.cmdIdx)];
+            document.getElementById('cmd-modal').classList.remove('open');
+            item?.run();
+          };
+        });
+      }
+
+      // Event wiring
+      document.addEventListener('click', async (ev) => {
+        const navBtn = ev.target.closest('#section-nav .nav-pill');
+        if (navBtn) { setView(navBtn.dataset.view); return; }
+
+        const collapseHead = ev.target.closest('.collapse-head');
+        if (collapseHead) {
+          const card = collapseHead.closest('[data-collapsible]');
+          if (card) {
+            const key = card.getAttribute('data-collapsible');
+            collapsedMap[key] = !card.classList.contains('is-collapsed');
+            saveCollapsed();
+            applyCollapsedState();
+            return;
+          }
+        }
+
+        const phaseToggle = ev.target.closest('[data-phase-toggle]');
+        if (phaseToggle) {
+          const pid = phaseToggle.getAttribute('data-phase-toggle');
+          collapsedMap[`phase:${pid}`] = !collapsedMap[`phase:${pid}`];
+          saveCollapsed();
+          renderRoadmap(currentSnapshot);
+          return;
+        }
+
+        const filterBtn = ev.target.closest('[data-filter]');
+        if (filterBtn) {
+          activeFilter = filterBtn.getAttribute('data-filter');
+          renderRoadmap(currentSnapshot);
+          return;
+        }
+
+        const gateBtn = ev.target.closest('.gate-btn');
+        if (gateBtn) { triggerGate(gateBtn.dataset.gate); return; }
+
+        const logChip = ev.target.closest('[data-log-gate]');
+        if (logChip) { openGateLog(logChip.getAttribute('data-log-gate')); return; }
+
+        const openFileEl = ev.target.closest('[data-open-file]');
+        if (openFileEl) { openDiffModal(openFileEl.getAttribute('data-open-file'), 'file'); return; }
+
+        const openDiffEl = ev.target.closest('[data-open-diff]');
+        if (openDiffEl) { openDiffModal(openDiffEl.getAttribute('data-open-diff'), 'working'); return; }
+
+        const diffModeBtn = ev.target.closest('.diff-mode-btn');
+        if (diffModeBtn) { openDiffModal(activeDiffFile, diffModeBtn.dataset.diffMode); return; }
+
+        const swatch = ev.target.closest('.accent-swatch');
+        if (swatch) {
+          prefs.accent = swatch.dataset.accentVal;
+          savePrefs();
+          applyPrefs();
+          return;
+        }
+      });
+
+      document.addEventListener('change', async (ev) => {
+        const cb = ev.target.closest('input[data-toggle-task]');
+        if (cb && currentSnapshot.liveServer) {
+          const sliceId = cb.getAttribute('data-toggle-slice');
+          const taskId = cb.getAttribute('data-toggle-task');
+          await fetch('/api/toggle-task', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sliceId, taskId }),
+          });
+        }
+      });
+
+      document.getElementById('slice-search').addEventListener('input', (ev) => {
+        searchQuery = ev.target.value;
+        renderRoadmap(currentSnapshot);
+      });
+      document.getElementById('collapse-all-btn').addEventListener('click', () => setAllCollapsed(true));
+      document.getElementById('expand-all-btn').addEventListener('click', () => setAllCollapsed(false));
+      document.getElementById('refresh-btn').addEventListener('click', () => refreshLive());
+      document.getElementById('run-tests-btn').addEventListener('click', () => triggerGate('pytest-core'));
+      document.getElementById('view-diff-btn').addEventListener('click', () => openDiffModal(null, 'working'));
+      document.getElementById('log-clear-btn').addEventListener('click', () => { document.getElementById('live-log-output').textContent = ''; });
+      document.getElementById('log-hide-btn').addEventListener('click', () => { document.getElementById('live-log-wrap').classList.remove('open'); });
+      document.getElementById('diff-modal-close').addEventListener('click', () => document.getElementById('diff-modal').classList.remove('open'));
+      document.getElementById('cmd-palette-btn').addEventListener('click', () => {
+        document.getElementById('cmd-modal').classList.add('open');
+        const inp = document.getElementById('cmd-search-input');
+        inp.value = '';
+        renderCommandPalette('');
+        inp.focus();
+      });
+      document.getElementById('cmd-close-btn').addEventListener('click', () => document.getElementById('cmd-modal').classList.remove('open'));
+      document.getElementById('cmd-search-input').addEventListener('input', (ev) => renderCommandPalette(ev.target.value));
+      document.getElementById('shortcuts-btn').addEventListener('click', () => document.getElementById('shortcuts-modal').classList.add('open'));
+      document.getElementById('shortcuts-close-btn').addEventListener('click', () => document.getElementById('shortcuts-modal').classList.remove('open'));
+      document.getElementById('settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
+      document.getElementById('settings-close-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
+
+      document.getElementById('pref-theme-select').addEventListener('change', (e) => { prefs.theme = e.target.value; savePrefs(); applyPrefs(); });
+      document.getElementById('pref-font-scale').addEventListener('change', (e) => { prefs.fontScale = e.target.value; savePrefs(); applyPrefs(); });
+      document.getElementById('pref-grid-toggle').addEventListener('change', (e) => { prefs.grid = e.target.checked; savePrefs(); applyPrefs(); });
+      document.getElementById('pref-compact-toggle').addEventListener('change', (e) => { prefs.compact = e.target.checked; savePrefs(); applyPrefs(); });
+      document.getElementById('pref-default-view').addEventListener('change', (e) => { prefs.defaultView = e.target.value; savePrefs(); });
+      document.getElementById('pref-sse-pause').addEventListener('change', (e) => { prefs.ssePause = e.target.checked; savePrefs(); });
+      document.getElementById('pref-reset-btn').addEventListener('click', () => { prefs = { ...DEFAULT_PREFS }; savePrefs(); applyPrefs(); });
+
+      document.addEventListener('keydown', (ev) => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+          ev.preventDefault();
+          document.getElementById('cmd-palette-btn').click();
+          return;
+        }
+        if (ev.key === 'Escape') {
+          document.querySelectorAll('.lightbox-backdrop.open').forEach((m) => m.classList.remove('open'));
+          return;
+        }
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const viewMap = { '1': 'overview', '2': 'security', '3': 'release', '4': 'roadmap', '5': 'code', '6': 'all' };
+        if (viewMap[ev.key]) { setView(viewMap[ev.key]); return; }
+        if (ev.key === '?') { document.getElementById('shortcuts-modal').classList.toggle('open'); return; }
+        if (ev.key.toLowerCase() === 'r') { refreshLive(); return; }
+        if (ev.key.toLowerCase() === 'c') { setAllCollapsed(true); return; }
+        if (ev.key.toLowerCase() === 'e') { setAllCollapsed(false); return; }
+      });
+
+      applyPrefs();
+      renderAll(INITIAL_SNAPSHOT);
+      setView(activeView);
+      probeToolingHealth();
+      connectSse();
+    </script>
+  </body>
+</html>
