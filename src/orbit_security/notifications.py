@@ -10,19 +10,75 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import datetime
 import hashlib
+import hmac
 import json
 import logging
 import os
 import re
 import subprocess
 import sys
+import time
 from typing import Any, Dict, List, Optional
-import urllib.request
 import urllib.error
+from urllib.parse import urlparse
+import urllib.request
 
 from orbit_security.models import Finding, Severity
+from orbit_security.perimeter.safety import is_safe_host
 
 logger = logging.getLogger(__name__)
+
+
+def _is_safe_webhook_url(webhook_url: str) -> bool:
+    """Reject non-HTTP(S) schemes and internal/loopback/cloud-metadata webhook targets."""
+    try:
+        parsed = urlparse((webhook_url or "").strip())
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    return is_safe_host(parsed.hostname)
+
+
+def sign_webhook_payload(
+    raw_body: bytes,
+    secret: str,
+    *,
+    timestamp: Optional[int] = None,
+    event_type: str = "fleet.drift.detected",
+) -> Dict[str, str]:
+    """Generate replay-resistant HMAC-SHA256 webhook signature headers."""
+    ts = int(timestamp if timestamp is not None else time.time())
+    signed_content = f"{ts}.".encode("utf-8") + raw_body
+    digest = hmac.new(secret.encode("utf-8"), signed_content, hashlib.sha256).hexdigest()
+    return {
+        "X-Orbit-Timestamp": str(ts),
+        "X-Orbit-Signature-256": f"sha256={digest}",
+        "X-Orbit-Event": event_type,
+    }
+
+
+def verify_webhook_signature(
+    raw_body: bytes,
+    secret: str,
+    signature_header: str,
+    timestamp_header: str,
+    *,
+    tolerance_seconds: int = 300,
+    now: Optional[int] = None,
+) -> bool:
+    """Verify an Orbit HMAC-SHA256 webhook signature and replay window in constant time."""
+    if not secret or not signature_header or not timestamp_header:
+        return False
+    try:
+        ts = int(str(timestamp_header).strip())
+    except ValueError:
+        return False
+    ref_now = int(now if now is not None else time.time())
+    if abs(ref_now - ts) > max(0, int(tolerance_seconds)):
+        return False
+    expected = sign_webhook_payload(raw_body, secret, timestamp=ts)["X-Orbit-Signature-256"]
+    return hmac.compare_digest(expected, str(signature_header).strip())
 
 
 @dataclass
@@ -377,6 +433,208 @@ class WebhookDispatcher:
 
         if results["slack"] or results["discord"]:
             self.mark_bounty_sent(payload)
+
+        return results
+
+    def _compute_drift_hash(self, diff_report: Any) -> str:
+        """Compute deterministic hash for fleet drift alert deduplication."""
+        fps = sorted(f"{f.domain}:{f.fingerprint}" for f in diff_report.all_new_findings())
+        raw = f"drift:{diff_report.total_new}:{diff_report.total_resolved}:{','.join(fps)}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def is_drift_duplicate(self, diff_report: Any) -> bool:
+        """Check if an identical drift alert was dispatched within the deduplication TTL."""
+        h = self._compute_drift_hash(diff_report)
+        now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+        return h in self._sent_cache and (now - self._sent_cache[h] < self.deduplication_ttl)
+
+    def mark_drift_sent(self, diff_report: Any) -> None:
+        h = self._compute_drift_hash(diff_report)
+        self._sent_cache[h] = datetime.datetime.now(datetime.timezone.utc).timestamp()
+
+    def format_drift_slack_blocks(self, diff_report: Any) -> Dict[str, Any]:
+        """Build Slack Block Kit payload summarizing fleet baseline drift regressions."""
+        crit = int(diff_report.new_by_severity.get("CRITICAL", 0))
+        high = int(diff_report.new_by_severity.get("HIGH", 0))
+        emoji = "🚨" if crit > 0 else ("⚠️" if diff_report.has_regressions else "✅")
+        headline = "Orbit Fleet Drift Alert" if diff_report.has_regressions else "Orbit Fleet Baseline Clean"
+        blocks: List[Dict[str, Any]] = [
+            {
+                "type": "header",
+                "text": {"type": "plain_text", "text": f"{emoji} {headline}", "emoji": True},
+            },
+            {
+                "type": "section",
+                "fields": [
+                    {"type": "mrkdwn", "text": f"*Domains Compared:*\n{len(diff_report.domains_compared)}"},
+                    {"type": "mrkdwn", "text": f"*Net-New Regressions:*\n*{diff_report.failing_new_count}* ({diff_report.total_new} total)"},
+                    {"type": "mrkdwn", "text": f"*Critical / High New:*\n{crit} / {high}"},
+                    {"type": "mrkdwn", "text": f"*Resolved Findings:*\n{diff_report.total_resolved}"},
+                ],
+            },
+            {"type": "divider"},
+        ]
+
+        new_items = diff_report.all_new_findings()[:8]
+        if new_items:
+            lines = []
+            for f in new_items:
+                icon = "🔴" if f.severity == Severity.CRITICAL else ("🟠" if f.severity == Severity.HIGH else "🟡")
+                lines.append(f"{icon} *[{f.severity.value}]* {f.title} — `{f.target}` ({f.domain})")
+            blocks.append(
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*Net-New Fleet Findings:*\n" + "\n".join(lines)},
+                }
+            )
+
+        blocks.append(
+            {
+                "type": "context",
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": f"Orbit Security Baseline Diff // Schema v{diff_report.schema_version} // {diff_report.current_generated_at[:19]} UTC",
+                    }
+                ],
+            }
+        )
+        return {"blocks": blocks}
+
+    def format_drift_discord_embed(self, diff_report: Any) -> Dict[str, Any]:
+        """Build Discord Embed payload summarizing fleet baseline drift."""
+        crit = int(diff_report.new_by_severity.get("CRITICAL", 0))
+        color = 0xEF4444 if crit > 0 else (0xF59E0B if diff_report.has_regressions else 0x10B981)
+        fields: List[Dict[str, Any]] = [
+            {"name": "Domains Compared", "value": str(len(diff_report.domains_compared)), "inline": True},
+            {"name": "Net-New Findings", "value": f"**{diff_report.failing_new_count}** ({diff_report.total_new} total)", "inline": True},
+            {"name": "Resolved", "value": str(diff_report.total_resolved), "inline": True},
+        ]
+        new_items = diff_report.all_new_findings()[:8]
+        if new_items:
+            lines = [f"**[{f.severity.value}]** {f.title} (`{f.target}`)" for f in new_items]
+            fields.append({"name": "Top Net-New Regressions", "value": "\n".join(lines), "inline": False})
+
+        embed = {
+            "title": "🛡️ Orbit Security Fleet Drift Report",
+            "description": (
+                f"Detected {diff_report.failing_new_count} net-new regression(s) across {len(diff_report.domains_compared)} domain(s)."
+                if diff_report.has_regressions
+                else f"Zero net-new regressions across {len(diff_report.domains_compared)} domain(s)."
+            ),
+            "color": color,
+            "fields": fields,
+            "footer": {"text": f"Orbit Security // Baseline Diff v{diff_report.schema_version}"},
+            "timestamp": diff_report.current_generated_at,
+        }
+        return {"embeds": [embed]}
+
+    def format_drift_generic_webhook(
+        self,
+        diff_report: Any,
+        *,
+        event_type: str = "fleet.drift.detected",
+    ) -> Dict[str, Any]:
+        """Build versioned generic JSON webhook event payload for agency SOAR/SIEM pipelines."""
+        data = diff_report.to_dict()
+        return {
+            "event": event_type,
+            "schema_version": data["schema_version"],
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "summary": {
+                "has_regressions": data["has_regressions"],
+                "min_severity": data["min_severity"],
+                "domains_compared": len(data["domains_compared"]),
+                "total_new": data["total_new"],
+                "failing_new_count": data["failing_new_count"],
+                "total_resolved": data["total_resolved"],
+                "total_unchanged": data["total_unchanged"],
+                "new_by_severity": data["new_by_severity"],
+            },
+            "added_domains": data["added_domains"],
+            "removed_domains": data["removed_domains"],
+            "domains": data["domains"],
+        }
+
+    def dispatch_signed_webhook(
+        self,
+        webhook_url: str,
+        payload_data: Dict[str, Any],
+        *,
+        secret: Optional[str] = None,
+        event_type: str = "fleet.drift.detected",
+        timeout_seconds: float = 5.0,
+    ) -> bool:
+        """POST JSON payload with SSRF validation and optional HMAC-SHA256 signature headers."""
+        if not _is_safe_webhook_url(webhook_url):
+            logger.warning("Blocked unsafe webhook URL (SSRF / scheme guard): %s", webhook_url)
+            return False
+
+        raw_body = json.dumps(payload_data, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "OrbitSecurity-Sentinel/1.3",
+            "X-Orbit-Event": event_type,
+        }
+        if secret:
+            headers.update(sign_webhook_payload(raw_body, secret, event_type=event_type))
+
+        try:
+            req = urllib.request.Request(
+                webhook_url,
+                data=raw_body,
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
+                return response.status in (200, 201, 202, 204)
+        except urllib.error.HTTPError as e:
+            logger.warning("Signed webhook HTTP error %s: %s", e.code, e.reason)
+            return False
+        except Exception as e:
+            logger.warning("Signed webhook dispatch failed: %s", e)
+            return False
+
+    def send_drift_alert(
+        self,
+        diff_report: Any,
+        *,
+        slack_webhook_url: Optional[str] = None,
+        discord_webhook_url: Optional[str] = None,
+        generic_webhook_url: Optional[str] = None,
+        webhook_secret: Optional[str] = None,
+        force: bool = False,
+    ) -> Dict[str, bool]:
+        """Dispatch fleet drift alerts to Slack, Discord, and/or signed generic webhooks."""
+        results = {"slack": False, "discord": False, "webhook": False}
+
+        if not force and self.is_drift_duplicate(diff_report):
+            logger.info("Skipping duplicate fleet drift alert.")
+            return results
+
+        if slack_webhook_url:
+            slack_data = self.format_drift_slack_blocks(diff_report)
+            results["slack"] = self.dispatch_signed_webhook(
+                slack_webhook_url, slack_data, event_type="fleet.drift.detected"
+            )
+
+        if discord_webhook_url:
+            discord_data = self.format_drift_discord_embed(diff_report)
+            results["discord"] = self.dispatch_signed_webhook(
+                discord_webhook_url, discord_data, event_type="fleet.drift.detected"
+            )
+
+        if generic_webhook_url:
+            generic_data = self.format_drift_generic_webhook(diff_report)
+            results["webhook"] = self.dispatch_signed_webhook(
+                generic_webhook_url,
+                generic_data,
+                secret=webhook_secret,
+                event_type="fleet.drift.detected",
+            )
+
+        if any(results.values()):
+            self.mark_drift_sent(diff_report)
 
         return results
 

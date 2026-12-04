@@ -150,6 +150,13 @@ async def run_scan(args):
             f.write(md_content)
         console.print(f"[bold green]✔ Markdown audit generated:[/bold green] [underline]{os.path.abspath(args.output_md)}[/underline]")
 
+    if getattr(args, "output_json", None):
+        from orbit_security.baseline_diff import save_baseline_snapshot, snapshot_from_audit_results
+
+        snap = snapshot_from_audit_results([result])
+        save_baseline_snapshot(args.output_json, snap)
+        console.print(f"[bold green]✔ JSON baseline snapshot saved:[/bold green] [underline]{os.path.abspath(args.output_json)}[/underline]")
+
     # Export 1-Click DNS Fix Pack if requested
     if getattr(args, "export_fixpack", False):
         from orbit_security.client_bundle_exporter import ClientBundleExporter, _finding_get

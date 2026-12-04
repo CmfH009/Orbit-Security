@@ -12,6 +12,7 @@ from orbit_security.cli_handlers import (  # noqa: F401
     _extract_cname_target,
     _is_unresolvable_cname_target,
     generate_takeover_poc_proof,
+    handle_diff,
     handle_direct_fixpack,
     handle_email_audit,
     handle_pr_gate,
@@ -74,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("--agency-website", default="https://apexdigital.io", help="Agency website URL")
     scan_parser.add_argument("--output-pdf", help="Destination path for PDF report (e.g. audit.pdf)")
     scan_parser.add_argument("--output-md", help="Destination path for Markdown report (e.g. audit.md)")
+    scan_parser.add_argument("--output-json", help="Destination path for versioned JSON baseline snapshot")
     scan_parser.add_argument(
         "--export-fixpack",
         action="store_true",
@@ -152,6 +154,28 @@ def build_parser() -> argparse.ArgumentParser:
     sherlock_parser.add_argument("--local", action="store_true", help="Use bundled Sherlock manifest")
     sherlock_parser.add_argument("--json", action="store_true", help="Output raw JSON report")
 
+    # Baseline diff command (Slice 5.2)
+    diff_parser = subparsers.add_parser(
+        "diff", help="Diff two JSON scan snapshots against a fleet baseline and dispatch drift alerts"
+    )
+    diff_parser.add_argument("baseline", help="Path to baseline JSON snapshot")
+    diff_parser.add_argument("current", help="Path to current scan JSON snapshot")
+    diff_parser.add_argument(
+        "--fail-on",
+        choices=["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "NONE"],
+        default="LOW",
+        help="Minimum net-new finding severity that exits non-zero (default: LOW; NONE disables non-zero exit)",
+    )
+    diff_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON diff to stdout")
+    diff_parser.add_argument("--output-json", help="Write JSON diff report to file")
+    diff_parser.add_argument("--output-md", help="Write Markdown diff report to file")
+    diff_parser.add_argument("--write-baseline", help="Promote current snapshot to a normalized baseline file")
+    diff_parser.add_argument("--slack-webhook", help="Slack incoming webhook URL for drift alerts")
+    diff_parser.add_argument("--discord-webhook", help="Discord webhook URL for drift alerts")
+    diff_parser.add_argument("--webhook-url", help="Generic JSON webhook URL for signed drift alerts")
+    diff_parser.add_argument("--webhook-secret", help="HMAC-SHA256 signing secret for generic drift webhooks")
+    diff_parser.add_argument("--notify-on-clean", action="store_true", help="Dispatch webhooks even when zero regressions occur")
+
     return parser
 
 
@@ -164,6 +188,7 @@ _DISPATCH = {
     "remediate": handle_remediate,
     "takeover-poc": handle_takeover_poc,
     "sherlock-osint": handle_sherlock_osint,
+    "diff": handle_diff,
 }
 
 

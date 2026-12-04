@@ -12,6 +12,7 @@ from orbit_security.cli_handlers.commands import (
     handle_takeover_poc,
     handle_tui,
 )
+from orbit_security.cli_handlers.diff_cmd import handle_diff
 from orbit_security.cli_handlers.scan_cmd import (
     _extract_cname_target,
     handle_direct_fixpack,
@@ -22,6 +23,7 @@ __all__ = [
     "_extract_cname_target",
     "_is_unresolvable_cname_target",
     "generate_takeover_poc_proof",
+    "handle_diff",
     "handle_direct_fixpack",
     "handle_email_audit",
     "handle_pr_gate",
