@@ -187,9 +187,10 @@ Orbit Security passively checks client domains for <button type="button" class="
 <button type="button" class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded cursor-pointer" data-sc-action="explain" data-sc-topic="doh">RFC-8484 DoH</button>
 </div>
 <div class="p-4 sm:p-5 space-y-3">
-<form id="auditForm" data-ui-submit="audit-form" class="flex flex-col sm:flex-row gap-2.5">
-<input type="text" id="targetDomain" aria-label="Target client domain to scan via RFC-8484 DoH" placeholder="Enter domain (e.g. clientbrand.com)" required autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 min-h-[48px] bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono" />
-<input type="text" id="radarAgencyName" aria-label="Agency name for white-label PDF" placeholder="Agency name (optional)" class="sm:w-48 min-h-[48px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono" />
+<form id="auditForm" data-ui-submit="audit-form" class="flex flex-col sm:flex-row flex-wrap gap-2.5">
+<input type="text" id="targetDomain" aria-label="Target client domain to scan via RFC-8484 DoH" placeholder="Enter domain (e.g. clientbrand.com)" required autocomplete="off" autocapitalize="none" spellcheck="false" class="flex-1 min-w-[200px] min-h-[48px] bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono" />
+<input type="email" id="contactEmail" name="contact_email" aria-label="Work email for CLI fixpack (optional)" placeholder="Email for CLI pack (optional)" autocomplete="email" spellcheck="false" class="sm:w-52 min-h-[48px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono" />
+<input type="text" id="radarAgencyName" aria-label="Agency name for white-label PDF" placeholder="Agency name (optional)" class="sm:w-44 min-h-[48px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono" />
 <button type="submit" id="scanBtn" data-sc-action="play-blip" class="min-h-[48px] px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide whitespace-nowrap cursor-pointer"><span id="scanBtnText">Scan Radar</span></button>
 </form>
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
@@ -204,6 +205,7 @@ Orbit Security passively checks client domains for <button type="button" class="
 <button type="button" data-sc-action="record-clip" class="text-slate-300 hover:text-emerald-300 cursor-pointer">Clip</button>
 <button type="button" id="btnDownloadFixPack" data-radar-action="downloadDnsFixPack" class="text-slate-300 hover:text-emerald-400 underline underline-offset-2 cursor-pointer">DNS Fix Pack</button>
 <a href="disclaimer.html" class="text-emerald-400 hover:text-emerald-300 underline decoration-dotted">Safe Harbor</a>
+<a href="terms.html#authorization" class="text-slate-400 hover:text-slate-200">Client Terms</a>
 </div>
 </div>
 <div id="recentAuditsList" class="hidden"></div>

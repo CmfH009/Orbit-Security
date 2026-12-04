@@ -459,9 +459,10 @@ class TestVerifyLandingPagesEncodingStress(unittest.TestCase):
         self.assertNotIn("onclick*=", capture_src)
 
         index_html = (REPO_ROOT / "landing" / "index.html").read_text(encoding="utf-8")
+        features_html = (REPO_ROOT / "landing" / "features.html").read_text(encoding="utf-8")
         labs_html = (REPO_ROOT / "landing" / "labs.html").read_text(encoding="utf-8")
         radar_js = (REPO_ROOT / "landing" / "assets" / "orbit_radar.js").read_text(encoding="utf-8")
-        combined = index_html + "\n" + labs_html + "\n" + radar_js
+        combined = index_html + "\n" + features_html + "\n" + labs_html + "\n" + radar_js
 
         for token in (
             "audit-terminal",
