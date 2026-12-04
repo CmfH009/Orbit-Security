@@ -75,8 +75,18 @@ async def run_scan(args):
 
     scanner_cls = _resolve_scanner_cls()
     scanner = scanner_cls()
+    scan_kwargs: dict[str, Any] = {}
+    if getattr(args, "tls_ct", False):
+        scan_kwargs["include_tls_ct"] = True
+    if getattr(args, "cms_kev", False):
+        scan_kwargs["include_cms_kev"] = True
     with console.status(f"[bold green]Running deterministic perimeter checks on {args.domain}...[/bold green]"):
-        result = await scanner.scan_domain(args.domain, subdomains=subdomains, agency_branding=branding)
+        result = await scanner.scan_domain(
+            args.domain,
+            subdomains=subdomains,
+            agency_branding=branding,
+            **scan_kwargs,
+        )
 
     # Render Terminal Results
     score_color = "green" if result.score >= 88 else ("yellow" if result.score >= 70 else "red")

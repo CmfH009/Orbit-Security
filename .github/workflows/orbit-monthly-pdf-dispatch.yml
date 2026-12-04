@@ -1,0 +1,102 @@
+name: "Orbit Security Monthly White-Label PDF Dispatch"
+
+on:
+  schedule:
+    - cron: "0 8 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Generate PDFs and audit log without marking clients dispatched"
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: "Bypass 1st-of-month calendar guard and already-sent skips"
+        required: false
+        default: false
+        type: boolean
+      reference_date:
+        description: "Optional UTC reference date override (YYYY-MM-DD)"
+        required: false
+        default: ""
+        type: string
+      agency_name:
+        description: "Co-branded agency name for executive PDFs"
+        required: false
+        default: "Orbit Security Agency Cloud"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  monthly-pdf-dispatch:
+    name: 1st-of-Month White-Label PDF Dispatch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Orbit Security CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Run 1st-of-Month White-Label PDF Dispatch
+        shell: bash
+        env:
+          ORBIT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          ORBIT_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || 'false' }}
+          ORBIT_REFERENCE_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.reference_date || '' }}
+          ORBIT_AGENCY_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.agency_name || 'Orbit Security Agency Cloud' }}
+          ORBIT_OUTPUT_DIR: ${{ runner.temp }}/orbit-monthly-dispatch
+        run: |
+          set -euo pipefail
+          mkdir -p "$ORBIT_OUTPUT_DIR"
+          ARGS=(
+            monthly-dispatch
+            --output-dir "$ORBIT_OUTPUT_DIR"
+            --agency-name "$ORBIT_AGENCY_NAME"
+            --output-json "$ORBIT_OUTPUT_DIR/summary.json"
+            --json
+          )
+          if [ "$ORBIT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          if [ "$ORBIT_FORCE" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          if [ -n "$ORBIT_REFERENCE_DATE" ]; then
+            ARGS+=(--date "$ORBIT_REFERENCE_DATE")
+          fi
+          orbit-security "${ARGS[@]}"
+
+      - name: Write Monthly Dispatch Job Summary
+        if: always()
+        shell: bash
+        env:
+          ORBIT_SUMMARY_JSON: ${{ runner.temp }}/orbit-monthly-dispatch/summary.json
+        run: |
+          if [ -f "$ORBIT_SUMMARY_JSON" ]; then
+            python - "$ORBIT_SUMMARY_JSON" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib, sys
+          data = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print(f"## Orbit Security Monthly PDF Dispatch ({data.get('billing_period')})")
+          print("")
+          print(f"- **Dry Run:** `{data.get('dry_run')}`")
+          print(f"- **1st-of-Month Guard Passed:** `{data.get('first_of_month_check_passed')}`")
+          print(f"- **Active Clients:** {data.get('total_active_clients', 0)}")
+          print(f"- **Dispatched:** {data.get('dispatched_count', 0)} | **Dry-Run:** {data.get('dry_run_count', 0)} | **Skipped:** {data.get('skipped_count', 0)} | **Failed:** {data.get('failed_count', 0)}")
+          PY
+          fi
+
+      - name: Upload Monthly Dispatch Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: orbit-monthly-pdf-dispatch
+          path: ${{ runner.temp }}/orbit-monthly-dispatch
+          retention-days: 30

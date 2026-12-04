@@ -178,6 +178,8 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
         subdomains: Optional[List[str]] = None,
         agency_branding: Optional[AgencyBranding] = None,
         use_crtsh: bool = True,
+        include_tls_ct: bool = False,
+        include_cms_kev: bool = False,
     ) -> DomainAuditResult:
         branding = agency_branding or AgencyBranding()
         result = DomainAuditResult(domain=domain, agency_branding=branding)
@@ -316,6 +318,22 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
                 for res in takeover_results:
                     if isinstance(res, Finding):
                         result.findings.append(res)
+
+                # Opt-in Stack 5 passive TLS expiry/chain + Certificate Transparency delta monitor
+                if include_tls_ct:
+                    tls_findings = await asyncio.to_thread(self.audit_tls, domain)
+                    result.findings.extend(tls_findings)
+                    ct_findings = await self.audit_ct_delta(
+                        domain,
+                        known_subdomains=result.subdomains_scanned,
+                        client=shared_client,
+                    )
+                    result.findings.extend(ct_findings)
+
+                # Opt-in Stack 5 passive WordPress/CMS exposure + CISA KEV risk mapper
+                if include_cms_kev:
+                    cms_findings = await self.audit_cms_kev(domain, client=shared_client)
+                    result.findings.extend(cms_findings)
 
             # Passive OSINT intelligence from the public-apis catalog (local file, no network to target)
             try:

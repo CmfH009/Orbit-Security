@@ -15,6 +15,7 @@ from orbit_security.cli_handlers import (  # noqa: F401
     handle_diff,
     handle_direct_fixpack,
     handle_email_audit,
+    handle_monthly_dispatch,
     handle_pr_gate,
     handle_radar,
     handle_radar_telemetry,
@@ -76,6 +77,16 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("--output-pdf", help="Destination path for PDF report (e.g. audit.pdf)")
     scan_parser.add_argument("--output-md", help="Destination path for Markdown report (e.g. audit.md)")
     scan_parser.add_argument("--output-json", help="Destination path for versioned JSON baseline snapshot")
+    scan_parser.add_argument(
+        "--tls-ct",
+        action="store_true",
+        help="Enable opt-in passive TLS expiry/chain and Certificate Transparency delta checks",
+    )
+    scan_parser.add_argument(
+        "--cms-kev",
+        action="store_true",
+        help="Enable opt-in passive WordPress/CMS exposure and CISA KEV risk mapping",
+    )
     scan_parser.add_argument(
         "--export-fixpack",
         action="store_true",
@@ -176,6 +187,24 @@ def build_parser() -> argparse.ArgumentParser:
     diff_parser.add_argument("--webhook-secret", help="HMAC-SHA256 signing secret for generic drift webhooks")
     diff_parser.add_argument("--notify-on-clean", action="store_true", help="Dispatch webhooks even when zero regressions occur")
 
+    # Monthly white-label PDF dispatch command (Slice 5.5.a)
+    md_parser = subparsers.add_parser(
+        "monthly-dispatch",
+        help="Run scheduled 1st-of-month white-label executive PDF dispatch across active fleet clients",
+    )
+    md_parser.add_argument("--clients-file", help="Path to clients.json fleet registry (defaults to repo data/clients.json)")
+    md_parser.add_argument("--output-dir", default="reports/monthly_dispatch", help="Directory for generated PDFs, ledger, and audit log")
+    md_parser.add_argument("--ledger", help="Optional override path for monthly idempotency ledger JSON")
+    md_parser.add_argument("--audit-log", help="Optional override path for JSONL dispatch audit log")
+    md_parser.add_argument("--date", help="Optional UTC reference date override (YYYY-MM-DD)")
+    md_parser.add_argument("--agency-name", default="Apex Digital Studio", help="Agency name for co-branded PDFs")
+    md_parser.add_argument("--agency-email", default="ops@apexdigital.io", help="Agency support email for co-branded PDFs")
+    md_parser.add_argument("--agency-website", default="https://apexdigital.io", help="Agency website URL for co-branded PDFs")
+    md_parser.add_argument("--dry-run", action="store_true", help="Generate PDFs and audit log without recording sent state")
+    md_parser.add_argument("--force", action="store_true", help="Bypass 1st-of-month calendar guard and already-sent ledger skips")
+    md_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON dispatch summary to stdout")
+    md_parser.add_argument("--output-json", help="Write JSON dispatch summary to file")
+
     return parser
 
 
@@ -189,6 +218,7 @@ _DISPATCH = {
     "takeover-poc": handle_takeover_poc,
     "sherlock-osint": handle_sherlock_osint,
     "diff": handle_diff,
+    "monthly-dispatch": handle_monthly_dispatch,
 }
 
 
