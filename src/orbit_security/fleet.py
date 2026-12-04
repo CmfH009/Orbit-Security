@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from orbit_security._runtime_paths import resolve_isolated_data_path
 from orbit_security.blackboard import TOPIC_TELEMETRY, Blackboard, get_blackboard
@@ -109,6 +110,85 @@ class DriftEvent:
     timestamp: str = field(
         default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
     )
+
+
+def is_first_of_month(reference_date: Optional[datetime.date] = None) -> bool:
+    """Return True when reference_date (default UTC today) falls on day 1 of the month."""
+    ref = reference_date or datetime.datetime.now(datetime.timezone.utc).date()
+    return ref.day == 1
+
+
+@dataclass
+class MonthlyDispatchRecord:
+    """Per-client audit log entry for automated 1st-of-month executive PDF dispatch."""
+
+    client_id: str
+    client_name: str
+    apex_domain: str
+    billing_period: str
+    status: str  # dry_run | dispatched | skipped_already_sent | skipped_not_first_of_month | failed
+    pdf_path: Optional[str] = None
+    pdf_sha256: Optional[str] = None
+    recipient_email: Optional[str] = None
+    score: Optional[int] = None
+    grade: Optional[str] = None
+    error: str = ""
+    timestamp: str = field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+    )
+
+
+@dataclass
+class MonthlyDispatchSummary:
+    """Aggregate summary of a 1st-of-month batch executive PDF generation & delivery run."""
+
+    billing_period: str
+    dry_run: bool
+    first_of_month_check_passed: bool
+    total_active_clients: int
+    dispatched_count: int
+    dry_run_count: int
+    skipped_count: int
+    failed_count: int
+    audit_log_path: Optional[str] = None
+    records: List[MonthlyDispatchRecord] = field(default_factory=list)
+    timestamp: str = field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+    )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "billing_period": self.billing_period,
+            "dry_run": self.dry_run,
+            "first_of_month_check_passed": self.first_of_month_check_passed,
+            "total_active_clients": self.total_active_clients,
+            "dispatched_count": self.dispatched_count,
+            "dry_run_count": self.dry_run_count,
+            "skipped_count": self.skipped_count,
+            "failed_count": self.failed_count,
+            "audit_log_path": self.audit_log_path,
+            "timestamp": self.timestamp,
+            "records": [asdict(r) for r in self.records],
+        }
+
+
+def _load_dispatch_ledger(path: Path) -> Dict[str, Any]:
+    if not path.is_file():
+        return {"sent": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("sent"), dict):
+            return data
+    except Exception:
+        pass
+    return {"sent": {}}
+
+
+def _save_dispatch_ledger(path: Path, ledger: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
 
 
 class FleetSentinel:
@@ -271,3 +351,199 @@ class FleetSentinel:
             generated_reports.append(pdf_path)
 
         return generated_reports
+
+    async def run_monthly_dispatch(
+        self,
+        output_dir: Path,
+        agency_branding: Optional[AgencyBranding] = None,
+        *,
+        reference_date: Optional[datetime.date] = None,
+        force: bool = False,
+        dry_run: bool = False,
+        ledger_path: Optional[Path] = None,
+        audit_log_path: Optional[Path] = None,
+        delivery_fn: Optional[Callable[[ClientTarget, Path, DomainAuditResult], bool]] = None,
+    ) -> MonthlyDispatchSummary:
+        """Execute scheduled 1st-of-month white-label PDF batch generation and idempotent delivery.
+
+        Enforces the 1st-of-month calendar guard unless force=True, skips clients already
+        dispatched in the current YYYY-MM billing period, supports non-destructive dry-run
+        auditing, and appends structured JSONL audit receipts.
+        """
+        ref_date = reference_date or datetime.datetime.now(datetime.timezone.utc).date()
+        billing_period = ref_date.strftime("%Y-%m")
+        active_clients = self.registry.list_active()
+        first_day_ok = is_first_of_month(ref_date)
+
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        resolved_ledger = Path(ledger_path) if ledger_path is not None else (output_dir / "monthly_dispatch_ledger.json")
+        resolved_audit_log = (
+            Path(audit_log_path)
+            if audit_log_path is not None
+            else (output_dir / f"monthly_dispatch_audit_{billing_period}.jsonl")
+        )
+
+        records: List[MonthlyDispatchRecord] = []
+        if not first_day_ok and not force:
+            for client in active_clients:
+                records.append(
+                    MonthlyDispatchRecord(
+                        client_id=client.client_id,
+                        client_name=client.client_name,
+                        apex_domain=client.apex_domain,
+                        billing_period=billing_period,
+                        status="skipped_not_first_of_month",
+                        recipient_email=client.contact_email,
+                    )
+                )
+            summary = MonthlyDispatchSummary(
+                billing_period=billing_period,
+                dry_run=dry_run,
+                first_of_month_check_passed=False,
+                total_active_clients=len(active_clients),
+                dispatched_count=0,
+                dry_run_count=0,
+                skipped_count=len(records),
+                failed_count=0,
+                audit_log_path=str(resolved_audit_log),
+                records=records,
+            )
+            resolved_audit_log.parent.mkdir(parents=True, exist_ok=True)
+            with open(resolved_audit_log, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(summary.to_dict()) + "\n")
+            return summary
+
+        ledger = _load_dispatch_ledger(resolved_ledger)
+        sent_map: Dict[str, Any] = ledger.setdefault("sent", {})
+
+        dispatched_count = 0
+        dry_run_count = 0
+        skipped_count = 0
+        failed_count = 0
+
+        for client in active_clients:
+            ledger_key = f"{billing_period}:{client.client_id}"
+            if not force and ledger_key in sent_map:
+                skipped_count += 1
+                prev = sent_map[ledger_key]
+                records.append(
+                    MonthlyDispatchRecord(
+                        client_id=client.client_id,
+                        client_name=client.client_name,
+                        apex_domain=client.apex_domain,
+                        billing_period=billing_period,
+                        status="skipped_already_sent",
+                        pdf_path=prev.get("pdf_path"),
+                        pdf_sha256=prev.get("pdf_sha256"),
+                        recipient_email=client.contact_email,
+                        score=prev.get("score"),
+                        grade=prev.get("grade"),
+                    )
+                )
+                continue
+
+            try:
+                audit_result = await self.scan_client(client, agency_branding)
+                pdf_path = output_dir / f"{client.client_id}_{billing_period}_audit.pdf"
+                ReportGenerator.generate_pdf(audit_result, str(pdf_path))
+                pdf_sha = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+
+                if dry_run:
+                    dry_run_count += 1
+                    records.append(
+                        MonthlyDispatchRecord(
+                            client_id=client.client_id,
+                            client_name=client.client_name,
+                            apex_domain=client.apex_domain,
+                            billing_period=billing_period,
+                            status="dry_run",
+                            pdf_path=str(pdf_path),
+                            pdf_sha256=pdf_sha,
+                            recipient_email=client.contact_email,
+                            score=audit_result.score,
+                            grade=audit_result.grade,
+                        )
+                    )
+                    continue
+
+                delivered_ok = True
+                if delivery_fn is not None:
+                    delivered_ok = bool(delivery_fn(client, pdf_path, audit_result))
+
+                if not delivered_ok:
+                    failed_count += 1
+                    records.append(
+                        MonthlyDispatchRecord(
+                            client_id=client.client_id,
+                            client_name=client.client_name,
+                            apex_domain=client.apex_domain,
+                            billing_period=billing_period,
+                            status="failed",
+                            pdf_path=str(pdf_path),
+                            pdf_sha256=pdf_sha,
+                            recipient_email=client.contact_email,
+                            score=audit_result.score,
+                            grade=audit_result.grade,
+                            error="Delivery callback returned False.",
+                        )
+                    )
+                    continue
+
+                self.registry.update_scan_metrics(client.client_id, audit_result.score, audit_result.grade)
+                sent_map[ledger_key] = {
+                    "client_id": client.client_id,
+                    "billing_period": billing_period,
+                    "pdf_path": str(pdf_path),
+                    "pdf_sha256": pdf_sha,
+                    "score": audit_result.score,
+                    "grade": audit_result.grade,
+                    "dispatched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                }
+                _save_dispatch_ledger(resolved_ledger, ledger)
+
+                dispatched_count += 1
+                records.append(
+                    MonthlyDispatchRecord(
+                        client_id=client.client_id,
+                        client_name=client.client_name,
+                        apex_domain=client.apex_domain,
+                        billing_period=billing_period,
+                        status="dispatched",
+                        pdf_path=str(pdf_path),
+                        pdf_sha256=pdf_sha,
+                        recipient_email=client.contact_email,
+                        score=audit_result.score,
+                        grade=audit_result.grade,
+                    )
+                )
+            except Exception as exc:
+                failed_count += 1
+                records.append(
+                    MonthlyDispatchRecord(
+                        client_id=client.client_id,
+                        client_name=client.client_name,
+                        apex_domain=client.apex_domain,
+                        billing_period=billing_period,
+                        status="failed",
+                        recipient_email=client.contact_email,
+                        error=str(exc),
+                    )
+                )
+
+        summary = MonthlyDispatchSummary(
+            billing_period=billing_period,
+            dry_run=dry_run,
+            first_of_month_check_passed=first_day_ok,
+            total_active_clients=len(active_clients),
+            dispatched_count=dispatched_count,
+            dry_run_count=dry_run_count,
+            skipped_count=skipped_count,
+            failed_count=failed_count,
+            audit_log_path=str(resolved_audit_log),
+            records=records,
+        )
+        resolved_audit_log.parent.mkdir(parents=True, exist_ok=True)
+        with open(resolved_audit_log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(summary.to_dict()) + "\n")
+        return summary
