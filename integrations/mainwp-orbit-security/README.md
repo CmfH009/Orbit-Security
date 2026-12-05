@@ -3,11 +3,11 @@
 Lightweight WordPress / MainWP Dashboard extension that runs passive RFC-8484 DNS-over-HTTPS checks for client DMARC (RFC 7489) and SPF (RFC 7208) posture directly inside an agency's MainWP console.
 
 ## Install from ZIP (Recommended)
-1. Build the release ZIP locally (or download `orbit-security-mainwp-1.3.1.zip` from GitHub Releases):
+1. Build the release ZIP locally (or download `orbit-security-mainwp-1.4.0.zip` from GitHub Releases):
    ```powershell
    .venv\Scripts\python.exe scripts\package_mainwp_connector.py
    ```
-2. In WordPress Admin on your MainWP Dashboard site, go to **Plugins -> Add New -> Upload Plugin** and upload `dist/orbit-security-mainwp-1.3.1.zip`.
+2. In WordPress Admin on your MainWP Dashboard site, go to **Plugins -> Add New -> Upload Plugin** and upload `dist/orbit-security-mainwp-1.4.0.zip`.
 3. Activate **Orbit Security for MainWP** and open **MainWP -> Orbit Security**.
 
 ## Manual Install

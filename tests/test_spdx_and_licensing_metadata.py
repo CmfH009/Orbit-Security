@@ -175,10 +175,10 @@ def test_spdx_headers_present_across_all_governed_source_trees():
 
 
 def test_package_and_integration_licensing_metadata_parity():
-    # pyproject.toml (PEP 639 license expression + license-files, version kept at 1.3.1 until Phase 4)
+    # pyproject.toml (PEP 639 license expression + license-files, bumped to 1.4.0 in Phase 4)
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     project = pyproject["project"]
-    assert project["version"] == "1.3.1"
+    assert project["version"] == "1.4.0"
     assert project["license"] == SPDX_EXPR
     license_files = set(project.get("license-files", []))
     for required in ("LICENSE", "LICENSE-COMMERCIAL.md", "NOTICE"):
@@ -186,7 +186,7 @@ def test_package_and_integration_licensing_metadata_parity():
 
     # package.json
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "1.3.1"
+    assert pkg["version"] == "1.4.0"
     assert pkg["license"] == SPDX_EXPR
 
     # MainWP connector metadata
@@ -228,6 +228,14 @@ def test_landing_and_docs_dual_license_parity():
         assert "MIT-licensed open-core CLI" not in simple_cat_data, (
             f"{tree}/assets/simple_cat_data.js still contains stale MIT-licensed CLI copy"
         )
+
+        index_html = (base / "index.html").read_text(encoding="utf-8")
+        assert "ORBIT SECURITY v1.4" in index_html, f"{tree}/index.html hero eyebrow must advertise v1.4"
+        assert "ORBIT SECURITY v1.3" not in index_html, f"{tree}/index.html still has stale v1.3 hero eyebrow"
+
+        fleet_html = (base / "fleet.html").read_text(encoding="utf-8")
+        assert "FLEET SENTINEL ENGINE v1.4" in fleet_html, f"{tree}/fleet.html eyebrow must advertise v1.4"
+        assert "FLEET SENTINEL ENGINE v1.3" not in fleet_html, f"{tree}/fleet.html still has stale v1.3 eyebrow"
 
 
 def test_ci_workflow_enforces_spdx_and_licensing_gate():

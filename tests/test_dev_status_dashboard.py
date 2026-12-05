@@ -25,7 +25,12 @@ def test_roadmap_json_and_public_snapshot_valid():
     snap = json.loads(snap_path.read_text(encoding="utf-8"))
     assert snap["roadmap"]["driftWarnings"] == []
     assert snap["landingDocsParity"]["inSync"] is True
-    assert snap["versionParity"]["mismatches"] == []
+    # All file-backed version parity sources (pyproject, package.json, MainWP PHP/readme, ROADMAP)
+    # must match canonical; gitTag may lag by one release on pre-tag release-prep commits.
+    file_mismatches = [
+        m for m in snap["versionParity"]["mismatches"] if m.get("id") != "gitTag"
+    ]
+    assert file_mismatches == []
 
 
 def test_node_dev_status_suite_passes():

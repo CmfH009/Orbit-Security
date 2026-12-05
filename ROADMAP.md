@@ -1,7 +1,7 @@
 # Orbit Security — Engineering & Revenue Roadmap
 
-> **Version:** `v1.3.1` | **Updated:** `2026-12-05` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
-> **Baseline:** Release `v1.3.1` (modularized core subpackages with zero modules >1,200L, live Cloudflare Pages enforcing CSP and 7/7 HTTP security headers at `https://orbit-security.pages.dev`, live Stripe webhook cutover, TLS SARIF version metadata fix, plus all `v1.3.0` capabilities: passive TLS/CT monitor, fleet baseline diff + Slack/Discord/HMAC webhooks, passive WordPress/CMS KEV risk mapper, sticky GitHub Action PR scorecard + baseline suppression, scheduled monthly PDF dispatch, and zero-install Colab notebook)
+> **Version:** `v1.4.0` | **Updated:** `2026-12-05` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
+> **Baseline:** Release `v1.4.0` (AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial dual-licensing with SPDX CI gate, perimeter SSRF/CLI/CI/billing/CSP security hardening, offline Ed25519 commercial license verification with pinned `k1` keyring and Cloudflare Worker Web Crypto minting, AGPLv3 Section 7(b) attribution vs `--white-label` enforcement, deterministic SHA-256 audit provenance receipts, plus all `v1.3.1` / `v1.3.0` capabilities)
 
 ---
 
@@ -23,6 +23,10 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
 - **Paid Subscribers (`data/subscribers.json`):** `0`
 - **Client Registry (`data/clients.json`):** `0` active client entries (`clean=True`, `0` synthetic leaks).
 - **Public Showcase & Parity:** Live on GitHub Pages (`https://cmfh009.github.io/Orbit-Security/`, `scripts/verify_release.py --live` passing) and Cloudflare Pages (`https://orbit-security.pages.dev`, `tools/orbit-recon.py` scores `100/100 Grade A+` with `7/7` enforcing HTTP security headers and `0` header warnings; `landing/` <-> `docs/` parity verified).
+- **Shipped in `v1.4.0`:**
+  - Hardened perimeter SSRF validation, CLI/CI injection boundaries, billing webhook auth, and landing CSP across Python and edge runtimes.
+  - Adopted dual-licensing (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) with full legal/governance stack (`LICENSE`, `LICENSE-COMMERCIAL.md`, `NOTICE`, `TRADEMARKS.md`, `LICENSING.md`, `CLA.md`, `CONTRIBUTING.md`) and automated SPDX CI gate (`v1.3.1` and earlier remain permanently MIT).
+  - Shipped zero-phone-home offline Ed25519 commercial licensing (`orbit-security license --show/--verify/--notice`), Cloudflare Worker Web Crypto license minting on Stripe checkout, pinned `k1` production public keyring, AGPLv3 Section 7(b) vs `--white-label` output gating, and deterministic SHA-256 `audit_receipt` provenance across Markdown/PDF/HTML/JSON/SARIF outputs.
 - **Shipped in `v1.3.1` (Patch on `v1.3.0`):**
   - Modularized all 4 Python modules >1,200 lines into `bundling/`, `inbox/`, `sentinels/`, and `telemetry/` subpackages with backward-compatible facades and zero grandfathered line-count caps.
   - Deployed zero-dollar Cloudflare Pages (`https://orbit-security.pages.dev`) with enforcing CSP + all 7 security headers, signed Cloudflare Pages Functions (`/api/health`, `/api/orbit/funnel`, `/api/orbit/onboarding`, `/api/stripe/webhook`), and live Stripe webhook `we_1UUzmSAP6kIX0oll9Ib1Dkk2` verified end-to-end.
@@ -41,7 +45,7 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
 
 Orbit Security follows the open-core model (similar to Sentry, Plausible, and PostHog):
 
-1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover/TLS-CT/CMS-KEV engine, 52-provider takeover table, BIND/Terraform fixpacks, fleet diff, GitHub Action (`CmfH009/Orbit-Security@v1.3.1`), and MainWP `1.3.1` connector.
+1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover/TLS-CT/CMS-KEV engine, 52-provider takeover table, BIND/Terraform fixpacks, fleet diff, GitHub Action (`CmfH009/Orbit-Security@v1.4.0`), and MainWP `1.4.0` connector.
 2. **Managed Agency Cloud (`$29 / $59 / $99 per mo`):** Zero-ops continuous perimeter monitoring across `15`, `40`, or `100` client domains, hosted co-branded portals (`/portals/<agency>.html`), automated 1st-of-month executive PDF dispatch, and real-time Slack/Discord drift alerts.
 
 ---
@@ -76,7 +80,7 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
 
 ## 4. Next 14 Days Action Plan
 
-1. **Cut `v1.3.1` Patch Release:** Push `v1.3.1` tag and GitHub Release (auto-publishing `orbit-security==1.3.1` via OIDC), update GitHub Marketplace Action `@v1.3.1`, and attach `orbit-security-mainwp-1.3.1.zip`.
+1. **Cut `v1.4.0` Dual-License & Hardening Release:** Push `v1.4.0` tag and GitHub Release (auto-publishing `orbit-security==1.4.0` via OIDC), update GitHub Marketplace Action `@v1.4.0`, attach `orbit-security-mainwp-1.4.0.zip`, and bind `ORBIT_LICENSE_ED25519_PRIVATE_KEY` in Cloudflare Workers Secrets.
 2. **Bind Free Cloudflare Pages KV (`$0`):** Bind `ORBIT_FUNNEL_KV` and `ORBIT_STRIPE_KV` on Cloudflare Pages for durable 90-day funnel metrics and 30-day Stripe event deduplication.
 3. **Execute Zero-Dollar Organic Launch:** Publish staged v1.3 organic launch posts (Show HN, Reddit, LinkedIn, X) using verified creatives and RFC 3986 UTM links.
 4. **Convert Inbound Funnel Traffic:** Monitor privacy-safe `audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click` conversion steps and land the first paying agency subscriber.

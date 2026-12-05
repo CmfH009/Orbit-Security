@@ -56,7 +56,9 @@ DEFAULT_COMMERCIAL_FEATURES: Tuple[str, ...] = (
 # Production public keyring indexed by `kid`. Private keys NEVER live in source control;
 # operators bind ORBIT_LICENSE_ED25519_PRIVATE_KEY in Cloudflare Workers Secrets and
 # pin the corresponding base64 raw 32-byte public key here (or via env keyring overrides).
-DEFAULT_PUBLIC_KEYRING: Dict[str, str] = {}
+DEFAULT_PUBLIC_KEYRING: Dict[str, str] = {
+    "k1": "+qfq3G/xAADK42rGaZFUkkcaVR42gFAuDTL6DKj4AKQ=",
+}
 
 _KID_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 _B64URL_RE = re.compile(r"^[A-Za-z0-9_-]+$")

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T06:59:51.327Z",
+  "generatedAt": "2026-12-05T14:16:59.259Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "roadmap": {
     "activeStackId": "stack-2",
     "activeStackName": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
@@ -2382,12 +2382,12 @@
     ]
   },
   "codebase": {
-    "totalFiles": 113,
-    "coreFiles": 113,
+    "totalFiles": 115,
+    "coreFiles": 115,
     "retiredFiles": 0,
-    "totalLines": 39607,
+    "totalLines": 40953,
     "retiredLines": 0,
-    "withinTargetCount": 108,
+    "withinTargetCount": 110,
     "withinTargetPct": 96,
     "overTargetCount": 5,
     "overWarnCount": 0,
@@ -2396,86 +2396,86 @@
     "status": "warn",
     "heaviest": {
       "path": "src/orbit_security/blackboard.py",
-      "lines": 940,
+      "lines": 942,
       "retired": false,
       "budgetStatus": "warn"
     },
     "topModules": [
       {
         "path": "src/orbit_security/blackboard.py",
-        "lines": 940,
+        "lines": 942,
         "retired": false,
         "budgetStatus": "warn"
       },
       {
         "path": "src/orbit_security/reporter.py",
-        "lines": 855,
+        "lines": 934,
         "retired": false,
         "budgetStatus": "warn"
       },
       {
         "path": "src/orbit_security/recon.py",
-        "lines": 849,
+        "lines": 863,
         "retired": false,
         "budgetStatus": "warn"
       },
       {
         "path": "src/orbit_security/remediation.py",
-        "lines": 843,
+        "lines": 845,
         "retired": false,
         "budgetStatus": "warn"
       },
       {
         "path": "src/orbit_security/agency_retainer.py",
-        "lines": 803,
+        "lines": 805,
         "retired": false,
         "budgetStatus": "warn"
       },
       {
+        "path": "src/orbit_security/reporting/client_portal.py",
+        "lines": 762,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
         "path": "src/orbit_security/cert_transparency.py",
-        "lines": 710,
+        "lines": 712,
         "retired": false,
         "budgetStatus": "ok"
       },
       {
         "path": "src/orbit_security/telemetry/service.py",
-        "lines": 699,
-        "retired": false,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/reporting/client_portal.py",
-        "lines": 691,
+        "lines": 701,
         "retired": false,
         "budgetStatus": "ok"
       },
       {
         "path": "src/orbit_security/notifications.py",
-        "lines": 671,
-        "retired": false,
-        "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/perimeter/tls_monitor.py",
-        "lines": 670,
+        "lines": 678,
         "retired": false,
         "budgetStatus": "ok"
       },
       {
         "path": "src/orbit_security/ast_sentinel.py",
-        "lines": 661,
+        "lines": 674,
         "retired": false,
         "budgetStatus": "ok"
       },
       {
-        "path": "src/orbit_security/deal_desk.py",
-        "lines": 660,
+        "path": "src/orbit_security/perimeter/tls_monitor.py",
+        "lines": 672,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/perimeter/cms_kev.py",
+        "lines": 666,
         "retired": false,
         "budgetStatus": "ok"
       }
     ],
     "retiredList": [],
-    "testFilesCount": 146,
+    "testFilesCount": 149,
     "scriptsCount": 72
   },
   "scriptsSprawl": {
@@ -2491,8 +2491,8 @@
     "totalPages": 34,
     "portalCount": 9,
     "guideCount": 3,
-    "totalBytes": 907071,
-    "totalSizeLabel": "885.8 KB",
+    "totalBytes": 911382,
+    "totalSizeLabel": "890.0 KB",
     "warnKb": 100,
     "bloatedCount": 0,
     "bloatedPages": [],
@@ -2510,7 +2510,7 @@
         "path": "landing/index.html",
         "name": "index.html",
         "kind": "core",
-        "sizeBytes": 69664,
+        "sizeBytes": 69657,
         "kb": 68,
         "lines": 853,
         "bloated": false
@@ -2519,7 +2519,7 @@
         "path": "landing/showcase.html",
         "name": "showcase.html",
         "kind": "core",
-        "sizeBytes": 61336,
+        "sizeBytes": 61329,
         "kb": 59.9,
         "lines": 691,
         "bloated": false
@@ -2537,7 +2537,7 @@
         "path": "landing/features.html",
         "name": "features.html",
         "kind": "core",
-        "sizeBytes": 59697,
+        "sizeBytes": 59731,
         "kb": 58.3,
         "lines": 695,
         "bloated": false
@@ -2608,50 +2608,57 @@
     ]
   },
   "versionParity": {
-    "canonical": "1.3.1",
+    "canonical": "1.4.0",
     "gitTag": "v1.3.1",
-    "commitsAheadOfTag": 0,
+    "commitsAheadOfTag": 7,
     "sources": [
       {
         "id": "pyproject",
         "label": "pyproject.toml",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "matches": true
       },
       {
         "id": "packageJson",
         "label": "package.json",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "matches": true
       },
       {
         "id": "mainwpPhp",
         "label": "MainWP PHP",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "matches": true
       },
       {
         "id": "mainwpReadme",
         "label": "MainWP readme.txt",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "matches": true
       },
       {
         "id": "roadmapMd",
         "label": "ROADMAP.md",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "matches": true
       },
       {
         "id": "gitTag",
         "label": "Latest Git Tag",
         "version": "1.3.1",
-        "matches": true
+        "matches": false
       }
     ],
-    "mismatches": [],
-    "ok": true,
-    "status": "ok"
+    "mismatches": [
+      {
+        "id": "gitTag",
+        "label": "Latest Git Tag",
+        "version": "1.3.1",
+        "matches": false
+      }
+    ],
+    "ok": false,
+    "status": "fail"
   },
   "landingDocsParity": {
     "inSync": true,
@@ -2667,11 +2674,19 @@
     "sizeLabel": "0 B"
   },
   "driftRadar": {
-    "status": "ok",
-    "failCount": 0,
+    "status": "fail",
+    "failCount": 1,
     "warnCount": 0,
-    "totalCount": 0,
-    "alerts": []
+    "totalCount": 1,
+    "alerts": [
+      {
+        "id": "version-mismatch",
+        "severity": "fail",
+        "category": "Version Parity",
+        "title": "1 version source drifted from 1.4.0",
+        "detail": "Latest Git Tag=1.3.1"
+      }
+    ]
   },
   "sarifSummary": {
     "findings": 0,
@@ -2710,13 +2725,13 @@
         "artifactPresent": true,
         "badgeText": "LIVE ON PYPI",
         "badgeTone": "done",
-        "detail": "orbit-security==1.3.1 live on PyPI via OIDC Trusted Publisher"
+        "detail": "orbit-security==1.4.0 live on PyPI via OIDC Trusted Publisher"
       },
       {
         "id": "marketplace",
         "label": "GitHub Action Marketplace",
         "ready": true,
-        "artifactPresent": true,
+        "artifactPresent": false,
         "badgeText": "LISTED",
         "badgeTone": "done",
         "detail": "CmfH009/Orbit-Security@v1.3.1 (Marketplace listing live)"
@@ -2728,7 +2743,7 @@
         "artifactPresent": true,
         "badgeText": "ZIP BUILT",
         "badgeTone": "done",
-        "detail": "dist/orbit-security-mainwp-1.3.1.zip ready for release upload"
+        "detail": "dist/orbit-security-mainwp-1.4.0.zip ready for release upload"
       },
       {
         "id": "cloudflare",
@@ -2816,8 +2831,8 @@
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "ok",
-        "detail": "v1.3.1 synced",
+        "status": "fail",
+        "detail": "1 mismatch",
         "targetView": "security"
       },
       {
@@ -2850,36 +2865,98 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 26,
+    "dirtyCount": 32,
     "dirtyFiles": [
-      "M  README.md",
-      "M  ROADMAP.md",
-      "M  docs/RELEASE_DISTRIBUTION.md",
-      "M  docs/faq.html",
-      "M  docs/features.html",
-      "M  docs/index.html",
-      "M  docs/showcase.html",
-      "M  infra/cloudflare_worker_edge_headers.js",
-      "M  integrations/mainwp-orbit-security/README.md",
-      "M  integrations/mainwp-orbit-security/orbit-security-mainwp.php",
-      "M  integrations/mainwp-orbit-security/readme.txt",
-      "M  landing/faq.html",
-      "M  landing/features.html",
-      "M  landing/index.html",
-      "M  landing/showcase.html",
-      "M  package.json",
-      "M  public/dev-status.html",
-      "M  public/dev-status.json",
-      "M  pyproject.toml",
-      "M  scripts/build-landing-partials.mjs",
-      "M  scripts/dev-status-template.html",
-      "M  scripts/orbit_readiness_audit.py",
-      "M  src/orbit_security/perimeter/tls_monitor.py",
-      "M  tests/test_cloudflare_edge_worker.mjs",
-      "M  tests/test_pypi_packaging.py",
-      "M  tests/test_tls_monitor.py"
+      "M README.md",
+      "M ROADMAP.md",
+      "M docs/assets/simple_cat_data.js",
+      "M docs/faq.html",
+      "M docs/features.html",
+      "M docs/fleet.html",
+      "M docs/index.html",
+      "M docs/showcase.html",
+      "M infra/cloudflare_worker_edge_headers.js",
+      "M integrations/mainwp-orbit-security/README.md",
+      "M integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+      "M integrations/mainwp-orbit-security/readme.txt",
+      "M landing/assets/simple_cat_data.js",
+      "M landing/faq.html",
+      "M landing/features.html",
+      "M landing/fleet.html",
+      "M landing/index.html",
+      "M landing/showcase.html",
+      "M package.json",
+      "M public/dev-status.html",
+      "M public/dev-status.json",
+      "M pyproject.toml",
+      "M scripts/build-landing-partials.mjs",
+      "M scripts/dev-status-template.html",
+      "M scripts/orbit_readiness_audit.py",
+      "M src/orbit_security/__init__.py",
+      "M src/orbit_security/licensing.py",
+      "M src/orbit_security/perimeter/tls_monitor.py",
+      "M tests/test_phase3_licensing_and_provenance.py",
+      "M tests/test_pypi_packaging.py",
+      "M tests/test_spdx_and_licensing_metadata.py",
+      "M uv.lock"
     ],
     "recentCommits": [
+      {
+        "hash": "5c4aac7",
+        "date": "2026-12-05T07:02:59-07:00",
+        "type": "feat",
+        "scope": "licensing",
+        "subject": "feat(licensing): add offline Ed25519 licensing, Worker minting, attribution gate, and SHA-256 receipts (Phase 3)"
+      },
+      {
+        "hash": "cf01f17",
+        "date": "2026-12-05T06:51:06-07:00",
+        "type": "feat",
+        "scope": "licensing",
+        "subject": "feat(licensing): adopt AGPL-3.0-or-later and commercial dual license with SPDX CI gate (Phase 2)"
+      },
+      {
+        "hash": "8e09593",
+        "date": "2026-12-05T05:14:39-07:00",
+        "type": "fix",
+        "scope": "security",
+        "subject": "fix(security): harden perimeter SSRF, CLI/CI injection, billing auth, and landing CSP (Phase 1)"
+      },
+      {
+        "hash": "2aa6df6",
+        "date": "2026-12-05T01:19:05-07:00",
+        "type": "fix",
+        "scope": "landing",
+        "subject": "fix(landing): allow media-src self blob in features.html meta CSP for Cloudflare Pages video seeking"
+      },
+      {
+        "hash": "b31b427",
+        "date": "2026-12-05T01:16:00-07:00",
+        "type": "fix",
+        "scope": "landing",
+        "subject": "fix(landing): add same-origin blob seek fallback for Cloudflare Pages explainer video chapters"
+      },
+      {
+        "hash": "9143932",
+        "date": "2026-12-05T01:11:01-07:00",
+        "type": "chore",
+        "scope": "marketing",
+        "subject": "chore(marketing): refresh v1.3.1 organic campaign packs, staging scripts, and tests"
+      },
+      {
+        "hash": "9c603b7",
+        "date": "2026-12-05T01:10:53-07:00",
+        "type": "fix",
+        "scope": "landing",
+        "subject": "fix(landing): repair multi-page Guided Tour routes, detect features/showcase/faq, and harden explainer video seeking"
+      },
+      {
+        "hash": "ce3f5cc",
+        "date": "2026-12-04T23:59:55-07:00",
+        "type": "other",
+        "scope": null,
+        "subject": "release(v1.3.1): bump 6-source version parity, fix TLS SARIF driver version, and sync Slice 2.6 roadmap"
+      },
       {
         "hash": "299f563",
         "date": "2026-12-04T23:33:07-07:00",
@@ -2928,133 +3005,206 @@
         "type": "fix",
         "scope": "ci",
         "subject": "fix(ci): push Threat Wire CVE refresh to rolling branch and PR to respect protected main"
-      },
-      {
-        "hash": "1e13352",
-        "date": "2026-12-04T02:28:53-07:00",
-        "type": "feat",
-        "scope": "cli",
-        "subject": "feat(cli): wire opt-in --tls-ct and --cms-kev scan flags and monthly-dispatch CLI/workflow"
-      },
-      {
-        "hash": "c91c2fc",
-        "date": "2026-12-04T02:17:07-07:00",
-        "type": "chore",
-        "scope": "roadmap",
-        "subject": "chore(roadmap): mark Slice 3.3.c scratch cleanup and Stack 3 complete"
-      },
-      {
-        "hash": "70c08b5",
-        "date": "2026-12-04T02:07:23-07:00",
-        "type": "chore",
-        "scope": "release",
-        "subject": "chore(release): mark Slice 2.5 Marketplace and Slice 3.1 PyPI publish complete"
-      },
-      {
-        "hash": "2c6382e",
-        "date": "2026-12-04T00:42:30-07:00",
-        "type": "feat",
-        "scope": "fleet",
-        "subject": "feat(fleet): add 1st-of-month white-label PDF dispatch runner with dry-run audit log (Slice 5.5.a)"
-      },
-      {
-        "hash": "592c04b",
-        "date": "2026-12-04T00:42:24-07:00",
-        "type": "feat",
-        "scope": "ci",
-        "subject": "feat(ci): add sticky PR scorecard, baseline suppression, and cms_kev catalog ignore (Slice 5.4)"
-      },
-      {
-        "hash": "f24a499",
-        "date": "2026-12-04T00:32:31-07:00",
-        "type": "feat",
-        "scope": "perimeter",
-        "subject": "feat(perimeter): add passive CMS KEV risk mapper and MainWP contract bridge (Slice 5.3)"
-      },
-      {
-        "hash": "149bd50",
-        "date": "2026-12-04T00:32:25-07:00",
-        "type": "feat",
-        "scope": "cli",
-        "subject": "feat(cli): add fleet baseline diff engine and signed webhook drift alerts (Slice 5.2)"
-      },
-      {
-        "hash": "0f83442",
-        "date": "2026-12-03T23:55:59-07:00",
-        "type": "fix",
-        "scope": "landing",
-        "subject": "fix(landing): restore optional contactEmail input and terms#authorization link on split homepage"
       }
     ]
   },
   "latest": {
     "files": [
       {
-        "path": "landing/showcase.html",
-        "lines": 691,
-        "mtimeMs": 1796453297263.7358,
-        "updatedAt": "2026-12-05T06:48:17.263Z"
+        "path": "landing/fleet.html",
+        "lines": 585,
+        "mtimeMs": 1796480143963.0605,
+        "updatedAt": "2026-12-05T14:15:43.963Z"
       },
       {
         "path": "landing/index.html",
         "lines": 853,
-        "mtimeMs": 1796453297260.221,
-        "updatedAt": "2026-12-05T06:48:17.260Z"
+        "mtimeMs": 1796480143538.5974,
+        "updatedAt": "2026-12-05T14:15:43.538Z"
+      },
+      {
+        "path": "landing/showcase.html",
+        "lines": 691,
+        "mtimeMs": 1796479843822.5776,
+        "updatedAt": "2026-12-05T14:10:43.822Z"
       },
       {
         "path": "landing/features.html",
         "lines": 695,
-        "mtimeMs": 1796453297255.6663,
-        "updatedAt": "2026-12-05T06:48:17.255Z"
+        "mtimeMs": 1796479843816.4092,
+        "updatedAt": "2026-12-05T14:10:43.816Z"
       },
       {
         "path": "landing/faq.html",
         "lines": 280,
-        "mtimeMs": 1796453297254.6714,
-        "updatedAt": "2026-12-05T06:48:17.254Z"
+        "mtimeMs": 1796479843814.758,
+        "updatedAt": "2026-12-05T14:10:43.814Z"
+      },
+      {
+        "path": "tests/test_spdx_and_licensing_metadata.py",
+        "lines": 239,
+        "mtimeMs": 1796479833181.67,
+        "updatedAt": "2026-12-05T14:10:33.181Z"
+      },
+      {
+        "path": "tests/test_pypi_packaging.py",
+        "lines": 100,
+        "mtimeMs": 1796479832689.3208,
+        "updatedAt": "2026-12-05T14:10:32.689Z"
       },
       {
         "path": "scripts/orbit_readiness_audit.py",
         "lines": 921,
-        "mtimeMs": 1796453286708.1497,
-        "updatedAt": "2026-12-05T06:48:06.708Z"
+        "mtimeMs": 1796479832163.5586,
+        "updatedAt": "2026-12-05T14:10:32.163Z"
       },
       {
         "path": "scripts/build-landing-partials.mjs",
         "lines": 246,
-        "mtimeMs": 1796453286342.8206,
-        "updatedAt": "2026-12-05T06:48:06.342Z"
-      },
-      {
-        "path": "tests/test_cloudflare_edge_worker.mjs",
-        "lines": 349,
-        "mtimeMs": 1796453249054.209,
-        "updatedAt": "2026-12-05T06:47:29.054Z"
-      },
-      {
-        "path": "tests/test_pypi_packaging.py",
-        "lines": 96,
-        "mtimeMs": 1796453248361.6323,
-        "updatedAt": "2026-12-05T06:47:28.361Z"
-      },
-      {
-        "path": "tests/test_tls_monitor.py",
-        "lines": 223,
-        "mtimeMs": 1796453247975.6423,
-        "updatedAt": "2026-12-05T06:47:27.975Z"
+        "mtimeMs": 1796479831180.1917,
+        "updatedAt": "2026-12-05T14:10:31.180Z"
       },
       {
         "path": "src/orbit_security/perimeter/tls_monitor.py",
-        "lines": 670,
-        "mtimeMs": 1796453247611.1729,
-        "updatedAt": "2026-12-05T06:47:27.611Z"
+        "lines": 672,
+        "mtimeMs": 1796479794166.6824,
+        "updatedAt": "2026-12-05T14:09:54.166Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 0,
-      "insertions": 0,
-      "deletions": 0,
-      "entries": []
+      "filesChanged": 32,
+      "insertions": 376,
+      "deletions": 228,
+      "entries": [
+        {
+          "path": "README.md",
+          "changes": "10 +-"
+        },
+        {
+          "path": "ROADMAP.md",
+          "changes": "12 +-"
+        },
+        {
+          "path": "docs/assets/simple_cat_data.js",
+          "changes": "2 +-"
+        },
+        {
+          "path": "docs/faq.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "docs/features.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "docs/fleet.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "docs/index.html",
+          "changes": "6 +-"
+        },
+        {
+          "path": "docs/showcase.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "infra/cloudflare_worker_edge_headers.js",
+          "changes": "2 +-"
+        },
+        {
+          "path": "integrations/mainwp-orbit-security/README.md",
+          "changes": "4 +-"
+        },
+        {
+          "path": ".../orbit-security-mainwp.php",
+          "changes": "2 +-"
+        },
+        {
+          "path": "integrations/mainwp-orbit-security/readme.txt",
+          "changes": "7 +-"
+        },
+        {
+          "path": "landing/assets/simple_cat_data.js",
+          "changes": "2 +-"
+        },
+        {
+          "path": "landing/faq.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "landing/features.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "landing/fleet.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "landing/index.html",
+          "changes": "6 +-"
+        },
+        {
+          "path": "landing/showcase.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "package.json",
+          "changes": "2 +-"
+        },
+        {
+          "path": "public/dev-status.html",
+          "changes": "4 +-"
+        },
+        {
+          "path": "public/dev-status.json",
+          "changes": "483 +++++++++++++--------"
+        },
+        {
+          "path": "pyproject.toml",
+          "changes": "2 +-"
+        },
+        {
+          "path": "scripts/build-landing-partials.mjs",
+          "changes": "8 +-"
+        },
+        {
+          "path": "scripts/dev-status-template.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "scripts/orbit_readiness_audit.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "src/orbit_security/__init__.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "src/orbit_security/licensing.py",
+          "changes": "4 +-"
+        },
+        {
+          "path": "src/orbit_security/perimeter/tls_monitor.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "tests/test_phase3_licensing_and_provenance.py",
+          "changes": "14 +"
+        },
+        {
+          "path": "tests/test_pypi_packaging.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "tests/test_spdx_and_licensing_metadata.py",
+          "changes": "6 +-"
+        },
+        {
+          "path": "uv.lock",
+          "changes": "2 +-"
+        }
+      ]
     },
     "retroLog": [
       {

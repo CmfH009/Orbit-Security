@@ -576,7 +576,7 @@
             icon: "⚙️",
             label: "OPEN-SOURCE & CI/CD PROOF",
             title: "5/6 ⚙️ OPEN-SOURCE & CI/CD PROOF",
-            text: "Add CmfH009/Orbit-Security@v1.3.1 to GitHub Actions to emit SARIF 2.1.0 findings straight into GitHub Code Scanning, backed by reproducible benchmarks.",
+            text: "Add CmfH009/Orbit-Security@v1.4.0 to GitHub Actions to emit SARIF 2.1.0 findings straight into GitHub Code Scanning, backed by reproducible benchmarks.",
             btnText: "Next: Pricing ➔"
         },
         {

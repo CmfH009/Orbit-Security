@@ -21,7 +21,7 @@
 | [`LICENSING.md`](LICENSING.md) | Plain-English Dual-License (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) & CI/CD FAQ |
 | Live showcase | <https://cmfh009.github.io/Orbit-Security/> · About: <https://cmfh009.github.io/Orbit-Security/about.html> |
 
-**Shipped in `v1.3.1` (building on `v1.3.0`):** Modularized core engine subpackages, live Cloudflare Pages enforcing CSP + 7/7 HTTP security headers (`100/100 Grade A+`, `0` header warnings) and signed webhook/funnel edge functions, passive TLS/CT expiry & shadow-cert monitoring (`--tls-ct`), versioned fleet baseline diff (`orbit-security diff`) with Slack/Discord/HMAC webhook drift alerts, passive WordPress/CMS KEV risk mapping (`--cms-kev`), upgraded composite GitHub Action (`CmfH009/Orbit-Security@v1.3.1`) with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 export, scheduled 1st-of-month white-label PDF dispatch (`orbit-security monthly-dispatch`), MainWP `1.3.1` connector, and a zero-install Google Colab audit notebook.
+**Shipped in `v1.4.0` (building on `v1.3.1`):** Dual-license stack (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) with automated SPDX CI gate, perimeter SSRF/CLI/CI/billing/CSP security hardening, offline Ed25519 commercial licensing (`orbit-security license`) with Cloudflare Worker Web Crypto minting, AGPLv3 Section 7(b) attribution vs `--white-label` output gating, deterministic SHA-256 `audit_receipt` provenance, live Cloudflare Pages enforcing CSP + 7/7 HTTP security headers (`100/100 Grade A+`, `0` header warnings), passive TLS/CT expiry & shadow-cert monitoring (`--tls-ct`), versioned fleet baseline diff (`orbit-security diff`), passive WordPress/CMS KEV risk mapping (`--cms-kev`), composite GitHub Action (`CmfH009/Orbit-Security@v1.4.0`) with sticky PR scorecards and SARIF 2.1.0 export, scheduled 1st-of-month PDF dispatch (`orbit-security monthly-dispatch`), MainWP `1.4.0` connector, and a zero-install Google Colab audit notebook.
 
 ---
 
@@ -29,7 +29,7 @@
 
 Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
 
-| What you get | Free Self-Hosted (`v1.3.1`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
+| What you get | Free Self-Hosted (`v1.4.0`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
 |---|---|---|
 | **Core Scanner & Fixpacks** | Full Python 3.13 CLI, passive DoH/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
 | **Scheduling & Operations** | DIY — you install Python 3.13, maintain cron jobs across client lists, and fix breakages | **Zero ops** — continuous scans across 15, 40, or 100 client domains without touching a terminal |
@@ -130,7 +130,7 @@ python tools/orbit-recon.py --targets-file domains.txt --markdown fleet_matrix.m
 
 ## 🤖 CI/CD GitHub Action (`action.yml`)
 
-Orbit Security `v1.3.1` ships a dual-mode composite GitHub Action (`CmfH009/Orbit-Security@v1.3.1`) that supports both **Static PR Code & CISA KEV Gating with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 export** and **External Domain Perimeter Auditing**:
+Orbit Security `v1.4.0` ships a dual-mode composite GitHub Action (`CmfH009/Orbit-Security@v1.4.0`) that supports both **Static PR Code & CISA KEV Gating with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 export** and **External Domain Perimeter Auditing**:
 
 ### 1. PR Static AST, Secret & CISA KEV Gate + SARIF 2.1.0 Code Scanning
 ```yaml
@@ -151,7 +151,7 @@ jobs:
           fetch-depth: 2
 
       - name: Run Orbit Security CI/CD Gate
-        uses: CmfH009/Orbit-Security@v1.3.1
+        uses: CmfH009/Orbit-Security@v1.4.0
         with:
           target-path: 'src'
           scan-types: 'ast,secrets,cisa-kev'
@@ -179,7 +179,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Audit External Perimeter
-        uses: CmfH009/Orbit-Security@v1.3.1
+        uses: CmfH009/Orbit-Security@v1.4.0
         with:
           target: 'myagency.com'
           # Or specify a list of client domains:

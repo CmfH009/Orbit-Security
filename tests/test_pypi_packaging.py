@@ -13,7 +13,7 @@ def test_pyproject_metadata_for_pypi():
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     project = pyproject["project"]
     assert project["name"] == "orbit-security"
-    assert project["version"] == "1.3.1"
+    assert project["version"] == "1.4.0"
     assert project["requires-python"] == ">=3.12"
     assert (ROOT / "LICENSE").is_file()
     assert (ROOT / "LICENSE-COMMERCIAL.md").is_file()

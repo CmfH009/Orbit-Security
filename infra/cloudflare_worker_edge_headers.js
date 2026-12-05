@@ -21,7 +21,7 @@
  * 5. Serves GET /api/health status probe.
  */
 
-export const EDGE_VERSION = "1.3.1";
+export const EDGE_VERSION = "1.4.0";
 export const DEFAULT_ORIGIN_BASE = "https://cmfh009.github.io/Orbit-Security";
 export const DEFAULT_STRIPE_TOLERANCE_SECONDS = 600;
 export const LICENSE_TOKEN_PREFIX = "ORBIT1";

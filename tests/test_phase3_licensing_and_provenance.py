@@ -546,3 +546,17 @@ def test_scan_cli_white_label_never_blocks_free_scan_and_unlocks_with_valid_key(
     assert snap_wl["audit_receipt"]["white_label"] is True
     assert snap_wl["audit_receipt"]["attribution"] is None
     assert snap_wl["audit_receipt"]["sha256"] == snap_free["audit_receipt"]["sha256"]
+
+
+def test_default_public_keyring_pins_valid_k1_public_key_only():
+    """Production v1.4.0 keyring pins a valid 32-byte Ed25519 k1 public key and never private material."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from orbit_security.licensing import DEFAULT_PUBLIC_KEYRING, _load_ed25519_public_key
+
+    assert "k1" in DEFAULT_PUBLIC_KEYRING
+    pub_b64 = DEFAULT_PUBLIC_KEYRING["k1"]
+    assert "PRIVATE KEY" not in pub_b64
+    raw = base64.b64decode(pub_b64, validate=True)
+    assert len(raw) == 32
+    loaded = _load_ed25519_public_key(pub_b64)
+    assert isinstance(loaded, Ed25519PublicKey)

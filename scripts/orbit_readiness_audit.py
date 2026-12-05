@@ -845,7 +845,7 @@ def _read_project_version(repo_root: Path = REPO_ROOT) -> str:
         m = re.search(r'^\s*version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"), re.MULTILINE)
         if m:
             return m.group(1).strip()
-    return "1.3.1"
+    return "1.4.0"
 
 
 def _render_human_report(report: Dict[str, Any]) -> str:

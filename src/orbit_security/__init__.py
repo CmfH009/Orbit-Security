@@ -25,7 +25,7 @@ def _resolve_package_version() -> str:
     try:
         return importlib.metadata.version("orbit-security")
     except Exception:
-        return "1.3.1"
+        return "1.4.0"
 
 
 __version__: str = _resolve_package_version()
