@@ -3,7 +3,7 @@
   "name": "Orbit Security Edge Security Headers",
   "rules": [
     {
-      "description": "Enforce all 6 Orbit Security perimeter HTTP headers on GitHub Pages custom domain",
+      "description": "Enforce all 7 Orbit Security perimeter HTTP headers including enforcing Content-Security-Policy",
       "expression": "true",
       "enabled": true,
       "action": "rewrite",
@@ -12,6 +12,10 @@
           "Strict-Transport-Security": {
             "operation": "set",
             "value": "max-age=31536000; includeSubDomains; preload"
+          },
+          "Content-Security-Policy": {
+            "operation": "set",
+            "value": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://cmfh009.github.io; media-src 'self' blob:; connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.stripe.com https://checkout.stripe.com https://buy.stripe.com https://raw.githubusercontent.com https://api.github.com https://cloudflareinsights.com https://discord.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://buy.stripe.com; upgrade-insecure-requests"
           },
           "X-Frame-Options": {
             "operation": "set",

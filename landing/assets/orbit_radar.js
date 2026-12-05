@@ -1675,9 +1675,8 @@
                 addEp(`${window.location.origin}/api/orbit/radar/telemetry`);
             }
 
-            // 3. Permanent Zero-Tunnel Cloud Edge & Live HTTPS Tunnel
+            // 3. Optional live cloud edge / HTTPS tunnel overrides (zero hardcoded dead Cloud Run URL)
             if (window.ORBIT_LIVE_CLOUD_ENDPOINT) addEp(window.ORBIT_LIVE_CLOUD_ENDPOINT);
-            addEp('https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/radar/telemetry');
             if (window.ORBIT_LIVE_TUNNEL_ENDPOINT) addEp(window.ORBIT_LIVE_TUNNEL_ENDPOINT);
 
             // 4. Localhost collector fallbacks (only on localhost/test envs)
@@ -1745,7 +1744,13 @@
                 const res = await fetch(u, { cache: 'no-store' });
                 if (res && res.ok) {
                     const data = await res.json();
-                    if (data && typeof data.telemetry_endpoint === 'string' && data.telemetry_endpoint.startsWith('https://')) {
+                    if (
+                        data &&
+                        data.status !== 'offline' &&
+                        !data.stale &&
+                        typeof data.telemetry_endpoint === 'string' &&
+                        data.telemetry_endpoint.startsWith('https://')
+                    ) {
                         window.ORBIT_LIVE_TUNNEL_ENDPOINT = data.telemetry_endpoint;
                         return data.telemetry_endpoint;
                     }

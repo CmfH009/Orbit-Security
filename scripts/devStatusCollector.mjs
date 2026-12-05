@@ -98,7 +98,7 @@ function hashSharedSiteTree(dirRel) {
       } else if (entry.isFile()) {
         if (entry.name.startsWith('.')) continue;
         const ext = path.extname(entry.name).toLowerCase();
-        if (!SHARED_SITE_EXTS.has(ext)) continue;
+        if (!SHARED_SITE_EXTS.has(ext) && entry.name !== '_headers') continue;
         try {
           const digest = crypto.createHash('sha256').update(fs.readFileSync(nextAbs)).digest('hex');
           hashes[nextRel.replace(/\\/g, '/')] = digest;
@@ -297,12 +297,18 @@ function collectCommercialAndDistribution(versionParity, roadmapProgress = null)
     },
     {
       id: 'cloudflare',
-      label: 'Cloudflare Edge Headers Worker',
-      ready: fs.existsSync(path.join(ROOT_DIR, 'infra', 'cloudflare_worker_edge_headers.js')),
-      artifactPresent: fs.existsSync(path.join(ROOT_DIR, 'infra', 'wrangler.edge-headers.toml')),
-      badgeText: 'CUTOVER PENDING',
-      badgeTone: 'warn',
-      detail: 'Staged in infra/ (custom domain & worker deploy pending)',
+      label: 'Cloudflare Pages Edge Headers & Webhooks ($0)',
+      ready:
+        fs.existsSync(path.join(ROOT_DIR, 'landing', '_headers')) &&
+        fs.existsSync(path.join(ROOT_DIR, 'docs', '_headers')) &&
+        fs.existsSync(path.join(ROOT_DIR, 'infra', 'cloudflare_worker_edge_headers.js')) &&
+        fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'stripe', 'webhook.js')),
+      artifactPresent:
+        fs.existsSync(path.join(ROOT_DIR, 'infra', 'wrangler.edge-headers.toml')) &&
+        fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'orbit', 'funnel.js')),
+      badgeText: 'STAGED ($0)',
+      badgeTone: 'next',
+      detail: 'landing/_headers -> docs/_headers + Pages Functions (/api/orbit/funnel, /api/stripe/webhook) staged; awaiting Cloudflare deploy',
     },
   ];
 

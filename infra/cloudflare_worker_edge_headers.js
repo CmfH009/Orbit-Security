@@ -1,25 +1,113 @@
 /**
- * Orbit Security // Cloudflare Edge Security Headers & Funnel Telemetry Worker
- * =============================================================================
- * Closes all 6 GitHub Pages HTTP security header warnings (HSTS, X-Frame-Options,
- * X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP) and serves
- * the privacy-safe /api/orbit/funnel conversion telemetry endpoint.
+ * Orbit Security // Cloudflare Edge Security Headers, Funnel Telemetry & Stripe Webhook Worker
+ * ============================================================================================
+ * Shared zero-dollar edge module used both as a standalone Cloudflare Worker (*.workers.dev)
+ * and by Cloudflare Pages Functions (functions/api/* on *.pages.dev).
+ *
+ * Capabilities:
+ * 1. Enforces all 7 HTTP security headers audited by tools/orbit-recon.py & http_surface.py:
+ *    - Strict-Transport-Security
+ *    - Content-Security-Policy (enforcing, path-aware for /audit.html)
+ *    - X-Frame-Options
+ *    - X-Content-Type-Options
+ *    - Referrer-Policy
+ *    - Permissions-Policy
+ *    - Cross-Origin-Opener-Policy
+ * 2. Serves privacy-safe POST /api/orbit/funnel conversion telemetry (PII-stripped).
+ * 3. Serves POST /api/orbit/onboarding pre-checkout agency metadata capture.
+ * 4. Serves fail-closed POST /api/stripe/webhook with Web Crypto HMAC-SHA256 verification.
+ * 5. Serves GET /api/health status probe.
  */
 
-const DEFAULT_ORIGIN_BASE = "https://cmfh009.github.io/Orbit-Security";
-const ALLOWED_FUNNEL_STEPS = new Set([
+export const DEFAULT_ORIGIN_BASE = "https://cmfh009.github.io/Orbit-Security";
+export const DEFAULT_STRIPE_TOLERANCE_SECONDS = 600;
+const MAX_FUNNEL_BODY_BYTES = 64 * 1024;
+const MAX_WEBHOOK_BODY_BYTES = 512 * 1024;
+
+export const ALLOWED_FUNNEL_STEPS = new Set([
   "audit_run",
   "pdf_export",
   "signup_view",
   "stripe_click",
 ]);
 
-function resolveAllowedOrigins(env, requestUrl) {
+export const BASE_CONTENT_SECURITY_POLICY =
+  "default-src 'self'; " +
+  "script-src 'self' https://static.cloudflareinsights.com; " +
+  "style-src 'self' 'unsafe-inline'; " +
+  "font-src 'self' data:; " +
+  "img-src 'self' data: blob: https://cmfh009.github.io; " +
+  "media-src 'self' blob:; " +
+  "connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.stripe.com " +
+  "https://checkout.stripe.com https://buy.stripe.com https://raw.githubusercontent.com " +
+  "https://api.github.com https://cloudflareinsights.com https://discord.com; " +
+  "object-src 'none'; " +
+  "base-uri 'self'; " +
+  "frame-ancestors 'none'; " +
+  "form-action 'self' https://checkout.stripe.com https://buy.stripe.com; " +
+  "upgrade-insecure-requests";
+
+export const AUDIT_CONTENT_SECURITY_POLICY =
+  "default-src 'self'; " +
+  "script-src 'self' https://js.puter.com https://static.cloudflareinsights.com; " +
+  "style-src 'self' 'unsafe-inline'; " +
+  "font-src 'self' data:; " +
+  "img-src 'self' data: blob: https://cmfh009.github.io; " +
+  "media-src 'self' blob:; " +
+  "connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.puter.com " +
+  "https://*.puter.com https://cloudflareinsights.com; " +
+  "object-src 'none'; " +
+  "base-uri 'self'; " +
+  "frame-ancestors 'none'; " +
+  "form-action 'self'; " +
+  "upgrade-insecure-requests";
+
+const API_SECURITY_HEADERS = Object.freeze({
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cache-Control": "no-store",
+});
+
+export function buildContentSecurityPolicy(pathname = "/") {
+  const cleanPath = String(pathname || "/").split("?")[0].toLowerCase();
+  if (cleanPath === "/audit" || cleanPath === "/audit.html" || cleanPath.endsWith("/audit.html")) {
+    return AUDIT_CONTENT_SECURITY_POLICY;
+  }
+  return BASE_CONTENT_SECURITY_POLICY;
+}
+
+export function buildSecurityHeaders(env = {}, contentType = "", pathname = "/") {
+  const hstsMaxAge =
+    String((env && env.HSTS_MAX_AGE) || "31536000").replace(/[^0-9]/g, "") || "31536000";
+  const headers = {
+    "Strict-Transport-Security": `max-age=${hstsMaxAge}; includeSubDomains; preload`,
+    "Content-Security-Policy": buildContentSecurityPolicy(pathname),
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  };
+  const ct = String(contentType || "").toLowerCase();
+  if (ct.includes("text/html") || !ct) {
+    headers["Cross-Origin-Resource-Policy"] = "same-origin";
+  } else {
+    headers["Cross-Origin-Resource-Policy"] = "cross-origin";
+  }
+  return headers;
+}
+
+export function resolveAllowedOrigins(env, requestUrl) {
   const allowed = new Set([
     "https://cmfh009.github.io",
     requestUrl.origin,
   ]);
-  const extra = String(env.ALLOWED_ORIGINS || "");
+  const extra = String((env && env.ALLOWED_ORIGINS) || "");
   for (const item of extra.split(",")) {
     const trimmed = item.trim();
     if (trimmed) allowed.add(trimmed);
@@ -27,26 +115,35 @@ function resolveAllowedOrigins(env, requestUrl) {
   return allowed;
 }
 
-function buildSecurityHeaders(env, contentType) {
-  // Start with a short max-age (e.g. "300") during initial DNS cutover, then ramp to 31536000.
-  const hstsMaxAge = String(env.HSTS_MAX_AGE || "31536000").replace(/[^0-9]/g, "") || "31536000";
-  const headers = {
-    "Strict-Transport-Security": `max-age=${hstsMaxAge}; includeSubDomains; preload`,
-    "X-Frame-Options": "DENY",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
-    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-  };
-  if (contentType && contentType.toLowerCase().includes("text/html")) {
-    headers["Cross-Origin-Resource-Policy"] = "same-origin";
-    headers["Content-Security-Policy-Report-Only"] =
-      "object-src 'none'; base-uri 'none'; frame-ancestors 'none';";
+export function isAllowedPublicHttpsUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return false;
   }
-  return headers;
+  if (parsed.protocol !== "https:") return false;
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host === "::1" ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^169\.254\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+    /^0\./.test(host)
+  ) {
+    return false;
+  }
+  return true;
 }
 
-function sanitizeFunnelEvent(raw) {
+export function sanitizeFunnelEvent(raw) {
   if (!raw || typeof raw !== "object") return null;
   const step = String(raw.step || "").trim();
   if (!ALLOWED_FUNNEL_STEPS.has(step)) return null;
@@ -59,57 +156,195 @@ function sanitizeFunnelEvent(raw) {
   return { step, page, tier, grade, source, ts_bucket: tsBucket, session_anon: sessionAnon };
 }
 
-async function handleFunnelTelemetry(request, env, ctx, url) {
+export function sanitizeOnboardingPayload(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const clientRef = String(raw.client_reference_id || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  const tier = String(raw.tier || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+  if (!clientRef && !tier) return null;
+  return {
+    event: "AGENCY_ONBOARDING",
+    client_reference_id: clientRef || "unknown",
+    agency_id: String(raw.agency_id || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64),
+    agency_name: String(raw.agency_name || "").trim().slice(0, 80),
+    tier: tier || "Growth",
+    custom_domain: String(raw.custom_domain || "").trim().slice(0, 120),
+    primary_color: /^#[0-9a-fA-F]{6}$/.test(String(raw.primary_color || "")) ? raw.primary_color : "#0B132B",
+    accent_color: /^#[0-9a-fA-F]{6}$/.test(String(raw.accent_color || "")) ? raw.accent_color : "#10B981",
+    saved_at: new Date().toISOString(),
+  };
+}
+
+function buildCorsHeaders(request, env, url, methods = "POST, OPTIONS") {
   const origin = request.headers.get("Origin") || "";
   const allowedOrigins = resolveAllowedOrigins(env, url);
   const corsHeaders = {
+    ...API_SECURITY_HEADERS,
     Vary: "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": methods,
     "Access-Control-Allow-Headers": "Content-Type",
-    "Cache-Control": "no-store",
   };
   if (origin && allowedOrigins.has(origin)) {
     corsHeaders["Access-Control-Allow-Origin"] = origin;
   }
+  return corsHeaders;
+}
+
+function jsonResponse(payload, status, extraHeaders = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      ...API_SECURITY_HEADERS,
+      "Content-Type": "application/json; charset=utf-8",
+      ...extraHeaders,
+    },
+  });
+}
+
+function constantTimeEqualHex(a, b) {
+  const left = String(a || "").toLowerCase();
+  const right = String(b || "").toLowerCase();
+  if (!left || left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function bytesToHex(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    out += bytes[i].toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+export async function verifyStripeSignature(
+  rawBody,
+  sigHeader,
+  secret,
+  options = {}
+) {
+  if (!secret || typeof secret !== "string" || !secret.trim()) {
+    return { valid: false, reason: "secret_unconfigured" };
+  }
+  if (!sigHeader || typeof sigHeader !== "string") {
+    return { valid: false, reason: "missing_signature" };
+  }
+
+  let timestamp = null;
+  const v1Sigs = [];
+  for (const part of sigHeader.split(",")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key === "t" && /^\d+$/.test(val)) {
+      timestamp = Number.parseInt(val, 10);
+    } else if (key === "v1" && /^[0-9a-fA-F]{64}$/.test(val)) {
+      v1Sigs.push(val.toLowerCase());
+    }
+  }
+
+  if (timestamp === null || v1Sigs.length === 0) {
+    return { valid: false, reason: "malformed_signature" };
+  }
+
+  const rawTol = Number.parseInt(String(options.toleranceSeconds ?? DEFAULT_STRIPE_TOLERANCE_SECONDS), 10);
+  const tolerance = Number.isFinite(rawTol) ? Math.min(Math.max(rawTol, 60), 3600) : DEFAULT_STRIPE_TOLERANCE_SECONDS;
+  const nowSec = typeof options.nowSeconds === "number" ? options.nowSeconds : Math.floor(Date.now() / 1000);
+
+  if (Math.abs(nowSec - timestamp) > tolerance) {
+    return { valid: false, reason: "timestamp_out_of_tolerance" };
+  }
+
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret.trim()),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signedPayload = encoder.encode(`${timestamp}.${rawBody}`);
+  const macBuffer = await crypto.subtle.sign("HMAC", key, signedPayload);
+  const expectedHex = bytesToHex(macBuffer);
+
+  const matched = v1Sigs.some((candidate) => constantTimeEqualHex(expectedHex, candidate));
+  if (!matched) {
+    return { valid: false, reason: "signature_mismatch" };
+  }
+  return { valid: true, reason: "ok", timestamp };
+}
+
+export async function handleHealth(request) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+  }
+  return jsonResponse(
+    {
+      ok: true,
+      service: "orbit-security-edge",
+      version: "1.3.0",
+      endpoints: [
+        "/api/health",
+        "/api/orbit/funnel",
+        "/api/orbit/onboarding",
+        "/api/stripe/webhook",
+      ],
+    },
+    200
+  );
+}
+
+export async function handleFunnelTelemetry(request, env = {}, ctx = null, url = null) {
+  const reqUrl = url || new URL(request.url);
+  const corsHeaders = buildCorsHeaders(request, env, reqUrl, "POST, OPTIONS");
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
   if (request.method !== "POST") {
-    return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+  }
+
+  const rawText = await request.text();
+  if (rawText.length > MAX_FUNNEL_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
   }
 
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
-    return new Response(JSON.stringify({ ok: false, error: "Invalid JSON" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ ok: false, error: "Invalid JSON" }, 400, corsHeaders);
   }
 
-  const rawList = Array.isArray(body?.events) ? body.events.slice(0, 50) : [body];
+  const rawList = Array.isArray(body && body.events) ? body.events.slice(0, 50) : [body];
   const accepted = rawList.map(sanitizeFunnelEvent).filter(Boolean);
 
-  if (env.ORBIT_FUNNEL_KV && accepted.length > 0) {
-    ctx.waitUntil(
+  const schedule = (promise) => {
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(promise);
+    }
+  };
+
+  if (env && env.ORBIT_FUNNEL_KV && accepted.length > 0) {
+    schedule(
       (async () => {
         const day = new Date().toISOString().slice(0, 10);
         for (const ev of accepted) {
           const kvKey = `funnel:${day}:${ev.step}`;
-          const prev = parseInt((await env.ORBIT_FUNNEL_KV.get(kvKey)) || "0", 10);
+          const prev = Number.parseInt((await env.ORBIT_FUNNEL_KV.get(kvKey)) || "0", 10);
           await env.ORBIT_FUNNEL_KV.put(kvKey, String(prev + 1), { expirationTtl: 60 * 60 * 24 * 90 });
         }
       })()
     );
   }
 
-  if (env.TELEMETRY_UPSTREAM_URL && accepted.length > 0) {
-    ctx.waitUntil(
+  if (env && isAllowedPublicHttpsUrl(env.TELEMETRY_UPSTREAM_URL) && accepted.length > 0) {
+    schedule(
       fetch(env.TELEMETRY_UPSTREAM_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -118,32 +353,214 @@ async function handleFunnelTelemetry(request, env, ctx, url) {
     );
   }
 
-  return new Response(JSON.stringify({ ok: true, accepted: accepted.length }), {
-    status: 202,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  return jsonResponse({ ok: true, accepted: accepted.length }, 202, corsHeaders);
+}
+
+export async function handleOnboarding(request, env = {}, ctx = null, url = null) {
+  const reqUrl = url || new URL(request.url);
+  const corsHeaders = buildCorsHeaders(request, env, reqUrl, "POST, OPTIONS");
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
+  }
+
+  const rawText = await request.text();
+  if (rawText.length > MAX_FUNNEL_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawText);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON" }, 400, corsHeaders);
+  }
+
+  const record = sanitizeOnboardingPayload(body);
+  if (!record) {
+    return jsonResponse({ ok: false, error: "Missing onboarding reference" }, 422, corsHeaders);
+  }
+
+  const schedule = (promise) => {
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(promise);
+    }
+  };
+
+  if (env && env.ORBIT_FUNNEL_KV) {
+    schedule(
+      env.ORBIT_FUNNEL_KV.put(
+        `onboarding:${record.client_reference_id}`,
+        JSON.stringify(record),
+        { expirationTtl: 60 * 60 * 24 * 30 }
+      )
+    );
+  }
+
+  if (env && isAllowedPublicHttpsUrl(env.ONBOARDING_UPSTREAM_URL)) {
+    schedule(
+      fetch(env.ONBOARDING_UPSTREAM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record),
+      }).catch(() => {})
+    );
+  }
+
+  return jsonResponse(
+    { ok: true, client_reference_id: record.client_reference_id, status: "accepted" },
+    202,
+    corsHeaders
+  );
+}
+
+export async function handleStripeWebhook(request, env = {}, ctx = null) {
+  if (request.method !== "POST") {
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+  }
+
+  const secret = String((env && env.STRIPE_WEBHOOK_SECRET) || "").trim();
+  if (!secret) {
+    // Fail closed: never accept unsigned Stripe webhooks on a public edge endpoint.
+    return jsonResponse({ ok: false, error: "Webhook signing secret not configured" }, 503);
+  }
+
+  const rawBody = await request.text();
+  if (rawBody.length > MAX_WEBHOOK_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413);
+  }
+
+  const sigHeader = request.headers.get("Stripe-Signature") || "";
+  const toleranceSeconds = Number.parseInt(
+    String((env && env.STRIPE_WEBHOOK_TOLERANCE) || DEFAULT_STRIPE_TOLERANCE_SECONDS),
+    10
+  );
+  const verification = await verifyStripeSignature(rawBody, sigHeader, secret, {
+    toleranceSeconds,
   });
+
+  if (!verification.valid) {
+    return jsonResponse({ ok: false, error: "Invalid Stripe signature" }, 400);
+  }
+
+  let event;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON payload" }, 400);
+  }
+
+  const eventId = typeof event?.id === "string" ? event.id.slice(0, 128) : "";
+  const eventType = typeof event?.type === "string" ? event.type.slice(0, 128) : "";
+  if (!eventId || !eventType) {
+    return jsonResponse({ ok: false, error: "Malformed Stripe event" }, 422);
+  }
+
+  const schedule = (promise) => {
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(promise);
+    }
+  };
+
+  let duplicate = false;
+  if (env && env.ORBIT_STRIPE_KV) {
+    const receiptKey = `stripe_event:${eventId}`;
+    const existing = await env.ORBIT_STRIPE_KV.get(receiptKey);
+    if (existing) {
+      duplicate = true;
+    } else {
+      const receipt = {
+        id: eventId,
+        type: eventType,
+        livemode: Boolean(event.livemode),
+        received_at: new Date().toISOString(),
+      };
+      schedule(
+        env.ORBIT_STRIPE_KV.put(receiptKey, JSON.stringify(receipt), {
+          expirationTtl: 60 * 60 * 24 * 30,
+        })
+      );
+    }
+  }
+
+  let forwarded = false;
+  if (!duplicate && env && isAllowedPublicHttpsUrl(env.STRIPE_UPSTREAM_WEBHOOK_URL)) {
+    forwarded = true;
+    schedule(
+      fetch(env.STRIPE_UPSTREAM_WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Stripe-Signature": sigHeader,
+          "X-Orbit-Edge-Verified": "1",
+        },
+        body: rawBody,
+      }).catch(() => {})
+    );
+  }
+
+  return jsonResponse(
+    {
+      ok: true,
+      received: true,
+      duplicate,
+      forwarded,
+      event_id: eventId,
+      event_type: eventType,
+    },
+    200
+  );
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/health") {
+      return handleHealth(request);
+    }
     if (url.pathname === "/api/orbit/funnel") {
       return handleFunnelTelemetry(request, env, ctx, url);
     }
+    if (url.pathname === "/api/orbit/onboarding") {
+      return handleOnboarding(request, env, ctx, url);
+    }
+    if (url.pathname === "/api/stripe/webhook") {
+      return handleStripeWebhook(request, env, ctx);
+    }
 
-    const originBase = String(env.ORIGIN_BASE_URL || DEFAULT_ORIGIN_BASE).replace(/\/+$/, "");
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+    }
+    let decodedPath = url.pathname;
+    try {
+      decodedPath = decodeURIComponent(url.pathname);
+    } catch {
+      return jsonResponse({ ok: false, error: "Invalid path" }, 400);
+    }
+    if (url.pathname.includes("..") || decodedPath.includes("..") || decodedPath.includes("\\")) {
+      return jsonResponse({ ok: false, error: "Invalid path" }, 400);
+    }
+
+    const originBase = String((env && env.ORIGIN_BASE_URL) || DEFAULT_ORIGIN_BASE).replace(/\/+$/, "");
     const targetUrl = `${originBase}${url.pathname}${url.search}`;
     const upstreamResp = await fetch(targetUrl, {
       method: request.method,
       headers: {
         Accept: request.headers.get("Accept") || "*/*",
-        "User-Agent": request.headers.get("User-Agent") || "Orbit-Edge-Worker/1.0",
+        "User-Agent": request.headers.get("User-Agent") || "Orbit-Edge-Worker/1.3.0",
       },
       redirect: "follow",
     });
 
     const respHeaders = new Headers(upstreamResp.headers);
-    const securityHeaders = buildSecurityHeaders(env, respHeaders.get("Content-Type") || "");
+    const securityHeaders = buildSecurityHeaders(
+      env,
+      respHeaders.get("Content-Type") || "",
+      url.pathname
+    );
     for (const [k, v] of Object.entries(securityHeaders)) {
       respHeaders.set(k, v);
     }

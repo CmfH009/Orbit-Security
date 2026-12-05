@@ -1,0 +1,25 @@
+# Orbit Security Cloudflare Pages Edge Security Headers (Slice 2.6, $0 Tier)
+# Synced one-way from landing/_headers -> docs/_headers via `npm run sync:docs`.
+# Closes all 7 HTTP security header checks audited by tools/orbit-recon.py and http_surface.py.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://cmfh009.github.io; media-src 'self' blob:; connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.stripe.com https://checkout.stripe.com https://buy.stripe.com https://raw.githubusercontent.com https://api.github.com https://cloudflareinsights.com https://discord.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com https://buy.stripe.com; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
+
+/audit.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.puter.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://cmfh009.github.io; media-src 'self' blob:; connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.puter.com https://*.puter.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+
+/audit
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.puter.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://cmfh009.github.io; media-src 'self' blob:; connect-src 'self' https://dns.google https://cloudflare-dns.com https://api.puter.com https://*.puter.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
+
+/assets/*
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin

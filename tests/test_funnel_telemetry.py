@@ -12,29 +12,66 @@ from orbit_security.radar_telemetry import RadarTelemetryHTTPHandler, RadarTelem
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_cloudflare_edge_artifacts_cover_all_6_required_headers():
+def test_cloudflare_edge_artifacts_cover_all_7_enforcing_security_headers():
     rules_path = ROOT / "infra" / "cloudflare_transform_rules.json"
     worker_path = ROOT / "infra" / "cloudflare_worker_edge_headers.js"
     wrangler_path = ROOT / "infra" / "wrangler.edge-headers.toml"
+    landing_headers_path = ROOT / "landing" / "_headers"
+    docs_headers_path = ROOT / "docs" / "_headers"
 
     assert rules_path.is_file()
     assert worker_path.is_file()
     assert wrangler_path.is_file()
+    assert landing_headers_path.is_file()
+    assert docs_headers_path.is_file()
+    assert landing_headers_path.read_bytes() == docs_headers_path.read_bytes()
+
+    for fn_rel in (
+        "functions/api/health.js",
+        "functions/api/orbit/funnel.js",
+        "functions/api/orbit/onboarding.js",
+        "functions/api/stripe/webhook.js",
+    ):
+        assert (ROOT / fn_rel).is_file(), f"Missing Cloudflare Pages Function {fn_rel}"
 
     rules_data = json.loads(rules_path.read_text(encoding="utf-8"))
     headers_cfg = rules_data["rules"][0]["action_parameters"]["headers"]
     worker_src = worker_path.read_text(encoding="utf-8")
+    pages_headers_src = landing_headers_path.read_text(encoding="utf-8")
 
-    gh_pages_missing = [h for h, _ in SECURITY_HEADERS if h != "Content-Security-Policy"]
-    assert len(gh_pages_missing) == 6
-    for header_name in gh_pages_missing:
+    all_required = [h for h, _ in SECURITY_HEADERS]
+    assert len(all_required) == 7
+    for header_name in all_required:
         assert header_name in headers_cfg, f"Missing {header_name} in cloudflare_transform_rules.json"
         assert header_name in worker_src, f"Missing {header_name} in cloudflare_worker_edge_headers.js"
+        assert f"{header_name}:" in pages_headers_src, f"Missing {header_name} in landing/_headers"
 
-    assert "Content-Security-Policy-Report-Only" in worker_src
+    assert "Content-Security-Policy-Report-Only" not in worker_src
+    assert "Content-Security-Policy-Report-Only" not in pages_headers_src
+    assert "dns.google" in pages_headers_src and "cloudflare-dns.com" in pages_headers_src
+    assert "https://js.puter.com" in pages_headers_src
+    assert "! Content-Security-Policy" in pages_headers_src
     assert headers_cfg["Cross-Origin-Opener-Policy"]["value"] == "same-origin-allow-popups"
     assert "same-origin-allow-popups" in worker_src
     assert "/api/orbit/funnel" in worker_src
+    assert "/api/orbit/onboarding" in worker_src
+    assert "/api/stripe/webhook" in worker_src
+    assert "/api/health" in worker_src
+
+
+def test_cloudflare_edge_worker_node_suite():
+    import shutil
+    import subprocess
+
+    node_exe = shutil.which("node")
+    assert node_exe is not None, "Node.js is required to test Cloudflare edge worker & Pages Functions"
+    proc = subprocess.run(
+        [node_exe, "--test", str(ROOT / "tests" / "test_cloudflare_edge_worker.mjs")],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    assert proc.returncode == 0, f"Cloudflare edge worker tests failed:\n{proc.stdout}\n{proc.stderr}"
 
 
 def test_landing_and_docs_funnel_telemetry_js_identical():

@@ -1,12 +1,11 @@
 {
-  "tunnel_base_url": "https://orbit-security-api-911438991206.us-central1.run.app",
-  "telemetry_endpoint": "https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/radar/telemetry",
-  "rotation_count": 5,
-  "updated_at": "2026-11-14T22:49:30.851924+00:00",
-  "status": "offline",
-  "last_checked_at": "2026-11-14T22:49:30.851924+00:00",
-  "http_status": 404,
-  "stale": true,
-  "last_active_at": "2026-11-07T00:48:00Z",
-  "last_error": "HTTP 404: Not Found"
+  "hosting_tier": "zero_dollar_cloudflare_pages",
+  "status": "staged_cloudflare_pages",
+  "telemetry_endpoint": null,
+  "funnel_endpoint_path": "/api/orbit/funnel",
+  "onboarding_endpoint_path": "/api/orbit/onboarding",
+  "stripe_webhook_path": "/api/stripe/webhook",
+  "health_endpoint_path": "/api/health",
+  "updated_at": "2026-12-04T00:00:00Z",
+  "stale": false
 }

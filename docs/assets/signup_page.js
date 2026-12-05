@@ -160,15 +160,20 @@ const STRIPE_LINKS = {
             if (typeof window !== 'undefined' && window.ORBIT_ONBOARDING_ENDPOINT) {
                 endpoints.push(window.ORBIT_ONBOARDING_ENDPOINT);
             }
-            if (typeof window !== 'undefined' && window.location && window.location.protocol && window.location.protocol.startsWith('http') && !isStaticHostEnvironment(window.location)) {
-                endpoints.push(`${window.location.origin}/api/orbit/onboarding`);
-            }
-            endpoints.push(
-                'https://orbit-security-api-911438991206.us-central1.run.app/api/orbit/onboarding'
-            );
+            const proto = (typeof window !== 'undefined' && window.location && window.location.protocol)
+                ? String(window.location.protocol).toLowerCase()
+                : '';
             const host = (typeof window !== 'undefined' && window.location && window.location.hostname)
                 ? String(window.location.hostname).toLowerCase()
                 : '';
+            if (
+                (proto === 'https:' || proto === 'http:') &&
+                host &&
+                host !== 'github.io' &&
+                !host.endsWith('.github.io')
+            ) {
+                endpoints.push(`${window.location.origin}/api/orbit/onboarding`);
+            }
             if (!host || host === 'localhost' || host === '127.0.0.1') {
                 endpoints.push(
                     'http://127.0.0.1:9090/api/orbit/onboarding',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T05:39:06.886Z",
+  "generatedAt": "2026-12-05T06:13:28.056Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.3.0",
   "roadmap": {
@@ -2443,7 +2443,7 @@
       }
     ],
     "retiredList": [],
-    "testFilesCount": 145,
+    "testFilesCount": 146,
     "scriptsCount": 72
   },
   "scriptsSprawl": {
@@ -2578,7 +2578,7 @@
   "versionParity": {
     "canonical": "1.3.0",
     "gitTag": "v1.3.0",
-    "commitsAheadOfTag": 0,
+    "commitsAheadOfTag": 2,
     "sources": [
       {
         "id": "pyproject",
@@ -2618,13 +2618,13 @@
       }
     ],
     "mismatches": [],
-    "ok": true,
-    "status": "ok"
+    "ok": false,
+    "status": "warn"
   },
   "landingDocsParity": {
     "inSync": true,
-    "sharedCount": 97,
-    "identicalCount": 97,
+    "sharedCount": 98,
+    "identicalCount": 98,
     "mismatchedCount": 0,
     "mismatched": []
   },
@@ -2635,11 +2635,19 @@
     "sizeLabel": "0 B"
   },
   "driftRadar": {
-    "status": "ok",
+    "status": "warn",
     "failCount": 0,
-    "warnCount": 0,
-    "totalCount": 0,
-    "alerts": []
+    "warnCount": 1,
+    "totalCount": 1,
+    "alerts": [
+      {
+        "id": "tag-ahead",
+        "severity": "warn",
+        "category": "Release Tag",
+        "title": "2 commits ahead of v1.3.0",
+        "detail": "Unreleased commits sit on main past the latest version tag."
+      }
+    ]
   },
   "sarifSummary": {
     "findings": 0,
@@ -2700,12 +2708,12 @@
       },
       {
         "id": "cloudflare",
-        "label": "Cloudflare Edge Headers Worker",
+        "label": "Cloudflare Pages Edge Headers & Webhooks ($0)",
         "ready": true,
         "artifactPresent": true,
-        "badgeText": "CUTOVER PENDING",
-        "badgeTone": "warn",
-        "detail": "Staged in infra/ (custom domain & worker deploy pending)"
+        "badgeText": "STAGED ($0)",
+        "badgeTone": "next",
+        "detail": "landing/_headers -> docs/_headers + Pages Functions (/api/orbit/funnel, /api/stripe/webhook) staged; awaiting Cloudflare deploy"
       }
     ]
   },
@@ -2770,22 +2778,22 @@
       {
         "id": "pytest",
         "label": "Core Pytest",
-        "status": "ok",
-        "detail": "73/73 passed",
+        "status": "warn",
+        "detail": "73/73 passed (stale)",
         "targetView": "overview"
       },
       {
         "id": "parity",
         "label": "Landing/Docs",
         "status": "ok",
-        "detail": "97/97 identical",
+        "detail": "98/98 identical",
         "targetView": "security"
       },
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "ok",
-        "detail": "v1.3.0 synced",
+        "status": "warn",
+        "detail": "v1.3.0 (+2)",
         "targetView": "security"
       },
       {
@@ -2818,42 +2826,44 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 32,
+    "dirtyCount": 20,
     "dirtyFiles": [
-      "M README.md",
-      "R  scripts/check_x_profile_scroll.py -> archive/legacy_scripts/check_x_profile_scroll.py",
-      "R  scripts/correlate_agency_twitter.py -> archive/legacy_scripts/correlate_agency_twitter.py",
-      "R  scripts/dispatch_remediation_emails.py -> archive/legacy_scripts/dispatch_remediation_emails.py",
-      "R  scripts/dispatch_security_txt_advisories.py -> archive/legacy_scripts/dispatch_security_txt_advisories.py",
-      "R  scripts/get_top_tweet.py -> archive/legacy_scripts/get_top_tweet.py",
-      "R  scripts/mine_js_secrets.py -> archive/legacy_scripts/mine_js_secrets.py",
-      "R  scripts/post_x_vulnerability_thread.py -> archive/legacy_scripts/post_x_vulnerability_thread.py",
-      "R  scripts/prospect_agencies.py -> archive/legacy_scripts/prospect_agencies.py",
-      "R  scripts/stage_gamified_showcase_x.py -> archive/legacy_scripts/stage_gamified_showcase_x.py",
-      "R  scripts/validate_x_post_lengths.py -> archive/legacy_scripts/validate_x_post_lengths.py",
-      "M public/dev-status-history.json",
+      "M docs/assets/orbit_radar.js",
+      "M docs/assets/radar_tunnel_state.json",
+      "M docs/assets/signup_page.js",
+      "M infra/cloudflare_transform_rules.json",
+      "M infra/cloudflare_worker_edge_headers.js",
+      "M infra/wrangler.edge-headers.toml",
+      "M landing/assets/orbit_radar.js",
+      "M landing/assets/radar_tunnel_state.json",
+      "M landing/assets/signup_page.js",
       "M public/dev-status.html",
       "M public/dev-status.json",
-      "M roadmap.json",
-      "M scripts/check_architecture_ratchet.mjs",
-      "M scripts/dev-status-template.html",
       "M scripts/devStatusCollector.mjs",
-      "M scripts/devStatusMetrics.mjs",
-      "M scripts/mine_cors_endpoints.py",
-      "M src/orbit_security/client_bundle_exporter.py",
-      "M src/orbit_security/cloud_sentinels.py",
-      "M src/orbit_security/geo_panel.py",
-      "M src/orbit_security/inbox_agent.py",
-      "M src/orbit_security/notifications.py",
-      "M src/orbit_security/radar_telemetry.py",
-      "M src/orbit_security/threat_radar.py",
-      "M tests/devStatus.test.mjs",
-      "?? src/orbit_security/bundling/",
-      "?? src/orbit_security/inbox/",
-      "?? src/orbit_security/sentinels/",
-      "?? src/orbit_security/telemetry/"
+      "M scripts/sync_landing_to_docs.py",
+      "M tests/test_challenger_m8_adversarial.py",
+      "M tests/test_funnel_telemetry.py",
+      "?? docs/_headers",
+      "?? functions/",
+      "?? infra/package.json",
+      "?? landing/_headers",
+      "?? tests/test_cloudflare_edge_worker.mjs"
     ],
     "recentCommits": [
+      {
+        "hash": "86956b8",
+        "date": "2026-12-04T23:01:33-07:00",
+        "type": "chore",
+        "scope": "marketing",
+        "subject": "chore(marketing): refresh v1.3.0 zero-dollar organic campaigns, fix RFC 3986 UTMs, and scrub policy residue"
+      },
+      {
+        "hash": "6635d64",
+        "date": "2026-12-04T22:47:22-07:00",
+        "type": "refactor",
+        "scope": "core",
+        "subject": "refactor(core): decompose >1200L modules, archive retired scripts, and clean v1.3.0 docs"
+      },
       {
         "hash": "496464b",
         "date": "2026-12-04T21:58:56-07:00",
@@ -2944,162 +2954,136 @@
         "type": "feat",
         "scope": "landing",
         "subject": "feat(landing): build zero-dep partial assembler and split 308 KB homepage into sub-70 KB multi-page showcase (Stack 4)"
-      },
-      {
-        "hash": "79802da",
-        "date": "2026-12-03T23:01:27-07:00",
-        "type": "feat",
-        "scope": "ops",
-        "subject": "feat(ops): refine Dev Status Deck telemetry and enforce CI architecture budget ratchet (Slice 3.3)"
-      },
-      {
-        "hash": "9f833c9",
-        "date": "2026-12-03T23:00:54-07:00",
-        "type": "refactor",
-        "scope": "core",
-        "subject": "refactor(core): decompose scanner, billing_onboarding, and cli into modular packages (Slice 3.2)"
       }
     ]
   },
   "latest": {
     "files": [
       {
-        "path": "roadmap.json",
-        "lines": 649,
-        "mtimeMs": 1796449104067.833,
-        "updatedAt": "2026-12-05T05:38:24.067Z"
-      },
-      {
-        "path": "tests/devStatus.test.mjs",
-        "lines": 319,
-        "mtimeMs": 1796449103681.3076,
-        "updatedAt": "2026-12-05T05:38:23.681Z"
-      },
-      {
-        "path": "scripts/check_architecture_ratchet.mjs",
-        "lines": 95,
-        "mtimeMs": 1796449103300.7422,
-        "updatedAt": "2026-12-05T05:38:23.300Z"
-      },
-      {
         "path": "scripts/devStatusCollector.mjs",
-        "lines": 600,
-        "mtimeMs": 1796449102929.3254,
-        "updatedAt": "2026-12-05T05:38:22.929Z"
+        "lines": 606,
+        "mtimeMs": 1796451189607.2598,
+        "updatedAt": "2026-12-05T06:13:09.607Z"
       },
       {
-        "path": "scripts/devStatusMetrics.mjs",
-        "lines": 1100,
-        "mtimeMs": 1796449102541.263,
-        "updatedAt": "2026-12-05T05:38:22.541Z"
+        "path": "tests/test_cloudflare_edge_worker.mjs",
+        "lines": 348,
+        "mtimeMs": 1796450799568.6785,
+        "updatedAt": "2026-12-05T06:06:39.568Z"
       },
       {
-        "path": "scripts/mine_cors_endpoints.py",
-        "lines": 176,
-        "mtimeMs": 1796449067231.9019,
-        "updatedAt": "2026-12-05T05:37:47.231Z"
+        "path": "tests/test_funnel_telemetry.py",
+        "lines": 165,
+        "mtimeMs": 1796450699071.6113,
+        "updatedAt": "2026-12-05T06:04:59.071Z"
       },
       {
-        "path": "src/orbit_security/threat_radar.py",
-        "lines": 513,
-        "mtimeMs": 1796449066858.7732,
-        "updatedAt": "2026-12-05T05:37:46.858Z"
+        "path": "tests/test_challenger_m8_adversarial.py",
+        "lines": 265,
+        "mtimeMs": 1796450698696.059,
+        "updatedAt": "2026-12-05T06:04:58.696Z"
       },
       {
-        "path": "src/orbit_security/geo_panel.py",
-        "lines": 455,
-        "mtimeMs": 1796449066461.5488,
-        "updatedAt": "2026-12-05T05:37:46.461Z"
+        "path": "scripts/sync_landing_to_docs.py",
+        "lines": 383,
+        "mtimeMs": 1796450631866.1726,
+        "updatedAt": "2026-12-05T06:03:51.866Z"
       },
       {
-        "path": "src/orbit_security/notifications.py",
-        "lines": 671,
-        "mtimeMs": 1796449066057.5774,
-        "updatedAt": "2026-12-05T05:37:46.057Z"
+        "path": "tests/test_x_ad_campaign.py",
+        "lines": 126,
+        "mtimeMs": 1796450461232.2456,
+        "updatedAt": "2026-12-05T06:01:01.232Z"
       },
       {
-        "path": "src/orbit_security/inbox_agent.py",
-        "lines": 42,
-        "mtimeMs": 1796448965139.9402,
-        "updatedAt": "2026-12-05T05:36:05.139Z"
+        "path": "scripts/stage_newsjack_ad_campaign.py",
+        "lines": 466,
+        "mtimeMs": 1796450081696.5422,
+        "updatedAt": "2026-12-05T05:54:41.696Z"
+      },
+      {
+        "path": "tests/test_newsjack_ad_campaign.py",
+        "lines": 141,
+        "mtimeMs": 1796450055591.1309,
+        "updatedAt": "2026-12-05T05:54:15.591Z"
+      },
+      {
+        "path": "tests/test_meta_ad_campaign.py",
+        "lines": 105,
+        "mtimeMs": 1796450055219.0522,
+        "updatedAt": "2026-12-05T05:54:15.219Z"
+      },
+      {
+        "path": "scripts/stage_meta_ad_campaign.py",
+        "lines": 302,
+        "mtimeMs": 1796450054496.806,
+        "updatedAt": "2026-12-05T05:54:14.496Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 18,
-      "insertions": 404,
-      "deletions": 6370,
+      "filesChanged": 15,
+      "insertions": 749,
+      "deletions": 264,
       "entries": [
         {
-          "path": "README.md",
-          "changes": "43 +-"
+          "path": "docs/assets/orbit_radar.js",
+          "changes": "11 +-"
         },
         {
-          "path": "public/dev-status-history.json",
-          "changes": "7 +"
+          "path": "docs/assets/radar_tunnel_state.json",
+          "changes": "19 +-"
+        },
+        {
+          "path": "docs/assets/signup_page.js",
+          "changes": "17 +-"
+        },
+        {
+          "path": "infra/cloudflare_transform_rules.json",
+          "changes": "6 +-"
+        },
+        {
+          "path": "infra/cloudflare_worker_edge_headers.js",
+          "changes": "517 +++++++++++++++++++++++++++++---"
+        },
+        {
+          "path": "infra/wrangler.edge-headers.toml",
+          "changes": "10 +-"
+        },
+        {
+          "path": "landing/assets/orbit_radar.js",
+          "changes": "11 +-"
+        },
+        {
+          "path": "landing/assets/radar_tunnel_state.json",
+          "changes": "19 +-"
+        },
+        {
+          "path": "landing/assets/signup_page.js",
+          "changes": "17 +-"
         },
         {
           "path": "public/dev-status.html",
-          "changes": "4 +-"
+          "changes": "2 +-"
         },
         {
           "path": "public/dev-status.json",
-          "changes": "373 +++--"
-        },
-        {
-          "path": "roadmap.json",
-          "changes": "13 +-"
-        },
-        {
-          "path": "scripts/check_architecture_ratchet.mjs",
-          "changes": "7 +-"
-        },
-        {
-          "path": "scripts/dev-status-template.html",
-          "changes": "2 +-"
+          "changes": "284 ++++++++----------"
         },
         {
           "path": "scripts/devStatusCollector.mjs",
-          "changes": "39 +-"
+          "changes": "20 +-"
         },
         {
-          "path": "scripts/devStatusMetrics.mjs",
+          "path": "scripts/sync_landing_to_docs.py",
+          "changes": "25 +-"
+        },
+        {
+          "path": "tests/test_challenger_m8_adversarial.py",
           "changes": "8 +-"
         },
         {
-          "path": "scripts/mine_cors_endpoints.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "src/orbit_security/client_bundle_exporter.py",
-          "changes": "1446 +-----------------"
-        },
-        {
-          "path": "src/orbit_security/cloud_sentinels.py",
-          "changes": "1426 +----------------"
-        },
-        {
-          "path": "src/orbit_security/geo_panel.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "src/orbit_security/inbox_agent.py",
-          "changes": "1281 +---------------"
-        },
-        {
-          "path": "src/orbit_security/notifications.py",
-          "changes": "8 +-"
-        },
-        {
-          "path": "src/orbit_security/radar_telemetry.py",
-          "changes": "2107 +-------------------------"
-        },
-        {
-          "path": "src/orbit_security/threat_radar.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "tests/devStatus.test.mjs",
-          "changes": "4 +-"
+          "path": "tests/test_funnel_telemetry.py",
+          "changes": "47 ++-"
         }
       ]
     },

@@ -1,8 +1,16 @@
 name = "orbit-security-edge-headers"
 main = "cloudflare_worker_edge_headers.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
 
 [vars]
 ORIGIN_BASE_URL = "https://cmfh009.github.io/Orbit-Security"
-HSTS_MAX_AGE = "300"
+HSTS_MAX_AGE = "31536000"
 ALLOWED_ORIGINS = "https://cmfh009.github.io"
+STRIPE_WEBHOOK_TOLERANCE = "600"
+
+# Set secrets via Wrangler CLI (never commit secrets):
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET --config infra/wrangler.edge-headers.toml
+# Optional HTTPS upstream forwarding targets (must be public https:// URLs):
+#   npx wrangler secret put STRIPE_UPSTREAM_WEBHOOK_URL --config infra/wrangler.edge-headers.toml
+#   npx wrangler secret put TELEMETRY_UPSTREAM_URL --config infra/wrangler.edge-headers.toml

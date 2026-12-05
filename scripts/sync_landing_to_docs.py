@@ -77,6 +77,10 @@ SHARED_EXTENSIONS = frozenset(
     }
 )
 
+# Extensionless platform config files synced one-way from landing/ -> docs/
+# (e.g. Cloudflare Pages `_headers`).
+SHARED_FILENAMES = frozenset({"_headers"})
+
 # Files that must never be written by --apply, even if they show up in both
 # trees.  `.nojekyll` is a GitHub Pages marker, not a content file.
 PROTECTED_DOCS_PATHS = frozenset({".nojekyll"})
@@ -105,6 +109,8 @@ def is_shared(rel_path: str) -> bool:
     # asset and is compared like any other.
     if Path(rel_path).name.startswith("."):
         return False
+    if Path(rel_path).name in SHARED_FILENAMES:
+        return True
     return Path(rel_path).suffix.lower() in SHARED_EXTENSIONS
 
 
@@ -204,6 +210,15 @@ def apply_sync(report: dict, landing: Path, docs: Path) -> list[str]:
             f"({human_size(entry['docs_bytes'])} -> {human_size(entry['landing_bytes'])}, "
             f"sha {entry['docs_sha'][:8]} -> {entry['landing_sha'][:8]})"
         )
+    for rel in report.get("landing_only", []):
+        if Path(rel).name not in SHARED_FILENAMES or rel in PROTECTED_DOCS_PATHS:
+            continue
+        src = landing / rel
+        dst = docs / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        copied.append(rel)
+        print(f"  CREATED {rel}  ({human_size(src.stat().st_size)}, sha {sha256(src)[:8]})")
     return copied
 
 
@@ -312,8 +327,14 @@ def main(argv: list[str] | None = None) -> int:
     report = compare(landing, docs)
 
     if args.apply:
-        if report["mismatched"]:
-            print(f"Applying {len(report['mismatched'])} drifted file(s) from {landing} -> {docs}")
+        pending_new = [
+            rel for rel in report.get("landing_only", []) if Path(rel).name in SHARED_FILENAMES
+        ]
+        if report["mismatched"] or pending_new:
+            print(
+                f"Applying {len(report['mismatched'])} drifted and {len(pending_new)} new "
+                f"config file(s) from {landing} -> {docs}"
+            )
         else:
             print("Nothing to apply - trees are already in sync.")
         copied = apply_sync(report, landing, docs)
