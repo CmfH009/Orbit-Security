@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-04T09:13:23.903Z",
+  "generatedAt": "2026-12-05T04:58:52.339Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
-  "version": "1.2.5",
+  "version": "1.3.0",
   "roadmap": {
     "activeStackId": "stack-2",
     "activeStackName": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
     "activeBlockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
     "totalSlices": 6,
     "doneCount": 5,
-    "totalDoneSlicesAllStacks": 18,
+    "totalDoneSlicesAllStacks": 19,
     "inProgressCount": 0,
     "totalTasks": 18,
     "doneTasks": 15,
@@ -1378,19 +1378,15 @@
         "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
         "blockId": "block-3",
         "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "in_progress",
+        "status": "done",
         "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch.",
         "totalSlices": 5,
-        "doneCount": 4,
-        "inProgressCount": 1,
+        "doneCount": 5,
+        "inProgressCount": 0,
         "totalTasks": 15,
-        "doneTasks": 13,
-        "percent": 80,
-        "nextSlice": {
-          "id": "5.5",
-          "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
-          "phaseNumber": 2
-        },
+        "doneTasks": 15,
+        "percent": 100,
+        "nextSlice": null,
         "phases": [
           {
             "id": "phase-5-1",
@@ -1560,9 +1556,9 @@
             "name": "GitHub Action PR Gate, Monthly PDF Cloud Dispatch & v1.3.0 Release",
             "goal": "Upgrade CI/CD ergonomics, automate recurring agency deliverables, and cut the unified v1.3.0 release.",
             "totalSlices": 2,
-            "doneCount": 1,
-            "inProgressCount": 1,
-            "percent": 50,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
             "slices": [
               {
                 "id": "5.4",
@@ -1613,9 +1609,9 @@
               {
                 "id": "5.5",
                 "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
-                "status": "in_progress",
-                "completedAt": null,
-                "summary": "Implemented 1st-of-month batch executive PDF dispatch runner with calendar guard, idempotent monthly ledger, SHA-256 verification, and dry-run JSONL audit logging in src/orbit_security/fleet.py. Version parity bump (1.3.0) and tag/publish remain pending until Gate 2 closes.",
+                "status": "done",
+                "completedAt": "2026-12-04",
+                "summary": "Implemented 1st-of-month batch executive PDF dispatch runner with calendar guard, idempotent monthly ledger, SHA-256 verification, and dry-run JSONL audit logging in src/orbit_security/fleet.py; fixed reporter Markdown section numbering; bumped all 6 version parity sources to 1.3.0 with evergreen v1.3 labels; packaged MainWP 1.3.0 ZIP and cut v1.3.0 GitHub Release + PyPI OIDC publish.",
                 "moduleStatuses": [
                   {
                     "path": "src/orbit_security/fleet.py",
@@ -1657,16 +1653,16 @@
                   {
                     "id": "5.5.b",
                     "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates",
-                    "status": "pending"
+                    "status": "done"
                   },
                   {
                     "id": "5.5.c",
                     "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP",
-                    "status": "pending"
+                    "status": "done"
                   }
                 ],
                 "tasksTotal": 3,
-                "tasksDone": 1
+                "tasksDone": 3
               }
             ]
           }
@@ -1700,7 +1696,7 @@
         "id": "stack-5",
         "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
         "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "planned",
+        "status": "done",
         "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch."
       }
     ]
@@ -2020,7 +2016,7 @@
       {
         "id": "block-3",
         "name": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-        "status": "in_progress",
+        "status": "done",
         "stacks": [
           {
             "id": "stack-3",
@@ -2208,16 +2204,16 @@
             "id": "stack-5",
             "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
             "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch.",
-            "status": "in_progress",
+            "status": "done",
             "row": 3,
             "col": 1,
             "lane": "expansion",
             "dependsOn": [
               "stack-3"
             ],
-            "doneSlices": 4,
+            "doneSlices": 5,
             "totalSlices": 5,
-            "percent": 80,
+            "percent": 100,
             "phases": [
               {
                 "id": "phase-5-1",
@@ -2231,9 +2227,9 @@
                 "id": "phase-5-2",
                 "number": 2,
                 "name": "GitHub Action PR Gate, Monthly PDF Cloud Dispatch & v1.3.0 Release",
-                "doneCount": 1,
+                "doneCount": 2,
                 "totalSlices": 2,
-                "percent": 50
+                "percent": 100
               }
             ],
             "slices": [
@@ -2328,7 +2324,7 @@
               {
                 "id": "5.5",
                 "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
-                "status": "in_progress",
+                "status": "done",
                 "tasks": [
                   {
                     "id": "5.5.a",
@@ -2338,12 +2334,12 @@
                   {
                     "id": "5.5.b",
                     "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates",
-                    "status": "pending"
+                    "status": "done"
                   },
                   {
                     "id": "5.5.c",
                     "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP",
-                    "status": "pending"
+                    "status": "done"
                   }
                 ]
               }
@@ -2354,12 +2350,12 @@
     ]
   },
   "codebase": {
-    "totalFiles": 90,
-    "coreFiles": 90,
+    "totalFiles": 91,
+    "coreFiles": 91,
     "retiredFiles": 0,
-    "totalLines": 39179,
+    "totalLines": 39332,
     "retiredLines": 0,
-    "withinTargetCount": 81,
+    "withinTargetCount": 82,
     "withinTargetPct": 90,
     "overTargetCount": 9,
     "overWarnCount": 4,
@@ -2405,7 +2401,7 @@
       },
       {
         "path": "src/orbit_security/reporter.py",
-        "lines": 854,
+        "lines": 855,
         "retired": false,
         "budgetStatus": "warn"
       },
@@ -2447,7 +2443,7 @@
       }
     ],
     "retiredList": [],
-    "testFilesCount": 142,
+    "testFilesCount": 145,
     "scriptsCount": 82
   },
   "scriptsSprawl": {
@@ -2463,7 +2459,7 @@
     "totalPages": 34,
     "portalCount": 9,
     "guideCount": 3,
-    "totalBytes": 907079,
+    "totalBytes": 907075,
     "totalSizeLabel": "885.8 KB",
     "warnKb": 100,
     "bloatedCount": 0,
@@ -2482,7 +2478,7 @@
         "path": "landing/index.html",
         "name": "index.html",
         "kind": "core",
-        "sizeBytes": 69670,
+        "sizeBytes": 69668,
         "kb": 68,
         "lines": 853,
         "bloated": false
@@ -2527,7 +2523,7 @@
         "path": "landing/fleet.html",
         "name": "fleet.html",
         "kind": "core",
-        "sizeBytes": 49208,
+        "sizeBytes": 49206,
         "kb": 48.1,
         "lines": 585,
         "bloated": false
@@ -2580,50 +2576,50 @@
     ]
   },
   "versionParity": {
-    "canonical": "1.2.5",
-    "gitTag": "v1.2.5",
-    "commitsAheadOfTag": 14,
+    "canonical": "1.3.0",
+    "gitTag": "v1.3.0",
+    "commitsAheadOfTag": 0,
     "sources": [
       {
         "id": "pyproject",
         "label": "pyproject.toml",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       },
       {
         "id": "packageJson",
         "label": "package.json",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       },
       {
         "id": "mainwpPhp",
         "label": "MainWP PHP",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       },
       {
         "id": "mainwpReadme",
         "label": "MainWP readme.txt",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       },
       {
         "id": "roadmapMd",
         "label": "ROADMAP.md",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       },
       {
         "id": "gitTag",
         "label": "Latest Git Tag",
-        "version": "1.2.5",
+        "version": "1.3.0",
         "matches": true
       }
     ],
     "mismatches": [],
-    "ok": false,
-    "status": "warn"
+    "ok": true,
+    "status": "ok"
   },
   "landingDocsParity": {
     "inSync": true,
@@ -2641,16 +2637,9 @@
   "driftRadar": {
     "status": "warn",
     "failCount": 0,
-    "warnCount": 2,
-    "totalCount": 2,
+    "warnCount": 1,
+    "totalCount": 1,
     "alerts": [
-      {
-        "id": "tag-ahead",
-        "severity": "warn",
-        "category": "Release Tag",
-        "title": "14 commits ahead of v1.2.5",
-        "detail": "Unreleased commits sit on main past the latest version tag."
-      },
       {
         "id": "module-bloat",
         "severity": "warn",
@@ -2706,7 +2695,7 @@
         "artifactPresent": true,
         "badgeText": "TAGGED",
         "badgeTone": "next",
-        "detail": "CmfH009/Orbit-Security@v1.2.5 (publish listing pending)"
+        "detail": "CmfH009/Orbit-Security@v1.3.0 (publish listing pending)"
       },
       {
         "id": "mainwp",
@@ -2715,7 +2704,7 @@
         "artifactPresent": true,
         "badgeText": "ZIP BUILT",
         "badgeTone": "done",
-        "detail": "dist/orbit-security-mainwp-1.2.5.zip ready for release upload"
+        "detail": "dist/orbit-security-mainwp-1.3.0.zip ready for release upload"
       },
       {
         "id": "cloudflare",
@@ -2789,8 +2778,8 @@
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "warn",
-        "detail": "v1.2.5 (+14)",
+        "status": "ok",
+        "detail": "v1.3.0 synced",
         "targetView": "security"
       },
       {
@@ -2809,7 +2798,7 @@
     "overdueGates": [],
     "lastReviewedAt": "2026-12-03",
     "lastReviewedSlice": "2.2",
-    "slicesSinceReview": 12,
+    "slicesSinceReview": 13,
     "cadenceSlices": 4,
     "reviewDue": true
   },
@@ -2823,11 +2812,70 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 1,
+    "dirtyCount": 32,
     "dirtyFiles": [
-      "M roadmap.json"
+      "M  README.md",
+      "M  ROADMAP.md",
+      "M  docs/RELEASE_DISTRIBUTION.md",
+      "M  docs/assets/styles.min.css",
+      "M  docs/faq.html",
+      "M  docs/features.html",
+      "M  docs/fleet.html",
+      "M  docs/index.html",
+      "M  docs/showcase.html",
+      "M  integrations/mainwp-orbit-security/README.md",
+      "M  integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+      "M  integrations/mainwp-orbit-security/readme.txt",
+      "M  landing/assets/styles.min.css",
+      "M  landing/faq.html",
+      "M  landing/features.html",
+      "M  landing/fleet.html",
+      "M  landing/index.html",
+      "M  landing/showcase.html",
+      "M  marketing/campaigns/dec2026_newsjack_ad_pack.md",
+      "M  marketing/campaigns/orbit_30s_ad_script.md",
+      "M  package.json",
+      "M  public/dev-status.html",
+      "M  public/dev-status.json",
+      "M  pyproject.toml",
+      "M  roadmap.json",
+      "M  scripts/build-landing-partials.mjs",
+      "M  scripts/orbit_readiness_audit.py",
+      "M  scripts/stage_newsjack_ad_campaign.py",
+      "M  src/orbit_security/reporter.py",
+      "M  tests/test_pypi_packaging.py",
+      "M  tests/test_scanner_new_features.py",
+      "M  tools/orbit_cloud_recon_colab.ipynb"
     ],
     "recentCommits": [
+      {
+        "hash": "a121b2e",
+        "date": "2026-12-04T20:33:00-07:00",
+        "type": "feat",
+        "scope": "colab",
+        "subject": "feat(colab): revamp zero-install perimeter audit notebook and add README badge"
+      },
+      {
+        "hash": "aead120",
+        "date": "2026-12-04T13:04:01-07:00",
+        "type": "fix",
+        "scope": "ci",
+        "subject": "fix(ci): push Threat Wire CVE refresh to rolling branch and PR to respect protected main"
+      },
+      {
+        "hash": "1e13352",
+        "date": "2026-12-04T02:28:53-07:00",
+        "type": "feat",
+        "scope": "cli",
+        "subject": "feat(cli): wire opt-in --tls-ct and --cms-kev scan flags and monthly-dispatch CLI/workflow"
+      },
+      {
+        "hash": "c91c2fc",
+        "date": "2026-12-04T02:17:07-07:00",
+        "type": "chore",
+        "scope": "roadmap",
+        "subject": "chore(roadmap): mark Slice 3.3.c scratch cleanup and Stack 3 complete"
+      },
       {
         "hash": "70c08b5",
         "date": "2026-12-04T02:07:23-07:00",
@@ -2904,34 +2952,6 @@
         "type": "refactor",
         "scope": "core",
         "subject": "refactor(core): quarantine retired ops/scripts outside PyPI wheel and trim CLI (Slice 3.1)"
-      },
-      {
-        "hash": "e551615",
-        "date": "2026-12-03T19:27:57-07:00",
-        "type": "docs",
-        "scope": "roadmap",
-        "subject": "docs(roadmap): structure v1.3.0 Block 3 stacks and PyPI hygiene gate"
-      },
-      {
-        "hash": "cb6b6bc",
-        "date": "2026-12-03T19:03:16-07:00",
-        "type": "chore",
-        "scope": "marketing",
-        "subject": "chore(marketing): align landing pages, ad copy, and Dec 2026 visuals to v1.2.5"
-      },
-      {
-        "hash": "886738d",
-        "date": "2026-12-03T18:53:50-07:00",
-        "type": "feat",
-        "scope": "dashboard",
-        "subject": "feat(dashboard): add Studio-One-inspired SSE engineering and drift status deck"
-      },
-      {
-        "hash": "43b093a",
-        "date": "2026-12-03T18:40:04-07:00",
-        "type": "chore",
-        "scope": "release",
-        "subject": "chore(release): cut v1.2.5 patch with lean CLI deps, Stripe verifier fix, and version parity"
       }
     ]
   },
@@ -2939,75 +2959,70 @@
     "files": [
       {
         "path": "roadmap.json",
-        "lines": 643,
-        "mtimeMs": 1796375583950.046,
-        "updatedAt": "2026-12-04T09:13:03.950Z"
+        "lines": 644,
+        "mtimeMs": 1796446534743.926,
+        "updatedAt": "2026-12-05T04:55:34.743Z"
       },
       {
-        "path": "tests/test_github_action_gate.py",
-        "lines": 223,
-        "mtimeMs": 1796369927713.8162,
-        "updatedAt": "2026-12-04T07:38:47.713Z"
+        "path": "landing/showcase.html",
+        "lines": 691,
+        "mtimeMs": 1796446173146.2976,
+        "updatedAt": "2026-12-05T04:49:33.146Z"
       },
       {
-        "path": "scripts/github_action_entrypoint.py",
-        "lines": 812,
-        "mtimeMs": 1796369926108.8203,
-        "updatedAt": "2026-12-04T07:38:46.108Z"
+        "path": "landing/index.html",
+        "lines": 853,
+        "mtimeMs": 1796446173142.6057,
+        "updatedAt": "2026-12-05T04:49:33.142Z"
       },
       {
-        "path": "src/orbit_security/fleet.py",
-        "lines": 549,
-        "mtimeMs": 1796369790184.5632,
-        "updatedAt": "2026-12-04T07:36:30.184Z"
+        "path": "landing/features.html",
+        "lines": 695,
+        "mtimeMs": 1796446173140.099,
+        "updatedAt": "2026-12-05T04:49:33.140Z"
       },
       {
-        "path": "tests/test_monthly_dispatch.py",
-        "lines": 182,
-        "mtimeMs": 1796369756493.089,
-        "updatedAt": "2026-12-04T07:35:56.493Z"
+        "path": "landing/faq.html",
+        "lines": 280,
+        "mtimeMs": 1796446173139.1008,
+        "updatedAt": "2026-12-05T04:49:33.139Z"
       },
       {
-        "path": "tests/test_github_action_pr_gate.py",
-        "lines": 205,
-        "mtimeMs": 1796369624459.9727,
-        "updatedAt": "2026-12-04T07:33:44.459Z"
+        "path": "scripts/stage_newsjack_ad_campaign.py",
+        "lines": 419,
+        "mtimeMs": 1796446087595.9233,
+        "updatedAt": "2026-12-05T04:48:07.595Z"
       },
       {
-        "path": "src/orbit_security/perimeter/cms_kev.py",
-        "lines": 659,
-        "mtimeMs": 1796369165041.248,
-        "updatedAt": "2026-12-04T07:26:05.041Z"
+        "path": "landing/fleet.html",
+        "lines": 585,
+        "mtimeMs": 1796446087155.851,
+        "updatedAt": "2026-12-05T04:48:07.155Z"
       },
       {
-        "path": "src/orbit_security/reporter.py",
-        "lines": 854,
-        "mtimeMs": 1796369132789.8992,
-        "updatedAt": "2026-12-04T07:25:32.789Z"
+        "path": "tests/test_pypi_packaging.py",
+        "lines": 96,
+        "mtimeMs": 1796446045750.1304,
+        "updatedAt": "2026-12-05T04:47:25.750Z"
       },
       {
-        "path": "src/orbit_security/scanner.py",
-        "lines": 337,
-        "mtimeMs": 1796369131335.6584,
-        "updatedAt": "2026-12-04T07:25:31.335Z"
+        "path": "scripts/orbit_readiness_audit.py",
+        "lines": 921,
+        "mtimeMs": 1796446045324.818,
+        "updatedAt": "2026-12-05T04:47:25.324Z"
       },
       {
-        "path": "src/orbit_security/perimeter/__init__.py",
-        "lines": 88,
-        "mtimeMs": 1796369130068.9343,
-        "updatedAt": "2026-12-04T07:25:30.068Z"
+        "path": "scripts/build-landing-partials.mjs",
+        "lines": 246,
+        "mtimeMs": 1796446044940.318,
+        "updatedAt": "2026-12-05T04:47:24.940Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 1,
-      "insertions": 5,
-      "deletions": 4,
-      "entries": [
-        {
-          "path": "roadmap.json",
-          "changes": "9 +++++----"
-        }
-      ]
+      "filesChanged": 0,
+      "insertions": 0,
+      "deletions": 0,
+      "entries": []
     },
     "retroLog": [
       {

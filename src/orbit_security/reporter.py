@@ -260,11 +260,12 @@ class ReportGenerator:
                 lines.append(", ".join(f"`{d}`" for d in pivot[:20]))
                 lines.append("")
 
-        # Section 4: Agency Care Plan Value Breakdown
+        # Section 4 (or 3 when Passive OSINT is absent): Agency Care Plan Value Breakdown
+        care_plan_section_num = 4 if osint.get("bridge_available") else 3
         lines.extend([
             "---",
             "",
-            "## 3. Retainer & Infrastructure Care Plan Recommendations",
+            f"## {care_plan_section_num}. Retainer & Infrastructure Care Plan Recommendations",
             f"As part of your managed web operations with **{b.agency_name}**, we recommend the following ongoing safeguards:",
             "- **Continuous Subdomain Sentinel:** Automated monitoring against dangling DNS takeovers as SaaS trials (Unbounce, Webflow, Shopify, Azure) expire.",
             "- **Google & Yahoo Bulk Sender Protection:** Active enforcement of DMARC (`p=quarantine`/`p=reject`), SPF, and MTA-STS TLS encryption to preserve 100% primary inbox deliverability.",

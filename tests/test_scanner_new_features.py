@@ -282,3 +282,31 @@ async def test_versionless_x_powered_by_not_flagged_as_version_disclosure(scanne
         findings = await scanner.audit_security_headers("https://nextjs-site.example", client=mock_client)
 
     assert not any("Version Disclosure" in f.title for f in findings)
+
+
+def test_markdown_report_section_numbering_without_duplicate_section_3():
+    """Care Plan heading must advance to section 4 when Passive OSINT occupies section 3."""
+    from orbit_security.models import DomainAuditResult
+    from orbit_security.reporter import ReportGenerator
+
+    audit_with_osint = DomainAuditResult(
+        domain="example.com",
+        osint_intel={
+            "bridge_available": True,
+            "total_catalog_apis": 1690,
+            "security_osint_count": 271,
+            "domain_matches": [],
+            "pivot_domains": [],
+        },
+    )
+    audit_with_osint.calculate_grade_and_score()
+    md_with = ReportGenerator.generate_markdown(audit_with_osint)
+    assert "## 3. Passive OSINT Intelligence" in md_with
+    assert "## 4. Retainer & Infrastructure Care Plan Recommendations" in md_with
+    assert "## 3. Retainer & Infrastructure Care Plan Recommendations" not in md_with
+
+    audit_without_osint = DomainAuditResult(domain="example.com", osint_intel={})
+    audit_without_osint.calculate_grade_and_score()
+    md_without = ReportGenerator.generate_markdown(audit_without_osint)
+    assert "## 3. Passive OSINT Intelligence" not in md_without
+    assert "## 3. Retainer & Infrastructure Care Plan Recommendations" in md_without

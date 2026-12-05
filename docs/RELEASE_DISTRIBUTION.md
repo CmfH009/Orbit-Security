@@ -1,4 +1,4 @@
-# Orbit Security — Distribution & Marketplace Release Guide (`v1.2.5`)
+# Orbit Security — Distribution & Marketplace Release Guide (`v1.3.0`)
 
 This document is the operator checklist for publishing **Orbit Security** across its three organic distribution channels: **PyPI**, **GitHub Marketplace**, and **MainWP / WordPress**.
 
@@ -21,8 +21,8 @@ The repository ships `.github/workflows/publish-pypi.yml` using **uv** (`uv_buil
 uv build
 ```
 Expected artifacts in `dist/`:
-- `orbit_security-1.2.5-py3-none-any.whl`
-- `orbit_security-1.2.5.tar.gz`
+- `orbit_security-1.3.0-py3-none-any.whl`
+- `orbit_security-1.3.0.tar.gz`
 
 ### Trigger Release Workflow
 ```powershell
@@ -35,7 +35,7 @@ gh workflow run publish-pypi.yml -R CmfH009/Orbit-Security -f repository=pypi
 
 ---
 
-## 2. GitHub Marketplace Listing (`CmfH009/Orbit-Security@v1.2.5`)
+## 2. GitHub Marketplace Listing (`CmfH009/Orbit-Security@v1.3.0`)
 
 `action.yml` is already configured at the repository root with:
 - **Name:** `Orbit Security — CI/CD PR & Perimeter Gate`
@@ -43,14 +43,14 @@ gh workflow run publish-pypi.yml -R CmfH009/Orbit-Security -f repository=pypi
 - **Branding:** `icon: shield`, `color: green`
 
 ### Steps to Publish to GitHub Marketplace
-1. Open `https://github.com/CmfH009/Orbit-Security/releases/tag/v1.2.5` and click **Edit release** (or create a new release for the next tag).
+1. Open `https://github.com/CmfH009/Orbit-Security/releases/tag/v1.3.0` and click **Edit release** (or create a new release for the next tag).
 2. Check **"Publish this Action to the GitHub Marketplace"**.
 3. Select Categories:
    - **Primary Category:** `Security`
    - **Secondary Category:** `Code quality`
 4. Verify the 2-step workflow snippet in the release notes:
    ```yaml
-   - uses: CmfH009/Orbit-Security@v1.2.5
+   - uses: CmfH009/Orbit-Security@v1.3.0
      with:
        target-path: 'src'
        scan-types: 'ast,secrets,cisa-kev'
@@ -69,10 +69,10 @@ Source directory: `integrations/mainwp-orbit-security/`
 ```powershell
 .venv\Scripts\python.exe scripts\package_mainwp_connector.py
 ```
-This validates PHP security invariants (`ABSPATH`, `manage_options`, nonce verification, output escaping, zero banned `eval`/`exec` calls), verifies version parity against `pyproject.toml` (`1.2.5`), and emits:
-- `dist/orbit-security-mainwp-1.2.5.zip`
-- `dist/orbit-security-mainwp-1.2.5.zip.sha256`
+This validates PHP security invariants (`ABSPATH`, `manage_options`, nonce verification, output escaping, zero banned `eval`/`exec` calls), verifies version parity against `pyproject.toml` (`1.3.0`), and emits:
+- `dist/orbit-security-mainwp-1.3.0.zip`
+- `dist/orbit-security-mainwp-1.3.0.zip.sha256`
 
 ### Distribution Steps
-1. Attach `dist/orbit-security-mainwp-1.2.5.zip` and `dist/orbit-security-mainwp-1.2.5.zip.sha256` to the GitHub Release (`v1.2.5`) for 1-click WordPress **Plugins -> Add New -> Upload Plugin** installation.
+1. Attach `dist/orbit-security-mainwp-1.3.0.zip` and `dist/orbit-security-mainwp-1.3.0.zip.sha256` to the GitHub Release (`v1.3.0`) for 1-click WordPress **Plugins -> Add New -> Upload Plugin** installation.
 2. Submit the `integrations/mainwp-orbit-security/` plugin metadata (`readme.txt`) to the MainWP Extensions / WordPress.org Plugin Directory listing.

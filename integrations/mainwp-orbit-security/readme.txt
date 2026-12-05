@@ -4,7 +4,7 @@ Tags: mainwp, security, dmarc, spf, dns
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.2.5
+Stable tag: 1.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -20,7 +20,7 @@ Orbit Security for MainWP lets WordPress agencies audit client domains for DMARC
 
 == Installation ==
 
-1. Upload `orbit-security-mainwp-1.2.5.zip` via **Plugins -> Add New -> Upload Plugin** in WordPress.
+1. Upload `orbit-security-mainwp-1.3.0.zip` via **Plugins -> Add New -> Upload Plugin** in WordPress.
 2. Activate **Orbit Security for MainWP**.
 3. Open **MainWP -> Orbit Security** to run passive DoH audits or save your Agency Cloud settings.
 
@@ -30,6 +30,9 @@ Orbit Security for MainWP lets WordPress agencies audit client domains for DMARC
 No. It queries only passive public TXT records over RFC-8484 DNS-over-HTTPS (`cloudflare-dns.com/dns-query`).
 
 == Changelog ==
+
+= 1.3.0 =
+* Align plugin version with Orbit Security v1.3.0 release (passive TLS/CT monitoring, fleet baseline diff + webhook alerts, passive WordPress/CMS KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly executive PDF dispatch).
 
 = 1.2.5 =
 * Align plugin version with Orbit Security v1.2.5 patch release (lean core CLI dependencies, Stripe live verifier fix, and version parity).

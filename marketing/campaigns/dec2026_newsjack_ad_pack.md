@@ -1,7 +1,7 @@
 # Orbit Security: December 2026 Breaking-News Ad Content Pack
 
 Prepared: December 2, 2026  
-Product: Orbit Security `v1.2.5` (Free Open-Source CLI & GitHub Action + Managed Agency Cloud at $29 / $59 / $99 per month)  
+Product: Orbit Security `v1.3` (Free Open-Source CLI & GitHub Action + Managed Agency Cloud at $29 / $59 / $99 per month)  
 Destination Base: `https://cmfh009.github.io/Orbit-Security/`  
 Voice Standard: Carson founder voice (`stop-slop` compliant: zero em-dashes, zero hashtag blocks, zero rocket/shield/thread emojis, zero engagement-bait sign-offs).
 
@@ -72,7 +72,7 @@ Attach: `ad_04_cisa_kev_72hr_clock.jpg`
 ```text
 CISA gave agencies 72 hours to patch CVE-2026-61500 (Dec 3 deadline) as AI tooling weaponizes KEV flaws in minutes.
 
-Add Orbit v1.2.5 to GitHub Actions for free AST, secret, and CISA KEV gating with SARIF 2.1.0:
+Add Orbit v1.3 to GitHub Actions for free AST, secret, and CISA KEV gating with SARIF 2.1.0:
 https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=promoted_tweet&utm_campaign=dec2026_kev
 ```
 
@@ -229,7 +229,7 @@ CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3 RCE) to the KEV catalog on Novem
 
 Quarterly manual security reviews cannot keep pace with 72-hour patch mandates.
 
-Orbit Security v1.2.5 ships a free, open-source composite GitHub Action that runs AST code hygiene, secret scanning, and CISA KEV checks on every pull request, uploading native SARIF 2.1.0 results straight to GitHub Code Scanning.
+Orbit Security v1.3 ships a free, open-source composite GitHub Action that runs AST code hygiene, secret scanning, and CISA KEV checks on every pull request, uploading native SARIF 2.1.0 results straight to GitHub Code Scanning.
 
 Drop it into your workflow in two minutes.
 ```
@@ -280,7 +280,7 @@ On Nov 30, CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3, caused by a weak Mat
 
 If your team still checks dependencies and external DNS once a quarter, your window is gone.
 
-Orbit Security v1.2.5 includes a drop-in composite GitHub Action (CmfH009/Orbit-Security@v1.2.5) that gates pull requests on AST flaws, leaked secrets, and CISA KEV exposure with native SARIF 2.1.0 export, plus external perimeter checks for staging drift and dangling CNAMEs.
+Orbit Security v1.3 includes a drop-in composite GitHub Action (CmfH009/Orbit-Security@v1.3.0) that gates pull requests on AST flaws, leaked secrets, and CISA KEV exposure with native SARIF 2.1.0 export, plus external perimeter checks for staging drift and dangling CNAMEs.
 
 MIT licensed and free to self-host: https://cmfh009.github.io/Orbit-Security/?utm_source=linkedin&utm_medium=sponsored&utm_campaign=dec2026_kev_cto
 ```
@@ -292,7 +292,7 @@ MIT licensed and free to self-host: https://cmfh009.github.io/Orbit-Security/?ut
 - **LI-Note-2 (WordPress / digital agency CTO, 181 chars):**
   `After the easyDNS and Bazaarvoice leaks this week, a lot of agencies are auditing client DMARC and stale CNAMEs. I maintain Orbit Security (free CLI + white-label PDFs). Worth connecting.`
 - **LI-Note-3 (Security / DevOps lead, 172 chars):**
-  `Shipped a free GitHub Action in Orbit Security v1.2.5 for PR CISA KEV and secret gating with SARIF 2.1.0 after the Dec 3 BOD 26-04 deadlines. Always glad to connect with builders.`
+  `Shipped a free GitHub Action in Orbit Security v1.3 for PR CISA KEV and secret gating with SARIF 2.1.0 after the Dec 3 BOD 26-04 deadlines. Always glad to connect with builders.`
 
 ---
 

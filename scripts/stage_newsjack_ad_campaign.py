@@ -100,7 +100,7 @@ X_ADS: dict[str, dict[str, Any]] = {
         "url": f"{DESTINATION_BASE}?utm_source=x&utm_medium=promoted_tweet&utm_campaign=dec2026_kev",
         "tweet_text": (
             "CISA gave 72h to patch CVE-2026-61500 (Dec 3) as AI tooling weaponizes KEVs in minutes.\n\n"
-            "Free Orbit v1.2.5 GitHub Action for AST, secrets & KEV + SARIF:\n\n"
+            "Free Orbit v1.3 GitHub Action for AST, secrets & KEV + SARIF:\n\n"
             f"{DESTINATION_BASE}?utm_source=x&utm_medium=promoted_tweet&utm_campaign=dec2026_kev"
         ),
     },
@@ -183,7 +183,7 @@ META_ADS: dict[str, dict[str, Any]] = {
             "CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3 RCE) to the KEV catalog on November 30 with a "
             "December 3 federal patch deadline. Automated AI-driven tooling now weaponizes newly listed KEV "
             "flaws within minutes.\n\n"
-            "Orbit Security v1.2.5 ships a free, open-source composite GitHub Action that runs AST code "
+            "Orbit Security v1.3 ships a free, open-source composite GitHub Action that runs AST code "
             "hygiene, secret scanning, and CISA KEV checks on every pull request with native SARIF 2.1.0 upload."
         ),
     },
@@ -216,7 +216,7 @@ LINKEDIN_NOTES: dict[str, str] = {
         "and stale CNAMEs. I maintain Orbit Security (free CLI + white-label PDFs). Worth connecting."
     ),
     "li_note_devops": (
-        "Shipped a free GitHub Action in Orbit Security v1.2.5 for PR CISA KEV and secret gating with "
+        "Shipped a free GitHub Action in Orbit Security v1.3 for PR CISA KEV and secret gating with "
         "SARIF 2.1.0 after the Dec 3 BOD 26-04 deadlines. Always glad to connect with builders."
     ),
 }

@@ -313,7 +313,7 @@
     {
       "id": "block-3",
       "name": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
-      "status": "planned",
+      "status": "done",
       "stacks": [
         {
           "id": "stack-3",
@@ -490,7 +490,7 @@
         {
           "id": "stack-5",
           "name": "Stack 5 — v1.3.0 Security Modules, CI Upgrades & Agency Cloud",
-          "status": "planned",
+          "status": "done",
           "row": 3,
           "col": 1,
           "lane": "expansion",
@@ -597,8 +597,9 @@
                 {
                   "id": "5.5",
                   "title": "Automated 1st-of-Month White-Label PDF Dispatch & v1.3.0 Release Cut",
-                  "status": "in_progress",
-                  "summary": "Implemented 1st-of-month batch executive PDF dispatch runner with calendar guard, idempotent monthly ledger, SHA-256 verification, and dry-run JSONL audit logging in src/orbit_security/fleet.py. Version parity bump (1.3.0) and tag/publish remain pending until Gate 2 closes.",
+                  "status": "done",
+                  "completedAt": "2026-12-04",
+                  "summary": "Implemented 1st-of-month batch executive PDF dispatch runner with calendar guard, idempotent monthly ledger, SHA-256 verification, and dry-run JSONL audit logging in src/orbit_security/fleet.py; fixed reporter Markdown section numbering; bumped all 6 version parity sources to 1.3.0 with evergreen v1.3 labels; packaged MainWP 1.3.0 ZIP and cut v1.3.0 GitHub Release + PyPI OIDC publish.",
                   "modules": [
                     "src/orbit_security/fleet.py",
                     "src/orbit_security/reporter.py",
@@ -612,8 +613,8 @@
                   ],
                   "tasks": [
                     { "id": "5.5.a", "title": "Build scheduled 1st-of-month batch executive PDF generator and delivery runner with dry-run audit logging", "status": "done" },
-                    { "id": "5.5.b", "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates", "status": "pending" },
-                    { "id": "5.5.c", "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP", "status": "pending" }
+                    { "id": "5.5.b", "title": "Bump all 6 version parity sources to 1.3.0, use evergreen v1.3 showcase/ad labels, and pass full verification gates", "status": "done" },
+                    { "id": "5.5.c", "title": "Tag v1.3.0, publish to PyPI via OIDC, update GitHub Marketplace Action @v1.3.0, and attach MainWP 1.3.0 ZIP", "status": "done" }
                   ]
                 }
               ]
