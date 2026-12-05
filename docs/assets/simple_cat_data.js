@@ -495,6 +495,17 @@
         ],
         about: [
             "Built sovereign and local-first from Missoula, MT—zero cloud bloat! 🚀"
+        ],
+        features: [
+            "Hit Play on the 72-second Studio Walkthrough above, or jump straight to any chapter! 🎬",
+            "Check the 4 Autonomous Sentinels and Retainer ROI Studio right below! 🛡️"
+        ],
+        showcase: [
+            "Try the live Simple Cat Jargon Decoder—1-click plain-English client pitches for 21 security topics! 🐱",
+            "Inspect co-branded agency partner portals or launch Perimeter Defense Arcade! 🎮"
+        ],
+        faq: [
+            "Clear answers on passive zero-load scanning, $250/mo agency care plans, and CFAA Safe Harbor! ⚖️"
         ]
     };
 
@@ -518,29 +529,21 @@
             align: "center",
             icon: "🛰️",
             label: "PASSIVE DOH RADAR",
-            title: "1/7 🛰️ PASSIVE DOH RADAR",
+            title: "1/6 🛰️ PASSIVE DOH RADAR",
             text: "RFC 8484 DNS-over-HTTPS audits run 100% inside your browser—zero backend storage, deterministic DMARC/SPF/CNAME grading, and instant co-branded PDFs.",
-            btnText: "Next: 72s Video ➔"
+            btnText: "Next: Platform Hub ➔"
         },
         {
-            targetId: "product-walkthrough",
-            focusSelector: "#explainer-player-card",
+            targetId: "audit-preview",
+            focusSelector: "#audit-preview > div",
             align: "top",
             icon: "🎬",
-            label: "72-SECOND WALKTHROUGH",
-            title: "2/7 🎬 72-SECOND WALKTHROUGH",
-            text: "Watch the studio briefing or jump straight to any chapter—browser DoH audits, co-branded PDFs, KEV + EPSS radar, takeover trees, and GitHub SARIF.",
-            btnText: "Next: Sentinels ➔"
-        },
-        {
-            targetId: "sentinels",
-            focusSelector: "#sentinels > div",
-            align: "top",
-            icon: "🛡️",
-            label: "AUTONOMOUS SENTINELS",
-            title: "3/7 🛡️ AUTONOMOUS SENTINELS",
-            text: "Passive sentinels continuously inspect DNS records, dangling CNAMEs, SPF deliverability, and DMARC spoofing before attackers strike.",
-            btnText: "Next: Security Labs ➔"
+            label: "72s VIDEO & PLATFORM HUB",
+            title: "2/6 🎬 72s VIDEO & PLATFORM HUB",
+            text: "The 72-second Studio Walkthrough video, 4 Autonomous Sentinels, and Retainer ROI Studio live on our fast Features subpage—jump right to the video below or keep touring!",
+            btnText: "Next: Security Labs ➔",
+            actionLabel: "Watch 72s Walkthrough Video →",
+            actionHref: "features.html?tour=1#product-walkthrough"
         },
         {
             targetId: "security-labs",
@@ -548,19 +551,23 @@
             align: "top",
             icon: "🧪",
             label: "INTERACTIVE SECURITY LABS",
-            title: "4/7 🧪 INTERACTIVE SECURITY LABS",
+            title: "3/6 🧪 INTERACTIVE SECURITY LABS",
             text: "Jump into client-side sandboxes for CISA KEV + EPSS prioritization, 52-provider Subdomain Takeover PoCs, and multi-domain Fleet scoring.",
-            btnText: "Next: Simple Cat ➔"
+            btnText: "Next: Simple Cat ➔",
+            actionLabel: "Open Security Labs Tour →",
+            actionHref: "labs.html?tour=1"
         },
         {
             targetId: "simple-cat",
-            focusSelector: "#simple-cat > div",
-            align: "top",
+            focusSelector: "#simple-cat",
+            align: "center",
             icon: "🐱",
             label: "SIMPLE CAT JARGON DECODER",
-            title: "5/7 🐱 SIMPLE CAT JARGON DECODER",
-            text: "Translates DMARC, DNSSEC, HSTS, SARIF, KEV, and takeover risks into plain-English analogies with 1-click client copy blurbs.",
-            btnText: "Next: CI/CD Proof ➔"
+            title: "4/6 🐱 SIMPLE CAT JARGON DECODER",
+            text: "Translates DMARC, DNSSEC, HSTS, SARIF, KEV, and takeover risks into plain-English analogies with 1-click client copy blurbs on the Showcase page.",
+            btnText: "Next: CI/CD Proof ➔",
+            actionLabel: "Open Showcase & Decoder →",
+            actionHref: "showcase.html?tour=1"
         },
         {
             targetId: "open-source-proof",
@@ -568,8 +575,8 @@
             align: "top",
             icon: "⚙️",
             label: "OPEN-SOURCE & CI/CD PROOF",
-            title: "6/7 ⚙️ OPEN-SOURCE & CI/CD PROOF",
-            text: "Add CmfH009/Orbit-Security@v1 to GitHub Actions to emit SARIF 2.1.0 findings straight into GitHub Code Scanning, backed by reproducible benchmarks.",
+            title: "5/6 ⚙️ OPEN-SOURCE & CI/CD PROOF",
+            text: "Add CmfH009/Orbit-Security@v1.3.1 to GitHub Actions to emit SARIF 2.1.0 findings straight into GitHub Code Scanning, backed by reproducible benchmarks.",
             btnText: "Next: Pricing ➔"
         },
         {
@@ -578,16 +585,108 @@
             align: "top",
             icon: "💎",
             label: "TRANSPARENT AGENCY PRICING",
-            title: "7/7 💎 TRANSPARENT AGENCY PRICING",
+            title: "6/6 💎 TRANSPARENT AGENCY PRICING",
             text: "Self-serve browser audits stay free forever—with straightforward optional fleet tiers when agencies want automated monitoring and white-label portals.",
             btnText: "🎉 Finish Tour!",
-            actionLabel: "Continue Tour in Security Labs →",
-            actionHref: "labs.html?tour=1"
+            actionLabel: "Continue Tour: 72s Video & Sentinels →",
+            actionHref: "features.html?tour=1"
         }
     ];
 
     const TOUR_ROUTES = {
         index: TOUR_STEPS,
+        features: [
+            {
+                targetId: "product-walkthrough",
+                focusSelector: "#explainer-player-card",
+                align: "top",
+                icon: "🎬",
+                label: "72-SECOND WALKTHROUGH",
+                title: "1/3 🎬 72-SECOND WALKTHROUGH",
+                text: "Watch the studio briefing with audio or click any chapter pill below—browser DoH audits, co-branded PDFs, KEV + EPSS radar, takeover trees, and GitHub SARIF.",
+                btnText: "Next: PDF & ROI Studio ➔"
+            },
+            {
+                targetId: "audit-preview",
+                focusSelector: "#audit-preview > div",
+                align: "top",
+                icon: "📄",
+                label: "WHITE-LABEL PDF & ROI STUDIO",
+                title: "2/3 📄 WHITE-LABEL PDF & ROI STUDIO",
+                text: "Inspect the 3-page co-branded executive PDF flipbook and model how $29–$99/mo Orbit plans back $250/mo agency care plans.",
+                btnText: "Next: Sentinels ➔"
+            },
+            {
+                targetId: "sentinels",
+                focusSelector: "#sentinels > div",
+                align: "top",
+                icon: "🛡️",
+                label: "AUTONOMOUS SENTINELS",
+                title: "3/3 🛡️ AUTONOMOUS SENTINELS",
+                text: "Four passive sentinels continuously guard DNS records, dangling CNAMEs, SPF deliverability, DMARC spoofing, and Null-MX routing.",
+                btnText: "🎉 Finish Features Tour!",
+                actionLabel: "Continue Tour: Showcase & Decoder →",
+                actionHref: "showcase.html?tour=1"
+            }
+        ],
+        showcase: [
+            {
+                targetId: "simple-cat",
+                focusSelector: "#simple-cat > div",
+                align: "top",
+                icon: "🐱",
+                label: "SIMPLE CAT JARGON DECODER",
+                title: "1/3 🐱 SIMPLE CAT JARGON DECODER",
+                text: "Search 21 security concepts and copy plain-English client explanations in one click—zero cybersecurity jargon required.",
+                btnText: "Next: Partner Portals ➔"
+            },
+            {
+                targetId: "portals",
+                focusSelector: "#portals > div",
+                align: "top",
+                icon: "🏢",
+                label: "CO-BRANDED AGENCY PORTALS",
+                title: "2/3 🏢 CO-BRANDED AGENCY PORTALS",
+                text: "Preview 9 live white-label partner portals branded with custom agency logos, palettes, and downloadable executive deliverables.",
+                btnText: "Next: Founder & Stack ➔"
+            },
+            {
+                targetId: "founder",
+                focusSelector: "#founder > div",
+                align: "top",
+                icon: "🧭",
+                label: "BUILT FOR REAL AGENCIES",
+                title: "3/3 🧭 BUILT FOR REAL AGENCIES",
+                text: "MIT-licensed open-core CLI on PyPI paired with optional zero-ops Agency Cloud—built local-first with full empirical verification.",
+                btnText: "🎉 Finish Showcase Tour!",
+                actionLabel: "Continue Tour: Security Labs →",
+                actionHref: "labs.html?tour=1"
+            }
+        ],
+        faq: [
+            {
+                targetId: "faq",
+                focusSelector: "#faq > div",
+                align: "top",
+                icon: "❓",
+                label: "AGENCY OPERATOR FAQ",
+                title: "1/2 ❓ AGENCY OPERATOR FAQ",
+                text: "Straight answers on passive zero-load DoH auditing, white-label PDF rights, billing, and rolling out $250/mo client care plans.",
+                btnText: "Next: Safe Harbor Legal ➔"
+            },
+            {
+                targetId: "legal",
+                focusSelector: "#legal > div",
+                align: "top",
+                icon: "⚖️",
+                label: "CFAA SAFE HARBOR & MSA",
+                title: "2/2 ⚖️ CFAA SAFE HARBOR & MSA",
+                text: "Read our passive-only authorization rules and copy the ready-made client MSA authorization clause.",
+                btnText: "🎉 Finish FAQ Tour!",
+                actionLabel: "Back to Main Radar Tour →",
+                actionHref: "index.html?tour=1"
+            }
+        ],
         labs: [
             {
                 targetId: "kev-epss-radar",

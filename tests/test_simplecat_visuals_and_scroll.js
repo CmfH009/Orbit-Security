@@ -741,6 +741,47 @@ test('Clip Studio & Share to X overhaul: native <dialog>, XSS escaping, honest t
     assert(!/\b(alert|prompt)\s*\(/.test(docsRadarJs), 'orbit_radar.js must not use blocking alert() or prompt() dialogs');
 });
 
+test('Multi-page Guided Tour routes match real DOM targets across index, features, showcase, faq, and labs', () => {
+    const vm = require('vm');
+    const sandbox = { window: {} };
+    vm.runInNewContext(docsCatDataJs, sandbox);
+    const routes = sandbox.window.OrbitSimpleCatData.TOUR_ROUTES;
+    const docsLabsHtml = fs.readFileSync(path.join(__dirname, '..', 'docs', 'labs.html'), 'utf8');
+    const pageHtmlMap = {
+        index: docsIndexHtml,
+        features: docsFeaturesHtml,
+        showcase: docsShowcaseHtml,
+        faq: docsFaqHtml,
+        labs: docsLabsHtml,
+    };
+
+    for (const [pageKey, html] of Object.entries(pageHtmlMap)) {
+        assert(Array.isArray(routes[pageKey]) && routes[pageKey].length > 0, `Missing TOUR_ROUTES.${pageKey}`);
+        for (const step of routes[pageKey]) {
+            if (step.targetId) {
+                assert(
+                    html.includes(`id="${step.targetId}"`),
+                    `TOUR_ROUTES.${pageKey} targetId="#${step.targetId}" is missing from docs/${pageKey}.html`
+                );
+            }
+            if (step.focusSelector) {
+                const idMatch = step.focusSelector.match(/^#([A-Za-z0-9_-]+)/);
+                if (idMatch) {
+                    assert(
+                        html.includes(`id="${idMatch[1]}"`),
+                        `TOUR_ROUTES.${pageKey} focusSelector="${step.focusSelector}" target #${idMatch[1]} is missing from docs/${pageKey}.html`
+                    );
+                }
+            }
+        }
+    }
+
+    assert(docsCatJs.includes("if (path.includes('features')) return 'features';"), 'detectOrbitPageKey must map features.html');
+    assert(docsCatJs.includes("if (path.includes('showcase')) return 'showcase';"), 'detectOrbitPageKey must map showcase.html');
+    assert(docsCatJs.includes("if (path.includes('faq')) return 'faq';"), 'detectOrbitPageKey must map faq.html');
+    assert(docsFeaturesHtml.includes('preload="metadata"'), 'features.html explainer video should use preload="metadata" for instant chapter seeking');
+});
+
 console.log('========================================');
 console.log(`ALL ${testCount}/${testCount} SIMPLECAT VISUAL & SCROLL TESTS PASSED!`);
 console.log('========================================');

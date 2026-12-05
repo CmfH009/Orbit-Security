@@ -32,10 +32,18 @@ function seekOrbitExplainer(seconds) {
     const vid = document.getElementById('orbit-explainer-video');
     if (!vid) return;
     const target = Number(seconds) || 0;
-    vid.currentTime = target;
-    updateExplainerChapterHighlight(target);
-    vid.muted = false;
-    vid.play().catch(() => {});
+    const applySeekAndPlay = () => {
+        try { vid.currentTime = target; } catch (_e) {}
+        updateExplainerChapterHighlight(target);
+        vid.muted = false;
+        vid.play().catch(() => {});
+    };
+    if (vid.readyState < 1) {
+        vid.addEventListener('loadedmetadata', applySeekAndPlay, { once: true });
+        vid.load();
+    } else {
+        applySeekAndPlay();
+    }
     if (window.SimpleCat && SimpleCat.playBlip) SimpleCat.playBlip();
 }
 

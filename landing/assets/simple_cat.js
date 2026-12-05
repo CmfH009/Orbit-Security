@@ -1928,6 +1928,9 @@
 
     function detectOrbitPageKey() {
         const path = (window.location && window.location.pathname ? window.location.pathname : '').toLowerCase();
+        if (path.includes('features')) return 'features';
+        if (path.includes('showcase')) return 'showcase';
+        if (path.includes('faq')) return 'faq';
         if (path.includes('labs')) return 'labs';
         if (path.includes('fleet')) return 'fleet';
         if (path.includes('audit')) return 'audit';
@@ -2983,7 +2986,13 @@
     function resolveActiveTourSteps() {
         const pageKey = detectOrbitPageKey();
         if (TOUR_ROUTES[pageKey]) {
-            return TOUR_ROUTES[pageKey];
+            const available = TOUR_ROUTES[pageKey].filter((step) => {
+                if (!step.targetId && !step.focusSelector) return true;
+                return Boolean(resolveTourFocusElement(step));
+            });
+            if (available.length > 0) {
+                return available;
+            }
         }
         const discovered = [];
         document.querySelectorAll('main section[id], section[id]').forEach((sec) => {
