@@ -1,0 +1,11 @@
+name = "orbit-security"
+compatibility_date = "2026-12-05"
+pages_build_output_dir = "docs"
+
+[[kv_namespaces]]
+binding = "ORBIT_FUNNEL_KV"
+id = "304beb55d8a64b119b3d4011d42ce1da"
+
+[[kv_namespaces]]
+binding = "ORBIT_STRIPE_KV"
+id = "606d5d1563e64a099b4e6bb4f4b1aa6d"
