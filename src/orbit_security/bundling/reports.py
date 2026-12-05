@@ -25,8 +25,18 @@ class BundleReportsMixin:
         support_email: str = "security@agency.example.com",
         tier: str = "Scale Retainer",
         generated_at: Optional[str] = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
     ) -> str:
         """Generates a responsive executive HTML audit report with CSS custom variables for agency branding."""
+        from orbit_security.licensing import build_audit_receipt
+
+        receipt = build_audit_receipt(
+            {"agency_name": agency_name, "domains": sorted(domains), "findings": findings},
+            license_status=license_status,
+            white_label=white_label,
+        )
         now_str = generated_at or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         pri = _sanitize_hex_color(primary_color, "#0B132B")
         acc = _sanitize_hex_color(accent_color, "#48CAE4")
@@ -352,8 +362,9 @@ class BundleReportsMixin:
     {findings_html}
 
     <div class="footer">
-      Generated automatically by Orbit Security Multi-Tenant Engine for {html.escape(agency_name)}.<br>
-      Deliverables include Terraform HCL, AWS CloudFormation, BIND zone records, and .orbit.yml sentinels.
+      {"Confidential security report prepared by " + html.escape(agency_name) + "." if receipt["white_label"] else f"{html.escape(receipt['attribution'] or '')} for {html.escape(agency_name)}."}<br>
+      Audit Receipt SHA-256: <code>{receipt['sha256'][:16]}</code> &bull; Deliverables include Terraform HCL, AWS CloudFormation, BIND zone records, and .orbit.yml sentinels.
+      <!-- {receipt['schema']} sha256={receipt['sha256']} -->
     </div>
   </div>
 </body>
@@ -368,8 +379,18 @@ class BundleReportsMixin:
         findings: List[Dict[str, Any]],
         tier: str = "Scale Retainer",
         generated_at: Optional[str] = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
     ) -> str:
         """Generates a clean GFM markdown executive summary audit report."""
+        from orbit_security.licensing import build_audit_receipt
+
+        receipt = build_audit_receipt(
+            {"agency_name": agency_name, "domains": sorted(domains), "findings": findings},
+            license_status=license_status,
+            white_label=white_label,
+        )
         now_str = generated_at or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         pri = _sanitize_hex_color(primary_color, "#0B132B")
         acc = _sanitize_hex_color(accent_color, "#48CAE4")
@@ -426,6 +447,9 @@ class BundleReportsMixin:
             "",
             "---",
             f"*Confidential security documentation prepared for {agency_name}.*",
+            f"*Audit Receipt SHA-256:* `{receipt['sha256']}` (`{receipt['schema']}`)",
         ])
+        if receipt["attribution"]:
+            lines.append(f"\n{receipt['attribution']}")
 
         return "\n".join(lines) + "\n"

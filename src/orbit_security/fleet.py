@@ -366,6 +366,8 @@ class FleetSentinel:
         ledger_path: Optional[Path] = None,
         audit_log_path: Optional[Path] = None,
         delivery_fn: Optional[Callable[[ClientTarget, Path, DomainAuditResult], bool]] = None,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
     ) -> MonthlyDispatchSummary:
         """Execute scheduled 1st-of-month white-label PDF batch generation and idempotent delivery.
 
@@ -449,7 +451,12 @@ class FleetSentinel:
             try:
                 audit_result = await self.scan_client(client, agency_branding)
                 pdf_path = output_dir / f"{client.client_id}_{billing_period}_audit.pdf"
-                ReportGenerator.generate_pdf(audit_result, str(pdf_path))
+                ReportGenerator.generate_pdf(
+                    audit_result,
+                    str(pdf_path),
+                    white_label=white_label,
+                    license_status=license_status,
+                )
                 pdf_sha = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
 
                 if dry_run:

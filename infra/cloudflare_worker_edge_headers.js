@@ -24,8 +24,19 @@
 export const EDGE_VERSION = "1.3.1";
 export const DEFAULT_ORIGIN_BASE = "https://cmfh009.github.io/Orbit-Security";
 export const DEFAULT_STRIPE_TOLERANCE_SECONDS = 600;
+export const LICENSE_TOKEN_PREFIX = "ORBIT1";
+export const LICENSE_DOMAIN_SEPARATOR = "orbit-security-license-v1\n";
 const MAX_FUNNEL_BODY_BYTES = 64 * 1024;
 const MAX_WEBHOOK_BODY_BYTES = 512 * 1024;
+
+const LICENSE_TIERS = Object.freeze({
+  starter: { tier: "starter", max_domains: 15, monthly_usd: 29 },
+  growth: { tier: "growth", max_domains: 40, monthly_usd: 59 },
+  pro: { tier: "pro", max_domains: 100, monthly_usd: 99 },
+  oem: { tier: "oem", max_domains: 10000, monthly_usd: 0 },
+});
+
+const DEFAULT_LICENSE_FEATURES = Object.freeze(["commercial_saas", "non_agpl", "white_label"]);
 
 export const ALLOWED_FUNNEL_STEPS = new Set([
   "audit_run",
@@ -506,6 +517,79 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
     }
   }
 
+  let licenseMinted = false;
+  let licenseTier = null;
+  let licenseKid = null;
+  let licenseExp = null;
+  const ed25519PrivateKey = String((env && env.ORBIT_LICENSE_ED25519_PRIVATE_KEY) || "").trim();
+  const isPaidLicenseEvent =
+    eventType === "checkout.session.completed" || eventType === "invoice.paid";
+
+  if (!duplicate && isPaidLicenseEvent && ed25519PrivateKey) {
+    try {
+      const plan = resolveStripeTierToLicensePlan(event);
+      const obj = (event && event.data && event.data.object) || {};
+      const customerDetails = obj.customer_details || {};
+      const metadata = obj.metadata || {};
+      const holder =
+        String(
+          metadata.agency_name ||
+            customerDetails.name ||
+            obj.customer_name ||
+            obj.client_reference_id ||
+            "Orbit Commercial Licensee"
+        )
+          .trim()
+          .slice(0, 160) || "Orbit Commercial Licensee";
+      const email = String(
+        customerDetails.email || obj.customer_email || metadata.email || ""
+      )
+        .trim()
+        .slice(0, 160);
+      const subId = String(obj.subscription || obj.id || eventId).trim().slice(0, 128);
+      const kid = String((env && env.ORBIT_LICENSE_KID) || "k1").trim() || "k1";
+      const nowSec = Math.floor(Date.now() / 1000);
+      const expSec = nowSec + 35 * 86400;
+
+      const mintedKey = await mintCommercialLicenseKey(
+        {
+          tier: plan.tier,
+          holder,
+          email,
+          max_domains: plan.max_domains,
+          sub_id: subId,
+        },
+        ed25519PrivateKey,
+        { kid, nowSeconds: nowSec, validityDays: 35 }
+      );
+
+      licenseMinted = true;
+      licenseTier = plan.tier;
+      licenseKid = kid;
+      licenseExp = expSec;
+
+      if (env && env.ORBIT_STRIPE_KV) {
+        const licenseRecord = {
+          license_key: mintedKey,
+          tier: plan.tier,
+          max_domains: plan.max_domains,
+          holder,
+          email,
+          kid,
+          sub_id: subId,
+          event_id: eventId,
+          issued_at: nowSec,
+          expires_at: expSec,
+        };
+        await env.ORBIT_STRIPE_KV.put(`license:${subId}`, JSON.stringify(licenseRecord), {
+          expirationTtl: 60 * 60 * 24 * 40,
+        });
+      }
+    } catch (err) {
+      console.error("orbit_license_mint_error", eventId, String(err));
+    }
+  }
+
   let forwarded = false;
   if (!duplicate && env && isAllowedPublicHttpsUrl(env.STRIPE_UPSTREAM_WEBHOOK_URL)) {
     forwarded = true;
@@ -536,9 +620,121 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
       forwarded,
       event_id: eventId,
       event_type: eventType,
+      license_minted: licenseMinted,
+      license_tier: licenseTier,
+      license_kid: licenseKid,
+      license_exp: licenseExp,
     },
     200
   );
+}
+
+function bytesToBase64Url(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodeBase64OrPemToBytes(rawInput) {
+  const cleaned = String(rawInput || "")
+    .replace(/-----BEGIN [A-Z0-9 ]+-----/g, "")
+    .replace(/-----END [A-Z0-9 ]+-----/g, "")
+    .replace(/\s+/g, "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+  const pad = "=".repeat((4 - (cleaned.length % 4)) % 4);
+  const bin = atob(cleaned + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+export function canonicalJsonStringify(value) {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJsonStringify(item)).join(",")}]`;
+  }
+  const keys = Object.keys(value).sort();
+  return `{${keys
+    .map((k) => `${JSON.stringify(k)}:${canonicalJsonStringify(value[k])}`)
+    .join(",")}}`;
+}
+
+export function resolveStripeTierToLicensePlan(event) {
+  const obj = (event && event.data && event.data.object) || {};
+  const meta = obj.metadata || {};
+  const rawTier = String(meta.tier || meta.plan || "").trim().toLowerCase();
+  if (rawTier.includes("pro") || rawTier.includes("enterprise")) return LICENSE_TIERS.pro;
+  if (rawTier.includes("growth") || rawTier.includes("scale") || rawTier.includes("remediation")) {
+    return LICENSE_TIERS.growth;
+  }
+  if (rawTier.includes("starter") || rawTier.includes("monitoring")) return LICENSE_TIERS.starter;
+
+  const cents = Number(obj.amount_total ?? obj.amount_paid ?? obj.amount_subtotal ?? 0);
+  if (Number.isFinite(cents)) {
+    if (cents >= 9900) return LICENSE_TIERS.pro;
+    if (cents >= 5900) return LICENSE_TIERS.growth;
+    if (cents >= 2900) return LICENSE_TIERS.starter;
+  }
+  return LICENSE_TIERS.starter;
+}
+
+export async function mintCommercialLicenseKey(
+  payloadInput,
+  privateKeyPkcs8B64OrPem,
+  { kid = "k1", nowSeconds = Math.floor(Date.now() / 1000), validityDays = 35 } = {}
+) {
+  const tierKey = String((payloadInput && payloadInput.tier) || "starter").trim().toLowerCase();
+  const tierSpec = LICENSE_TIERS[tierKey] || LICENSE_TIERS.starter;
+  const holder = String((payloadInput && payloadInput.holder) || "").trim().slice(0, 160);
+  if (!holder) {
+    throw new Error("License holder is required");
+  }
+  const iat = Math.floor(Number(nowSeconds));
+  const exp = iat + Math.max(1, Math.floor(Number(validityDays))) * 86400;
+  const maxDomains = Number(payloadInput.max_domains || tierSpec.max_domains);
+  const features = Array.isArray(payloadInput.features) && payloadInput.features.length
+    ? Array.from(new Set(payloadInput.features.map((f) => String(f).trim()).filter(Boolean))).sort()
+    : Array.from(DEFAULT_LICENSE_FEATURES);
+
+  const canonicalPayload = {
+    email: String(payloadInput.email || "").trim().slice(0, 160),
+    exp,
+    features,
+    holder,
+    iat,
+    kid: String(kid || "k1").trim(),
+    max_domains: maxDomains,
+    sub_id: String(payloadInput.sub_id || "").trim().slice(0, 128),
+    tier: tierSpec.tier,
+    v: 1,
+  };
+
+  const encoder = new TextEncoder();
+  const payloadBytes = encoder.encode(canonicalJsonStringify(canonicalPayload));
+  const domainBytes = encoder.encode(LICENSE_DOMAIN_SEPARATOR);
+  const signingInput = new Uint8Array(domainBytes.length + payloadBytes.length);
+  signingInput.set(domainBytes, 0);
+  signingInput.set(payloadBytes, domainBytes.length);
+
+  const pkcs8Bytes = decodeBase64OrPemToBytes(privateKeyPkcs8B64OrPem);
+  const signingKey = await crypto.subtle.importKey(
+    "pkcs8",
+    pkcs8Bytes,
+    { name: "Ed25519" },
+    false,
+    ["sign"]
+  );
+  const sigBuf = await crypto.subtle.sign("Ed25519", signingKey, signingInput);
+  const sigBytes = new Uint8Array(sigBuf);
+
+  return `${LICENSE_TOKEN_PREFIX}.${bytesToBase64Url(payloadBytes)}.${bytesToBase64Url(sigBytes)}`;
 }
 
 export default {

@@ -264,8 +264,12 @@ def snapshot_from_audit_results(
     results: Sequence[DomainAuditResult],
     *,
     generated_at: Optional[str] = None,
+    white_label: bool = False,
+    license_status: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Convert one or more DomainAuditResult models into a versioned flat JSON snapshot."""
+    from orbit_security.licensing import build_audit_receipt
+
     ts = generated_at or datetime.datetime.now(datetime.timezone.utc).isoformat()
     domains: Dict[str, Any] = {}
     for res in results:
@@ -285,11 +289,17 @@ def snapshot_from_audit_results(
                 for nf in sorted(seen.values(), key=lambda x: (-SEVERITY_ORDER[x.severity], x.title, x.target))
             ],
         }
+    receipt = build_audit_receipt(
+        {"schema_version": BASELINE_SCHEMA_VERSION, "domains": domains},
+        license_status=license_status,
+        white_label=white_label,
+    )
     return {
         "schema_version": BASELINE_SCHEMA_VERSION,
         "generated_at": ts,
         "tool": "orbit-security",
         "domains": domains,
+        "audit_receipt": receipt,
     }
 
 
@@ -374,12 +384,15 @@ def normalize_snapshot(raw: Any) -> Dict[str, Any]:
             ],
         }
 
-    return {
+    result_snapshot: Dict[str, Any] = {
         "schema_version": BASELINE_SCHEMA_VERSION,
         "generated_at": generated_at,
         "tool": str(raw.get("tool") or "orbit-security"),
         "domains": normalized_domains,
     }
+    if isinstance(raw.get("audit_receipt"), Mapping):
+        result_snapshot["audit_receipt"] = dict(raw["audit_receipt"])
+    return result_snapshot
 
 
 def save_baseline_snapshot(path: Union[str, Path], snapshot: Mapping[str, Any]) -> Path:

@@ -14,6 +14,11 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from orbit_security.licensing import (
+    AGPL_ATTRIBUTION_TEXT,
+    is_white_label_authorized,
+    resolve_license_status,
+)
 from orbit_security.models import AgencyBranding, Severity
 from orbit_security.reporter import ReportGenerator
 from orbit_security.scanner import OrbitSecurityScanner
@@ -151,13 +156,33 @@ async def run_scan(args):
                 match_table.add_row(m.get("name", ""), m.get("category", ""), m.get("link", ""))
             console.print(match_table)
 
+    # Resolve offline Ed25519 license status (all scanning remains 100% free under AGPL-3.0-or-later)
+    requested_wl = bool(getattr(args, "white_label", False))
+    license_status = resolve_license_status(explicit_token=getattr(args, "license_key", None))
+    wl_authorized = is_white_label_authorized(white_label=requested_wl, license_status=license_status)
+    if requested_wl and not wl_authorized:
+        console.print(
+            f"[yellow]ℹ --white-label requires a valid Commercial License Key ({license_status.reason}); "
+            f"continuing scan in free AGPL-3.0-or-later mode with Orbit Security attribution (see LICENSE-COMMERCIAL.md).[/yellow]"
+        )
+
     # Export Reports
     if args.output_pdf:
-        ReportGenerator.generate_pdf(result, args.output_pdf)
-        console.print(f"[bold green]✔ White-label PDF audit generated:[/bold green] [underline]{os.path.abspath(args.output_pdf)}[/underline]")
+        ReportGenerator.generate_pdf(
+            result,
+            args.output_pdf,
+            white_label=wl_authorized,
+            license_status=license_status,
+        )
+        label = "White-label PDF audit" if wl_authorized else "PDF audit"
+        console.print(f"[bold green]✔ {label} generated:[/bold green] [underline]{os.path.abspath(args.output_pdf)}[/underline]")
 
     if args.output_md:
-        md_content = ReportGenerator.generate_markdown(result)
+        md_content = ReportGenerator.generate_markdown(
+            result,
+            white_label=wl_authorized,
+            license_status=license_status,
+        )
         with open(args.output_md, "w", encoding="utf-8") as f:
             f.write(md_content)
         console.print(f"[bold green]✔ Markdown audit generated:[/bold green] [underline]{os.path.abspath(args.output_md)}[/underline]")
@@ -165,9 +190,16 @@ async def run_scan(args):
     if getattr(args, "output_json", None):
         from orbit_security.baseline_diff import save_baseline_snapshot, snapshot_from_audit_results
 
-        snap = snapshot_from_audit_results([result])
+        snap = snapshot_from_audit_results(
+            [result],
+            white_label=wl_authorized,
+            license_status=license_status,
+        )
         save_baseline_snapshot(args.output_json, snap)
         console.print(f"[bold green]✔ JSON baseline snapshot saved:[/bold green] [underline]{os.path.abspath(args.output_json)}[/underline]")
+
+    if not wl_authorized:
+        console.print(f"[dim]{AGPL_ATTRIBUTION_TEXT}[/dim]")
 
     # Export 1-Click DNS Fix Pack if requested
     if getattr(args, "export_fixpack", False):

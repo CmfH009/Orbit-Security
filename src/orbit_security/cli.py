@@ -17,6 +17,7 @@ from orbit_security.cli_handlers import (  # noqa: F401
     handle_diff,
     handle_direct_fixpack,
     handle_email_audit,
+    handle_license,
     handle_monthly_dispatch,
     handle_pr_gate,
     handle_radar,
@@ -95,6 +96,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generate 1-click DNS fix pack ZIP archive (.tf, .zone, security.txt)",
     )
     scan_parser.add_argument("--output-dir", help="Destination directory for exported fix pack")
+    scan_parser.add_argument(
+        "--white-label",
+        action="store_true",
+        help="Remove AGPLv3 Section 7(b) Orbit Security attribution (requires a valid Commercial License Key)",
+    )
+    scan_parser.add_argument(
+        "--license-key",
+        default=None,
+        help="Optional offline Ed25519 Commercial License Key (overrides ORBIT_LICENSE_KEY / ~/.orbit-security/license.key)",
+    )
 
     # TUI command
     tui_parser = subparsers.add_parser(
@@ -206,6 +217,20 @@ def build_parser() -> argparse.ArgumentParser:
     md_parser.add_argument("--force", action="store_true", help="Bypass 1st-of-month calendar guard and already-sent ledger skips")
     md_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON dispatch summary to stdout")
     md_parser.add_argument("--output-json", help="Write JSON dispatch summary to file")
+    md_parser.add_argument("--white-label", action="store_true", help="Remove AGPLv3 attribution (requires valid Commercial License Key)")
+    md_parser.add_argument("--license-key", default=None, help="Optional offline Ed25519 Commercial License Key")
+
+    # License inspection, offline verification & AGPLv3 notice command (v1.4.0 Phase 3)
+    lic_parser = subparsers.add_parser(
+        "license",
+        help="Inspect active license status, verify an offline Ed25519 Commercial License Key, or print AGPLv3 notice",
+    )
+    lic_parser.add_argument("token", nargs="?", default=None, help="Optional Commercial License Key token to verify")
+    lic_parser.add_argument("--show", action="store_true", help="Display active license mode and metadata")
+    lic_parser.add_argument("--verify", action="store_true", help="Cryptographically verify license key offline (exits 0 valid, 1 invalid)")
+    lic_parser.add_argument("--notice", action="store_true", help="Print AGPLv3 Section 7(b) attribution and third-party NOTICE text")
+    lic_parser.add_argument("--license-key", default=None, help="Explicit Commercial License Key token")
+    lic_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON license verification output")
 
     return parser
 
@@ -221,6 +246,7 @@ _DISPATCH = {
     "sherlock-osint": handle_sherlock_osint,
     "diff": handle_diff,
     "monthly-dispatch": handle_monthly_dispatch,
+    "license": handle_license,
 }
 
 

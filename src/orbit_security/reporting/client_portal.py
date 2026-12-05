@@ -328,8 +328,28 @@ class ClientThreatPortalExporter:
             "verified": True
         }
 
-    def export_html(self, data: ClientBriefingData, output_path: Optional[Union[str, Path]] = None) -> str:
+    def export_html(
+        self,
+        data: ClientBriefingData,
+        output_path: Optional[Union[str, Path]] = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
+    ) -> str:
         """Renders an executive, responsive HTML report deliverable."""
+        from orbit_security.licensing import build_audit_receipt
+
+        receipt = build_audit_receipt(
+            {
+                "domain": data.domain,
+                "client_name": data.client_name,
+                "score": data.score,
+                "grade": data.grade,
+                "findings": data.findings,
+            },
+            license_status=license_status,
+            white_label=white_label,
+        )
         findings_html = ""
         for i, f in enumerate(data.findings, start=1):
             raw_sev = str(f.get("severity", "MEDIUM")).upper()
@@ -502,7 +522,9 @@ class ClientThreatPortalExporter:
         </section>
 
         <footer>
-            Project ORBIT Sovereign Security Architecture • RFC 9116 Compliant • End-to-End Cryptographically Verified
+            {html.escape(data.client_name)} Security Audit &bull; Receipt SHA-256: <code>{receipt['sha256'][:16]}</code>
+            {f" &bull; {html.escape(receipt['attribution'])}" if receipt['attribution'] else ""}
+            <!-- {receipt['schema']} sha256={receipt['sha256']} -->
         </footer>
     </div>
 </body>
@@ -514,8 +536,28 @@ class ClientThreatPortalExporter:
             p.write_text(html_template, encoding="utf-8")
         return html_template
 
-    def export_markdown(self, data: ClientBriefingData, output_path: Optional[Union[str, Path]] = None) -> str:
+    def export_markdown(
+        self,
+        data: ClientBriefingData,
+        output_path: Optional[Union[str, Path]] = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
+    ) -> str:
         """Exports a clean GitHub Flavored Markdown report."""
+        from orbit_security.licensing import build_audit_receipt
+
+        receipt = build_audit_receipt(
+            {
+                "domain": data.domain,
+                "client_name": data.client_name,
+                "score": data.score,
+                "grade": data.grade,
+                "findings": data.findings,
+            },
+            license_status=license_status,
+            white_label=white_label,
+        )
         lines = [
             f"# 🛸 Project ORBIT Security Briefing: {data.domain}",
             f"**Target Domain:** `{data.domain}`  ",
@@ -588,8 +630,14 @@ class ClientThreatPortalExporter:
             "```",
             data.pgp_advisory.get("pgp_armored_block", ""),
             "```",
-            ""
+            "",
+            "---",
+            "",
+            f"**Audit Receipt SHA-256:** `{receipt['sha256']}` (`{receipt['schema']}`)",
         ])
+        if receipt["attribution"]:
+            lines.append(f"\n{receipt['attribution']}")
+        lines.append("")
 
         md_content = "\n".join(lines)
         if output_path:
@@ -598,9 +646,30 @@ class ClientThreatPortalExporter:
             p.write_text(md_content, encoding="utf-8")
         return md_content
 
-    def export_json(self, data: ClientBriefingData, output_path: Optional[Union[str, Path]] = None) -> str:
-        """Exports JSON representation."""
-        js = json.dumps(data.to_dict(), indent=2)
+    def export_json(
+        self,
+        data: ClientBriefingData,
+        output_path: Optional[Union[str, Path]] = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[Any] = None,
+    ) -> str:
+        """Exports JSON representation with deterministic SHA-256 audit provenance receipt."""
+        from orbit_security.licensing import build_audit_receipt
+
+        payload = data.to_dict()
+        payload["audit_receipt"] = build_audit_receipt(
+            {
+                "domain": data.domain,
+                "client_name": data.client_name,
+                "score": data.score,
+                "grade": data.grade,
+                "findings": data.findings,
+            },
+            license_status=license_status,
+            white_label=white_label,
+        )
+        js = json.dumps(payload, indent=2)
         if output_path:
             p = Path(output_path)
             p.parent.mkdir(parents=True, exist_ok=True)

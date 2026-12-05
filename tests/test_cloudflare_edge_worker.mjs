@@ -8,11 +8,14 @@ import { fileURLToPath } from 'node:url';
 import workerDefault, {
   buildContentSecurityPolicy,
   buildSecurityHeaders,
+  canonicalJsonStringify,
   handleFunnelTelemetry,
   handleHealth,
   handleOnboarding,
   handleStripeWebhook,
   isAllowedPublicHttpsUrl,
+  mintCommercialLicenseKey,
+  resolveStripeTierToLicensePlan,
   verifyStripeSignature,
 } from '../infra/cloudflare_worker_edge_headers.js';
 
@@ -352,4 +355,79 @@ test('worker default fetch blocks path traversal, rejects non-GET/HEAD, and inje
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('mintCommercialLicenseKey signs domain-separated canonical Ed25519 tokens and handleStripeWebhook mints on checkout completion', async () => {
+  const kp = await crypto.webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pkcs8B64 = Buffer.from(await crypto.webcrypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+
+  // Verify canonicalJsonStringify sorts keys deterministically
+  assert.equal(canonicalJsonStringify({ b: 2, a: 1 }), '{"a":1,"b":2}');
+
+  // Verify tier mapping across $29 / $59 / $99 plans
+  assert.equal(resolveStripeTierToLicensePlan({ data: { object: { amount_total: 2900 } } }).tier, 'starter');
+  assert.equal(resolveStripeTierToLicensePlan({ data: { object: { amount_total: 5900 } } }).tier, 'growth');
+  assert.equal(resolveStripeTierToLicensePlan({ data: { object: { amount_total: 9900 } } }).tier, 'pro');
+
+  // Direct mint + WebCrypto verify with domain separation
+  const nowSec = Math.floor(Date.now() / 1000);
+  const token = await mintCommercialLicenseKey(
+    { tier: 'growth', holder: 'Edge Agency', email: 'edge@agency.example', sub_id: 'sub_edge_1' },
+    pkcs8B64,
+    { kid: 'k1', nowSeconds: nowSec }
+  );
+  assert.ok(token.startsWith('ORBIT1.'));
+  const parts = token.split('.');
+  assert.equal(parts.length, 3);
+  const payloadBytes = Buffer.from(parts[1], 'base64url');
+  const sigBytes = Buffer.from(parts[2], 'base64url');
+  const domainMsg = Buffer.concat([Buffer.from('orbit-security-license-v1\n', 'utf8'), payloadBytes]);
+  const verified = await crypto.webcrypto.subtle.verify('Ed25519', kp.publicKey, sigBytes, domainMsg);
+  assert.equal(verified, true);
+
+  // Stripe webhook checkout.session.completed mints & persists license metadata in KV
+  const secret = 'whsec_test_ed25519_mint_secret';
+  const kv = makeMemoryKv();
+  const ctx = makeCtx();
+  const eventPayload = JSON.stringify({
+    id: 'evt_checkout_mint_001',
+    type: 'checkout.session.completed',
+    livemode: false,
+    data: {
+      object: {
+        id: 'cs_test_001',
+        subscription: 'sub_live_001',
+        amount_total: 5900,
+        client_reference_id: 'edge-agency-01',
+        customer_details: { name: 'Edge Agency LLC', email: 'owner@edgeagency.example' },
+      },
+    },
+  });
+  const resp = await handleStripeWebhook(
+    new Request('https://orbit-security.pages.dev/api/stripe/webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Stripe-Signature': makeStripeHeader(eventPayload, secret),
+      },
+      body: eventPayload,
+    }),
+    {
+      STRIPE_WEBHOOK_SECRET: secret,
+      ORBIT_STRIPE_KV: kv,
+      ORBIT_LICENSE_ED25519_PRIVATE_KEY: pkcs8B64,
+      ORBIT_LICENSE_KID: 'k1',
+    },
+    ctx
+  );
+  await ctx.flush();
+  assert.equal(resp.status, 200);
+  const body = await resp.json();
+  assert.equal(body.license_minted, true);
+  assert.equal(body.license_tier, 'growth');
+  assert.equal(body.license_kid, 'k1');
+  assert.ok(kv.store.has('license:sub_live_001'));
+  const stored = JSON.parse(kv.store.get('license:sub_live_001'));
+  assert.ok(stored.license_key.startsWith('ORBIT1.'));
+  assert.equal(stored.tier, 'growth');
 });

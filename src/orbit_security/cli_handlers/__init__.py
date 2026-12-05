@@ -15,6 +15,7 @@ from orbit_security.cli_handlers.commands import (
     handle_tui,
 )
 from orbit_security.cli_handlers.diff_cmd import handle_diff
+from orbit_security.cli_handlers.license_cmd import handle_license
 from orbit_security.cli_handlers.monthly_dispatch_cmd import handle_monthly_dispatch
 from orbit_security.cli_handlers.scan_cmd import (
     _extract_cname_target,
@@ -29,6 +30,7 @@ __all__ = [
     "handle_diff",
     "handle_direct_fixpack",
     "handle_email_audit",
+    "handle_license",
     "handle_monthly_dispatch",
     "handle_pr_gate",
     "handle_radar",

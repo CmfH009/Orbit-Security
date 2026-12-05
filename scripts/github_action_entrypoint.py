@@ -323,6 +323,9 @@ def _normalize_sarif_uri(raw_path: str, base_dir: Optional[Path] = None) -> str:
 def build_sarif_report(
     report: Dict[str, Any],
     base_dir: Optional[Path] = None,
+    *,
+    white_label: bool = False,
+    license_status: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Builds a GitHub Code Scanning compliant SARIF 2.1.0 payload from a gate report."""
     results: List[Dict[str, Any]] = []
@@ -434,6 +437,14 @@ def build_sarif_report(
         suppressed=True,
     )
 
+    from orbit_security.licensing import build_audit_receipt
+
+    audit_receipt = build_audit_receipt(
+        {"sarif_version": "2.1.0", "tool_version": ORBIT_VERSION, "results": results},
+        license_status=license_status,
+        white_label=white_label,
+    )
+
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
@@ -448,6 +459,9 @@ def build_sarif_report(
                     }
                 },
                 "results": results,
+                "properties": {
+                    "audit_receipt": audit_receipt,
+                },
             }
         ],
     }

@@ -46,6 +46,7 @@ Orbit Security depends on open-source packages installed via standard package
 managers (not vendored in modified form) under compatible licenses:
 
 Python Core Runtime Dependencies (declared in pyproject.toml):
+  - cryptography       — Apache-2.0 OR BSD-3-Clause License
   - dnspython          — ISC License
   - httpx              — BSD-3-Clause License
   - jinja2             — BSD-3-Clause License

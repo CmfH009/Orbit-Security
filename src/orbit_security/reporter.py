@@ -19,7 +19,38 @@ from reportlab.platypus import (
     Image as RLImage
 )
 
+from orbit_security.licensing import (
+    AGPL_ATTRIBUTION_TEXT,
+    AGPL_SHORT_ATTRIBUTION,
+    LicenseVerificationResult,
+    build_audit_receipt,
+    is_white_label_authorized,
+)
 from orbit_security.models import DomainAuditResult, Finding, Severity
+
+
+def _audit_receipt_for_domain(
+    audit: DomainAuditResult,
+    *,
+    white_label: bool = False,
+    license_status: Optional[LicenseVerificationResult] = None,
+) -> dict:
+    payload = {
+        "domain": audit.domain,
+        "score": int(audit.score),
+        "grade": str(audit.grade),
+        "subdomains_scanned": sorted(str(s) for s in audit.subdomains_scanned),
+        "findings": [
+            {
+                "severity": f.severity.value if hasattr(f.severity, "value") else str(f.severity),
+                "category": f.category,
+                "title": f.title,
+                "target": f.target,
+            }
+            for f in audit.findings
+        ],
+    }
+    return build_audit_receipt(payload, license_status=license_status, white_label=white_label)
 
 
 _PILLAR_DEFINITIONS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
@@ -188,8 +219,14 @@ def _build_report_header(
 
 class ReportGenerator:
     @staticmethod
-    def generate_markdown(audit: DomainAuditResult) -> str:
+    def generate_markdown(
+        audit: DomainAuditResult,
+        *,
+        white_label: bool = False,
+        license_status: Optional[LicenseVerificationResult] = None,
+    ) -> str:
         b = audit.agency_branding
+        receipt = _audit_receipt_for_domain(audit, white_label=white_label, license_status=license_status)
         lines = [
             f"# 🛡️ Client Security & Domain Health Audit",
             f"**Audited Target:** `{audit.domain}`  ",
@@ -278,13 +315,28 @@ class ReportGenerator:
             "",
             f"### Managed Service Contact",
             f"For automated remediation or questions regarding this audit, please contact **{b.agency_name}** at [{b.support_email}](mailto:{b.support_email}) or visit [{b.website}]({b.website}).",
+            "",
+            "---",
+            "",
+            "### Audit Provenance Receipt",
+            f"- **Receipt SHA-256:** `{receipt['sha256']}`",
+            f"- **License Mode:** `{receipt['license_mode']}`",
         ])
+        if receipt["attribution"]:
+            lines.append(f"- **Attribution:** {receipt['attribution']}")
 
         return "\n".join(lines)
 
     @staticmethod
-    def generate_pdf(audit: DomainAuditResult, output_path: str):
+    def generate_pdf(
+        audit: DomainAuditResult,
+        output_path: str,
+        *,
+        white_label: bool = False,
+        license_status: Optional[LicenseVerificationResult] = None,
+    ):
         b = audit.agency_branding
+        receipt = _audit_receipt_for_domain(audit, white_label=white_label, license_status=license_status)
         doc = SimpleDocTemplate(
             output_path,
             pagesize=letter,
@@ -623,9 +675,16 @@ class ReportGenerator:
             ])
         )
 
-        footer_drawer = _build_page_footer_drawer(
-            f"Confidential Report compiled by {b.agency_name} for client records. Questions? Contact {b.support_email}."
-        )
+        wl_active = is_white_label_authorized(white_label=white_label, license_status=license_status)
+        if wl_active:
+            footer_str = (
+                f"Confidential Report by {b.agency_name} ({b.support_email}) | Receipt {receipt['sha256'][:12]}"
+            )
+        else:
+            footer_str = (
+                f"{AGPL_SHORT_ATTRIBUTION} | {b.agency_name} | Receipt {receipt['sha256'][:12]}"
+            )
+        footer_drawer = _build_page_footer_drawer(footer_str)
         doc.build(story, onFirstPage=footer_drawer, onLaterPages=footer_drawer)
         return output_path
 
@@ -634,6 +693,9 @@ class ReportGenerator:
         agency: object,
         output_path: str,
         kev_epss_highlights: list | None = None,
+        *,
+        white_label: bool = False,
+        license_status: Optional[LicenseVerificationResult] = None,
     ) -> str:
         """Generates a multi-domain White-Label Executive Fleet Posture PDF for an AgencyRetainer (Project #4)."""
         import datetime as _dt
@@ -850,8 +912,23 @@ class ReportGenerator:
             story.append(t_kev)
             story.append(Spacer(1, 12))
 
-        footer_drawer = _build_page_footer_drawer(
-            f"Confidential White-Label Executive Deliverable compiled by {getattr(agency, 'agency_name', 'Agency Partner')} ({getattr(agency, 'support_email', 'security@agency.example.com')})."
+        fleet_receipt = build_audit_receipt(
+            {
+                "agency": str(getattr(agency, "agency_name", "Agency Partner")),
+                "domains": sorted(str(getattr(c, "domain", c)) for c in (getattr(agency, "clients", []) or [])),
+            },
+            license_status=license_status,
+            white_label=white_label,
         )
+        if fleet_receipt["white_label"]:
+            fleet_footer = (
+                f"Confidential Deliverable by {getattr(agency, 'agency_name', 'Agency Partner')} "
+                f"({getattr(agency, 'support_email', 'security@agency.example.com')}) | Receipt {fleet_receipt['sha256'][:12]}"
+            )
+        else:
+            fleet_footer = (
+                f"{AGPL_SHORT_ATTRIBUTION} | {getattr(agency, 'agency_name', 'Agency Partner')} | Receipt {fleet_receipt['sha256'][:12]}"
+            )
+        footer_drawer = _build_page_footer_drawer(fleet_footer)
         doc.build(story, onFirstPage=footer_drawer, onLaterPages=footer_drawer)
         return output_path

@@ -14,6 +14,7 @@ from rich.console import Console
 from rich.table import Table
 
 from orbit_security.fleet import FleetRegistry, FleetSentinel
+from orbit_security.licensing import is_white_label_authorized, resolve_license_status
 from orbit_security.models import AgencyBranding
 
 console = Console()
@@ -47,6 +48,10 @@ def handle_monthly_dispatch(args) -> int:
     ledger_raw = getattr(args, "ledger", None)
     audit_log_raw = getattr(args, "audit_log", None)
 
+    requested_wl = bool(getattr(args, "white_label", False))
+    license_status = resolve_license_status(explicit_token=getattr(args, "license_key", None))
+    wl_authorized = is_white_label_authorized(white_label=requested_wl, license_status=license_status)
+
     summary = asyncio.run(
         sentinel.run_monthly_dispatch(
             output_dir=output_dir,
@@ -56,6 +61,8 @@ def handle_monthly_dispatch(args) -> int:
             dry_run=bool(getattr(args, "dry_run", False)),
             ledger_path=Path(ledger_raw) if ledger_raw else None,
             audit_log_path=Path(audit_log_raw) if audit_log_raw else None,
+            white_label=wl_authorized,
+            license_status=license_status,
         )
     )
 
