@@ -28,15 +28,54 @@ function playOrbitExplainer() {
     if (window.SimpleCat && SimpleCat.playBlip) SimpleCat.playBlip();
 }
 
+let explainerBlobUrl = null;
+let explainerBlobPromise = null;
+
+function ensureSeekableExplainer(vid) {
+    const canSeek = vid && vid.seekable && vid.seekable.length > 0 && vid.seekable.end(0) > 1;
+    if (canSeek) return Promise.resolve();
+    if (explainerBlobUrl) {
+        if (vid.src !== explainerBlobUrl) vid.src = explainerBlobUrl;
+        return Promise.resolve();
+    }
+    const srcEl = vid ? vid.querySelector('source') : null;
+    const rawUrl = (srcEl && srcEl.getAttribute('src')) || (vid && vid.currentSrc);
+    if (!rawUrl || typeof fetch !== 'function' || typeof URL === 'undefined' || !URL.createObjectURL) {
+        return Promise.resolve();
+    }
+    if (!explainerBlobPromise) {
+        explainerBlobPromise = fetch(rawUrl)
+            .then((r) => (r.ok ? r.blob() : null))
+            .then((blob) => {
+                if (!blob) return null;
+                explainerBlobUrl = URL.createObjectURL(blob);
+                return explainerBlobUrl;
+            })
+            .catch(() => null);
+    }
+    return explainerBlobPromise.then((blobUrl) => {
+        if (!blobUrl || !vid) return;
+        return new Promise((resolve) => {
+            const onReady = () => resolve();
+            vid.addEventListener('loadedmetadata', onReady, { once: true });
+            vid.src = blobUrl;
+            vid.load();
+            setTimeout(resolve, 4000);
+        });
+    });
+}
+
 function seekOrbitExplainer(seconds) {
     const vid = document.getElementById('orbit-explainer-video');
     if (!vid) return;
     const target = Number(seconds) || 0;
     const applySeekAndPlay = () => {
-        try { vid.currentTime = target; } catch (_e) {}
-        updateExplainerChapterHighlight(target);
-        vid.muted = false;
-        vid.play().catch(() => {});
+        ensureSeekableExplainer(vid).then(() => {
+            try { vid.currentTime = target; } catch (_e) {}
+            updateExplainerChapterHighlight(target);
+            vid.muted = false;
+            vid.play().catch(() => {});
+        });
     };
     if (vid.readyState < 1) {
         vid.addEventListener('loadedmetadata', applySeekAndPlay, { once: true });
