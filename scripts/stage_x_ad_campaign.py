@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Orbit Security v1.3.0: Zero-Dollar X Organic Campaign Staging Engine.
+"""Orbit Security v1.3.1: Zero-Dollar X Organic Campaign Staging Engine.
 
-Prepares, audits, and stages organic X posts highlighting Orbit Security v1.3.0
-features (--tls-ct, orbit-security diff drift webhooks, --cms-kev + MainWP 1.3.0,
+Prepares, audits, and stages organic X posts highlighting Orbit Security v1.3.1
+features (--tls-ct, orbit-security diff drift webhooks, --cms-kev + MainWP 1.3.1,
 sticky GitHub Action PR scorecards + .orbit-baseline.json, monthly PDF dispatch,
 and zero-install Google Colab demo) with strict $0 ad spend and stop-slop compliance.
 """
@@ -31,10 +31,10 @@ FORBIDDEN_EMOJIS = ("🚀", "🛡️", "🥂", "👉", "🧵", "👇", "🎯", "
 HASHTAG_RE = re.compile(r"(?:^|\s)#[A-Za-z0-9_]+")
 
 X_CAMPAIGN_CONFIG: dict[str, Any] = {
-    "campaign_name": "Orbit Security v1.3.0 - Zero-Dollar X Organic Launch Suite",
+    "campaign_name": "Orbit Security v1.3.1 - Zero-Dollar X Organic Launch Suite",
     "objective": "Organic Website Traffic",
     "distribution_mode": "organic_zero_dollar",
-    "product_version": "1.3.0",
+    "product_version": "1.3.1",
     "total_budget_usd": 0.00,
     "daily_budget_usd": 0.00,
     "duration_days": 5,
@@ -67,35 +67,35 @@ X_TARGETING_CONFIG: dict[str, Any] = {
     "placements": ["Organic timeline", "Technical threads", "Community replies"],
 }
 
-AD_1_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v130_retainer#pricing"
-AD_2_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v130_drift_pr"
-AD_3_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v130_colab_demo"
+AD_1_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v131_retainer#pricing"
+AD_2_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v131_drift_pr"
+AD_3_URL = f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=v131_colab_demo"
 
 X_AD_VARIANTS: dict[str, dict[str, Any]] = {
     "variant_1": {
-        "name": "Agency Retainer & Monthly Dispatch (v1.3.0)",
+        "name": "Agency Retainer & Monthly Dispatch (v1.3.1)",
         "recommended": True,
         "url": AD_1_URL,
         "optional_creative": "marketing/assets/ads_v130/v130_03_monthly_dispatch_colab.jpg",
         "tweet_text": (
-            "Shopify Plus and WordPress agencies use Orbit v1.3.0 to automate 1st-of-month "
-            "monthly-dispatch white-label PDFs across 15, 40, or 100 sites (with MainWP 1.3.0).\n\n"
+            "Shopify Plus and WordPress agencies use Orbit v1.3.1 to automate 1st-of-month "
+            "monthly-dispatch white-label PDFs across 15, 40, or 100 sites (with MainWP 1.3.1).\n\n"
             f"{AD_1_URL}"
         ),
     },
     "variant_2": {
-        "name": "TLS/CT, Drift Webhooks & Sticky PR Gate (v1.3.0)",
+        "name": "TLS/CT, Drift Webhooks & Sticky PR Gate (v1.3.1)",
         "recommended": False,
         "url": AD_2_URL,
         "optional_creative": "marketing/assets/ads_v130/v130_01_tls_ct_drift_webhooks.jpg",
         "tweet_text": (
-            "Shipped Orbit v1.3.0 on PyPI (pip install orbit-security): --tls-ct shadow-cert checks, "
+            "Shipped Orbit v1.3.1 on PyPI (pip install orbit-security): --tls-ct shadow-cert checks, "
             "orbit-security diff webhooks, --cms-kev, and sticky PR scorecards + .orbit-baseline.json.\n\n"
             f"{AD_2_URL}"
         ),
     },
     "variant_3": {
-        "name": "Zero-Install Google Colab Perimeter Demo (v1.3.0)",
+        "name": "Zero-Install Google Colab Perimeter Demo (v1.3.1)",
         "recommended": False,
         "url": AD_3_URL,
         "optional_creative": "marketing/assets/ads_v130/v130_02_cms_kev_mainwp_pr_gate.jpg",
@@ -142,7 +142,7 @@ def format_x_ad_copy(variant_key: str) -> str:
 
 def verify_x_campaign() -> bool:
     print("=" * 65)
-    print("ORBIT SECURITY v1.3.0: $0 X ORGANIC CAMPAIGN AUDIT")
+    print("ORBIT SECURITY v1.3.1: $0 X ORGANIC CAMPAIGN AUDIT")
     print("=" * 65)
 
     asset_ok = X_CREATIVE_ASSET_PATH.exists()
@@ -211,7 +211,7 @@ def copy_x_variant_to_clipboard(variant_key: str) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Orbit Security v1.3.0: Stage $0 X Organic Campaign")
+    parser = argparse.ArgumentParser(description="Orbit Security v1.3.1: Stage $0 X Organic Campaign")
     parser.add_argument("--verify", action="store_true", help="Run validation audit on all assets & copy")
     parser.add_argument("--preview", action="store_true", help="Print complete X organic package and audience notes")
     parser.add_argument("--copy-variant1", action="store_true", help="Copy Variant 1 (Agency Retainer & Monthly Dispatch)")

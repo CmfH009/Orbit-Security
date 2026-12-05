@@ -35,7 +35,7 @@ def test_x_campaign_zero_dollar_organic_and_objective():
     assert days >= 1
     assert round(daily * days, 2) == total
     assert X_CAMPAIGN_CONFIG["distribution_mode"] == "organic_zero_dollar"
-    assert X_CAMPAIGN_CONFIG["product_version"] == "1.3.0"
+    assert X_CAMPAIGN_CONFIG["product_version"] == "1.3.1"
     assert X_CAMPAIGN_CONFIG["objective"] == "Organic Website Traffic"
 
 
@@ -74,12 +74,12 @@ def test_x_ad_variants_length_utms_rfc3986_and_stop_slop():
         "--tls-ct",
         "orbit-security diff",
         "--cms-kev",
-        "MainWP 1.3.0",
+        "MainWP 1.3.1",
         "monthly-dispatch",
         ".orbit-baseline.json",
         "Colab",
     ):
-        assert token in joined, f"Missing v1.3.0 feature token {token!r} across X campaign copy"
+        assert token in joined, f"Missing v1.3.1 feature token {token!r} across X campaign copy"
 
 
 def test_verify_x_campaign():

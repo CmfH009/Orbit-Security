@@ -37,7 +37,7 @@ def test_campaign_zero_dollar_organic_budget_and_pacing():
     assert duration_days >= 1
     assert round(daily_budget * duration_days, 2) == total_budget
     assert CAMPAIGN_CONFIG["distribution_mode"] == "organic_zero_dollar"
-    assert CAMPAIGN_CONFIG["product_version"] == "1.3.0"
+    assert CAMPAIGN_CONFIG["product_version"] == "1.3.1"
     assert CAMPAIGN_CONFIG["objective"] == "Organic Landing Page Views"
 
 
@@ -82,13 +82,13 @@ def test_ad_variants_structure_utms_rfc3986_and_stop_slop():
         "--tls-ct",
         "orbit-security diff",
         "--cms-kev",
-        "MainWP 1.3.0",
+        "MainWP 1.3.1",
         "sticky PR scorecards",
         ".orbit-baseline.json",
         "monthly-dispatch",
         "Google Colab",
     ):
-        assert token in joined, f"Missing v1.3.0 feature token {token!r} across Meta organic copy"
+        assert token in joined, f"Missing v1.3.1 feature token {token!r} across Meta organic copy"
 
 
 def test_verify_campaign():

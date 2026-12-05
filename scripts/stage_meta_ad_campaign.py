@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Orbit Security v1.3.0: Zero-Dollar Meta Organic Content Staging Engine.
+"""Orbit Security v1.3.1: Zero-Dollar Meta Organic Content Staging Engine.
 
 Prepares, audits, and stages $0 organic Facebook Page, Instagram Feed, and
-agency community posts highlighting Orbit Security v1.3.0 capabilities with
+agency community posts highlighting Orbit Security v1.3.1 capabilities with
 strict stop-slop and RFC 3986 URL hygiene.
 """
 
@@ -29,11 +29,11 @@ FORBIDDEN_EMOJIS = ("🚀", "🛡️", "🥂", "👉", "🧵", "👇", "🎯", "
 HASHTAG_RE = re.compile(r"(?:^|\s)#[A-Za-z0-9_]+")
 
 CAMPAIGN_CONFIG: dict[str, Any] = {
-    "campaign_name": "Orbit Security v1.3.0 - Zero-Dollar Meta Organic Suite",
+    "campaign_name": "Orbit Security v1.3.1 - Zero-Dollar Meta Organic Suite",
     "objective": "Organic Landing Page Views",
     "optimization_goal": "Organic Reach & Community Shares",
     "distribution_mode": "organic_zero_dollar",
-    "product_version": "1.3.0",
+    "product_version": "1.3.1",
     "total_budget_usd": 0.00,
     "daily_budget_usd": 0.00,
     "duration_days": 5,
@@ -68,7 +68,7 @@ TARGETING_CONFIG: dict[str, Any] = {
 
 AD_VARIANTS: dict[str, dict[str, Any]] = {
     "variant_1": {
-        "name": "The Retainer Multiplier (v1.3.0)",
+        "name": "The Retainer Multiplier (v1.3.1)",
         "recommended": True,
         "headline": "Automate Agency Security Retainers",
         "description": "1st-of-month white-label PDFs from $29/mo",
@@ -76,22 +76,22 @@ AD_VARIANTS: dict[str, dict[str, Any]] = {
         "optional_creative": "marketing/assets/ads_v130/v130_03_monthly_dispatch_colab.jpg",
         "url": (
             f"{DESTINATION_BASE}"
-            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_retainer_multiplier"
+            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v131_retainer_multiplier"
             "&utm_content=astro_pounce#pricing"
         ),
         "primary_text": (
             "How do Shopify Plus and WordPress agencies justify $250/mo client maintenance retainers "
             "without burning senior engineering hours?\n\n"
-            "They automate monthly external perimeter hygiene checks with Orbit Security v1.3.0.\n\n"
+            "They automate monthly external perimeter hygiene checks with Orbit Security v1.3.1.\n\n"
             "Orbit scans 15, 40, or 100 client domains passively over DNS-over-HTTPS, checking 52 "
             "subdomain takeover providers, DMARC/SPF alignment, --tls-ct shadow certificates, and "
-            "WordPress --cms-kev exposure (with MainWP 1.3.0), then dispatches co-branded PDF reports "
+            "WordPress --cms-kev exposure (with MainWP 1.3.1), then dispatches co-branded PDF reports "
             "automatically on the 1st of every month via orbit-security monthly-dispatch.\n\n"
             "Run a free passive audit in your browser or Google Colab today."
         ),
     },
     "variant_2": {
-        "name": "The Drift & PR Gate Sentinel (v1.3.0)",
+        "name": "The Drift & PR Gate Sentinel (v1.3.1)",
         "recommended": False,
         "headline": "Zero-Key Drift & PR Security Gate",
         "description": "Diff webhooks + sticky PR scorecards",
@@ -99,20 +99,20 @@ AD_VARIANTS: dict[str, dict[str, Any]] = {
         "optional_creative": "marketing/assets/ads_v130/v130_01_tls_ct_drift_webhooks.jpg",
         "url": (
             f"{DESTINATION_BASE}"
-            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_drift_sentinel"
+            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v131_drift_sentinel"
             "&utm_content=astro_pounce"
         ),
         "primary_text": (
             "A forgotten staging subdomain, an expiring certificate, or a drifted DMARC record can put "
             "an entire client portfolio at risk months after launch.\n\n"
-            "Orbit Security v1.3.0 catches perimeter drift with zero cloud credentials stored. Run "
+            "Orbit Security v1.3.1 catches perimeter drift with zero cloud credentials stored. Run "
             "pip install orbit-security for passive --tls-ct monitoring and orbit-security diff alerts "
-            "to Slack, Discord, or HMAC-signed webhooks, or add CmfH009/Orbit-Security@v1.3.0 to GitHub "
+            "to Slack, Discord, or HMAC-signed webhooks, or add CmfH009/Orbit-Security@v1.3.1 to GitHub "
             "Actions for sticky PR scorecards, .orbit-baseline.json suppression, and SARIF 2.1.0 upload."
         ),
     },
     "variant_3": {
-        "name": "Zero-Install Colab Audit Demo (v1.3.0)",
+        "name": "Zero-Install Colab Audit Demo (v1.3.1)",
         "recommended": False,
         "headline": "Run a Free 10s Audit in Colab",
         "description": "Zero install. PDF + DNS fixpack ZIP.",
@@ -120,11 +120,11 @@ AD_VARIANTS: dict[str, dict[str, Any]] = {
         "optional_creative": "marketing/assets/ads_v130/v130_02_cms_kev_mainwp_pr_gate.jpg",
         "url": (
             f"{DESTINATION_BASE}"
-            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_colab_demo"
+            "?utm_source=meta&utm_medium=organic_feed&utm_campaign=v131_colab_demo"
             "&utm_content=astro_pounce"
         ),
         "primary_text": (
-            "Want to test Orbit Security v1.3.0 on an authorized client domain without installing Python "
+            "Want to test Orbit Security v1.3.1 on an authorized client domain without installing Python "
             "or handing over AWS keys?\n\n"
             "Open our zero-install Google Colab notebook or browser DoH radar to generate a Markdown "
             "brief, JSON baseline, executive PDF, and BIND/Terraform DNS fixpack ZIP in seconds.\n\n"
@@ -169,7 +169,7 @@ def format_ad_copy(variant_key: str) -> str:
 
 def verify_campaign() -> bool:
     print("=" * 65)
-    print("ORBIT SECURITY v1.3.0: $0 META ORGANIC CAMPAIGN AUDIT")
+    print("ORBIT SECURITY v1.3.1: $0 META ORGANIC CAMPAIGN AUDIT")
     print("=" * 65)
 
     asset_ok = CREATIVE_ASSET_PATH.exists()
@@ -246,7 +246,7 @@ def copy_variant_to_clipboard(variant_key: str) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Orbit Security v1.3.0: Stage $0 Meta Organic Content")
+    parser = argparse.ArgumentParser(description="Orbit Security v1.3.1: Stage $0 Meta Organic Content")
     parser.add_argument("--verify", action="store_true", help="Run validation audit on all assets & copy")
     parser.add_argument("--preview", action="store_true", help="Print complete organic package and audience notes")
     parser.add_argument("--copy-variant1", action="store_true", help="Copy Variant 1 (The Retainer Multiplier)")
