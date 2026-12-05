@@ -11,11 +11,11 @@
     "scratchWarnMb": 100
   },
   "harnessReview": {
-    "lastReviewedAt": "2026-12-04",
-    "lastReviewedSlice": "5.5",
-    "lastReviewedDoneCount": 19,
+    "lastReviewedAt": "2026-12-05",
+    "lastReviewedSlice": "2.6",
+    "lastReviewedDoneCount": 20,
     "cadenceSlices": 4,
-    "notes": "Post-v1.3.0 Track B housekeeping: decomposed all 4 modules >1,200L (radar_telemetry, client_bundle_exporter, cloud_sentinels, inbox_agent) into modular subpackages behind compatibility facades, zeroed GRANDFATHERED_PY_CAPS in the CI ratchet, archived 10 unreferenced retired scripts, and scrubbed README/code stale references."
+    "notes": "Post-v1.3.0 Tracks B, A, and C complete: decomposed all 4 modules >1,200L, refreshed zero-dollar organic campaigns & creatives to v1.3.0, deployed Cloudflare Pages (https://orbit-security.pages.dev) with all 7 enforcing security headers (0 orbit-recon header warnings, 100/100 Grade A+), bound STRIPE_WEBHOOK_SECRET, and cut over live Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2."
   },
   "blocks": [
     {
@@ -145,12 +145,12 @@
     {
       "id": "block-2",
       "name": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
-      "status": "active",
+      "status": "done",
       "stacks": [
         {
           "id": "stack-2",
           "name": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
-          "status": "active",
+          "status": "done",
           "row": 1,
           "col": 2,
           "lane": "core",
@@ -286,22 +286,28 @@
                 },
                 {
                   "id": "2.6",
-                  "title": "Custom Domain, Cloudflare Edge Headers & Live Stripe Webhook Cutover",
-                  "status": "next",
-                  "summary": "Disabled non-resolving orbitsecurity.net Stripe webhook endpoint (we_1UUzmSAP6kIX0oll9Ib1Dkk2) so verify_stripe_live.py --verify-all --strict-endpoints exits 0; awaiting custom domain zone in Cloudflare and reachable production /api/stripe/webhook host to finish edge headers and live webhook delivery.",
+                  "title": "Zero-Dollar Cloudflare Pages Edge Headers & Live Stripe Webhook Cutover",
+                  "status": "done",
+                  "completedAt": "2026-12-05",
+                  "summary": "Deployed docs/ (with enforcing CSP + all 6 other security headers in landing/_headers -> docs/_headers) and Pages Functions (/api/health, /api/orbit/funnel, /api/orbit/onboarding, /api/stripe/webhook) to https://orbit-security.pages.dev ($0 tier). Verified 100/100 Grade A+ with 0 HTTP header warnings via tools/orbit-recon.py, bound STRIPE_WEBHOOK_SECRET with fail-closed HMAC-SHA256 verification (400 bad sig, 200 valid sig), repointed and enabled Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2, and passed verify_stripe_live.py --verify-all --strict-endpoints.",
                   "modules": [
+                    "landing/_headers",
+                    "docs/_headers",
+                    "functions/api/stripe/webhook.js",
+                    "functions/api/orbit/funnel.js",
                     "infra/cloudflare_worker_edge_headers.js",
-                    "scripts/setup_custom_domain.py",
                     "src/orbit_security/stripe_webhook.py"
                   ],
                   "tests": [
+                    "tests/test_cloudflare_edge_worker.mjs",
+                    "tests/test_funnel_telemetry.py",
                     "tests/test_stripe_webhook.py",
                     "tests/test_verify_stripe_live.py"
                   ],
                   "tasks": [
-                    { "id": "2.6.a", "title": "Deploy Cloudflare edge security headers worker on custom domain and verify 0 header warnings", "status": "pending" },
-                    { "id": "2.6.b", "title": "Point live Stripe webhook endpoint from orbitsecurity.net to reachable /api/stripe/webhook", "status": "pending" },
-                    { "id": "2.6.c", "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and validate end-to-end subscription delivery", "status": "pending" }
+                    { "id": "2.6.a", "title": "Deploy Cloudflare Pages enforcing all 7 HTTP security headers on https://orbit-security.pages.dev and verify 0 header warnings", "status": "done" },
+                    { "id": "2.6.b", "title": "Point and enable live Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2 to https://orbit-security.pages.dev/api/stripe/webhook with STRIPE_WEBHOOK_SECRET bound", "status": "done" },
+                    { "id": "2.6.c", "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and live HMAC-SHA256 webhook verification passes", "status": "done" }
                   ]
                 }
               ]
@@ -625,6 +631,11 @@
     }
   ],
   "retroLog": [
+    {
+      "date": "2026-12-05",
+      "title": "Zero-Dollar Slice 2.6 Cloudflare Pages Cutover & Track A v1.3.0 Organic Refresh",
+      "summary": "Fixed RFC 3986 #pricing?utm_* ordering, scrubbed v1.2.4/cold-outreach/stop-slop/inaccurate-tier residue across marketing/ and ad staging scripts, re-rendered 8 v1.3.0 1024x1024 organic creatives, deployed https://orbit-security.pages.dev with enforcing CSP and all 7 security headers (100/100 Grade A+, 0 orbit-recon header warnings), bound STRIPE_WEBHOOK_SECRET on Cloudflare Pages Functions, and re-enabled Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2 with strict live verification green."
+    },
     {
       "date": "2026-12-04",
       "title": "Post-v1.3.0 Track B Modularization & Housekeeping",

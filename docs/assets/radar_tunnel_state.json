@@ -1,11 +1,12 @@
 {
   "hosting_tier": "zero_dollar_cloudflare_pages",
-  "status": "staged_cloudflare_pages",
+  "status": "live_cloudflare_pages",
+  "pages_base_url": "https://orbit-security.pages.dev",
   "telemetry_endpoint": null,
-  "funnel_endpoint_path": "/api/orbit/funnel",
-  "onboarding_endpoint_path": "/api/orbit/onboarding",
-  "stripe_webhook_path": "/api/stripe/webhook",
-  "health_endpoint_path": "/api/health",
-  "updated_at": "2026-12-04T00:00:00Z",
+  "funnel_endpoint": "https://orbit-security.pages.dev/api/orbit/funnel",
+  "onboarding_endpoint": "https://orbit-security.pages.dev/api/orbit/onboarding",
+  "stripe_webhook_endpoint": "https://orbit-security.pages.dev/api/stripe/webhook",
+  "health_endpoint": "https://orbit-security.pages.dev/api/health",
+  "updated_at": "2026-12-05T06:28:00Z",
   "stale": false
 }

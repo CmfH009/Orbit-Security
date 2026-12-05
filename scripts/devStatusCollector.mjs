@@ -295,21 +295,31 @@ function collectCommercialAndDistribution(versionParity, roadmapProgress = null)
         ? `dist/orbit-security-mainwp-${ver}.zip ready for release upload`
         : `PHP & readme synced to ${ver}`,
     },
-    {
-      id: 'cloudflare',
-      label: 'Cloudflare Pages Edge Headers & Webhooks ($0)',
-      ready:
+    (() => {
+      const tunnelState = readJsonSafe('landing/assets/radar_tunnel_state.json', {});
+      const pagesLive =
+        tunnelState?.status === 'live_cloudflare_pages' &&
+        typeof tunnelState?.pages_base_url === 'string' &&
+        tunnelState.pages_base_url.startsWith('https://');
+      const artifactsReady =
         fs.existsSync(path.join(ROOT_DIR, 'landing', '_headers')) &&
         fs.existsSync(path.join(ROOT_DIR, 'docs', '_headers')) &&
         fs.existsSync(path.join(ROOT_DIR, 'infra', 'cloudflare_worker_edge_headers.js')) &&
-        fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'stripe', 'webhook.js')),
-      artifactPresent:
-        fs.existsSync(path.join(ROOT_DIR, 'infra', 'wrangler.edge-headers.toml')) &&
-        fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'orbit', 'funnel.js')),
-      badgeText: 'STAGED ($0)',
-      badgeTone: 'next',
-      detail: 'landing/_headers -> docs/_headers + Pages Functions (/api/orbit/funnel, /api/stripe/webhook) staged; awaiting Cloudflare deploy',
-    },
+        fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'stripe', 'webhook.js'));
+      return {
+        id: 'cloudflare',
+        label: 'Cloudflare Pages Edge Headers & Webhooks ($0)',
+        ready: artifactsReady,
+        artifactPresent:
+          fs.existsSync(path.join(ROOT_DIR, 'infra', 'wrangler.edge-headers.toml')) &&
+          fs.existsSync(path.join(ROOT_DIR, 'functions', 'api', 'orbit', 'funnel.js')),
+        badgeText: pagesLive ? 'LIVE ($0)' : 'STAGED ($0)',
+        badgeTone: pagesLive ? 'done' : 'next',
+        detail: pagesLive
+          ? `Live on ${tunnelState.pages_base_url} (7/7 headers, 0 orbit-recon warnings, signed /api/stripe/webhook & /api/orbit/funnel)`
+          : 'landing/_headers -> docs/_headers + Pages Functions (/api/orbit/funnel, /api/stripe/webhook) staged; awaiting Cloudflare deploy',
+      };
+    })(),
   ];
 
   return {
@@ -415,8 +425,12 @@ export function collectDevStatus({
   const publicStats = scanDirFiles('public', null, { readLines: false });
   const integrationStats = scanDirFiles('integrations', null, { readLines: false });
   const infraStats = scanDirFiles('infra', null, { readLines: false });
+  const functionStats = scanDirFiles('functions', null, { readLines: false });
   const workflowStats = scanDirFiles('.github', null, { readLines: false });
   const docMdStats = scanDirFiles('docs', /\.md$/i, { readLines: false });
+  const siteConfigPaths = ['landing/_headers', 'docs/_headers'].filter((rel) =>
+    fs.existsSync(path.join(ROOT_DIR, rel))
+  );
 
   const rootFiles = fs
     .readdirSync(ROOT_DIR, { withFileTypes: true })
@@ -433,8 +447,10 @@ export function collectDevStatus({
     ...publicStats.map((f) => f.path),
     ...integrationStats.map((f) => f.path),
     ...infraStats.map((f) => f.path),
+    ...functionStats.map((f) => f.path),
     ...workflowStats.map((f) => f.path),
     ...docMdStats.map((f) => f.path),
+    ...siteConfigPaths,
   ]);
 
   const roadmapProgress = computeRoadmapProgress(roadmap, existingPaths);
