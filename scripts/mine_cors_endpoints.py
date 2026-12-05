@@ -168,7 +168,7 @@ def crawl_and_mine(targets: List[str], output_path: Path) -> List[Dict[str, Any]
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Mine internal API routes and test CORS reflection")
     parser.add_argument("--targets", nargs="+", default=DEFAULT_TARGETS, help="Target root URLs")
-    parser.add_argument("--out", default="data/hackerone_staging/cors_endpoint_matrix.json", help="Output JSON path")
+    parser.add_argument("--out", default="data/security_audits/cors_endpoint_matrix.json", help="Output JSON path")
     args = parser.parse_args()
 
     project_root = Path(__file__).resolve().parent.parent

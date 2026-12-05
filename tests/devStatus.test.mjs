@@ -299,7 +299,7 @@ test('pluralization, SARIF staleness, and harness multi-stack cadence compute ac
 test('evaluateArchitectureRatchet enforces zero retired modules and monotonic line/HTML caps', async () => {
   const { evaluateArchitectureRatchet } = await import('../scripts/check_architecture_ratchet.mjs');
   const clean = evaluateArchitectureRatchet({
-    codebase: { totalFiles: 86, withinTargetPct: 90, overWarnCount: 4, retiredFiles: 0, warnLines: 1200, topModules: [{ path: 'src/orbit_security/radar_telemetry.py', lines: 2088 }] },
+    codebase: { totalFiles: 109, withinTargetPct: 95, overWarnCount: 0, retiredFiles: 0, warnLines: 1200, topModules: [{ path: 'src/orbit_security/blackboard.py', lines: 940 }] },
     scriptsSprawl: { legacy_marketing: 0 },
     landingPages: { warnKb: 100, bloatedCount: 0, bloatedPages: [] },
     landingDocsParity: { inSync: true, mismatchedCount: 0 },
@@ -308,7 +308,7 @@ test('evaluateArchitectureRatchet enforces zero retired modules and monotonic li
   assert.equal(clean.ok, true);
 
   const regressed = evaluateArchitectureRatchet({
-    codebase: { totalFiles: 87, withinTargetPct: 88, overWarnCount: 5, retiredFiles: 1, warnLines: 1200, topModules: [{ path: 'src/orbit_security/new_monolith.py', lines: 1350 }] },
+    codebase: { totalFiles: 110, withinTargetPct: 92, overWarnCount: 1, retiredFiles: 1, warnLines: 1200, topModules: [{ path: 'src/orbit_security/radar_telemetry.py', lines: 1350 }] },
     scriptsSprawl: { legacy_marketing: 1 },
     landingPages: { warnKb: 100, bloatedCount: 2, bloatedPages: [{ path: 'landing/features.html', kb: 125.0 }] },
     landingDocsParity: { inSync: true, mismatchedCount: 0 },

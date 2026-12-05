@@ -18,13 +18,15 @@ const RETIRED_SCRIPT_PATTERNS = [
   /retarget/i,
   /roast/i,
   /fb_cover|facebook/i,
-  /x_thread|x_ad|x_campaign|x_navigate|video_trilogy|video_post|x_images/i,
+  /x_thread|x_ad|x_campaign|x_navigate|x_profile|x_post|x_vulnerability|video_trilogy|video_post|x_images|_x\.py$/i,
+  /twitter|tweet/i,
   /linkedin/i,
   /meta_ad/i,
   /newsjack/i,
   /cat_voice|record_user_voice/i,
-  /bounty/i,
-  /prospects/i,
+  /bounty|mine_js_secrets/i,
+  /prospects|^prospect_/i,
+  /^dispatch_(?:remediation_emails|security_txt_advisories)/i,
   /lead_enrichment/i,
 ];
 

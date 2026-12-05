@@ -3,7 +3,7 @@ r"""
 threat_radar.py: X Infosec News & Threat Radar Swarm for Project ORBIT
 ======================================================================
 Implements the 3 specialist roles:
-1. InfosecNewsSniffer: Monitors vulnerability feeds (NVD, GitHub Advisories, HackerOne).
+1. InfosecNewsSniffer: Monitors vulnerability feeds (NVD, CISA KEV, GitHub Advisories).
 2. CVEImpactSynthesizer: Deconstructs CVE mechanics into 2-minute actionable executive briefs.
 3. ThreatAdvisoryDrafter: Drafts responsible disclosure advisories and PGP proof bundles.
 

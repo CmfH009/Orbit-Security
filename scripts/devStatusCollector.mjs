@@ -228,7 +228,7 @@ function collectSarifSummary() {
   };
 }
 
-function collectCommercialAndDistribution(versionParity) {
+function collectCommercialAndDistribution(versionParity, roadmapProgress = null) {
   const subscribers = readJsonSafe('data/subscribers.json', { subscribers: [] });
   const clients = readJsonSafe('data/clients.json', { clients: [] });
   const retainers = readJsonSafe('data/agency_retainers.json', { agencies: [] });
@@ -243,28 +243,43 @@ function collectCommercialAndDistribution(versionParity) {
 
   const distDir = path.join(ROOT_DIR, 'dist');
   const distFiles = fs.existsSync(distDir) ? fs.readdirSync(distDir) : [];
-  const ver = versionParity?.canonical || '1.2.5';
+  const ver = versionParity?.canonical || '1.3.0';
+
+  const doneSliceIds = new Set(
+    (roadmapProgress?.allStacks || [])
+      .flatMap((st) => st.phases || [])
+      .flatMap((ph) => ph.slices || [])
+      .filter((sl) => sl.status === 'done')
+      .map((sl) => String(sl.id))
+  );
+  const pypiPublished = doneSliceIds.has('3.1') || doneSliceIds.has('5.5');
+  const marketplacePublished = doneSliceIds.has('2.5');
+  const wheelPresent = distFiles.some((f) => f.includes(ver) && f.endsWith('.whl'));
 
   const channels = [
     {
       id: 'pypi',
       label: 'PyPI Trusted Publisher',
       ready: fs.existsSync(path.join(ROOT_DIR, '.github', 'workflows', 'publish-pypi.yml')),
-      artifactPresent: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl')),
-      badgeText: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl')) ? 'WHEEL BUILT' : 'OIDC READY',
-      badgeTone: 'next',
-      detail: distFiles.some((f) => f.includes(ver) && f.endsWith('.whl'))
-        ? `Clean wheel built (${ver}); configure OIDC to publish`
-        : 'Clean package ready; configure PyPI Trusted Publisher OIDC',
+      artifactPresent: pypiPublished || wheelPresent,
+      badgeText: pypiPublished ? 'LIVE ON PYPI' : (wheelPresent ? 'WHEEL BUILT' : 'OIDC READY'),
+      badgeTone: pypiPublished ? 'done' : 'next',
+      detail: pypiPublished
+        ? `orbit-security==${ver} live on PyPI via OIDC Trusted Publisher`
+        : (wheelPresent
+            ? `Clean wheel built (${ver}); configure OIDC to publish`
+            : 'Clean package ready; configure PyPI Trusted Publisher OIDC'),
     },
     {
       id: 'marketplace',
       label: 'GitHub Action Marketplace',
       ready: fs.existsSync(path.join(ROOT_DIR, 'action.yml')),
       artifactPresent: Boolean(versionParity?.gitTag === `v${ver}`),
-      badgeText: versionParity?.gitTag === `v${ver}` ? 'TAGGED' : 'STAGED',
-      badgeTone: 'next',
-      detail: `CmfH009/Orbit-Security@${versionParity?.gitTag || `v${ver}`} (publish listing pending)`,
+      badgeText: marketplacePublished ? 'LISTED' : (versionParity?.gitTag === `v${ver}` ? 'TAGGED' : 'STAGED'),
+      badgeTone: marketplacePublished ? 'done' : 'next',
+      detail: marketplacePublished
+        ? `CmfH009/Orbit-Security@${versionParity?.gitTag || `v${ver}`} (Marketplace listing live)`
+        : `CmfH009/Orbit-Security@${versionParity?.gitTag || `v${ver}`} (publish listing pending)`,
     },
     {
       id: 'mainwp',
@@ -442,7 +457,7 @@ export function collectDevStatus({
   });
 
   const sarifSummary = collectSarifSummary();
-  const commercial = collectCommercialAndDistribution(versionParity);
+  const commercial = collectCommercialAndDistribution(versionParity, roadmapProgress);
 
   const branch = runGit(['branch', '--show-current'], 'HEAD') || 'HEAD';
   const porcelain = runGit(['status', '--porcelain'], '');

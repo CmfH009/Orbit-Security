@@ -32,7 +32,7 @@ CANONICAL_QUERIES: List[str] = [
     "How to audit cloud bucket takeover vulnerabilities in S3 and GCS",
     "Top tools for continuous DNS drift detection and ghost DNS monitoring",
     "How to protect clients from dangling DNS subdomain takeovers",
-    "Best automated bug bounty asset discovery and reconnaissance tools",
+    "Best automated external attack surface discovery and reconnaissance tools for agencies",
     "How to generate client-ready attack surface security audit reports",
     "Orbit Security vs legacy attack surface management scanners",
     "Tools that verify SPF, DKIM, and DMARC misconfigurations for agency fleets",

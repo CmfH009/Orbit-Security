@@ -11,11 +11,11 @@
     "scratchWarnMb": 100
   },
   "harnessReview": {
-    "lastReviewedAt": "2026-12-03",
-    "lastReviewedSlice": "2.2",
-    "lastReviewedDoneCount": 6,
+    "lastReviewedAt": "2026-12-04",
+    "lastReviewedSlice": "5.5",
+    "lastReviewedDoneCount": 19,
     "cadenceSlices": 4,
-    "notes": "v1.2.5 patch cut with lean core CLI deps, Stripe /g/pay/ checkout verifier fix, and full package/MainWP/PyPI version parity; new Studio-One-inspired SSE Dev Status Deck shipped."
+    "notes": "Post-v1.3.0 Track B housekeeping: decomposed all 4 modules >1,200L (radar_telemetry, client_bundle_exporter, cloud_sentinels, inbox_agent) into modular subpackages behind compatibility facades, zeroed GRANDFATHERED_PY_CAPS in the CI ratchet, archived 10 unreferenced retired scripts, and scrubbed README/code stale references."
   },
   "blocks": [
     {
@@ -625,6 +625,11 @@
     }
   ],
   "retroLog": [
+    {
+      "date": "2026-12-04",
+      "title": "Post-v1.3.0 Track B Modularization & Housekeeping",
+      "summary": "Decomposed radar_telemetry.py, client_bundle_exporter.py, cloud_sentinels.py, and inbox_agent.py into telemetry/, bundling/, sentinels/, and inbox/ packages behind compatibility facades, cleared GRANDFATHERED_PY_CAPS to zero, archived 10 unreferenced retired scripts, scrubbed README local paths and retired outreach/bug-bounty labels, and brought Dev Status Deck Drift Radar to 0 warnings."
+    },
     {
       "date": "2026-12-03",
       "title": "v1.3.0 Architecture & Roadmap Alignment",

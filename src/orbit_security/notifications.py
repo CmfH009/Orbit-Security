@@ -361,7 +361,7 @@ class WebhookDispatcher:
                 "elements": [
                     {
                         "type": "mrkdwn",
-                        "text": f"Orbit Security // Bug Bounty Radar // {payload.timestamp[:19]} UTC",
+                        "text": f"Orbit Security // Perimeter Alert Engine // {payload.timestamp[:19]} UTC",
                     }
                 ],
             },
@@ -391,18 +391,18 @@ class WebhookDispatcher:
             })
 
         fields.append({
-            "name": "⚡ Triage Action (HackerOne CLI)",
+            "name": "⚡ Triage Action",
             "value": f"`{copy_cmd}`",
             "inline": False,
         })
 
         embed = {
             "title": f"🚨 CASH BOUNTY ALERT: [P1/P2] Subdomain Takeover on {payload.target_domain}",
-            "description": f"Orbit Bug Bounty Radar detected a high-confidence vulnerable target under **{payload.program_name}**.",
+            "description": f"Orbit Perimeter Sentinel detected a high-confidence vulnerable target under **{payload.program_name}**.",
             "color": color,
             "fields": fields,
             "footer": {
-                "text": "Orbit Security // Bug Bounty Radar Engine",
+                "text": "Orbit Security // Perimeter Alert Engine",
             },
             "timestamp": payload.timestamp,
         }

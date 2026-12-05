@@ -2,6 +2,7 @@
 
 [![Orbit Security Perimeter Sentinel](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml/badge.svg)](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/CmfH009/Orbit-Security?color=cyan&label=release)](https://github.com/CmfH009/Orbit-Security/releases/latest)
+[![PyPI version](https://img.shields.io/pypi/v/orbit-security?color=10B981&label=PyPI)](https://pypi.org/project/orbit-security/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
 [![Live Demo & Fleet Center](https://img.shields.io/badge/Fleet%20Center-Live%20Demo-10B981)](https://cmfh009.github.io/Orbit-Security/)
@@ -69,7 +70,8 @@ That installs three entry points: `orbit-security` (full CLI), `orbit-recon` (st
 
 ### 1. Installation (development)
 ```powershell
-cd C:\AgyHut\projects\orbit-security
+git clone https://github.com/CmfH009/Orbit-Security.git
+cd Orbit-Security
 uv sync
 ```
 
@@ -99,8 +101,6 @@ uv run orbit-security scan myclient.com --subdomains "staging.myclient.com,promo
    - HSTS (`Strict-Transport-Security`), Content Security Policy (`Content-Security-Policy`), and Clickjacking mitigation (`X-Frame-Options`).
 5. **SSL/TLS Certificate Validity:**
    - Validates socket TLS certificates, calculating exact days until expiration.
-
----
 
 ---
 
@@ -229,34 +229,9 @@ python scripts/scheduled_sentinel.py \
 
 ---
 
-## 📬 Cohort Outreach Audit Generator (`run_cohort_outreach.py`)
-
-Batch-generates co-branded perimeter-hygiene audit PDFs + Markdown reports from `data/new_prospects.json` for agency outreach. Each prospect's primary portfolio domain is scanned and a white-label report is emitted under `data/generated_audits/<agency-slug>/`.
-
-```powershell
-# Preview what would be generated (no scanning, no file writes)
-.venv\Scripts\python.exe scripts\run_cohort_outreach.py --dry-run --limit 3
-
-# Scan all 54 prospects
-.venv\Scripts\python.exe scripts\run_cohort_outreach.py
-
-# Limit to 10 prospects, custom output dir
-.venv\Scripts\python.exe scripts\run_cohort_outreach.py --limit 10 --output-dir out/audits
-
-# Only agencies whose name contains "Blue" (case-insensitive)
-.venv\Scripts\python.exe scripts\run_cohort_outreach.py --agency "Blue"
-
-# Combine filter + limit + dry-run
-.venv\Scripts\python.exe scripts\run_cohort_outreach.py --agency "Blue" --limit 5 --dry-run
-```
-
-Each audit includes the agency's name, support email, and website in the report header — ready to attach to cold-email outreach.
-
----
-
 ## 🕵️ Passive OSINT Intelligence
 
-Every `orbit-security scan` now cross-references the target against the curated public-apis catalog (`C:\AgyHut\reference\public-apis\db\resources.json`, 1,690+ APIs). The OSINT section in the terminal, Markdown, and PDF reports shows:
+Every `orbit-security scan` cross-references the target against the bundled `public-apis` JSON catalog (`data/public_apis_resources.json`, 1,690+ indexed APIs when present). The OSINT section in the terminal, Markdown, and PDF reports shows:
 
 - **Catalog APIs indexed** and **security/OSINT endpoints** count
 - **Domain matches**: catalog APIs whose name/domain/link mention the target
@@ -266,10 +241,10 @@ This is purely passive (local file lookup, no network to the target) and gives a
 
 ---
 
-## 🗃️ Deliverability Preflight Gate
+## 🗃️ Contact MX Deliverability Gate
 
-### Anti-Bounce Contact Deliverability Gate (`scripts/verify_contacts.py`)
-Verifies agency contact emails against live MX records and published contact pages, de-obfuscates HTML entities / `[at]` patterns, filters retina image filenames (`logo@2x.png`), and enforces a CI/CD preflight gate before outreach dispatch:
+### Anti-Bounce Contact Verification (`scripts/verify_contacts.py`)
+Verifies opted-in agency and client contact emails against live MX records, de-obfuscates HTML entities / `[at]` patterns, and filters retina image filenames (`logo@2x.png`) before automated report dispatch:
 ```powershell
 python scripts/verify_contacts.py --preflight --max-unresolved 0 --min-deliverable-rate 0.80
 ```
@@ -278,9 +253,9 @@ python scripts/verify_contacts.py --preflight --max-unresolved 0 --min-deliverab
 
 ## 🧪 Testing
 
-Run the automated test suite (1,250 tests, 100% green):
+Run the offline automated test suite (1,430+ tests):
 ```powershell
-uv run pytest
+python -m pytest -m "not live"
 ```
 
 ---

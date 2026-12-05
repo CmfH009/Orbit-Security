@@ -12,12 +12,7 @@
 
 import { collectDevStatus } from './devStatusCollector.mjs';
 
-const GRANDFATHERED_PY_CAPS = Object.freeze({
-  'src/orbit_security/radar_telemetry.py': 2088,
-  'src/orbit_security/client_bundle_exporter.py': 1436,
-  'src/orbit_security/cloud_sentinels.py': 1405,
-  'src/orbit_security/inbox_agent.py': 1271,
-});
+const GRANDFATHERED_PY_CAPS = Object.freeze({});
 
 const GRANDFATHERED_HTML_KB_CAPS = Object.freeze({});
 

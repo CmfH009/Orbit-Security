@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T04:58:52.339Z",
+  "generatedAt": "2026-12-05T05:39:06.886Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.3.0",
   "roadmap": {
@@ -2350,49 +2350,25 @@
     ]
   },
   "codebase": {
-    "totalFiles": 91,
-    "coreFiles": 91,
+    "totalFiles": 113,
+    "coreFiles": 113,
     "retiredFiles": 0,
-    "totalLines": 39332,
+    "totalLines": 39607,
     "retiredLines": 0,
-    "withinTargetCount": 82,
-    "withinTargetPct": 90,
-    "overTargetCount": 9,
-    "overWarnCount": 4,
+    "withinTargetCount": 108,
+    "withinTargetPct": 96,
+    "overTargetCount": 5,
+    "overWarnCount": 0,
     "targetLines": 800,
     "warnLines": 1200,
-    "status": "over",
+    "status": "warn",
     "heaviest": {
-      "path": "src/orbit_security/radar_telemetry.py",
-      "lines": 2088,
+      "path": "src/orbit_security/blackboard.py",
+      "lines": 940,
       "retired": false,
-      "budgetStatus": "over"
+      "budgetStatus": "warn"
     },
     "topModules": [
-      {
-        "path": "src/orbit_security/radar_telemetry.py",
-        "lines": 2088,
-        "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/client_bundle_exporter.py",
-        "lines": 1436,
-        "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/cloud_sentinels.py",
-        "lines": 1405,
-        "retired": false,
-        "budgetStatus": "over"
-      },
-      {
-        "path": "src/orbit_security/inbox_agent.py",
-        "lines": 1271,
-        "retired": false,
-        "budgetStatus": "over"
-      },
       {
         "path": "src/orbit_security/blackboard.py",
         "lines": 940,
@@ -2430,6 +2406,12 @@
         "budgetStatus": "ok"
       },
       {
+        "path": "src/orbit_security/telemetry/service.py",
+        "lines": 699,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
         "path": "src/orbit_security/reporting/client_portal.py",
         "lines": 691,
         "retired": false,
@@ -2440,18 +2422,36 @@
         "lines": 671,
         "retired": false,
         "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/perimeter/tls_monitor.py",
+        "lines": 670,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/ast_sentinel.py",
+        "lines": 661,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
+        "path": "src/orbit_security/deal_desk.py",
+        "lines": 660,
+        "retired": false,
+        "budgetStatus": "ok"
       }
     ],
     "retiredList": [],
     "testFilesCount": 145,
-    "scriptsCount": 82
+    "scriptsCount": 72
   },
   "scriptsSprawl": {
-    "total": 82,
-    "verification": 21,
+    "total": 72,
+    "verification": 20,
     "distribution": 14,
     "legacy_marketing": 0,
-    "core": 47,
+    "core": 38,
     "legacyRatioPct": 0,
     "legacyTop": []
   },
@@ -2635,25 +2635,17 @@
     "sizeLabel": "0 B"
   },
   "driftRadar": {
-    "status": "warn",
+    "status": "ok",
     "failCount": 0,
-    "warnCount": 1,
-    "totalCount": 1,
-    "alerts": [
-      {
-        "id": "module-bloat",
-        "severity": "warn",
-        "category": "Module Budget",
-        "title": "4 Python modules exceed 1,200 lines",
-        "detail": "Heaviest: src/orbit_security/radar_telemetry.py (2,088L)"
-      }
-    ]
+    "warnCount": 0,
+    "totalCount": 0,
+    "alerts": []
   },
   "sarifSummary": {
     "findings": 0,
     "rules": 6,
     "sourcePath": "reports/orbit-security.sarif",
-    "updatedAt": "2026-12-04T04:03:56.814Z"
+    "updatedAt": "2026-12-05T05:39:00.604Z"
   },
   "commercial": {
     "paidSubscribers": 0,
@@ -2683,19 +2675,19 @@
         "id": "pypi",
         "label": "PyPI Trusted Publisher",
         "ready": true,
-        "artifactPresent": false,
-        "badgeText": "OIDC READY",
-        "badgeTone": "next",
-        "detail": "Clean package ready; configure PyPI Trusted Publisher OIDC"
+        "artifactPresent": true,
+        "badgeText": "LIVE ON PYPI",
+        "badgeTone": "done",
+        "detail": "orbit-security==1.3.0 live on PyPI via OIDC Trusted Publisher"
       },
       {
         "id": "marketplace",
         "label": "GitHub Action Marketplace",
         "ready": true,
         "artifactPresent": true,
-        "badgeText": "TAGGED",
-        "badgeTone": "next",
-        "detail": "CmfH009/Orbit-Security@v1.3.0 (publish listing pending)"
+        "badgeText": "LISTED",
+        "badgeTone": "done",
+        "detail": "CmfH009/Orbit-Security@v1.3.0 (Marketplace listing live)"
       },
       {
         "id": "mainwp",
@@ -2725,8 +2717,8 @@
     "passedTests": 73,
     "failedTests": 0,
     "pendingTests": 0,
-    "durationMs": 4420,
-    "ranAt": "2026-12-04T04:04:04.188Z",
+    "durationMs": 3530,
+    "ranAt": "2026-12-05T05:39:06.884Z",
     "scope": "core"
   },
   "testHistory": [
@@ -2757,6 +2749,20 @@
       "totalTests": 73,
       "failedTests": 0,
       "durationMs": 4420
+    },
+    {
+      "ts": "2026-12-05T05:38:40.812Z",
+      "passedTests": 73,
+      "totalTests": 73,
+      "failedTests": 0,
+      "durationMs": 3900
+    },
+    {
+      "ts": "2026-12-05T05:39:06.884Z",
+      "passedTests": 73,
+      "totalTests": 73,
+      "failedTests": 0,
+      "durationMs": 3530
     }
   ],
   "gates": {
@@ -2764,8 +2770,8 @@
       {
         "id": "pytest",
         "label": "Core Pytest",
-        "status": "warn",
-        "detail": "73/73 passed (stale)",
+        "status": "ok",
+        "detail": "73/73 passed",
         "targetView": "overview"
       },
       {
@@ -2793,14 +2799,14 @@
   },
   "gateRuns": {},
   "harnessHealth": {
-    "status": "warn",
+    "status": "ok",
     "overdueCount": 0,
     "overdueGates": [],
-    "lastReviewedAt": "2026-12-03",
-    "lastReviewedSlice": "2.2",
-    "slicesSinceReview": 13,
+    "lastReviewedAt": "2026-12-04",
+    "lastReviewedSlice": "5.5",
+    "slicesSinceReview": 0,
     "cadenceSlices": 4,
-    "reviewDue": true
+    "reviewDue": false
   },
   "governance": {
     "adrCount": 1,
@@ -2814,40 +2820,47 @@
     "branch": "main",
     "dirtyCount": 32,
     "dirtyFiles": [
-      "M  README.md",
-      "M  ROADMAP.md",
-      "M  docs/RELEASE_DISTRIBUTION.md",
-      "M  docs/assets/styles.min.css",
-      "M  docs/faq.html",
-      "M  docs/features.html",
-      "M  docs/fleet.html",
-      "M  docs/index.html",
-      "M  docs/showcase.html",
-      "M  integrations/mainwp-orbit-security/README.md",
-      "M  integrations/mainwp-orbit-security/orbit-security-mainwp.php",
-      "M  integrations/mainwp-orbit-security/readme.txt",
-      "M  landing/assets/styles.min.css",
-      "M  landing/faq.html",
-      "M  landing/features.html",
-      "M  landing/fleet.html",
-      "M  landing/index.html",
-      "M  landing/showcase.html",
-      "M  marketing/campaigns/dec2026_newsjack_ad_pack.md",
-      "M  marketing/campaigns/orbit_30s_ad_script.md",
-      "M  package.json",
-      "M  public/dev-status.html",
-      "M  public/dev-status.json",
-      "M  pyproject.toml",
-      "M  roadmap.json",
-      "M  scripts/build-landing-partials.mjs",
-      "M  scripts/orbit_readiness_audit.py",
-      "M  scripts/stage_newsjack_ad_campaign.py",
-      "M  src/orbit_security/reporter.py",
-      "M  tests/test_pypi_packaging.py",
-      "M  tests/test_scanner_new_features.py",
-      "M  tools/orbit_cloud_recon_colab.ipynb"
+      "M README.md",
+      "R  scripts/check_x_profile_scroll.py -> archive/legacy_scripts/check_x_profile_scroll.py",
+      "R  scripts/correlate_agency_twitter.py -> archive/legacy_scripts/correlate_agency_twitter.py",
+      "R  scripts/dispatch_remediation_emails.py -> archive/legacy_scripts/dispatch_remediation_emails.py",
+      "R  scripts/dispatch_security_txt_advisories.py -> archive/legacy_scripts/dispatch_security_txt_advisories.py",
+      "R  scripts/get_top_tweet.py -> archive/legacy_scripts/get_top_tweet.py",
+      "R  scripts/mine_js_secrets.py -> archive/legacy_scripts/mine_js_secrets.py",
+      "R  scripts/post_x_vulnerability_thread.py -> archive/legacy_scripts/post_x_vulnerability_thread.py",
+      "R  scripts/prospect_agencies.py -> archive/legacy_scripts/prospect_agencies.py",
+      "R  scripts/stage_gamified_showcase_x.py -> archive/legacy_scripts/stage_gamified_showcase_x.py",
+      "R  scripts/validate_x_post_lengths.py -> archive/legacy_scripts/validate_x_post_lengths.py",
+      "M public/dev-status-history.json",
+      "M public/dev-status.html",
+      "M public/dev-status.json",
+      "M roadmap.json",
+      "M scripts/check_architecture_ratchet.mjs",
+      "M scripts/dev-status-template.html",
+      "M scripts/devStatusCollector.mjs",
+      "M scripts/devStatusMetrics.mjs",
+      "M scripts/mine_cors_endpoints.py",
+      "M src/orbit_security/client_bundle_exporter.py",
+      "M src/orbit_security/cloud_sentinels.py",
+      "M src/orbit_security/geo_panel.py",
+      "M src/orbit_security/inbox_agent.py",
+      "M src/orbit_security/notifications.py",
+      "M src/orbit_security/radar_telemetry.py",
+      "M src/orbit_security/threat_radar.py",
+      "M tests/devStatus.test.mjs",
+      "?? src/orbit_security/bundling/",
+      "?? src/orbit_security/inbox/",
+      "?? src/orbit_security/sentinels/",
+      "?? src/orbit_security/telemetry/"
     ],
     "recentCommits": [
+      {
+        "hash": "496464b",
+        "date": "2026-12-04T21:58:56-07:00",
+        "type": "other",
+        "scope": null,
+        "subject": "release(v1.3.0): bump 6-source version parity, fix reporter heading, and enable Colab PyPI fast-path"
+      },
       {
         "hash": "a121b2e",
         "date": "2026-12-04T20:33:00-07:00",
@@ -2945,13 +2958,6 @@
         "type": "refactor",
         "scope": "core",
         "subject": "refactor(core): decompose scanner, billing_onboarding, and cli into modular packages (Slice 3.2)"
-      },
-      {
-        "hash": "843e43e",
-        "date": "2026-12-03T19:38:34-07:00",
-        "type": "refactor",
-        "scope": "core",
-        "subject": "refactor(core): quarantine retired ops/scripts outside PyPI wheel and trim CLI (Slice 3.1)"
       }
     ]
   },
@@ -2959,72 +2965,150 @@
     "files": [
       {
         "path": "roadmap.json",
-        "lines": 644,
-        "mtimeMs": 1796446534743.926,
-        "updatedAt": "2026-12-05T04:55:34.743Z"
+        "lines": 649,
+        "mtimeMs": 1796449104067.833,
+        "updatedAt": "2026-12-05T05:38:24.067Z"
       },
       {
-        "path": "landing/showcase.html",
-        "lines": 691,
-        "mtimeMs": 1796446173146.2976,
-        "updatedAt": "2026-12-05T04:49:33.146Z"
+        "path": "tests/devStatus.test.mjs",
+        "lines": 319,
+        "mtimeMs": 1796449103681.3076,
+        "updatedAt": "2026-12-05T05:38:23.681Z"
       },
       {
-        "path": "landing/index.html",
-        "lines": 853,
-        "mtimeMs": 1796446173142.6057,
-        "updatedAt": "2026-12-05T04:49:33.142Z"
+        "path": "scripts/check_architecture_ratchet.mjs",
+        "lines": 95,
+        "mtimeMs": 1796449103300.7422,
+        "updatedAt": "2026-12-05T05:38:23.300Z"
       },
       {
-        "path": "landing/features.html",
-        "lines": 695,
-        "mtimeMs": 1796446173140.099,
-        "updatedAt": "2026-12-05T04:49:33.140Z"
+        "path": "scripts/devStatusCollector.mjs",
+        "lines": 600,
+        "mtimeMs": 1796449102929.3254,
+        "updatedAt": "2026-12-05T05:38:22.929Z"
       },
       {
-        "path": "landing/faq.html",
-        "lines": 280,
-        "mtimeMs": 1796446173139.1008,
-        "updatedAt": "2026-12-05T04:49:33.139Z"
+        "path": "scripts/devStatusMetrics.mjs",
+        "lines": 1100,
+        "mtimeMs": 1796449102541.263,
+        "updatedAt": "2026-12-05T05:38:22.541Z"
       },
       {
-        "path": "scripts/stage_newsjack_ad_campaign.py",
-        "lines": 419,
-        "mtimeMs": 1796446087595.9233,
-        "updatedAt": "2026-12-05T04:48:07.595Z"
+        "path": "scripts/mine_cors_endpoints.py",
+        "lines": 176,
+        "mtimeMs": 1796449067231.9019,
+        "updatedAt": "2026-12-05T05:37:47.231Z"
       },
       {
-        "path": "landing/fleet.html",
-        "lines": 585,
-        "mtimeMs": 1796446087155.851,
-        "updatedAt": "2026-12-05T04:48:07.155Z"
+        "path": "src/orbit_security/threat_radar.py",
+        "lines": 513,
+        "mtimeMs": 1796449066858.7732,
+        "updatedAt": "2026-12-05T05:37:46.858Z"
       },
       {
-        "path": "tests/test_pypi_packaging.py",
-        "lines": 96,
-        "mtimeMs": 1796446045750.1304,
-        "updatedAt": "2026-12-05T04:47:25.750Z"
+        "path": "src/orbit_security/geo_panel.py",
+        "lines": 455,
+        "mtimeMs": 1796449066461.5488,
+        "updatedAt": "2026-12-05T05:37:46.461Z"
       },
       {
-        "path": "scripts/orbit_readiness_audit.py",
-        "lines": 921,
-        "mtimeMs": 1796446045324.818,
-        "updatedAt": "2026-12-05T04:47:25.324Z"
+        "path": "src/orbit_security/notifications.py",
+        "lines": 671,
+        "mtimeMs": 1796449066057.5774,
+        "updatedAt": "2026-12-05T05:37:46.057Z"
       },
       {
-        "path": "scripts/build-landing-partials.mjs",
-        "lines": 246,
-        "mtimeMs": 1796446044940.318,
-        "updatedAt": "2026-12-05T04:47:24.940Z"
+        "path": "src/orbit_security/inbox_agent.py",
+        "lines": 42,
+        "mtimeMs": 1796448965139.9402,
+        "updatedAt": "2026-12-05T05:36:05.139Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 0,
-      "insertions": 0,
-      "deletions": 0,
-      "entries": []
+      "filesChanged": 18,
+      "insertions": 404,
+      "deletions": 6370,
+      "entries": [
+        {
+          "path": "README.md",
+          "changes": "43 +-"
+        },
+        {
+          "path": "public/dev-status-history.json",
+          "changes": "7 +"
+        },
+        {
+          "path": "public/dev-status.html",
+          "changes": "4 +-"
+        },
+        {
+          "path": "public/dev-status.json",
+          "changes": "373 +++--"
+        },
+        {
+          "path": "roadmap.json",
+          "changes": "13 +-"
+        },
+        {
+          "path": "scripts/check_architecture_ratchet.mjs",
+          "changes": "7 +-"
+        },
+        {
+          "path": "scripts/dev-status-template.html",
+          "changes": "2 +-"
+        },
+        {
+          "path": "scripts/devStatusCollector.mjs",
+          "changes": "39 +-"
+        },
+        {
+          "path": "scripts/devStatusMetrics.mjs",
+          "changes": "8 +-"
+        },
+        {
+          "path": "scripts/mine_cors_endpoints.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "src/orbit_security/client_bundle_exporter.py",
+          "changes": "1446 +-----------------"
+        },
+        {
+          "path": "src/orbit_security/cloud_sentinels.py",
+          "changes": "1426 +----------------"
+        },
+        {
+          "path": "src/orbit_security/geo_panel.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "src/orbit_security/inbox_agent.py",
+          "changes": "1281 +---------------"
+        },
+        {
+          "path": "src/orbit_security/notifications.py",
+          "changes": "8 +-"
+        },
+        {
+          "path": "src/orbit_security/radar_telemetry.py",
+          "changes": "2107 +-------------------------"
+        },
+        {
+          "path": "src/orbit_security/threat_radar.py",
+          "changes": "2 +-"
+        },
+        {
+          "path": "tests/devStatus.test.mjs",
+          "changes": "4 +-"
+        }
+      ]
     },
     "retroLog": [
+      {
+        "date": "2026-12-04",
+        "title": "Post-v1.3.0 Track B Modularization & Housekeeping",
+        "summary": "Decomposed radar_telemetry.py, client_bundle_exporter.py, cloud_sentinels.py, and inbox_agent.py into telemetry/, bundling/, sentinels/, and inbox/ packages behind compatibility facades, cleared GRANDFATHERED_PY_CAPS to zero, archived 10 unreferenced retired scripts, scrubbed README local paths and retired outreach/bug-bounty labels, and brought Dev Status Deck Drift Radar to 0 warnings."
+      },
       {
         "date": "2026-12-03",
         "title": "v1.3.0 Architecture & Roadmap Alignment",
@@ -3043,6 +3127,11 @@
     ]
   },
   "retroLog": [
+    {
+      "date": "2026-12-04",
+      "title": "Post-v1.3.0 Track B Modularization & Housekeeping",
+      "summary": "Decomposed radar_telemetry.py, client_bundle_exporter.py, cloud_sentinels.py, and inbox_agent.py into telemetry/, bundling/, sentinels/, and inbox/ packages behind compatibility facades, cleared GRANDFATHERED_PY_CAPS to zero, archived 10 unreferenced retired scripts, scrubbed README local paths and retired outreach/bug-bounty labels, and brought Dev Status Deck Drift Radar to 0 warnings."
+    },
     {
       "date": "2026-12-03",
       "title": "v1.3.0 Architecture & Roadmap Alignment",
