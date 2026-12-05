@@ -66,12 +66,12 @@ export function loadPartials(partialsDir = DEFAULT_PARTIALS_DIR) {
 
 export function readPackageVersion(repoRoot = REPO_ROOT) {
   const pkgPath = path.join(repoRoot, 'package.json');
-  if (!fs.existsSync(pkgPath)) return '1.3.0';
+  if (!fs.existsSync(pkgPath)) return '1.3.1';
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-    return String(pkg.version || '1.3.0');
+    return String(pkg.version || '1.3.1');
   } catch {
-    return '1.3.0';
+    return '1.3.1';
   }
 }
 
@@ -97,7 +97,7 @@ export function buildFootnotesHtml(prefix = '') {
 export function renderPartial(name, attrs = {}, partials, context = {}) {
   const prefix = attrs.prefix ?? '';
   const active = attrs.active ?? '';
-  const version = context.version ?? '1.3.0';
+  const version = context.version ?? '1.3.1';
   const assetVersion = context.assetVersion ?? DEFAULT_ASSET_VERSION;
   const homeHref = active === 'index' ? '#' : `${prefix}index.html`;
   const pricingHref = active === 'index' ? '#pricing' : `${prefix}index.html#pricing`;

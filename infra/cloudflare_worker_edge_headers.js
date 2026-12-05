@@ -286,7 +286,7 @@ export async function handleHealth(request) {
     {
       ok: true,
       service: "orbit-security-edge",
-      version: "1.3.0",
+      version: "1.3.1",
       endpoints: [
         "/api/health",
         "/api/orbit/funnel",
@@ -550,7 +550,7 @@ export default {
       method: request.method,
       headers: {
         Accept: request.headers.get("Accept") || "*/*",
-        "User-Agent": request.headers.get("User-Agent") || "Orbit-Edge-Worker/1.3.0",
+        "User-Agent": request.headers.get("User-Agent") || "Orbit-Edge-Worker/1.3.1",
       },
       redirect: "follow",
     });

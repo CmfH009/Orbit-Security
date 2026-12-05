@@ -1,7 +1,7 @@
 # Orbit Security — Engineering & Revenue Roadmap
 
-> **Version:** `v1.3.0` | **Updated:** `2026-12-04` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
-> **Baseline:** Release `v1.3.0` (passive TLS/CT monitor, fleet baseline diff + Slack/Discord/HMAC webhooks, passive WordPress/CMS KEV risk mapper, sticky GitHub Action PR scorecard + baseline suppression, scheduled monthly PDF dispatch, and zero-install Colab notebook)
+> **Version:** `v1.3.1` | **Updated:** `2026-12-05` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
+> **Baseline:** Release `v1.3.1` (modularized core subpackages with zero modules >1,200L, live Cloudflare Pages enforcing CSP and 7/7 HTTP security headers at `https://orbit-security.pages.dev`, live Stripe webhook cutover, TLS SARIF version metadata fix, plus all `v1.3.0` capabilities: passive TLS/CT monitor, fleet baseline diff + Slack/Discord/HMAC webhooks, passive WordPress/CMS KEV risk mapper, sticky GitHub Action PR scorecard + baseline suppression, scheduled monthly PDF dispatch, and zero-install Colab notebook)
 
 ---
 
@@ -22,7 +22,11 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
   - **Agency Pro:** `$99.00/mo` (`100` client domains, priority support, custom SLA & security reviews).
 - **Paid Subscribers (`data/subscribers.json`):** `0`
 - **Client Registry (`data/clients.json`):** `0` active client entries (`clean=True`, `0` synthetic leaks).
-- **Public Showcase & Parity:** Live on GitHub Pages at `https://cmfh009.github.io/Orbit-Security/` (`scripts/verify_release.py --live` passing; `landing/` <-> `docs/` parity verified; `tools/orbit-recon.py` scores `100/100 Grade A+` with 6 HTTP header warnings inherent to raw GitHub Pages hosting, targeted by Track C).
+- **Public Showcase & Parity:** Live on GitHub Pages (`https://cmfh009.github.io/Orbit-Security/`, `scripts/verify_release.py --live` passing) and Cloudflare Pages (`https://orbit-security.pages.dev`, `tools/orbit-recon.py` scores `100/100 Grade A+` with `7/7` enforcing HTTP security headers and `0` header warnings; `landing/` <-> `docs/` parity verified).
+- **Shipped in `v1.3.1` (Patch on `v1.3.0`):**
+  - Modularized all 4 Python modules >1,200 lines into `bundling/`, `inbox/`, `sentinels/`, and `telemetry/` subpackages with backward-compatible facades and zero grandfathered line-count caps.
+  - Deployed zero-dollar Cloudflare Pages (`https://orbit-security.pages.dev`) with enforcing CSP + all 7 security headers, signed Cloudflare Pages Functions (`/api/health`, `/api/orbit/funnel`, `/api/orbit/onboarding`, `/api/stripe/webhook`), and live Stripe webhook `we_1UUzmSAP6kIX0oll9Ib1Dkk2` verified end-to-end.
+  - Fixed TLS/CT SARIF driver version metadata (`1.3.0-dev` -> `1.3.1`) and synced all 6 version parity sources + MainWP `1.3.1` connector.
 - **Shipped in `v1.3.0`:**
   - Passive TLS certificate expiry/chain/cipher inspector and Certificate Transparency (`crt.sh`) delta monitor (`--tls-ct`).
   - Versioned fleet baseline JSON snapshot diff (`orbit-security diff`) with Slack, Discord, and HMAC-SHA256 webhook drift alerts.
@@ -37,7 +41,7 @@ Earlier roadmap revisions (`v1.1.0`, `2026-11-06` and `v1.2.0`, `2026-11-13`) ra
 
 Orbit Security follows the open-core model (similar to Sentry, Plausible, and PostHog):
 
-1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover/TLS-CT/CMS-KEV engine, 52-provider takeover table, BIND/Terraform fixpacks, fleet diff, GitHub Action (`CmfH009/Orbit-Security@v1.3.0`), and MainWP 1.3.0 connector.
+1. **Free Self-Hosted CLI & CI/CD (`$0`):** Full Python `3.12+` / `3.13` CLI (`orbit-security`, `orbit-recon`, `agency-sentry`), passive DoH/DMARC/takeover/TLS-CT/CMS-KEV engine, 52-provider takeover table, BIND/Terraform fixpacks, fleet diff, GitHub Action (`CmfH009/Orbit-Security@v1.3.1`), and MainWP `1.3.1` connector.
 2. **Managed Agency Cloud (`$29 / $59 / $99 per mo`):** Zero-ops continuous perimeter monitoring across `15`, `40`, or `100` client domains, hosted co-branded portals (`/portals/<agency>.html`), automated 1st-of-month executive PDF dispatch, and real-time Slack/Discord drift alerts.
 
 ---
@@ -49,9 +53,9 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
   - Live Stripe Checkout links and `COMMERCIAL_PRICING_CATALOG` reconciled (`$29 / $59 / $99`), KYC & payouts verified (`charges_enabled=True`, `payouts_enabled=True`), and `orbit_readiness_audit.py --verify-cutover` passing with `Active Blockers: NONE`.
   - Deep landing audit remediated across core pages, client JS, legal (`Missoula County, Montana` venue), GEO guides, and `9` partner portals; `Orbit Security CI`, `Perimeter Sentinel`, `Secure Deploy API`, and `pages-build-deployment` green.
 - **Gate 2 — Organic Distribution, Edge Hardening & First Paid Agency Account (`CURRENT`)**
-  1. **Organic Distribution (Track B):** Publish PyPI Trusted Publisher release (`orbit-security==1.3.0`), GitHub Marketplace listing kit (`CmfH009/Orbit-Security@v1.3.0`), and MainWP connector ZIP packaging (`integrations/mainwp-orbit-security/`).
-  2. **Custom Domain, Edge Security Headers & Funnel Telemetry (Track C):** Stage Cloudflare Worker / Transform Rules to eliminate all `6` GitHub Pages HTTP security header warnings (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`), bind a custom domain, and ship privacy-safe conversion telemetry (`audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click`).
-  3. **Live Stripe Fulfillment Cutover (Track D):** Verify live Checkout session creation, signed `stripe_webhook.py` provisioning, and update the Stripe webhook endpoint from the non-resolving `orbitsecurity.net` URL to the live API/custom-domain endpoint.
+  1. **Organic Distribution (Track B — DONE):** Published PyPI Trusted Publisher release (`orbit-security`), GitHub Marketplace listing (`CmfH009/Orbit-Security`), and deterministic MainWP connector ZIP (`integrations/mainwp-orbit-security/`).
+  2. **Edge Security Headers & Funnel Telemetry (Track C / Slice 2.6 — DONE at `$0`):** Deployed `https://orbit-security.pages.dev` with enforcing CSP + all `7` HTTP security headers (`0` `orbit-recon` header warnings, `100/100 Grade A+`) and privacy-safe conversion telemetry (`/api/orbit/funnel`).
+  3. **Live Stripe Fulfillment Cutover (Track D — DONE):** Verified live Checkout links (`$29 / $59 / $99`), bound `STRIPE_WEBHOOK_SECRET` on Cloudflare Pages Functions, and repointed live Stripe webhook `we_1UUzmSAP6kIX0oll9Ib1Dkk2` to `https://orbit-security.pages.dev/api/stripe/webhook`.
   4. **Exit Criteria:** First real `$29–$99/mo` Stripe subscription settled end-to-end with verified portal + SLA PDF + Fixpack ZIP delivery.
 - **Gate 3 — Disciplined Repeatable Revenue (`LOCKED UNTIL GATE 2 PASSES`)**
   - Automate 1st-of-month white-label PDF dispatch, Slack/Discord perimeter drift alerts, and MainWP fleet sync for active subscribers.
@@ -72,7 +76,7 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
 
 ## 4. Next 14 Days Action Plan
 
-1. **Publish Organic Channels (Track B):** Run `publish-pypi.yml` for `orbit-security==1.3.0`, publish `CmfH009/Orbit-Security@v1.3.0` to GitHub Marketplace, and distribute `orbit-security-mainwp-1.3.0.zip`.
-2. **Cut Over Custom Domain & Security Headers (Track C):** Add domain to Cloudflare, run `scripts/setup_custom_domain.py <domain> --cloudflare-headers`, and verify `0` HTTP header warnings via `tools/orbit-recon.py <domain>`.
-3. **Cut Over Live Stripe Webhook (Track D):** Point the Stripe webhook endpoint to the live reachable `/api/stripe/webhook` URL and run `scripts/verify_stripe_live.py --verify-all` after each infrastructure change.
+1. **Cut `v1.3.1` Patch Release:** Push `v1.3.1` tag and GitHub Release (auto-publishing `orbit-security==1.3.1` via OIDC), update GitHub Marketplace Action `@v1.3.1`, and attach `orbit-security-mainwp-1.3.1.zip`.
+2. **Bind Free Cloudflare Pages KV (`$0`):** Bind `ORBIT_FUNNEL_KV` and `ORBIT_STRIPE_KV` on Cloudflare Pages for durable 90-day funnel metrics and 30-day Stripe event deduplication.
+3. **Execute Zero-Dollar Organic Launch:** Publish staged v1.3 organic launch posts (Show HN, Reddit, LinkedIn, X) using verified creatives and RFC 3986 UTM links.
 4. **Convert Inbound Funnel Traffic:** Monitor privacy-safe `audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click` conversion steps and land the first paying agency subscriber.

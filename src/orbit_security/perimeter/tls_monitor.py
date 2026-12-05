@@ -479,7 +479,7 @@ def findings_to_sarif(findings: Sequence[Finding], domain: str) -> Dict[str, Any
                 "tool": {
                     "driver": {
                         "name": "Orbit Security TLS & CT Monitor",
-                        "version": "1.3.0-dev",
+                        "version": "1.3.1",
                         "informationUri": "https://cmfh009.github.io/Orbit-Security/",
                         "rules": TLS_CT_SARIF_RULES,
                     }

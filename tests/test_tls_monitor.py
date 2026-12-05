@@ -208,6 +208,12 @@ def test_tls_and_ct_findings_wire_into_scoring_reporter_and_sarif(tmp_path):
     assert "$schema" in sarif
     run = sarif["runs"][0]
     assert run["tool"]["driver"]["name"] == "Orbit Security TLS & CT Monitor"
+    assert not run["tool"]["driver"]["version"].endswith("-dev")
+    import tomllib
+    from pathlib import Path
+
+    expected_ver = tomllib.loads((Path(__file__).resolve().parent.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    assert run["tool"]["driver"]["version"] == expected_ver
     rule_ids = {r["id"] for r in run["tool"]["driver"]["rules"]}
     result_rule_ids = {r["ruleId"] for r in run["results"]}
     assert result_rule_ids.issubset(rule_ids)

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-05T06:32:23.737Z",
+  "generatedAt": "2026-12-05T06:59:51.327Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "roadmap": {
     "activeStackId": "stack-2",
     "activeStackName": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
@@ -2491,7 +2491,7 @@
     "totalPages": 34,
     "portalCount": 9,
     "guideCount": 3,
-    "totalBytes": 907075,
+    "totalBytes": 907071,
     "totalSizeLabel": "885.8 KB",
     "warnKb": 100,
     "bloatedCount": 0,
@@ -2510,7 +2510,7 @@
         "path": "landing/index.html",
         "name": "index.html",
         "kind": "core",
-        "sizeBytes": 69668,
+        "sizeBytes": 69664,
         "kb": 68,
         "lines": 853,
         "bloated": false
@@ -2608,50 +2608,50 @@
     ]
   },
   "versionParity": {
-    "canonical": "1.3.0",
-    "gitTag": "v1.3.0",
-    "commitsAheadOfTag": 3,
+    "canonical": "1.3.1",
+    "gitTag": "v1.3.1",
+    "commitsAheadOfTag": 0,
     "sources": [
       {
         "id": "pyproject",
         "label": "pyproject.toml",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       },
       {
         "id": "packageJson",
         "label": "package.json",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       },
       {
         "id": "mainwpPhp",
         "label": "MainWP PHP",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       },
       {
         "id": "mainwpReadme",
         "label": "MainWP readme.txt",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       },
       {
         "id": "roadmapMd",
         "label": "ROADMAP.md",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       },
       {
         "id": "gitTag",
         "label": "Latest Git Tag",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "matches": true
       }
     ],
     "mismatches": [],
-    "ok": false,
-    "status": "warn"
+    "ok": true,
+    "status": "ok"
   },
   "landingDocsParity": {
     "inSync": true,
@@ -2667,19 +2667,11 @@
     "sizeLabel": "0 B"
   },
   "driftRadar": {
-    "status": "warn",
+    "status": "ok",
     "failCount": 0,
-    "warnCount": 1,
-    "totalCount": 1,
-    "alerts": [
-      {
-        "id": "tag-ahead",
-        "severity": "warn",
-        "category": "Release Tag",
-        "title": "3 commits ahead of v1.3.0",
-        "detail": "Unreleased commits sit on main past the latest version tag."
-      }
-    ]
+    "warnCount": 0,
+    "totalCount": 0,
+    "alerts": []
   },
   "sarifSummary": {
     "findings": 0,
@@ -2718,7 +2710,7 @@
         "artifactPresent": true,
         "badgeText": "LIVE ON PYPI",
         "badgeTone": "done",
-        "detail": "orbit-security==1.3.0 live on PyPI via OIDC Trusted Publisher"
+        "detail": "orbit-security==1.3.1 live on PyPI via OIDC Trusted Publisher"
       },
       {
         "id": "marketplace",
@@ -2727,7 +2719,7 @@
         "artifactPresent": true,
         "badgeText": "LISTED",
         "badgeTone": "done",
-        "detail": "CmfH009/Orbit-Security@v1.3.0 (Marketplace listing live)"
+        "detail": "CmfH009/Orbit-Security@v1.3.1 (Marketplace listing live)"
       },
       {
         "id": "mainwp",
@@ -2736,7 +2728,7 @@
         "artifactPresent": true,
         "badgeText": "ZIP BUILT",
         "badgeTone": "done",
-        "detail": "dist/orbit-security-mainwp-1.3.0.zip ready for release upload"
+        "detail": "dist/orbit-security-mainwp-1.3.1.zip ready for release upload"
       },
       {
         "id": "cloudflare",
@@ -2824,8 +2816,8 @@
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "warn",
-        "detail": "v1.3.0 (+3)",
+        "status": "ok",
+        "detail": "v1.3.1 synced",
         "targetView": "security"
       },
       {
@@ -2858,16 +2850,43 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 6,
+    "dirtyCount": 26,
     "dirtyFiles": [
-      "M docs/assets/radar_tunnel_state.json",
-      "M landing/assets/radar_tunnel_state.json",
-      "M public/dev-status.html",
-      "M public/dev-status.json",
-      "M roadmap.json",
-      "M scripts/devStatusCollector.mjs"
+      "M  README.md",
+      "M  ROADMAP.md",
+      "M  docs/RELEASE_DISTRIBUTION.md",
+      "M  docs/faq.html",
+      "M  docs/features.html",
+      "M  docs/index.html",
+      "M  docs/showcase.html",
+      "M  infra/cloudflare_worker_edge_headers.js",
+      "M  integrations/mainwp-orbit-security/README.md",
+      "M  integrations/mainwp-orbit-security/orbit-security-mainwp.php",
+      "M  integrations/mainwp-orbit-security/readme.txt",
+      "M  landing/faq.html",
+      "M  landing/features.html",
+      "M  landing/index.html",
+      "M  landing/showcase.html",
+      "M  package.json",
+      "M  public/dev-status.html",
+      "M  public/dev-status.json",
+      "M  pyproject.toml",
+      "M  scripts/build-landing-partials.mjs",
+      "M  scripts/dev-status-template.html",
+      "M  scripts/orbit_readiness_audit.py",
+      "M  src/orbit_security/perimeter/tls_monitor.py",
+      "M  tests/test_cloudflare_edge_worker.mjs",
+      "M  tests/test_pypi_packaging.py",
+      "M  tests/test_tls_monitor.py"
     ],
     "recentCommits": [
+      {
+        "hash": "299f563",
+        "date": "2026-12-04T23:33:07-07:00",
+        "type": "chore",
+        "scope": "roadmap",
+        "subject": "chore(roadmap): record live zero-dollar Cloudflare Pages and Stripe webhook Slice 2.6 cutover"
+      },
       {
         "hash": "3e0927d",
         "date": "2026-12-04T23:14:13-07:00",
@@ -2965,109 +2984,77 @@
         "type": "fix",
         "scope": "landing",
         "subject": "fix(landing): restore optional contactEmail input and terms#authorization link on split homepage"
-      },
-      {
-        "hash": "70fa05f",
-        "date": "2026-12-03T23:50:51-07:00",
-        "type": "feat",
-        "scope": "perimeter",
-        "subject": "feat(perimeter): add passive TLS expiry and Certificate Transparency delta monitor (Slice 5.1)"
       }
     ]
   },
   "latest": {
     "files": [
       {
-        "path": "scripts/devStatusCollector.mjs",
-        "lines": 622,
-        "mtimeMs": 1796452328052.6646,
-        "updatedAt": "2026-12-05T06:32:08.052Z"
+        "path": "landing/showcase.html",
+        "lines": 691,
+        "mtimeMs": 1796453297263.7358,
+        "updatedAt": "2026-12-05T06:48:17.263Z"
       },
       {
-        "path": "roadmap.json",
-        "lines": 660,
-        "mtimeMs": 1796452241607.1348,
-        "updatedAt": "2026-12-05T06:30:41.607Z"
+        "path": "landing/index.html",
+        "lines": 853,
+        "mtimeMs": 1796453297260.221,
+        "updatedAt": "2026-12-05T06:48:17.260Z"
+      },
+      {
+        "path": "landing/features.html",
+        "lines": 695,
+        "mtimeMs": 1796453297255.6663,
+        "updatedAt": "2026-12-05T06:48:17.255Z"
+      },
+      {
+        "path": "landing/faq.html",
+        "lines": 280,
+        "mtimeMs": 1796453297254.6714,
+        "updatedAt": "2026-12-05T06:48:17.254Z"
+      },
+      {
+        "path": "scripts/orbit_readiness_audit.py",
+        "lines": 921,
+        "mtimeMs": 1796453286708.1497,
+        "updatedAt": "2026-12-05T06:48:06.708Z"
+      },
+      {
+        "path": "scripts/build-landing-partials.mjs",
+        "lines": 246,
+        "mtimeMs": 1796453286342.8206,
+        "updatedAt": "2026-12-05T06:48:06.342Z"
       },
       {
         "path": "tests/test_cloudflare_edge_worker.mjs",
-        "lines": 348,
-        "mtimeMs": 1796450799568.6785,
-        "updatedAt": "2026-12-05T06:06:39.568Z"
+        "lines": 349,
+        "mtimeMs": 1796453249054.209,
+        "updatedAt": "2026-12-05T06:47:29.054Z"
       },
       {
-        "path": "tests/test_funnel_telemetry.py",
-        "lines": 165,
-        "mtimeMs": 1796450699071.6113,
-        "updatedAt": "2026-12-05T06:04:59.071Z"
+        "path": "tests/test_pypi_packaging.py",
+        "lines": 96,
+        "mtimeMs": 1796453248361.6323,
+        "updatedAt": "2026-12-05T06:47:28.361Z"
       },
       {
-        "path": "tests/test_challenger_m8_adversarial.py",
-        "lines": 265,
-        "mtimeMs": 1796450698696.059,
-        "updatedAt": "2026-12-05T06:04:58.696Z"
+        "path": "tests/test_tls_monitor.py",
+        "lines": 223,
+        "mtimeMs": 1796453247975.6423,
+        "updatedAt": "2026-12-05T06:47:27.975Z"
       },
       {
-        "path": "scripts/sync_landing_to_docs.py",
-        "lines": 383,
-        "mtimeMs": 1796450631866.1726,
-        "updatedAt": "2026-12-05T06:03:51.866Z"
-      },
-      {
-        "path": "tests/test_x_ad_campaign.py",
-        "lines": 126,
-        "mtimeMs": 1796450461232.2456,
-        "updatedAt": "2026-12-05T06:01:01.232Z"
-      },
-      {
-        "path": "scripts/stage_newsjack_ad_campaign.py",
-        "lines": 466,
-        "mtimeMs": 1796450081696.5422,
-        "updatedAt": "2026-12-05T05:54:41.696Z"
-      },
-      {
-        "path": "tests/test_newsjack_ad_campaign.py",
-        "lines": 141,
-        "mtimeMs": 1796450055591.1309,
-        "updatedAt": "2026-12-05T05:54:15.591Z"
-      },
-      {
-        "path": "tests/test_meta_ad_campaign.py",
-        "lines": 105,
-        "mtimeMs": 1796450055219.0522,
-        "updatedAt": "2026-12-05T05:54:15.219Z"
+        "path": "src/orbit_security/perimeter/tls_monitor.py",
+        "lines": 670,
+        "mtimeMs": 1796453247611.1729,
+        "updatedAt": "2026-12-05T06:47:27.611Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 6,
-      "insertions": 245,
-      "deletions": 202,
-      "entries": [
-        {
-          "path": "docs/assets/radar_tunnel_state.json",
-          "changes": "13 +-"
-        },
-        {
-          "path": "landing/assets/radar_tunnel_state.json",
-          "changes": "13 +-"
-        },
-        {
-          "path": "public/dev-status.html",
-          "changes": "2 +-"
-        },
-        {
-          "path": "public/dev-status.json",
-          "changes": "342 +++++++++++++++++----------------"
-        },
-        {
-          "path": "roadmap.json",
-          "changes": "37 ++--"
-        },
-        {
-          "path": "scripts/devStatusCollector.mjs",
-          "changes": "40 ++--"
-        }
-      ]
+      "filesChanged": 0,
+      "insertions": 0,
+      "deletions": 0,
+      "entries": []
     },
     "retroLog": [
       {

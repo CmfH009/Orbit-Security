@@ -117,8 +117,9 @@ test('handleHealth & Pages Function /api/health respond 200 on GET and 405 on PO
   });
   assert.equal(getResp.status, 200);
   const body = await getResp.json();
+  const pkgVersion = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version;
   assert.equal(body.ok, true);
-  assert.equal(body.version, '1.3.0');
+  assert.equal(body.version, pkgVersion);
   assert.ok(body.endpoints.includes('/api/stripe/webhook'));
 
   const postResp = await handleHealth(
