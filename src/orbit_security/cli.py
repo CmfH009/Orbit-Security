@@ -16,6 +16,7 @@ from orbit_security.cli_handlers import (  # noqa: F401
     generate_takeover_poc_proof,
     handle_diff,
     handle_direct_fixpack,
+    handle_edge_ops,
     handle_email_audit,
     handle_license,
     handle_monthly_dispatch,
@@ -232,6 +233,19 @@ def build_parser() -> argparse.ArgumentParser:
     lic_parser.add_argument("--license-key", default=None, help="Explicit Commercial License Key token")
     lic_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON license verification output")
 
+    # Edge KV fulfillment sync & funnel telemetry summary command
+    edge_parser = subparsers.add_parser(
+        "edge-ops",
+        help="Inspect ORBIT_FUNNEL_KV / ORBIT_STRIPE_KV telemetry or idempotently stage paid subscriber fulfillment",
+    )
+    edge_parser.add_argument("--telemetry", action="store_true", help="Print read-only funnel and Stripe KV conversion summary (default)")
+    edge_parser.add_argument("--sync", action="store_true", help="Sync paid KV licenses into local subscriber records, portal, SLA PDF, and staged welcome email")
+    edge_parser.add_argument("--dry-run", action="store_true", help="Preview fulfillment sync without writing local files")
+    edge_parser.add_argument("--workspace-root", default=None, help="Optional workspace root override for fulfillment sync")
+    edge_parser.add_argument("--staging-dir", default=None, help="Optional staging directory for portals and welcome email drafts")
+    edge_parser.add_argument("--wrangler-toml", default=None, help="Optional path to wrangler.toml")
+    edge_parser.add_argument("--json", action="store_true", help="Print machine-readable JSON output")
+
     return parser
 
 
@@ -247,6 +261,7 @@ _DISPATCH = {
     "diff": handle_diff,
     "monthly-dispatch": handle_monthly_dispatch,
     "license": handle_license,
+    "edge-ops": handle_edge_ops,
 }
 
 

@@ -591,6 +591,51 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
   }
 
   let forwarded = false;
+  let operatorAlerted = false;
+  if (!duplicate && isPaidLicenseEvent && env && isAllowedPublicHttpsUrl(env.ORBIT_ALERT_WEBHOOK_URL)) {
+    const alertPlan = resolveStripeTierToLicensePlan(event);
+    const alertObj = (event && event.data && event.data.object) || {};
+    const alertCust = alertObj.customer_details || {};
+    const alertMeta = alertObj.metadata || {};
+    const alertTier = licenseTier || alertPlan.tier;
+    const alertSubId = String(alertObj.subscription || alertObj.id || eventId).trim().slice(0, 128);
+    const maskedAgency = maskAgencyLabel(
+      alertMeta.agency_name ||
+        alertCust.name ||
+        alertObj.customer_name ||
+        alertObj.client_reference_id ||
+        ""
+    );
+    const summaryLine = `Orbit Security paid event (${eventType}): tier=${alertTier} sub=${alertSubId} kid=${licenseKid || "none"} agency=${maskedAgency}`;
+    const alertBody = {
+      event: "orbit_paid_checkout",
+      event_id: eventId,
+      event_type: eventType,
+      livemode: Boolean(event.livemode),
+      tier: alertTier,
+      sub_id: alertSubId,
+      kid: licenseKid,
+      license_minted: licenseMinted,
+      agency_label: maskedAgency,
+      text: summaryLine,
+      content: summaryLine,
+    };
+    operatorAlerted = true;
+    schedule(
+      fetch(env.ORBIT_ALERT_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(alertBody),
+      })
+        .then((resp) => {
+          if (!resp.ok) {
+            console.error("orbit_operator_alert_status", eventId, resp.status);
+          }
+        })
+        .catch((err) => console.error("orbit_operator_alert_error", eventId, String(err)))
+    );
+  }
+
   if (!duplicate && env && isAllowedPublicHttpsUrl(env.STRIPE_UPSTREAM_WEBHOOK_URL)) {
     forwarded = true;
     schedule(
@@ -618,6 +663,7 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
       received: true,
       duplicate,
       forwarded,
+      operator_alerted: operatorAlerted,
       event_id: eventId,
       event_type: eventType,
       license_minted: licenseMinted,
@@ -627,6 +673,19 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
     },
     200
   );
+}
+
+export function maskAgencyLabel(rawLabel) {
+  const cleaned = String(rawLabel || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "")
+    .replace(/[^a-zA-Z0-9 _-]/g, " ")
+    .trim();
+  if (!cleaned) return "ag***";
+  const tokens = cleaned.split(/\s+/).filter(Boolean).slice(0, 4);
+  const masked = tokens
+    .map((tok) => `${tok.slice(0, Math.min(2, tok.length))}***`)
+    .join(" ");
+  return masked.slice(0, 48) || "ag***";
 }
 
 function bytesToBase64Url(bytes) {

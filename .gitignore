@@ -51,6 +51,7 @@ Thumbs.db
 
 # Node dependencies & Generated reports
 node_modules/
+.wrangler/
 reports/
 daily_briefings/
 scratch/

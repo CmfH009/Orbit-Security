@@ -9,7 +9,7 @@ Target: Organic open-source adoption (`pip install orbit-security`, GitHub Marke
 - Follow `<AGENT_SKILLS>/stop-slop/SKILL.md` before posting anything on X, LinkedIn, Reddit, or Hacker News.
 - Hard caps: LinkedIn connection notes `<= 200` chars; X posts `<= 280` chars (aim `<= 200` chars for rapid-fire builder takes); Show HN titles `<= 80` chars.
 - Formatting bans: zero em-dashes, zero en-dashes, zero hashtag blocks, zero rocket/shield/thread/chart/bulb/pointing emojis, and zero engagement-bait sign-offs. Ground every post in concrete DNS, DMARC, TLS/CT, CISA KEV, Ed25519 licensing, or CLI facts.
-- Telemetry routing: link live browser scanner demos to `https://orbit-security.pages.dev/` (enforcing CSP, 100/100 Grade A+, direct `ORBIT_FUNNEL_KV` recording).
+- Telemetry routing: link live browser scanner demos to `https://orbit-security.pages.dev/` (enforcing CSP, 100/100 Grade A+, direct `ORBIT_FUNNEL_KV` recording; inspect live counts via `python -m orbit_security.cli edge-ops --telemetry` and stage paid fulfillment via `--sync`).
 
 ## Executive Summary
 
@@ -266,15 +266,15 @@ https://orbit-security.pages.dev/?utm_source=linkedin&utm_medium=organic&utm_cam
 
 | Day | Platform | Organic Action |
 | :--- | :--- | :--- |
-| Day 1 | X (`@_arsoncode`) & LinkedIn | Ship v1.4.0 announcement with cat ad creative (DONE 2026-12-05). |
-| Day 2 | Reddit (`r/webdev`) | Post v1.4.0 Showoff Saturday walkthrough linking GitHub + `https://orbit-security.pages.dev/`. |
+| Day 1 | X (`@_arsoncode`), LinkedIn & Facebook | Ship v1.4.0 announcement with lap-cat creative (DONE 2026-12-05). |
+| Day 2 | Reddit (`r/webdev`) | Post v1.4.0 Showoff Saturday walkthrough linking GitHub + `https://orbit-security.pages.dev/` (DONE 2026-12-05 via `arsoncarson` / `u/MurkyMirror2506`; Show HN, `r/sysadmin`, and `r/netsec` held for Mon-Wed US mornings). |
 | Day 3 | X List | Quote-tweet breaking infosec news with passive DNS / DMARC engineering context. |
 | Day 4 | Hacker News | Submit `Show HN: Orbit Security v1.4` on a weekday morning US time with immediate maker comment. |
 | Day 5 | Reddit (`r/sysadmin`) | Share v1.4.0 DNS/DMARC/takeover + `--tls-ct` drift webhook workflow. |
 | Day 6 | X (`@_arsoncode`) | Post opt-in free passive perimeter check offer and deliver public scorecards. |
 | Day 7 | Reddit (`r/netsec`) | Post technical deep-dive on passive takeover false-positive guards, SSRF blocking, SARIF 2.1.0, and SHA-256 receipts. |
 | Day 8 | X List | Contribute technical replies on DMARC enforcement and CT log shadow certs. |
-| Day 9 | Meta Page | Post Astro-Cat Sentinel & Colab demo card to Orbit Security Facebook Page / Instagram. |
+| Day 9 | Meta Page | Share Astro-Cat Sentinel follow-up & Colab demo card on Orbit Security Facebook Page / Instagram. |
 | Day 10 | X (`@_arsoncode`) | Share reproducible benchmark metrics (`benchmark/index.html`) and before/after DNS hygiene fixpack. |
 | Day 11 | GitHub / MainWP | Share GitHub Marketplace `@v1.4.0` and MainWP `1.4.0` connector release notes in WordPress/MainWP community forums. |
 | Day 12 | X (`@_arsoncode`) | Share sticky PR scorecard + `.orbit-baseline.json` GitHub Action walkthrough (`v130_02_cms_kev_mainwp_pr_gate.jpg`). |

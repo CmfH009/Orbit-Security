@@ -431,3 +431,161 @@ test('mintCommercialLicenseKey signs domain-separated canonical Ed25519 tokens a
   assert.ok(stored.license_key.startsWith('ORBIT1.'));
   assert.equal(stored.tier, 'growth');
 });
+
+test('handleStripeWebhook dispatches optional fail-open operator alert on paid events without leaking PII or keys', async () => {
+  const kp = await crypto.webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pkcs8B64 = Buffer.from(await crypto.webcrypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+  const secret = 'whsec_test_operator_alert_secret';
+  const kv = makeMemoryKv();
+
+  const capturedAlerts = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    capturedAlerts.push({ url, init, body: JSON.parse(init.body) });
+    return new Response('ok', { status: 200 });
+  };
+
+  try {
+    const eventPayload = JSON.stringify({
+      id: 'evt_alert_paid_001',
+      type: 'checkout.session.completed',
+      livemode: true,
+      data: {
+        object: {
+          id: 'cs_live_alert_001',
+          subscription: 'sub_live_alert_001',
+          amount_total: 9900,
+          client_reference_id: 'northstar-agency-a1b2c3d4',
+          customer_details: {
+            name: 'Northstar Digital Agency',
+            email: 'founder@northstar-secret.example',
+          },
+        },
+      },
+    });
+    const ctx = makeCtx();
+    const resp = await handleStripeWebhook(
+      new Request('https://orbit-security.pages.dev/api/stripe/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Stripe-Signature': makeStripeHeader(eventPayload, secret),
+        },
+        body: eventPayload,
+      }),
+      {
+        STRIPE_WEBHOOK_SECRET: secret,
+        ORBIT_STRIPE_KV: kv,
+        ORBIT_LICENSE_ED25519_PRIVATE_KEY: pkcs8B64,
+        ORBIT_LICENSE_KID: 'k1',
+        ORBIT_ALERT_WEBHOOK_URL: 'https://hooks.alerts.example/orbit-paid',
+      },
+      ctx
+    );
+    await ctx.flush();
+
+    assert.equal(resp.status, 200);
+    const body = await resp.json();
+    assert.equal(body.operator_alerted, true);
+    assert.equal(capturedAlerts.length, 1);
+
+    const alertBody = capturedAlerts[0].body;
+    const serialized = JSON.stringify(alertBody);
+    assert.equal(alertBody.tier, 'pro');
+    assert.equal(alertBody.sub_id, 'sub_live_alert_001');
+    assert.equal(alertBody.kid, 'k1');
+    assert.ok(alertBody.agency_label && alertBody.agency_label.includes('***'));
+    // Must never leak raw email, full agency name, private key, or ORBIT1 license token
+    assert.equal(serialized.includes('founder@northstar-secret.example'), false);
+    assert.equal(serialized.includes('Northstar Digital Agency'), false);
+    assert.equal(serialized.includes('ORBIT1.'), false);
+    assert.equal(serialized.includes(pkcs8B64.slice(0, 16)), false);
+
+    // Duplicate delivery must NOT re-alert
+    const dupCtx = makeCtx();
+    const dupResp = await handleStripeWebhook(
+      new Request('https://orbit-security.pages.dev/api/stripe/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Stripe-Signature': makeStripeHeader(eventPayload, secret),
+        },
+        body: eventPayload,
+      }),
+      {
+        STRIPE_WEBHOOK_SECRET: secret,
+        ORBIT_STRIPE_KV: kv,
+        ORBIT_LICENSE_ED25519_PRIVATE_KEY: pkcs8B64,
+        ORBIT_LICENSE_KID: 'k1',
+        ORBIT_ALERT_WEBHOOK_URL: 'https://hooks.alerts.example/orbit-paid',
+      },
+      dupCtx
+    );
+    await dupCtx.flush();
+    assert.equal(dupResp.status, 200);
+    assert.equal((await dupResp.json()).operator_alerted, false);
+    assert.equal(capturedAlerts.length, 1);
+
+    // Private/internal alert URL must be blocked by SSRF guard (isAllowedPublicHttpsUrl)
+    const invoicePayload = JSON.stringify({
+      id: 'evt_alert_ssrf_002',
+      type: 'invoice.paid',
+      livemode: false,
+      data: { object: { id: 'in_002', subscription: 'sub_ssrf_002', amount_paid: 2900 } },
+    });
+    const ssrfCtx = makeCtx();
+    const ssrfResp = await handleStripeWebhook(
+      new Request('https://orbit-security.pages.dev/api/stripe/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Stripe-Signature': makeStripeHeader(invoicePayload, secret),
+        },
+        body: invoicePayload,
+      }),
+      {
+        STRIPE_WEBHOOK_SECRET: secret,
+        ORBIT_STRIPE_KV: kv,
+        ORBIT_ALERT_WEBHOOK_URL: 'https://127.0.0.1/internal-alert',
+      },
+      ssrfCtx
+    );
+    await ssrfCtx.flush();
+    assert.equal(ssrfResp.status, 200);
+    assert.equal((await ssrfResp.json()).operator_alerted, false);
+    assert.equal(capturedAlerts.length, 1);
+
+    // Fail-open: webhook fetch rejection still returns 200 OK to Stripe
+    globalThis.fetch = async () => {
+      throw new Error('upstream_alert_timeout');
+    };
+    const failOpenPayload = JSON.stringify({
+      id: 'evt_alert_failopen_003',
+      type: 'invoice.paid',
+      livemode: true,
+      data: { object: { id: 'in_003', subscription: 'sub_failopen_003', amount_paid: 5900 } },
+    });
+    const failCtx = makeCtx();
+    const failResp = await handleStripeWebhook(
+      new Request('https://orbit-security.pages.dev/api/stripe/webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Stripe-Signature': makeStripeHeader(failOpenPayload, secret),
+        },
+        body: failOpenPayload,
+      }),
+      {
+        STRIPE_WEBHOOK_SECRET: secret,
+        ORBIT_STRIPE_KV: kv,
+        ORBIT_ALERT_WEBHOOK_URL: 'https://hooks.alerts.example/orbit-paid',
+      },
+      failCtx
+    );
+    await failCtx.flush();
+    assert.equal(failResp.status, 200);
+    assert.equal((await failResp.json()).ok, true);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
