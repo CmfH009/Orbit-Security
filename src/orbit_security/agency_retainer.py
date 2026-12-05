@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security: Multi-Tenant Agency White-Label Retainer Tier (agency_retainer.py).
 
 Provides multi-tenant agency retainer management, tiered subscriptions

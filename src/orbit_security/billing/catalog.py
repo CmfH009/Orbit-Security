@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Canonical commercial pricing catalog, tier alias resolution, and Stripe env helpers."""
 
 from __future__ import annotations

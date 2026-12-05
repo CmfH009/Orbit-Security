@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security: Autonomous external perimeter hygiene, subdomain takeover sentinel, and white-label client security auditing."""
 
 from __future__ import annotations

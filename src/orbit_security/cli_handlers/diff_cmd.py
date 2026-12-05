@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """CLI handler for `orbit-security diff` fleet baseline comparison and drift alerting (Slice 5.2)."""
 
 from __future__ import annotations

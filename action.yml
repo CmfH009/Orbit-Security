@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 name: "Orbit Security — CI/CD PR & Perimeter Gate"
 description: "Autonomous AST Code Sentinel, CISA KEV Dependency & PR Auditor, Static Secret Gate, and Perimeter Recon for CI/CD pipelines."
 author: "Orbit Security (Carson Haynes @_arsoncode)"

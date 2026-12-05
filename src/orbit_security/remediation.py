@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security Automated DNS Remediation Generator (remediation.py).
 
 Produces exact copy-paste DNS records and Terraform HCL blocks

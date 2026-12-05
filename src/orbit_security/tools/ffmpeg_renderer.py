@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Automation wrapper around ffmpeg.exe and ffprobe.exe.
 
 Enables programmatic creation of high-definition video clips, radar teasers,

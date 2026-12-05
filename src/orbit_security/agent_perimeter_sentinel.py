@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security: LLM Agent Perimeter & Prompt Injection Sentinel (agent_perimeter_sentinel.py).
 ================================================================================================
 Audits public web targets for exposed AI agent chat widgets, API endpoints,

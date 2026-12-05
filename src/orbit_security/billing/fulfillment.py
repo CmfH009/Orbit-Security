@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """SLA certificate PDF synthesis, subscriber persistence, and workspace isolation helpers."""
 
 from __future__ import annotations

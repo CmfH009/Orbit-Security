@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security — Composite GitHub Action Entrypoint & SARIF 2.1.0 Exporter.
 
 Executes the Orbit Security CI/CD PR & Perimeter Gate across three engines:

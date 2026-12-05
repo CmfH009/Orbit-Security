@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.tools.deploy_oracle_sentinel: Zero-Trust Oracle ARM64 Cloud Deployer.
 =======================================================================================
 Renders hardened cloud-init bundles for Oracle Cloud Always Free (VM.Standard.A1.Flex,

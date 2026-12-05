@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Passive WordPress/CMS KEV Risk Mapper & MainWP Connector Bridge (Slice 5.3).
 
 Performs strictly read-only passive HTTP GET checks for exposed xmlrpc.php,

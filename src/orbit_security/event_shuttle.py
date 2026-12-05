@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.event_shuttle: Private Encrypted Blackboard Event Shuttle.
 =================================================================================
 Provides zero-trust, authenticated event replication from remote cloud nodes

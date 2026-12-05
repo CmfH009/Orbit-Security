@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Modular radar telemetry service, onboarding/funnel store, tunnel watchdog, and HTTP server."""
 
 from __future__ import annotations

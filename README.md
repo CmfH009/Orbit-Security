@@ -3,7 +3,7 @@
 [![Orbit Security Perimeter Sentinel](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml/badge.svg)](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/CmfH009/Orbit-Security?color=cyan&label=release)](https://github.com/CmfH009/Orbit-Security/releases/latest)
 [![PyPI version](https://img.shields.io/pypi/v/orbit-security?color=10B981&label=PyPI)](https://pypi.org/project/orbit-security/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License: AGPL-3.0-or-later OR Commercial](https://img.shields.io/badge/License-AGPLv3%20%2F%20Commercial-10B981.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
 [![Live Demo & Fleet Center](https://img.shields.io/badge/Fleet%20Center-Live%20Demo-10B981)](https://cmfh009.github.io/Orbit-Security/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
@@ -18,6 +18,7 @@
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | Phase plan (Trust Surface → Product Integrity → Revenue Loop → AI-Search Authority → Scale & Harden) with owners, exit gates, risk register and a 14-day view |
 | [`SECURITY.md`](SECURITY.md) | Coordinated Vulnerability Disclosure policy, RFC 9116 `security.txt`, and CFAA Safe Harbor rules of engagement |
+| [`LICENSING.md`](LICENSING.md) | Plain-English Dual-License (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) & CI/CD FAQ |
 | Live showcase | <https://cmfh009.github.io/Orbit-Security/> · About: <https://cmfh009.github.io/Orbit-Security/about.html> |
 
 **Shipped in `v1.3.1` (building on `v1.3.0`):** Modularized core engine subpackages, live Cloudflare Pages enforcing CSP + 7/7 HTTP security headers (`100/100 Grade A+`, `0` header warnings) and signed webhook/funnel edge functions, passive TLS/CT expiry & shadow-cert monitoring (`--tls-ct`), versioned fleet baseline diff (`orbit-security diff`) with Slack/Discord/HMAC webhook drift alerts, passive WordPress/CMS KEV risk mapping (`--cms-kev`), upgraded composite GitHub Action (`CmfH009/Orbit-Security@v1.3.1`) with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 export, scheduled 1st-of-month white-label PDF dispatch (`orbit-security monthly-dispatch`), MainWP `1.3.1` connector, and a zero-install Google Colab audit notebook.
@@ -36,6 +37,15 @@ Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
 | **Alerting & Support** | DIY webhook/Slack wiring | Dedicated Slack/webhook drift alerts, priority support, and custom SLA/security reviews (Pro tier) |
 
 Busy Shopify and WordPress agencies pay **$59/mo ($1.48/site)** to skip maintaining scripts and cron jobs and hand clients branded monthly reports on `$250/mo` care plans. -> [Start Managed Plan](https://cmfh009.github.io/Orbit-Security/#pricing)
+
+### Dual Licensing (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`)
+
+Starting after `v1.3.1` (for `v1.4.0` onward), Orbit Security is dual-licensed by **Carson (CmfH009)**:
+
+- **Open Source (`$0`):** [`LICENSE`](LICENSE) (`AGPL-3.0-or-later`). All scanning, DNS/DMARC/takeover checks, TLS/CT monitoring, CMS/KEV mapping, MainWP connector, and GitHub Action CI/CD gates are 100% free. Running the CLI or GitHub Action against your own repositories or client domains **never** triggers AGPLv3 copyleft on your code or websites (see [`LICENSING.md`](LICENSING.md)).
+- **Commercial License (`$29 / $59 / $99 per mo` or Custom OEM):** [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md) (`LicenseRef-Orbit-Commercial`). Unlocks clean `--white-label` removal of AGPLv3 Section 7(b) output attribution, hosted SaaS/network modifications without Section 13 source disclosure, and non-AGPL redistribution.
+- **Historical Boundary:** Releases `v1.3.1` (`2aa6df6`) and earlier remain permanently licensed under the MIT License.
+- **Governance & Attribution:** See [`NOTICE`](NOTICE) (Section 7(b) attribution and third-party notices), [`TRADEMARKS.md`](TRADEMARKS.md) (brand & Astro-Cat rules), [`CLA.md`](CLA.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

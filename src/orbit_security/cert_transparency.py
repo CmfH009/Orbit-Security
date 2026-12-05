@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.cert_transparency: Certificate Transparency (CT) Log Sentinel.
 =============================================================================
 Passively monitors public Certificate Transparency log streams (e.g. crt.sh)

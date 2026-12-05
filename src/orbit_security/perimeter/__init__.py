@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Modular perimeter audit subpackage backing orbit_security.scanner."""
 
 from orbit_security.perimeter.cms_kev import (

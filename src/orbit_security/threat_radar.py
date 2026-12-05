@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 r"""
 threat_radar.py: X Infosec News & Threat Radar Swarm for Project ORBIT
 ======================================================================

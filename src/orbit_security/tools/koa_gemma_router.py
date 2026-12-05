@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Koa / Gemma High-Performance Local Decision Router.
 
 Executes deterministic sub-50ms (and down to 0.5ms via Tier 0 reflex) structured

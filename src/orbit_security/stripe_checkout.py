@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security Stripe Self-Service Checkout & Signup Server.
 
 Thin HTTP and function adapter over the deep ``BillingOnboarding`` module

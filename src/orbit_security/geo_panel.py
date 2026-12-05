@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Generative Engine Optimization (GEO) Prompt Panel & AI Citation Tracker.
 
 Fulfills ROADMAP.md W3.2:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security Automated Stripe Webhook Onboarding & Provisioning (stripe_webhook.py).
 
 Thin adapter over the deep ``BillingOnboarding`` module

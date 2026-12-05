@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Modular billing & agency onboarding subpackage backing orbit_security.billing_onboarding."""
 
 from orbit_security.billing.catalog import (

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Stripe HTTP transport adapters, HMAC-SHA256 webhook verification, and SLA crypto helpers."""
 
 from __future__ import annotations

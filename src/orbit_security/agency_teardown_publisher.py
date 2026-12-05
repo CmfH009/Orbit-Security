@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """agency_teardown_publisher.py — Automated Agency Teardown & Campaign Publisher.
 =================================================================================
 Transforms raw DNS security audit findings into concise, high-converting

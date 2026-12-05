@@ -95,6 +95,11 @@ jobs:
           node --test tests/devStatus.test.mjs
           node scripts/check_architecture_ratchet.mjs
 
+      - name: SPDX Headers & Dual-License Governance Gate
+        run: |
+          python -m pip install --quiet pytest pyyaml
+          python -m pytest -q tests/test_spdx_and_licensing_metadata.py
+
       - name: AST Code Sentinel, Secret & CISA KEV PR Security Gate
         run: |
           python scripts/github_action_entrypoint.py \

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """GhostDNS: Dedicated Dangling CNAME & DNS Drift Sentinel (ghost_dns.py).
 
 Commercial micro-SaaS module ($29/mo Store Sentinel, $199/mo Agency Fleet).

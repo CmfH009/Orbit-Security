@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """SSRF guards, reserved/parked domain detection, and public-host RoE checks."""
 
 from __future__ import annotations

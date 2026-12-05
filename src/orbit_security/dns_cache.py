@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """High-performance local DNS caching resolver for Orbit Security.
 
 Push bare-metal workstation and local network throughput to near-zero latency

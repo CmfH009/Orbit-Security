@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.radar_lead_enricher: Background OSINT & Lead Enrichment Engine.
 =================================================================================
 Automatically enriches domains probed in the ORBIT // PERIMETER RADAR TERMINAL by:

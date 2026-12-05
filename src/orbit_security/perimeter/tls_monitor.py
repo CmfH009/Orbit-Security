@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Passive TLS Certificate Expiry, Protocol Hygiene & Certificate Transparency Delta Monitor (Slice 5.1).
 
 Performs read-only TLS handshake inspection and passive Certificate Transparency

@@ -33,7 +33,7 @@
     "spf"
   ],
   "author": "CmfH009",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/CmfH009/Orbit-Security/issues"

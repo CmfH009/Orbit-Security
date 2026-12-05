@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """RFC 7208 recursive SPF tree resolver and SPF/DKIM/DMARC/MTA-STS/BIMI email auth analyzer."""
 
 from __future__ import annotations

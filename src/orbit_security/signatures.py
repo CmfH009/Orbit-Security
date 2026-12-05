@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security: SaaS Subdomain Takeover Signatures Database.
 
 Ingested from EdOverflow/can-i-take-over-xyz, Nuclei templates, and curated

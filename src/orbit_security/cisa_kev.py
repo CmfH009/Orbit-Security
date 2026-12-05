@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.cisa_kev: CISA Known Exploited Vulnerabilities (KEV) Correlator Engine.
 ====================================================================================
 Cross-references detected external web server banners, software stacks, and versions

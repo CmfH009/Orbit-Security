@@ -1,4 +1,6 @@
 <?php
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+// SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 /**
  * Plugin Name:       Orbit Security for MainWP
  * Plugin URI:        https://cmfh009.github.io/Orbit-Security/
@@ -8,8 +10,8 @@
  * Requires PHP:      7.4
  * Author:            Orbit Security (Carson Haynes)
  * Author URI:        https://cmfh009.github.io/Orbit-Security/
- * License:           MIT
- * License URI:       https://opensource.org/licenses/MIT
+ * License:           AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+ * License URI:       https://github.com/CmfH009/Orbit-Security/blob/main/LICENSE
  * Text Domain:       orbit-security-mainwp
  */
 

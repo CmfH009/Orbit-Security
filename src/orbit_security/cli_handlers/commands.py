@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """CLI command handlers for remediate, takeover-poc, pr-gate, radar, email-audit, telemetry, tui, and osint."""
 
 from __future__ import annotations

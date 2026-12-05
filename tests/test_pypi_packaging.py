@@ -16,7 +16,11 @@ def test_pyproject_metadata_for_pypi():
     assert project["version"] == "1.3.1"
     assert project["requires-python"] == ">=3.12"
     assert (ROOT / "LICENSE").is_file()
+    assert (ROOT / "LICENSE-COMMERCIAL.md").is_file()
+    assert (ROOT / "NOTICE").is_file()
     assert (ROOT / "README.md").is_file()
+    assert project["license"] == "AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial"
+    assert {"LICENSE", "LICENSE-COMMERCIAL.md", "NOTICE"}.issubset(set(project.get("license-files", [])))
     scripts = project["scripts"]
     assert scripts["orbit-security"] == "orbit_security.cli:main"
     assert scripts["orbit-recon"] == "orbit_security.cli:main_recon"
@@ -32,7 +36,7 @@ def test_pyproject_metadata_for_pypi():
 
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     assert pkg["version"] == project["version"]
-    assert pkg["license"] == "MIT"
+    assert pkg["license"] == "AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial"
 
 
 def test_publish_pypi_workflow_oidc_and_verification():

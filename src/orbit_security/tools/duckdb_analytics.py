@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """In-process and CLI analytical OLAP engine using DuckDB.
 
 Provides fast SQL analytics over Parquet, CSV, and JSON DNS telemetry, CVE feeds,

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Fast HTTP and TLS Reconnaissance Probe wrapping xh / xhs.
 
 Provides high-throughput security reconnaissance, header auditing, and TLS/certificate

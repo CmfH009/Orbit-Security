@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.input_sanitizer: Deterministic Input Sanitization & Threat Neutralization.
 ====================================================================================
 Guards the Orbit Security engine and autonomous agents against:

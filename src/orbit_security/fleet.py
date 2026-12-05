@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security Fleet Management & Multi-Client Retainer Registry (fleet.py).
 
 Provides persistent client target management, scheduled continuous surveillance,

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.private_alerting: Closed-Loop Private Triage & Alerting Sentinel.
 ===================================================================================
 Dispatches secure, authenticated alerts to private operations channels (Slack/Discord

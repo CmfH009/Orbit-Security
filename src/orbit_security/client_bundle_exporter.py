@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security White-Label Client Remediation & Export Bundle compatibility facade.
 
 Implementation is decomposed under ``orbit_security.bundling``:

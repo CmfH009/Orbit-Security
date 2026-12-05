@@ -657,7 +657,7 @@
                 icon: "🧭",
                 label: "BUILT FOR REAL AGENCIES",
                 title: "3/3 🧭 BUILT FOR REAL AGENCIES",
-                text: "MIT-licensed open-core CLI on PyPI paired with optional zero-ops Agency Cloud—built local-first with full empirical verification.",
+                text: "AGPLv3 + Commercial dual-licensed open-core CLI on PyPI paired with optional zero-ops Agency Cloud—built local-first with full empirical verification.",
                 btnText: "🎉 Finish Showcase Tour!",
                 actionLabel: "Continue Tour: Security Labs →",
                 actionHref: "labs.html?tour=1"

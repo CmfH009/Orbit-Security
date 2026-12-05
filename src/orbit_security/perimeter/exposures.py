@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Passive security.txt, subdomain takeover, and sensitive-path exposure audit mixin."""
 
 from __future__ import annotations

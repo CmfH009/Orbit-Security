@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.report_verifier: Empirical Report Critic & Anti-Hallucination Gate.
 ==================================================================================
 Routes automated briefings, executive teardowns, and vulnerability advisories through

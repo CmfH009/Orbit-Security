@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Versioned flat JSON fleet baseline snapshot schema and diff engine (Slice 5.2).
 
 Compares current Orbit Security scan snapshots against a known fleet baseline to

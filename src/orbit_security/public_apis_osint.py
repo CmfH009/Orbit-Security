@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Orbit Security: Public APIs OSINT Bridge.
 Pure Python standard library implementation adhering to Majestic Monolith standards.
 Connects C:\\AgyHut\\reference\\public-apis to Orbit Security reconnaissance pipelines.

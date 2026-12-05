@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """DNS/HTTP/CT probe adapters (live network & deterministic in-memory test harness)."""
 
 from __future__ import annotations

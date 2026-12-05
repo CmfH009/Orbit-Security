@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Everything CLI (es.exe) Search Adapter.
 
 Provides high-performance, sub-5ms path lookups, regex searches, and file finding

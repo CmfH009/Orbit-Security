@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 r"""
 deal_desk.py: Retainer Deal Desk Concierge (Revenue Conversion & Inbound Negotiation)
 ===================================================================================
@@ -11,6 +13,7 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import os
 import re
 import sys
@@ -19,6 +22,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from orbit_security.billing_onboarding import resolve_deal_desk_tier_key
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 WORKSPACE_ROOT = Path("C:/AgyHut/") if Path("C:/AgyHut/").exists() else REPO_ROOT.parent

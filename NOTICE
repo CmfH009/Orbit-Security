@@ -1,0 +1,68 @@
+Orbit Security — Legal Notice, Attribution & Third-Party Disclosures
+====================================================================
+
+Copyright (c) 2026 Carson (CmfH009)
+Project Home: https://github.com/CmfH009/Orbit-Security
+Website:      https://cmfh009.github.io/Orbit-Security/
+
+1. Dual-License Model
+---------------------
+SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+
+Starting with v1.4.0 (and main commits after v1.3.1 / commit 2aa6df6),
+Orbit Security is dual-licensed under:
+  - GNU Affero General Public License v3.0 or later (see LICENSE), OR
+  - Orbit Security Commercial License (see LICENSE-COMMERCIAL.md).
+
+Releases v1.3.1 (git tag v1.3.1, commit 2aa6df6) and earlier remain
+permanently licensed under the MIT License.
+
+2. AGPLv3 Section 7(b) Preservation of Attribution Notices
+----------------------------------------------------------
+Pursuant to Section 7(b) of the GNU Affero General Public License v3.0,
+redistribution, modification, or network-service operation of Orbit Security
+under AGPL-3.0-or-later requires preserving reasonable legal notices and
+author attributions, including:
+  - This NOTICE file and upstream copyright statements ("Copyright (c) 2026
+    Carson (CmfH009)").
+  - The "Powered by Orbit Security" / Orbit Security provenance attribution
+    displayed in CLI output, executive PDFs, HTML client portals, Markdown
+    reports, JSON snapshots, and SARIF 2.1.0 exports generated under the
+    free AGPL-3.0-or-later license.
+
+Removal or white-label replacement of Orbit Security output attribution
+requires an active Commercial License (see LICENSE-COMMERCIAL.md).
+
+3. Trademark Notice
+-------------------
+"Orbit Security", the Orbit Security shield mark, and the Astro-Cat / Simple
+Cat mascot artwork are trademarks and brand assets of Carson (CmfH009) /
+Orbit Security Operations. Neither AGPL-3.0-or-later nor this NOTICE grants
+trademark rights. See TRADEMARKS.md for permitted nominative and fork use.
+
+4. Third-Party Open-Source Components
+-------------------------------------
+Orbit Security depends on open-source packages installed via standard package
+managers (not vendored in modified form) under compatible licenses:
+
+Python Core Runtime Dependencies (declared in pyproject.toml):
+  - dnspython          — ISC License
+  - httpx              — BSD-3-Clause License
+  - jinja2             — BSD-3-Clause License
+  - pydantic           — MIT License
+  - python-dotenv      — BSD-3-Clause License
+  - reportlab          — BSD-3-Clause License
+  - rich               — MIT License
+  - certifi (trans.)   — MPL-2.0 License
+  - typing-extensions  — PSF-2.0 License
+
+Python Optional Extra Dependencies (not required for core CLI / CI installs):
+  - [media] edge-tts   — LGPL-3.0-or-later (dynamically imported optional
+                         extra only; never vendored or statically linked)
+  - [media] pillow     — MIT-CMU License
+  - [ops/ai/analytics] — psutil, pyperclip, numpy (BSD); requests (Apache-2.0);
+                         duckdb (MIT); pywin32 (PSF-2.0)
+
+Development & Landing CSS Build Toolchain (package.json devDependencies only):
+  - tailwindcss / @tailwindcss/cli — MIT License (and permissive/MPL-2.0
+                                     build-only transitive packages)

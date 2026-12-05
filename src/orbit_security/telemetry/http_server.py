@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Zero-dependency HTTP ingestion server and CLI observer for radar telemetry."""
 
 from __future__ import annotations

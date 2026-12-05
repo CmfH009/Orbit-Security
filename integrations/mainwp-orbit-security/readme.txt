@@ -5,8 +5,8 @@ Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
 Stable tag: 1.3.1
-License: MIT
-License URI: https://opensource.org/licenses/MIT
+License: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+License URI: https://github.com/CmfH009/Orbit-Security/blob/main/LICENSE
 
 Lightweight passive RFC-8484 DNS-over-HTTPS DMARC and SPF perimeter hygiene widget for MainWP agency dashboards.
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Passive HTTP security headers, WAF detection, public secret leaks, third-party scripts, and TLS audit mixin."""
 
 from __future__ import annotations

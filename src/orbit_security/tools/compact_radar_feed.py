@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.tools.compact_radar_feed: Radar Payload Compaction Tool.
 ========================================================================
 Compacts 250,000+ raw vulnerability records into an ultra-fast, lightweight

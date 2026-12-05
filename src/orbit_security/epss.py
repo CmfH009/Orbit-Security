@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """orbit_security.epss: Exploit Prediction Scoring System (EPSS) Correlator Engine.
 =================================================================================
 Correlates detected perimeter CVEs and software versions against FIRST EPSS scores

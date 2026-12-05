@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial
+# SPDX-FileCopyrightText: 2026 Carson (CmfH009)
 """Media Harvester wrapper around yt-dlp for Cyber Threat Intelligence (CTI).
 
 Downloads and extracts audio, transcripts, and metadata from security conference talks
