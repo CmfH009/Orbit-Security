@@ -1,161 +1,120 @@
-# Orbit Security — LinkedIn B2B Organic & Paid Expansion Strategy
+# Orbit Security v1.3.0: LinkedIn Organic B2B Strategy
 
-A complete blueprint for establishing Carson's authority as Founder & Principal Systems Architect and driving agency inbound pipeline through LinkedIn.
-
----
+Budget Mode: Strictly `$0` organic distribution.
+Policy Gate: `COMMERCIAL_OUTREACH_FROZEN = True` (zero unsolicited cold InMail pitches; inbound replies and warm <=200-char builder connections only).
 
 ## Part 0: Voice & Anti-Slop Guardrails (Mandatory)
-- **Connection Note Character Cap**: Strictly `<= 200` characters (aim for `160–185` chars so it fits LinkedIn's 200-char limit without truncation).
-- **Zero LinkedIn Broetry**: Read `<AGENT_SKILLS>/stop-slop/SKILL.md` before drafting any post or DM. No em-dashes (`—`), no one-sentence-per-line dramatic pauses, no `#HashtagSoup`, no `🥂/🚀/👉` emojis, and no fake engagement bait. Write in Carson's direct first-person engineering voice.
+- **Connection Note Character Cap:** Strictly `<= 200` characters (aim for `160-185` chars so it fits LinkedIn's default cap without truncation).
+- **Zero LinkedIn Broetry:** Follow `<AGENT_SKILLS>/stop-slop/SKILL.md` on every post and reply. No em-dashes, no one-sentence-per-line dramatic staccato, no hashtag blocks, no rocket/shield/champagne/finger-point emojis, and no engagement bait ("Drop a comment below!", "Thoughts?"). Write in Carson's direct first-person engineering voice grounded in concrete v1.3.0 tools and numbers.
 
----
+## Part 1: Orbit Security LinkedIn Company Page Setup
 
-## Part 1: Orbit Security LinkedIn Company Page Setup Blueprint
+Create or update the LinkedIn Company Page at [linkedin.com/company/setup/new/](https://www.linkedin.com/company/setup/new/).
 
-Create a LinkedIn Company page via [linkedin.com/company/setup/new/](https://www.linkedin.com/company/setup/new/) using your agency email (`carsonmail009@gmail.com`).
+### Company Details
+- **Company Name:** Orbit Security
+- **LinkedIn Public URL:** `linkedin.com/company/orbit-security-operations`
+- **Website:** `https://cmfh009.github.io/Orbit-Security/`
+- **Industry:** Computer and Network Security / Software Development
+- **Company Size:** 2-10 employees
+- **Company Type:** Privately Held
+- **Tagline (114/120 chars):**
+  > Passive attack surface hygiene, drift webhooks, and white-label monthly security PDFs for web and Shopify agencies.
 
-### Company Details:
-- **Company Name**: Orbit Security
-- **LinkedIn Public URL**: `linkedin.com/company/orbit-security-operations`
-- **Website**: `https://cmfh009.github.io/Orbit-Security/`
-- **Industry**: Computer and Network Security / Software Development
-- **Company Size**: 2–10 employees
-- **Company Type**: Privately Held
-- **Tagline** (120 chars max):
-  > Autonomous attack surface hygiene & white-label security intelligence for modern web and Shopify agencies.
+### Profile Imagery
+- **Logo (1:1):** `landing/assets/orbit_ad_square.jpg` (or `landing/assets/orbit_cats_pounce.jpg`)
+- **Banner (16:9):** `landing/assets/orbit_ad_banner.jpg`
 
-### Profile Imagery:
-- **Logo (300x300 px)**: `assets/orbit_ad_square.jpg` (or the emerald OS shield badge)
-- **Banner (1128x191 px)**: `assets/orbit_ad_banner.jpg` (Obsidian & Emerald engineering workstation)
+### About Section (Overview)
+```text
+Orbit Security builds passive external perimeter auditing and automated white-label security reporting for Shopify Plus, WordPress, and web development agencies.
 
-### About Section (Overview):
-```markdown
-Orbit Security delivers autonomous perimeter hygiene, continuous subdomain takeover monitoring, and white-label client security intelligence built specifically for digital web and Shopify agencies.
+After a site launches, third-party SaaS CNAMEs expire into dangling takeover vectors, DMARC policies stay stuck on p=none, certificates expire or spawn shadow entries in CT logs, and exposed CMS endpoints go unnoticed. Orbit Security catches that drift externally over DNS-over-HTTPS and public TLS/HTTP metadata with zero cloud write keys and zero server agents.
 
-Modern agencies pour hundreds of hours into building exceptional web applications. But after launch, dangling DNS records, forgotten staging servers, and decaying security headers create invisible liabilities that threaten client trust.
+What ships in Orbit Security v1.3.0 (MIT open-core + managed agency cloud):
+- PyPI CLI (pip install orbit-security) and zero-install Google Colab audit notebook
+- 52-provider dangling CNAME takeover detection and RFC 7489 DMARC/SPF validation
+- Passive TLS expiry and Certificate Transparency shadow-cert checks (--tls-ct)
+- Versioned fleet baseline diffs (orbit-security diff) with Slack, Discord, and HMAC webhook alerts
+- Passive WordPress/CMS KEV risk mapping (--cms-kev) and MainWP 1.3.0 agency widget
+- Composite GitHub Action (CmfH009/Orbit-Security@v1.3.0) with sticky PR scorecards, .orbit-baseline.json suppression, and SARIF 2.1.0 upload
+- Automated 1st-of-month white-label PDF dispatch (Starter $29/mo for 15 sites, Growth $59/mo for 40 sites, Pro $99/mo for 100 sites)
 
-Orbit Security bridges this gap with non-intrusive, RFC-compliant surveillance. 
-
-Led by Carson (Founder & Principal Systems Architect) with autonomous 24/7 background telemetry powered by our proprietary Nova Sentinel Engine, we provide agencies with:
-• Continuous Attack Surface Telemetry (Zero-install, passive probes)
-• Subdomain Takeover & Dangling CNAME Sentinels
-• Automated White-Label Client PDF Audits (Branded with your agency logo)
-• High-Margin Care Plan Retainer Upsells ($200–$500/mo per client)
-
-Learn more and explore our live platform at https://cmfh009.github.io/Orbit-Security/
+Live browser scanner and documentation: https://cmfh009.github.io/Orbit-Security/
 ```
 
-### Action Button:
-- **Button Type**: Visit website
-- **URL**: `https://cmfh009.github.io/Orbit-Security/`
+### Action Button
+- **Button Type:** Visit website
+- **URL:** `https://cmfh009.github.io/Orbit-Security/`
 
----
+## Part 2: Carson's Personal Profile Optimization
 
-## Part 2: Carson's Personal Profile Optimization Blueprint
+### 1. Headline
+> Founder & Systems Architect at Orbit Security | Passive Perimeter Auditing, CI/CD KEV Gating & White-Label Agency Reporting
 
-Optimizing Carson's profile to convert profile visits from agency owners into inbound trials.
+### 2. About / Summary
+```text
+I build open-source perimeter hygiene tools for web, Shopify Plus, and WordPress agencies.
 
-### 1. Headline:
-> **Founder & Principal Systems Architect at Orbit Security | Autonomous Attack Surface Telemetry & White-Label Security for Web Agencies**
+When agencies finish a custom build, post-launch DNS drift creates quiet risk: forgotten promo subdomains pointing to canceled SaaS tools, DMARC sitting at p=none, expiring TLS certificates, and exposed .env or CMS paths. I architected Orbit Security so agencies can catch those issues externally without storing client AWS keys or installing server agents.
 
-### 2. About / Summary:
-```markdown
-I build systems that protect digital agencies from the silent post-launch liabilities they don't have time to monitor manually.
+Orbit Security v1.3.0 is published on PyPI (pip install orbit-security) and GitHub Marketplace (CmfH009/Orbit-Security@v1.3.0), with passive --tls-ct shadow-cert checks, orbit-security diff webhook alerts, WordPress --cms-kev mapping plus a MainWP 1.3.0 connector, sticky PR scorecards with .orbit-baseline.json suppression, a zero-install Google Colab demo, and automated 1st-of-month white-label PDF reports for client care plans.
 
-After an agency finishes a custom web or Shopify build, maintenance teams often inherit orphaned DNS pointers, forgotten test environments, and decaying security headers. When an exploit or subdomain takeover occurs, the agency's hard-won client reputation is on the line.
-
-At Orbit Security, I direct systems architecture and non-intrusive attack surface heuristics, combining human engineering craftsmanship with our autonomous Nova Sentinel Engine.
-
-We give web and eCommerce agencies continuous 24/7 perimeter protection and automated white-label security reporting they can hand directly to their clients as a high-margin care plan retainer.
-
-🎯 For Agency Owners & Technical Directors:
-If you manage 10+ client websites and want to automate your perimeter audits or add a reliable $200–$500/mo security tier to your care plans, send me a DM or explore our live platform: https://cmfh009.github.io/Orbit-Security/
+Explore the live browser scanner and source code: https://cmfh009.github.io/Orbit-Security/
 ```
 
-### 3. Experience Entry:
-- **Title**: Founder & Principal Systems Architect
-- **Company**: Orbit Security
-- **Employment Type**: Self-Employed / Full-time
-- **Location**: Remote
-- **Description**:
-  - Architected zero-bloat, deterministic attack surface reconnaissance engine designed specifically for digital agencies.
-  - Implemented 24/7 passive perimeter surveillance for Shopify Plus, WordPress, and custom web infrastructure.
-  - Engineered white-label PDF audit generation pipeline enabling agencies to generate recurring care plan revenue.
+### 3. Experience Entry
+- **Title:** Founder & Principal Systems Architect
+- **Company:** Orbit Security
+- **Employment Type:** Self-Employed / Full-time
+- **Location:** Remote
+- **Description:**
+  - Built a passive Python 3.13 external attack surface scanner covering 52 subdomain takeover providers, DMARC/SPF alignment, TLS/CT certificate deltas, and WordPress/CMS KEV exposure.
+  - Shipped PyPI distribution (`pip install orbit-security`), MainWP `1.3.0` connector, zero-install Google Colab notebook, and composite GitHub Action with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 export.
+  - Engineered automated 1st-of-month white-label executive PDF dispatch and BIND/Terraform DNS fixpack generation for agency care plans.
 
----
+## Part 3: Founder v1.3.0 Release Post (Personal Feed)
 
-## Part 3: Founder Launch Post for Carson's Personal Feed
+Attach `marketing/assets/ads_v130/v130_01_tls_ct_drift_webhooks.jpg` or `landing/assets/orbit_ad_banner.jpg`.
 
-Copy and paste this high-engagement story post to Carson's LinkedIn feed. Attach `assets/orbit_ad_banner.jpg` or `assets/orbit_ad_square.jpg`.
+```text
+We just shipped Orbit Security v1.3.0 on PyPI (pip install orbit-security), GitHub Releases, and GitHub Marketplace.
 
-```markdown
-Most web agencies build extraordinary digital experiences.
+Most agency security issues show up months after launch, not on launch day. A marketing team cancels a landing page SaaS without removing the CNAME, DMARC stays parked on p=none, a shadow certificate appears on an old subdomain, or a WordPress plugin hits CISA KEV while nobody is watching.
 
-They spend months perfecting the UX, tuning Core Web Vitals, and writing clean code.
+Version 1.3.0 adds five workflows we kept hearing agencies and DevOps teams ask for:
+1. Passive TLS expiry and Certificate Transparency shadow-cert checks (--tls-ct).
+2. Versioned fleet baseline diffs (orbit-security diff) that fire Slack, Discord, or HMAC-signed webhook alerts only on net-new drift.
+3. Read-only WordPress/CMS KEV risk mapping (--cms-kev) aligned with our updated MainWP 1.3.0 connector.
+4. Upgraded composite GitHub Action (CmfH009/Orbit-Security@v1.3.0) with opt-in sticky PR scorecards, .orbit-baseline.json legacy suppression, and SARIF 2.1.0 upload.
+5. Scheduled 1st-of-month white-label PDF dispatch (orbit-security monthly-dispatch) for client care plans, plus a zero-install Google Colab notebook so anyone can test an authorized domain in 10 seconds without local setup.
 
-Then comes launch day. Champagne bottles pop. Everyone celebrates. 🥂
+Everything in the core scanner is MIT-licensed and runs 100% passively with zero cloud API keys stored. Managed agency cloud plans cover 15 domains ($29/mo), 40 domains ($59/mo), or 100 domains ($99/mo).
 
-And then... 6 months pass.
-
-A developer forgets an old staging subdomain.
-A third-party DNS record gets left pointing to an abandoned cloud bucket.
-DMARC email security silently drifts to p=none.
-
-Nobody notices until a malicious actor claims the dangling DNS or a client's deliverability tanks. And when that happens, the client doesn't blame the hosting vendor.
-
-They call the agency.
-
-I spent the past several months architecting a solution to this exact problem: Orbit Security.
-
-Orbit Security is an autonomous perimeter hygiene and white-label reporting sentinel built exclusively for digital web and eCommerce agencies.
-
-Here is how we built it differently:
-1. 100% Non-Intrusive: Zero code to install, zero access tokens required, strictly RFC-compliant passive surveillance.
-2. Human Craftsmanship + Autonomous AI: I personally review and tune our security heuristics and reporting standards, while our autonomous sentinel engine, Nova, handles 24/7 background telemetry.
-3. Built to Drive Agency Revenue: Our partners package our automated white-label PDF audits directly into their monthly care plans, turning passive security into an extra $200–$500/mo retainer per client.
-
-We just pushed our live platform and released our agency tier:
-👉 https://cmfh009.github.io/Orbit-Security/
-
-If you run a web or Shopify agency and want me to run a complimentary, zero-obligation perimeter audit on one of your flagship client builds, drop a comment below or send me a DM.
-
-#WebDevelopment #ShopifyPlus #CyberSecurity #AgencyGrowth #B2BSaaS #SystemsArchitecture
+Browser scanner and docs: https://cmfh009.github.io/Orbit-Security/?utm_source=linkedin&utm_medium=organic&utm_campaign=v130_launch
+Zero-install Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
 ```
 
----
+## Part 4: Warm Connection Notes & Opted-In Inbound Replies
 
-## Part 4: 1-on-1 Direct Outreach / InMail Message Templates
+Unsolicited cold InMail pitches are retired under `COMMERCIAL_OUTREACH_FROZEN = True`. Use only short, transparent builder connection notes (`<= 200` chars) and reply templates when someone asks for details.
 
-Use these for direct outreach to agency founders, CEOs, and CTOs.
+### Warm Connection Notes (Strictly <= 200 chars)
+- **Shopify Plus Agency Founder (168 chars):**
+  `Saw your team builds Shopify Plus stores. Built Orbit Security v1.3.0 (free PyPI CLI + Colab demo) for passive DNS, --tls-ct, and monthly agency PDFs. Happy to connect.`
+- **WordPress / MainWP Agency CTO (176 chars):**
+  `After the easyDNS and Bazaarvoice leaks, agencies are auditing client DMARC, CNAMEs, and WordPress --cms-kev exposure. I maintain Orbit Security v1.3.0 (MIT). Worth connecting.`
+- **DevOps / Security Lead (172 chars):**
+  `Shipped Orbit Security v1.3.0 on PyPI and GitHub Actions with sticky PR scorecards, .orbit-baseline.json suppression, diff drift webhooks, and SARIF 2.1.0. Glad to connect.`
 
-### Option 1: Value-First / Free Audit Hook (High Conversion)
-**Subject**: Quick question regarding [Agency Name]'s client care plans
+### Opted-In Reply (Only After Someone Asks About Orbit)
+```text
+Thanks for asking, [First Name]. The fastest zero-setup way to inspect what Orbit Security v1.3.0 outputs is either the browser DoH scanner (https://cmfh009.github.io/Orbit-Security/) or the Google Colab notebook (https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb).
 
-> Hi [First Name],
-> 
-> Loved your recent build for [Client Name]—the frontend execution and performance are top tier.
-> 
-> As an agency systems architect, I noticed many digital studios deliver incredible launches but struggle to justify ongoing security checks on their monthly care plans without burning senior dev hours.
-> 
-> I built Orbit Security to automate continuous passive perimeter surveillance and generate branded white-label security audits for agencies. 
-> 
-> I ran a quick passive scan on [Client Name]'s public perimeter and put together a 1-page sample audit showing zero-drift hygiene and a couple of quick DNS header wins. 
-> 
-> Mind if I send the PDF over for you and your team to review? No pitch, just useful data.
-> 
-> Best,
-> Carson
-> Founder & Principal Systems Architect, Orbit Security
-> https://cmfh009.github.io/Orbit-Security/
+If your team prefers CLI or CI, pip install orbit-security installs the full MIT scanner, and CmfH009/Orbit-Security@v1.3.0 runs AST, secrets, and CISA KEV checks with sticky PR scorecards and .orbit-baseline.json suppression. Happy to share a sample co-branded agency PDF if useful.
+```
 
----
-
-## Part 5: Automation & Delegation Workflow
-
-1. **LinkedIn Account Creation**:
-   - LinkedIn requires phone verification and personal identity authentication for account creation. Carson can quickly sign up or sign in at [linkedin.com](https://www.linkedin.com) using `carsonmail009@gmail.com`.
-2. **Company Page Setup**:
-   - Once logged in, visit [linkedin.com/company/setup/new/](https://www.linkedin.com/company/setup/new/) and paste the exact text from Part 1 above.
-3. **Automated Social Distribution**:
-   - All text, graphics, and URLs are pre-formatted and stored in `<REPO_ROOT>\marketing\`.
-   - When ready for scheduled automated posting, we can integrate via Buffer, Hootsuite, or the LinkedIn Marketing API using Python scripts.
+## Part 5: Manual Organic Publishing Workflow
+1. All staged copy and assets live under `marketing/` and `landing/assets/`.
+2. Validate copy before posting with `python scripts/stage_newsjack_ad_campaign.py --verify`.
+3. Post manually from Carson's authenticated session (zero automated outbound social daemons).

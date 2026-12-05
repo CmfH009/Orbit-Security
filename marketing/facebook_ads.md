@@ -1,162 +1,139 @@
-# Orbit Security — Facebook & Instagram Paid Ad Campaign Suite
+# Orbit Security v1.3.0: Zero-Dollar Facebook & Instagram Organic Content Suite
 
-High-converting ad copy and audience targeting parameters designed for digital agency founders, heads of development, and Shopify Plus agency owners.
+Budget Mode: Strictly `$0` organic distribution (zero paid ad spend). Use these posts for the Orbit Security Facebook Page, Instagram Feed, and relevant Shopify Plus / WordPress / MainWP agency communities where sharing open-source tools is permitted.
 
----
+Canonical Managed Cloud Tiers:
+- Starter: `$29/mo` (up to `15` client domains)
+- Growth: `$59/mo` (up to `40` client domains, `$1.48/site`)
+- Pro: `$99/mo` (up to `100` client domains)
+- Open-Core CLI & GitHub Action: `$0` MIT-licensed (`pip install orbit-security`, zero-install Google Colab demo)
 
-## Campaign 1: Angle A — "Agency Care Plan Revenue & Retainer Upsell"
-**Focus**: Demonstrating how agencies can turn passive security checks into an extra $200–$500/month recurring retainer per client.
+## Post Series 1: Agency Care Plan Revenue & Automated Monthly Dispatch
 
-### Creative Asset:
-- **Visual**: `assets/orbit_ad_square.jpg` (1:1 Dark Slate & Emerald Dashboard Mockup)
+**Focus:** Showing agencies how automated monthly external perimeter PDFs add tangible proof to existing `$150-$350/mo` client care plans.
 
-### Copy Variations:
+### Creative Assets
+- `landing/assets/orbit_ad_square.jpg` (1:1 Obsidian & Emerald Dashboard Card)
+- `marketing/assets/ads_v130/v130_03_monthly_dispatch_colab.jpg` (1024x1024 v1.3.0 Monthly Dispatch + Colab Card)
 
-#### Variation 1 (High Urgency / Financial Angle):
-- **Primary Text** (118 characters visible before fold):
-  Turn post-launch security into a recurring retainer. Deliver automated white-label perimeter audits under your agency's brand.
-  
-  Most web agencies build brilliant sites, hand over the keys, and leave money on the table.
-  
-  With Orbit Security, you protect up to 40 client domains, monitor DNS decay and subdomain takeover risks 24/7, and automatically generate branded security health audits with your logo and colors.
-  
-  Our agency partners package this into a $200–$500/month continuous care plan—while our autonomous engine does 100% of the heavy lifting.
-  
-  Plans start at just $29/mo. 14-day zero-risk trial.
-- **Headline** (36 characters):
-  Turn Security Audits Into Agency MRR
-- **Description** (28 characters):
-  Full White-Label Client PDFs
-- **Call to Action (CTA) Button**: `Learn More`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/#pricing`
+### Variation 1 (Care Plan Proof & Economics)
+- **Headline (36/40):** `Turn Security Audits Into Agency MRR`
+- **Description (38/45):** `Auto monthly-dispatch PDFs from $29/mo`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_retainer#pricing`
+- **Primary Text:**
+```text
+Turn post-launch perimeter hygiene into visible monthly care-plan proof under your agency's brand.
 
-#### Variation 2 (Direct Comparison / Operational Efficiency):
-- **Primary Text** (121 characters visible before fold):
-  Stop manually checking client DNS records. Orbit Security runs continuous passive audits and generates white-label PDFs.
-  
-  Every agency knows the dread of an orphaned staging subdomain or an expired SSL certificate on a key client account.
-  
-  Orbit Security operates like an automated security engineer on your team:
-  • 24/7 Passive Perimeter Telemetry
-  • Instant Subdomain Takeover & CNAME Drift Alerts
-  • Automated Client-Facing PDF Reports with your branding
-  • Non-intrusive, zero-code, zero-install RFC-compliant monitoring
-  
-  See how 20+ premier digital agencies automate their attack surface hygiene.
-- **Headline** (33 characters):
-  Automate Agency Client Audits
-- **Description** (25 characters):
-  Zero Install. 100% Passive.
-- **Call to Action (CTA) Button**: `Get Offer`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/`
+Most web agencies ship strong builds, hand over the keys, and let DNS drift silently over the next six months.
 
----
+Orbit Security v1.3.0 monitors 15, 40, or 100 client domains passively over DNS-over-HTTPS, checking 52 subdomain takeover providers, DMARC/SPF alignment, --tls-ct shadow certificates, and WordPress --cms-kev exposure (plus a MainWP 1.3.0 widget). On the 1st of every month, orbit-security monthly-dispatch compiles co-branded PDF reports under your logo and colors.
 
-## Campaign 2: Angle B — "The Invisible Liability / Risk Mitigation"
-**Focus**: The risk of orphaned staging subdomains, abandoned DNS records, and email deliverability decay on launched client sites.
+Managed tiers start at $29/mo (15 sites) and $59/mo (40 sites), or run the MIT CLI free via pip install orbit-security.
+```
 
-### Creative Asset:
-- **Visual**: `assets/orbit_ad_square.jpg` or `assets/orbit_ad_banner.jpg`
+### Variation 2 (Zero-Install Colab & Operational Efficiency)
+- **Headline (33/40):** `Automate Agency Client Audits`
+- **Description (39/45):** `Zero install. Passive DoH + Colab demo.`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_colab`
+- **Primary Text:**
+```text
+Stop checking client DNS and SSL expiry manually before renewal calls.
 
-### Copy Variations:
+Orbit Security v1.3.0 runs 100% passive external checks with zero cloud API keys and zero server agents:
+- 52-provider dangling CNAME and subdomain takeover detection
+- RFC 7489 DMARC and SPF lookup tree validation
+- Passive --tls-ct certificate expiry and CT shadow-cert alerts
+- Versioned fleet diffs (orbit-security diff) with Slack, Discord, and HMAC webhooks
+- Automated co-branded monthly PDFs and BIND/Terraform fixpacks
 
-#### Variation 1 (Story Hook / Agency Reputation):
-- **Primary Text** (124 characters visible before fold):
-  One orphaned staging subdomain can wipe out months of agency goodwill. Protect your client perimeters before launch decay hits.
-  
-  You launched a gorgeous custom Shopify or WordPress build 6 months ago. Since then:
-  - Third-party DNS pointers were left dangling
-  - A staging server was forgotten on a cloud provider
-  - Email security headers drifted to p=none
-  
-  When an incident happens, the client doesn't blame the hosting provider. They call you.
-  
-  Orbit Security provides continuous external perimeter surveillance for digital agencies. We catch dangling DNS, exposed paths, and compliance decay before malicious actors do.
-- **Headline** (38 characters):
-  Prevent Client Subdomain Takeovers
-- **Description** (26 characters):
-  Passive 24/7 Defense Sentinel
-- **Call to Action (CTA) Button**: `Learn More`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/#features`
+Test a domain in 10 seconds in your browser or open the zero-install Google Colab notebook.
+```
 
----
+## Post Series 2: Post-Launch Drift & WordPress / MainWP Risk Mitigation
 
-## Campaign 3: Angle C — "Founder & Verified Systems Architect"
-**Focus**: Human craftsmanship combined with Nova autonomous sentinel intelligence. Builds trust that real engineers oversee the system.
+**Focus:** Orphaned staging subdomains, abandoned SaaS CNAMEs, DMARC decay, and passive WordPress KEV exposure.
 
-### Creative Asset:
-- **Visual**: `assets/orbit_ad_banner.jpg` (Engineering Workstation Dual-Monitor Setup)
+### Creative Assets
+- `landing/assets/orbit_ad_square.jpg`
+- `marketing/assets/ads_v130/v130_02_cms_kev_mainwp_pr_gate.jpg`
 
-### Copy:
-- **Primary Text** (120 characters visible before fold):
-  Built by an agency systems architect. Maintained with human craftsmanship and powered by autonomous 24/7 AI telemetry.
-  
-  "I architected Orbit Security because I saw agencies getting burned by orphaned DNS and abandoned staging servers after launch.
-  
-  Every scan heuristic, takeover signature, and report format is personally reviewed and maintained by me, while our autonomous intelligence sentinel, Nova, handles continuous 24/7 background telemetry.
-  
-  You get the speed of automation with the accountability of a dedicated systems engineer."
-  — Carson, Founder & Principal Systems Architect
-- **Headline** (35 characters):
-  Engineered for Modern Web Agencies
-- **Description** (29 characters):
-  Meet Your Autonomous Sentinel
-- **Call to Action (CTA) Button**: `Learn More`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/#founder`
+### Variation 1 (Post-Launch Drift)
+- **Headline (35/40):** `Prevent Client Subdomain Takeovers`
+- **Description (41/45):** `52 providers + --cms-kev + MainWP 1.3.0`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/features.html?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_features`
+- **Primary Text:**
+```text
+One abandoned staging subdomain can undo months of client trust.
 
----
+Six months after a clean Shopify or WordPress launch, marketing teams cancel third-party landing pages without deleting CNAME records, DMARC sits on p=none, and exposed WordPress endpoints drift out of compliance. When something breaks, clients call the agency first.
 
-## Campaign 4: Angle D — "The Astro-Cat Sentinels / Craftsmanship & Telemetry"
-**Focus**: Memorable, distinctive brand mascot and signature woodcut aesthetic representing 24/7 autonomous vigil over web agency digital perimeters. High organic shareability and ad engagement.
+Orbit Security v1.3.0 checks 52 takeover providers, passive --tls-ct cert deltas, and read-only WordPress --cms-kev risk (paired with our MainWP 1.3.0 connector) without asking for registrar logins or AWS keys.
+```
 
-### Creative Assets:
-- **Concept 1 (Threat Interception)**: `landing/assets/orbit_cats_pounce.jpg` (1:1 Woodcut Astro-Cat swatting down cyber threat glitch)
-- **Concept 2 (Autonomous Perimeter Defense)**: `landing/assets/orbit_cats_gatekeeper.jpg` (16:9 Cosmic Gatekeeper Astro-Cats flanking firewall portal)
-- **Concept 3 (Attack Surface Sentinel)**: `landing/assets/orbit_cats_radar.jpg` (1:1 Astro-Cats with active emerald holographic telemetry radar scanner)
-- **Concept 4 (Inaugural Brand Banner)**: `landing/assets/orbit_cats_banner.jpg` (16:9 Astro-Cats gazing at glowing Orbit Security shield — Carson's Facebook Cover)
+## Post Series 3: Founder Craftsmanship & Open-Core Transparency
 
-### Copy Variations:
+**Focus:** Showing the open-source MIT engine, reproducible benchmarks, and CI/CD PR gating behind Orbit Security.
 
-#### Variation 1 (Interception / Attack Surface Vigil):
-- **Primary Text** (125 characters visible before fold):
-  Zero-drift attack surface monitoring doesn't have to be complicated.
+### Creative Assets
+- `landing/assets/orbit_ad_banner.jpg`
+- `marketing/assets/ads_v130/v130_01_tls_ct_drift_webhooks.jpg`
 
-  We built Orbit Security to act as an autonomous 24/7 background sentinel for digital web and Shopify Plus agencies—catching dangling DNS, abandoned staging servers, and email spoofing risks before anyone else notices.
+### Copy
+- **Headline (35/40):** `Engineered for Modern Web Agencies`
+- **Description (38/45):** `MIT CLI on PyPI + Sticky PR Scorecards`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/about.html?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_about`
+- **Primary Text:**
+```text
+I built Orbit Security because agencies kept getting burned by dangling DNS records, weak DMARC policies, and expiring certificates months after launch.
 
-  Built with developer craftsmanship and non-intrusive, RFC-compliant passive surveillance.
+Everything in the core engine is MIT-licensed and auditable on GitHub and PyPI (pip install orbit-security). Version 1.3.0 adds passive --tls-ct shadow-cert checks, orbit-security diff webhook drift alerts, WordPress --cms-kev mapping, sticky GitHub Action PR scorecards with .orbit-baseline.json suppression, and automated 1st-of-month white-label PDF dispatch.
 
-  See how our agency partners package automated white-label security audits into recurring care plans:
-- **Headline** (32 characters):
-  Catch Vulnerabilities in Orbit
-- **Description** (27 characters):
-  24/7 Passive Attack Surface
-- **Call to Action (CTA) Button**: `Learn More`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/`
+Inspect our open benchmark methodology and live browser scanner on the About and Features pages.
+```
 
-#### Variation 2 (Perimeter Defense / Firewall Guardians):
-- **Primary Text** (118 characters visible before fold):
-  Guard every client portal without the overhead of enterprise bloat.
+## Post Series 4: Astro-Cat Sentinel Brand Showcase
 
-  Orbit Security watches your DNS zones, SPF/DKIM policies, and staging endpoints in real time. Continuous passive audits packaged in clean, white-label client reports under your agency's name.
+**Focus:** Memorable woodcut Astro-Cat mascot paired with interactive browser DoH telemetry (`showcase.html`).
 
-  Start protecting your agency roster today.
-- **Headline** (34 characters):
-  Automated Perimeter Guardians
-- **Description** (25 characters):
-  White-Label Agency Care
-- **Call to Action (CTA) Button**: `Sign Up`
-- **Destination URL**: `https://cmfh009.github.io/Orbit-Security/#pricing`
+### Creative Assets
+- `landing/assets/orbit_cats_pounce.jpg` (1024x1024 1:1 Woodcut Astro-Cat Threat Interception)
+- `landing/assets/orbit_cats_gatekeeper.jpg` (16:9 Cosmic Gatekeeper Astro-Cats)
+- `landing/assets/orbit_cats_radar.jpg` (1:1 Astro-Cats with Emerald Telemetry Radar)
+- `landing/assets/orbit_cats_banner.jpg` (16:9 Facebook Cover Banner)
 
----
+### Variation 1 (Showcase & Browser DoH Radar)
+- **Headline (32/40):** `Catch Vulnerabilities in Orbit`
+- **Description (34/45):** `Zero-key passive DoH + Colab demo`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/showcase.html?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_showcase`
+- **Primary Text:**
+```text
+External perimeter monitoring does not require handing AWS write keys to a legacy vendor or sitting through a 45-minute enterprise demo.
 
-## Meta Ads Manager Targeting Configuration
+Orbit Security v1.3.0 runs passive DNS-over-HTTPS scans across 52 takeover providers, checks DMARC/SPF and --tls-ct certificate deltas, and exports co-branded client PDFs directly from the browser, Google Colab, or pip install orbit-security.
+```
 
-| Setting | Value / Recommendation |
+### Variation 2 (Managed Agency Fleet Tiers)
+- **Headline (34/40):** `Automated Perimeter Guardians`
+- **Description (38/45):** `15 / 40 / 100 sites from $29 per month`
+- **CTA:** `Learn More`
+- **Destination URL:** `https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=v130_tiers#pricing`
+- **Primary Text:**
+```text
+Guard your client roster without maintaining brittle cron jobs.
+
+Orbit Security v1.3.0 watches DNS zones, DMARC/SPF alignment, 52 SaaS takeover endpoints, --tls-ct expiry, and --cms-kev exposure continuously, dispatching white-label executive PDFs on the 1st of every month for $29/mo (15 sites), $59/mo (40 sites), or $99/mo (100 sites).
+```
+
+## Zero-Dollar Organic Distribution Notes
+
+| Setting | Organic Strategy ($0 Spend) |
 | :--- | :--- |
-| **Objective** | Leads or Traffic / Conversions |
-| **Location** | United States, United Kingdom, Canada, Australia |
-| **Age Range** | 25 – 60 |
-| **Job Titles** | Agency Owner, Founder, Chief Technology Officer, Technical Director, Head of Development, Lead Developer, Web Agency Director |
-| **Detailed Targeting (Interests)** | Shopify Partners, WooCommerce, WordPress Development, Web Design Agency, Digital Agency, B2B SaaS |
-| **Placements** | Advantage+ Placements (prioritizing Facebook Feed, Instagram Feed, Desktop Right Column) |
-| **Daily Budget Recommendation** | $15 – $25/day to start A/B testing Angle A vs Angle D |
+| **Budget** | `$0.00/day` (strictly zero paid ad spend) |
+| **Channels** | Orbit Security Facebook Page, Instagram Feed, Shopify Partner / WordPress / MainWP community discussions (only where self-hosted OSS sharing is welcomed) |
+| **Staging CLI** | Run `python scripts/stage_meta_ad_campaign.py --verify` and `--preview` to audit character caps, RFC 3986 UTMs, and `stop-slop` hygiene |
+| **Primary Creative** | `landing/assets/orbit_cats_pounce.jpg` (`1024x1024`) plus `marketing/assets/ads_v130/*.jpg` |

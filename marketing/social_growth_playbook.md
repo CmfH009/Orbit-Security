@@ -1,222 +1,217 @@
-# Orbit Security — Social Growth & Community Campaign Playbook
-**Author:** Carson Haynes (`@_arsoncode`), Founder & Principal Systems Architect  
-**Co-Pilot:** Nova (`en-US-AvaNeural`)  
-**Target:** Organic Agency Acquisition ($29–$99/mo MRR Retainers) & Infosec Thought Leadership
+# Orbit Security v1.3.0: Zero-Dollar Social Growth & Community Playbook
 
----
+Author: Carson Haynes (`@_arsoncode`), Founder & Systems Architect
+Budget Policy: Strictly `$0` organic distribution (`COMMERCIAL_OUTREACH_FROZEN = True`, zero paid ad spend, zero automated social posting daemons)
+Target: Organic open-source adoption (`pip install orbit-security`, GitHub Action, MainWP 1.3.0, Colab demo) and inbound agency subscriptions (`$29 / $59 / $99` per mo for `15 / 40 / 100` domains)
 
 ## 0. Voice & Anti-Slop Guardrails (Mandatory)
-- **X & LinkedIn Voice**: Read `<AGENT_SKILLS>/stop-slop/SKILL.md` before drafting any post or reply.
-- **Hard Caps**: LinkedIn connection notes `<= 200` chars; rapid-fire X posts `<= 200` chars.
-- **Formatting**: No em-dashes (`—`), no hashtag blocks, no thread/shield/rocket emojis (`🧵👇 🛡️ 🚀`), and no forced engagement questions. Ground every post in concrete DNS/DMARC/CNAME engineering facts.
-
----
+- Follow `<AGENT_SKILLS>/stop-slop/SKILL.md` before posting anything on X, LinkedIn, Reddit, or Hacker News.
+- Hard caps: LinkedIn connection notes `<= 200` chars; X posts `<= 280` chars (aim `<= 200` chars for rapid-fire builder takes).
+- Formatting bans: zero em-dashes, zero hashtag blocks, zero rocket/shield/thread/chart/bulb/pointing emojis, and zero engagement-bait sign-offs. Ground every post in concrete DNS, DMARC, TLS/CT, CISA KEV, or CLI facts.
 
 ## Executive Summary
 
-Orbit Security’s growth engine relies on **high-density technical proof over marketing fluff**. Agencies do not care about generic "cybersecurity"; they care about:
-1. **Defending their existing retainers** ($150–$350/mo per client).
-2. **Preventing reputational disaster** (a client's subdomains serving malware or spoofed phishing).
-3. **Automating deliverables without burning senior dev hours**.
+Orbit Security's zero-dollar growth relies on inspectable technical proof over marketing copy. Agencies care about three operational outcomes:
+1. Backing up existing `$150-$350/mo` client care plans with tangible monthly proof (`orbit-security monthly-dispatch`).
+2. Catching silent post-launch drift (52-provider dangling CNAMEs, DMARC `p=none`, shadow certs via `--tls-ct`, WordPress `--cms-kev` exposure) before clients call.
+3. Running passive checks without handing over cloud write keys or burning senior developer hours.
 
-This playbook details four coordinated growth vectors:
-- **Vector 1**: Authentic engagement with the 19 curated infosec heavyweights on our public X List (`Infosec & Zero-Day Watch`).
-- **Vector 2**: A viral 7-part technical storytelling thread detailing dangling CNAME takeovers.
-- **Vector 3**: The "Free Perimeter Roast / Care Plan Audit" organic inbound lead funnel.
-- **Vector 4**: Cross-platform syndication across LinkedIn, Reddit, and Hacker News (`Show HN`).
-
----
+Four zero-dollar organic distribution vectors:
+- **Vector 1:** High-signal technical replies on the curated X List (`Infosec & Zero-Day Watch`).
+- **Vector 2:** Technical breakdown threads grounded in dangling CNAMEs, DMARC, TLS/CT, and v1.3.0 tooling.
+- **Vector 3:** Opt-in public perimeter checks and zero-install Google Colab demos.
+- **Vector 4:** Open-source release syndication across Show HN, Reddit (`r/netsec`, `r/sysadmin`, `r/webdev`), GitHub Marketplace, MainWP communities, and LinkedIn.
 
 ## 1. Curated X List Engagement Playbook
 
-**List Coordinates:** `https://x.com/i/lists/2103939027368051079`  
-**List Name:** `Infosec & Zero-Day Watch` (19 verified accounts)
+List URL: `https://x.com/i/lists/2103939027368051079` (`Infosec & Zero-Day Watch`, 19 accounts)
 
-### Core Rules of Engagement:
-- **Zero Pitching**: Never reply with links to `buy.stripe.com` or solicit business in replies to list members.
-- **Add Signal, Not Noise**: Add complementary technical context, RFC citations, or specific DNS telemetry observations.
-- **Quote-Tweet with Value-Add Data**: Retweet breaking zero-day or breach news with an agency-centric perspective.
+### Core Rules of Engagement
+- Zero pitching: never reply with Stripe checkout links or solicit business in list replies.
+- Add concrete signal: share RFC citations, DNS telemetry observations, or reproducible passive check mechanics.
+- Quote-tweet breaking breach writeups with practical defensive takeaways for agencies managing client domains.
 
-### Targeted Member Playbook & Reply Templates:
+### Reply & Quote-Tweet Templates
+- **Breach writeup reply (Broadcasters / Journalists):**
+  > Good breakdown on [Attack Vector]. One gap we keep seeing downstream is seasonal marketing subdomains created during a campaign that stay pointed at canceled SaaS accounts long after the agency contract wraps up. Auditing CNAME drift passively catches those early.
+- **Email spoofing quote-tweet (Researchers):**
+  > Too many client domains still sit on DMARC p=none thinking reporting mode blocks spoofing. Once real customer order data leaks from a third-party vendor, fake refund emails land straight in the inbox unless DMARC moves to quarantine or reject.
+- **Defensive engineering reply (Practitioners):**
+  > Passive DoH plus Certificate Transparency deltas (`--tls-ct`) let teams verify dangling CNAMEs and unexpected subdomains across 52 SaaS providers without active probing or storing cloud API keys.
 
-#### Tier 1: Industry Broadcasters & Journalists
-*Brian Krebs (@briankrebs, @KrebsOnSecurity), The Hacker News (@TheHackersNews), BleepingComputer (@BleepinComputer), Dark Reading (@DarkReading)*
-- **Angle**: Translating enterprise breaches into lessons for digital web studios and Shopify merchants.
-- **Reply Template**:
-  > *"Fascinating writeup on [Attack Vector]. What's often overlooked is how downstream marketing subdomains created by third-party agencies during seasonal campaigns often remain unmonitored for years after the primary contract ends. Stale DNS records are the soft underbelly of web perimeters."*
+## 2. Technical Storytelling Thread on X (v1.3.0)
 
-#### Tier 2: Technical Researchers & Thought Leaders
-*Troy Hunt (@troyhunt), Daniel Miessler (@DanielMiessler), Kevin Beaumont (@GossiTheDog), Florian Roth (@cyb3rops), SwiftOnSecurity (@SwiftOnSecurity)*
-- **Angle**: DMARC enforcement decay, DNS-over-HTTPS innovations, and non-intrusive heuristics.
-- **Quote-Tweet Template (on Email Spoofing / Phishing)**:
-  > *"Seeing a massive surge in domains with `p=none` believing they are protected. Monitoring mode does nothing to prevent lookalike BEC fraud. In our scans across web agencies, over 65% of client perimeters fail basic DMARC quarantine policies because nobody audits DNS drift post-launch."*
+Cadence: Tuesday or Wednesday, 9:30 AM EST. Zero emojis, zero em-dashes, <= 280 chars per post.
 
-#### Tier 3: Practical Red Team & Security Educators
-*John Hammond (@_JohnHammond), Dave Kennedy (@HackingDave), Jake Williams (@MalwareJake), Rachel Tobac (@RachelTobac), Katie Moussouris (@k8em0), Lesley Carhart (@hacks4pancakes)*
-- **Angle**: Subdomain takeover mechanics, passive reconnaissance safety, and defensive engineering.
-- **Interaction Hook**: Share open-source findings from `orbit-recon` verifying non-destructive takeover signatures without sending active payloads.
+### Post 1 (The Hook)
+Attach `landing/assets/orbit_cats_pounce.jpg`
+```text
+How an abandoned $15/mo Unbounce landing page can hijack a $50M Shopify Plus brand:
 
----
+The mechanics of dangling CNAME subdomain takeovers, and how passive open-source checks catch them across 52 providers in seconds.
+```
 
-## 2. High-Impact Technical Storytelling Thread on X
+### Post 2 (The Setup)
+```text
+Web and Shopify agencies launch dozens of campaign subdomains every year:
+- promo.brand.com -> Unbounce
+- store.brand.com -> Shopify
+- docs.brand.com -> GitHub Pages or AWS S3
 
-**Cadence:** Post during peak B2B engagement hours (Tuesday or Wednesday, 9:30 AM EST).
+The campaign ends. The SaaS plan gets canceled. Nobody removes the CNAME.
+```
 
-### Tweet 1 (The Hook):
-> How an abandoned $15/mo Unbounce landing page can compromise a $50M Shopify Plus brand:
-> 
-> The hidden anatomy of Dangling CNAME Subdomain Takeovers — and how open-source reconnaissance catches them in 800ms. 🧵👇
-> [Attach visual: `landing/assets/orbit_cats_pounce.jpg`]
+### Post 3 (The Vulnerability)
+```text
+The DNS record still resolves:
+promo.brand.com CNAME unbouncepages.com
 
-### Tweet 2 (The Setup):
-> Web & Shopify agencies launch dozens of promotional subdomains every year:
-> • `promo.brand.com` ➔ Unbounce
-> • `store.brand.com` ➔ Shopify
-> • `docs.brand.com` ➔ GitHub Pages / AWS S3
-> 
-> The marketing campaign ends. The agency cancels the SaaS subscription.
-> But nobody touches the DNS manager.
+When anyone visits promo.brand.com, the SaaS edge returns its standard unclaimed-domain 404. To an attacker scanning CT logs, that unclaimed CNAME is an open slot.
+```
 
-### Tweet 3 (The Vulnerability):
-> The DNS record still points:
-> `promo.brand.com CNAME unbouncepages.com`
-> 
-> When anyone visits `promo.brand.com`, Unbounce’s edge servers return:
-> `"The requested URL was not found on this server."`
-> 
-> To an attacker, that 404 is an open invitation.
+### Post 4 (The Exploit)
+```text
+An attacker opens a low-cost account on that SaaS provider and binds promo.brand.com as their custom domain.
 
-### Tweet 4 (The Exploit):
-> A malicious actor logs into Unbounce, creates a $15 trial account, and claims `promo.brand.com` as their custom domain.
-> 
-> Suddenly, they control:
-> 1. Complete HTTPS delivery under `brand.com`
-> 2. Full cookie access across parent domain scopes
-> 3. Legitimate SSL certificates issued by Let's Encrypt
-> 4. Perfect credential harvesting / phishing legitimacy
+They now control valid HTTPS delivery under brand.com, parent-scoped cookies, Let's Encrypt certificates, and authentic phishing pages.
+```
 
-### Tweet 5 (The Solution & Automation):
-> You don't need expensive enterprise red-teaming suites to stop this.
-> 
-> We packaged Orbit Security’s core detection heuristics into an open-source CLI utility (`orbit-recon`):
-> 
-> `pip install "orbit-security @ git+https://github.com/CmfH009/Orbit-Security.git"`
-> `orbit-recon clientbrand.com`
-> 
-> It resolves DNS pointers, audits RFC 7489 DMARC alignment, and checks 17 SaaS takeover signatures in parallel.
+### Post 5 (The Open-Source Fix in v1.3.0)
+```text
+You do not need an enterprise contract or cloud write keys to detect this.
 
-### Tweet 6 (The Agency Retainer Angle):
-> For web and Shopify agencies:
-> 
-> Running this audit once a month for your clients turns a hidden vulnerability into a high-margin $250/mo "Website Security & Maintenance Retainer".
-> 
-> We generate white-label executive PDF reports with your agency’s logo so your clients see proactive stewardship.
+Install Orbit Security v1.3.0 from PyPI:
+pip install orbit-security
+orbit-security scan clientbrand.com --tls-ct --cms-kev
 
-### Tweet 7 (The Call to Action):
-> Want to see your perimeter hygiene score?
-> 
-> 1. Run our zero-server DoH terminal directly in your browser:
-> https://cmfh009.github.io/Orbit-Security/
-> 
-> 2. Or reply below with your domain and I’ll run an instant `orbit-recon` audit for you.
-> 
-> Code is open source on GitHub: https://github.com/CmfH009/Orbit-Security
+It checks 52 takeover providers, DMARC/SPF, CT shadow certs, and WordPress KEV risk passively.
+```
 
----
+### Post 6 (Drift Alerts & Agency Retainers)
+```text
+Run orbit-security diff against a baseline JSON to alert Slack, Discord, or an HMAC webhook only when new drift appears.
 
-## 3. "Free Perimeter Roast / Audit" Campaign Hook
+For agencies, orbit-security monthly-dispatch automates 1st-of-month co-branded PDF reports across 15, 40, or 100 client domains ($29-$99/mo).
+```
 
-**Purpose:** Drive organic inbound leads by turning passive DNS audits into a public engagement game.
+### Post 7 (Try Zero-Install)
+```text
+Test an authorized domain with zero local setup:
 
-### Public Post on X:
-> 🛡️ Dropping free Perimeter Hygiene Roasts for web agencies and DTC brands today.
-> 
-> Drop your domain in the replies.
-> 
-> I’ll run our passive DoH scanner and reply with:
-> • Your DMARC & SPF spoofing resistance score
-> • Any dangling CNAME / abandoned SaaS routing risks
-> • Overall Hygiene Grade (A+ to F)
-> 
-> Zero intrusive probing. 100% passive DNS telemetry. Drop them below 👇
+Browser DoH scanner: https://cmfh009.github.io/Orbit-Security/
+Zero-install Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+MIT source: https://github.com/CmfH009/Orbit-Security
+```
 
-### Public Reply Template:
-> Perimeter Roast for @[User] ([domain]):
-> 
-> 📊 **Hygiene Score:** 68/100 (Grade: C)
-> • Email Spoofing (DMARC): `p=none` (WARN — anyone can forge @[domain])
-> • SPF Record: `v=spf1 include:_spf.google.com ~all` (PASS)
-> • Perimeter Routing: Apex routed via Cloudflare (PASS)
-> 
-> 💡 Quick Fix: Upgrade DMARC policy from `p=none` to `p=quarantine` in your DNS manager to reject spoofed emails.
-> 
-> DM me if you’d like the full co-branded 1-page executive PDF report!
+## 3. Opt-In Public Perimeter Check Format (X)
 
-### Private DM Transition Sequence:
-> *"Hey [Name], ran the full executive scan for [domain] through Orbit Security. Here’s the 1-page PDF audit ready to send to your stakeholders or clients: [Attach PDF].*
-> 
-> *If you manage web clients and want automated monthly white-label audits for all your domains, take a look at our Growth Plan ($59/mo for up to 40 domains): https://cmfh009.github.io/Orbit-Security/#pricing.*
-> 
-> *Cheers,*  
-> *Carson (@_arsoncode)"*
+### Announcement Post (Zero Emojis, Zero Engagement-Bait Clutter)
+```text
+Running free passive perimeter checks for web and Shopify agencies today using Orbit Security v1.3.0.
 
----
+Reply with a domain you own or manage and I will run a read-only DoH audit covering DMARC/SPF enforcement, 52 takeover providers, --tls-ct expiry, and HTTP headers.
+```
 
-## 4. Cross-Platform Syndication Plan
+### Public Reply Template
+```text
+Passive audit for @[User] ([domain]):
 
-### A. LinkedIn Strategy (Agency Founders & CTOs)
-- **Target Audience**: Founders, Directors of Web Development, and Head of Client Services at digital studios.
-- **Post Copy**:
-  > **Why most $250/mo website maintenance retainers are vulnerable to churn (and how to fix it):**
-  > 
-  > Every agency owner has heard a client ask: *"What are we paying you for each month if the site hasn’t changed?"*
-  > 
-  > The problem isn't that you aren't providing value. The problem is that continuous security stewardship is invisible.
-  > 
-  > When an agency updates WordPress plugins or monitors DNS health, the client sees nothing. Until a rogue marketing subdomain gets hijacked or their domain is spoofed in a phishing scam.
-  > 
-  > That's why I built Orbit Security.
-  > 
-  > It continuously patrols client perimeters for orphaned DNS pointers, dangling SaaS subdomains (Shopify, Unbounce, AWS, GitHub), and email spoofing drift—and compiles white-label, co-branded monthly PDF audits with your agency's logo.
-  > 
-  > We just launched our interactive browser scanner and live co-branding studio. Try it out with your agency's name:
-  > https://cmfh009.github.io/Orbit-Security/
+Score: 68/100 (Grade C)
+- DMARC: p=none (warning: domain can be spoofed in phishing mail)
+- SPF: v=spf1 include:_spf.google.com ~all (pass)
+- Perimeter routing: Cloudflare edge (pass)
 
-### B. Reddit Developer Communities
-- **Subreddits**: `r/netsec` (technical tool), `r/sysadmin` (DNS automation), `r/webdev` (agency retainer workflow).
-- **Title for r/webdev**:
-  > *I built a lightweight Python & Web tool that automates client DNS hygiene checks (DMARC, dangling CNAMEs, SSL expiry) so agencies can justify monthly care plans.*
-- **Tone**: Self-effacing, technical, open-source focus. Link to GitHub repo first, landing page second.
+Fix: move _dmarc.[domain] from p=none to p=quarantine after verifying authorized senders. Happy to send the 1-page PDF if useful.
+```
 
-### C. Hacker News (Show HN)
-- **Title**: `Show HN: orbit-recon – Zero-dependency DNS hygiene and subdomain takeover scanner`
-- **Text**:
-  > *Hi HN, I’m Carson. While working with web agencies, I noticed a recurring issue: agencies launch promotional subdomains pointing to SaaS platforms (Unbounce, Shopify, S3, GitHub Pages) and forget about them when campaigns end. Later, attackers claim the abandoned endpoint and take over the subdomain.*
-  > 
-  > *I wrote `orbit-recon` (Python 3, pure dnspython/httpx) to passively scan DNS records, evaluate RFC 7489 DMARC/SPF compliance, and check 17 known takeover fingerprints in under a second.*
-  > 
-  > *Code: https://github.com/CmfH009/Orbit-Security*  
-  > *Interactive DoH Web Demo: https://cmfh009.github.io/Orbit-Security/*
-  > 
-  > *Feedback on detection heuristics and additional SaaS signatures welcome!*
+### Opted-In DM Follow-Up (Only When Requested)
+```text
+Hey [Name], here is the 1-page PDF audit for [domain] from Orbit Security v1.3.0: [Attach PDF].
 
----
+You can run these free anytime via pip install orbit-security or the Google Colab notebook. If you ever want automated 1st-of-month white-label PDFs across up to 40 client domains ($59/mo), details are at https://cmfh009.github.io/Orbit-Security/#pricing.
 
-## 5. 14-Day Social Scaling Cadence
+Carson (@_arsoncode)
+```
 
-| Day | Platform | Action / Content |
+## 4. Cross-Platform Organic Syndication Drafts (v1.3.0)
+
+### A. LinkedIn Founder Post (Agency Founders & CTOs)
+```text
+Every web agency owner has heard a client ask what their $250/mo maintenance plan actually covers when the site has not changed.
+
+The problem is not that maintenance lacks value. The problem is that invisible stewardship looks like zero work until a forgotten marketing subdomain gets hijacked or a client domain gets spoofed in a refund scam.
+
+That is why I built Orbit Security v1.3.0 (MIT open-core on PyPI via pip install orbit-security, plus managed agency tiers at $29/$59/$99 per mo for 15/40/100 sites). It passively audits 52 SaaS takeover providers, DMARC/SPF alignment, --tls-ct shadow certificates, and WordPress --cms-kev exposure (with a MainWP 1.3.0 widget), fires orbit-security diff webhook alerts on drift, and automates 1st-of-month co-branded PDF reports via monthly-dispatch.
+
+Try the zero-install Google Colab demo or browser scanner here:
+https://cmfh009.github.io/Orbit-Security/?utm_source=linkedin&utm_medium=organic&utm_campaign=v130_retainer_story
+```
+
+### B. Reddit Developer Communities (`r/netsec`, `r/sysadmin`, `r/webdev`)
+- **Tone:** Technical, transparent, MIT-first. Lead with the GitHub repository, PyPI install, and Colab notebook before mentioning managed hosting.
+- **Title for `r/webdev`:**
+  `I built an open-source Python CLI and Colab notebook (Orbit Security v1.3.0) that passively audits client DNS, 52 takeover providers, TLS/CT certs, and WordPress KEV risk`
+- **Title for `r/sysadmin`:**
+  `Orbit Security v1.3.0 (MIT): passive DoH/DMARC/52-provider takeover auditor with --tls-ct shadow-cert checks and baseline diff webhooks`
+- **Title for `r/netsec`:**
+  `orbit-security v1.3.0: passive perimeter auditor (52 takeover signatures, RFC 7489 DMARC/SPF, CT log deltas, read-only CMS KEV, SARIF 2.1.0 PR gate)`
+- **Body Summary (adapt slightly per subreddit):**
+  ```text
+  Built Orbit Security v1.3.0 (MIT) for small teams and web agencies that need passive external perimeter hygiene without handing over cloud write keys or paying for enterprise ASM suites.
+
+  Install: `pip install orbit-security` (Python 3.13+, published via OIDC with Sigstore attestations)
+  Zero-install demo: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+  Source: https://github.com/CmfH009/Orbit-Security
+  Browser DoH scanner: https://cmfh009.github.io/Orbit-Security/
+
+  What is new in v1.3.0:
+  - `--tls-ct`: passive TLS expiry/cipher inspection plus Certificate Transparency (crt.sh) shadow-cert delta detection
+  - `orbit-security diff`: versioned flat JSON fleet baseline diffs with Slack, Discord, and HMAC-SHA256 webhook alerts on net-new drift
+  - `--cms-kev` + MainWP 1.3.0 connector: passive read-only WordPress exposure and CISA KEV mapping with advisory backport confidence tags
+  - Composite GitHub Action (`CmfH009/Orbit-Security@v1.3.0`): opt-in sticky PR scorecards, `.orbit-baseline.json` legacy suppression, and SARIF 2.1.0 upload
+  - `orbit-security monthly-dispatch`: automated 1st-of-month white-label PDF dispatch plus BIND/Terraform DNS fixpacks
+
+  All external probes enforce strict SSRF/private-IP blocking and read-only checks. Feedback on false-positive guards and additional takeover fingerprints is very welcome.
+  ```
+
+### C. Hacker News (`Show HN`)
+- **Title:** `Show HN: Orbit Security v1.3 – Passive DNS, 52-provider takeover & TLS/CT auditor`
+- **Text:**
+  ```text
+  Hi HN, I am Carson. While working with web and Shopify agencies, I kept seeing the same post-launch failure mode: teams spin up campaign subdomains pointing to SaaS providers (Unbounce, Shopify, S3, GitHub Pages, Netlify), cancel the SaaS subscription later, and leave the CNAME dangling while DMARC sits on p=none and shadow certificates accumulate in CT logs.
+
+  I built Orbit Security (MIT, Python 3.13+, `pip install orbit-security`) to audit external perimeters 100% passively with zero cloud API keys stored:
+
+  - 52 SaaS takeover provider signatures (76 fingerprints) with false-positive guards
+  - RFC 7489 DMARC, SPF lookup-tree, CAA, and HTTP security header audits
+  - `--tls-ct` TLS handshake expiry and Certificate Transparency (crt.sh) shadow-cert delta checks
+  - `orbit-security diff` versioned JSON fleet baselines with Slack/Discord/HMAC webhook drift alerts
+  - `--cms-kev` read-only WordPress/CMS KEV risk mapping + MainWP 1.3.0 connector
+  - Composite GitHub Action (`CmfH009/Orbit-Security@v1.3.0`) with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 upload
+  - White-label executive PDFs + BIND/Terraform DNS fixpacks
+
+  Source: https://github.com/CmfH009/Orbit-Security
+  Zero-install Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+  Browser DoH demo & open benchmark: https://cmfh009.github.io/Orbit-Security/
+
+  Happy to answer questions on passive takeover false-positive suppression, CT delta noise, or the architecture.
+  ```
+
+## 5. 14-Day Zero-Dollar Organic Distribution Cadence
+
+| Day | Platform | Organic Action |
 | :--- | :--- | :--- |
-| **Day 1** | X (@_arsoncode) | Publish 7-part Technical Dangling CNAME Thread. |
-| **Day 2** | X List | Quote-tweet breaking infosec news from List member with agency-centric analysis. |
-| **Day 3** | X (@_arsoncode) | Launch "Free Perimeter Roast / Audit" hook tweet. |
-| **Day 4** | LinkedIn | Publish Founder Long-form Post: "Why care plan retainers churn". |
-| **Day 5** | X | Reply with 5–10 public roast scorecards + DM white-label sample PDFs. |
-| **Day 6** | GitHub / Reddit | Post `orbit-recon` release to `r/webdev` and `r/sysadmin`. |
-| **Day 7** | Hacker News | Submit `Show HN: orbit-recon`. |
-| **Day 8** | X List | Engage with 3 list members (Troy Hunt, Kevin Beaumont, SwiftOnSecurity) on DMARC decay. |
-| **Day 9** | Meta / FB | Share Astro-Cat Sentinel creative post to Orbit Security Facebook page. |
-| **Day 10** | X (@_arsoncode) | Share customer case study / before-after DNS hygiene turnaround. |
-| **Day 11** | LinkedIn | InMail outreach to 10 Shopify Plus agency founders using Option 1 Free Audit hook. |
-| **Day 12** | X | Poll follow-up breakdown: "Results from our 4-choice infosec poll". |
-| **Day 13** | X List | Curate and highlight 5 top infosec articles from the public list in a rollup tweet. |
-| **Day 14** | All Channels | Announce monthly fleet sentinel update with Slack/Discord webhook integration. |
+| Day 1 | X (`@_arsoncode`) | Publish 7-part Technical Dangling CNAME & v1.3.0 Thread. |
+| Day 2 | X List | Quote-tweet breaking infosec news with passive DNS / DMARC engineering context. |
+| Day 3 | X (`@_arsoncode`) | Post opt-in free passive perimeter check offer. |
+| Day 4 | LinkedIn | Publish v1.3.0 Founder Release Post (`marketing/linkedin_strategy.md` Part 3). |
+| Day 5 | X | Deliver public audit scorecards for opted-in replies + DM sample PDFs when requested. |
+| Day 6 | Reddit | Submit `orbit-security v1.3.0` to `r/webdev` and `r/sysadmin` (GitHub + PyPI + Colab first). |
+| Day 7 | Hacker News | Submit `Show HN: Orbit Security v1.3`. |
+| Day 8 | X List | Contribute technical replies on DMARC enforcement and CT log shadow certs. |
+| Day 9 | Meta Page | Post Astro-Cat Sentinel & Colab demo card to Orbit Security Facebook Page / Instagram. |
+| Day 10 | X (`@_arsoncode`) | Share reproducible benchmark metrics (`benchmark/index.html`) and before/after DNS hygiene fixpack. |
+| Day 11 | GitHub / MainWP | Verify GitHub Marketplace listing on `v1.3.0` and share MainWP `1.3.0` connector release notes in WordPress/MainWP community forums. |
+| Day 12 | X (`@_arsoncode`) | Share sticky PR scorecard + `.orbit-baseline.json` GitHub Action walkthrough (`v130_02_cms_kev_mainwp_pr_gate.jpg`). |
+| Day 13 | X List | Curate 5 top weekly infosec disclosures with concise agency takeaways. |
+| Day 14 | All Channels | Share `orbit-security diff` Slack/Discord/HMAC webhook drift alert demo (`v130_01_tls_ct_drift_webhooks.jpg`). |

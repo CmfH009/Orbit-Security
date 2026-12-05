@@ -1,18 +1,19 @@
 import os
 import sys
-from pathlib import Path
-import pytest
+
 from PIL import Image
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from scripts.stage_meta_ad_campaign import (
-    CAMPAIGN_CONFIG,
     AD_VARIANTS,
-    TARGETING_CONFIG,
+    CAMPAIGN_CONFIG,
     CREATIVE_ASSET_PATH,
-    verify_campaign,
+    TARGETING_CONFIG,
+    check_stop_slop,
     format_ad_copy,
+    validate_url_rfc3986,
+    verify_campaign,
 )
 
 
@@ -26,17 +27,18 @@ def test_creative_asset_properties():
         assert img.format in ("JPEG", "JPG")
 
 
-def test_campaign_budget_and_pacing():
+def test_campaign_zero_dollar_organic_budget_and_pacing():
     total_budget = CAMPAIGN_CONFIG["total_budget_usd"]
     daily_budget = CAMPAIGN_CONFIG["daily_budget_usd"]
     duration_days = CAMPAIGN_CONFIG["duration_days"]
 
-    assert total_budget == 10.00
-    assert daily_budget == 2.50
-    assert duration_days == 4
+    assert total_budget == 0.00
+    assert daily_budget == 0.00
+    assert duration_days >= 1
     assert round(daily_budget * duration_days, 2) == total_budget
-    assert CAMPAIGN_CONFIG["objective"] == "Traffic"
-    assert CAMPAIGN_CONFIG["optimization_goal"] == "Landing Page Views"
+    assert CAMPAIGN_CONFIG["distribution_mode"] == "organic_zero_dollar"
+    assert CAMPAIGN_CONFIG["product_version"] == "1.3.0"
+    assert CAMPAIGN_CONFIG["objective"] == "Organic Landing Page Views"
 
 
 def test_targeting_mesh_parameters():
@@ -55,28 +57,38 @@ def test_targeting_mesh_parameters():
     assert "Agency Owner" in job_titles
 
     placements = TARGETING_CONFIG["placements"]
-    assert "Facebook Feed" in placements
+    assert "Facebook Page Feed" in placements
     assert "Instagram Feed" in placements
-    assert len(placements) == 2  # Exclusive feed placements
+    assert len(placements) == 2
 
 
-def test_ad_variants_structure_and_utms():
-    assert "variant_1" in AD_VARIANTS
-    assert "variant_2" in AD_VARIANTS
+def test_ad_variants_structure_utms_rfc3986_and_stop_slop():
+    assert {"variant_1", "variant_2", "variant_3"}.issubset(AD_VARIANTS.keys())
 
-    v1 = AD_VARIANTS["variant_1"]
-    assert "utm_source=meta" in v1["url"]
-    assert "utm_campaign=retainer_multiplier" in v1["url"]
-    assert "utm_content=astro_pounce" in v1["url"]
-    assert len(v1["headline"]) <= 40
-    assert len(v1["description"]) <= 45
+    combined = []
+    for key, variant in AD_VARIANTS.items():
+        assert "utm_source=meta" in variant["url"]
+        assert "utm_medium=organic_feed" in variant["url"]
+        assert "utm_content=astro_pounce" in variant["url"]
+        assert validate_url_rfc3986(variant["url"]), f"{key} URL violates RFC 3986 query-before-fragment order"
+        assert len(variant["headline"]) <= 40, f"{key} headline too long ({len(variant['headline'])})"
+        assert len(variant["description"]) <= 45, f"{key} description too long ({len(variant['description'])})"
+        text = f"{variant['primary_text']}\n{variant['headline']}\n{variant['description']}"
+        assert check_stop_slop(text) == [], f"{key} failed stop-slop"
+        combined.append(text)
 
-    v2 = AD_VARIANTS["variant_2"]
-    assert "utm_source=meta" in v2["url"]
-    assert "utm_campaign=sentinel_guardian" in v2["url"]
-    assert "utm_content=astro_pounce" in v2["url"]
-    assert len(v2["headline"]) <= 40
-    assert len(v2["description"]) <= 45
+    joined = "\n".join(combined)
+    for token in (
+        "--tls-ct",
+        "orbit-security diff",
+        "--cms-kev",
+        "MainWP 1.3.0",
+        "sticky PR scorecards",
+        ".orbit-baseline.json",
+        "monthly-dispatch",
+        "Google Colab",
+    ):
+        assert token in joined, f"Missing v1.3.0 feature token {token!r} across Meta organic copy"
 
 
 def test_verify_campaign():
@@ -85,9 +97,9 @@ def test_verify_campaign():
 
 def test_format_ad_copy():
     formatted_v1 = format_ad_copy("variant_1")
-    assert "How do top Shopify Plus" in formatted_v1
+    assert "Shopify Plus" in formatted_v1
     assert "Headline: Automate Agency Security Retainers" in formatted_v1
 
     formatted_v2 = format_ad_copy("variant_2")
-    assert "Meet the perimetric sentinels" in formatted_v2
-    assert "Headline: Perimeter Defense for Web Agencies" in formatted_v2
+    assert "orbit-security diff" in formatted_v2
+    assert "Headline: Zero-Key Drift & PR Security Gate" in formatted_v2

@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 from pathlib import Path
@@ -12,10 +13,12 @@ from scripts.stage_newsjack_ad_campaign import (
     LINKEDIN_NOTES,
     META_ADS,
     NEWS_HOOKS,
+    STAGED_JSON_PATH,
     X_ADS,
     build_export_payload,
     check_stop_slop,
     format_ad_for_copy,
+    validate_url_rfc3986,
     verify_campaign,
 )
 
@@ -39,23 +42,27 @@ def test_all_five_creatives_exist_and_meet_ad_specs():
             assert img.format in ("JPEG", "JPG")
 
 
-def test_x_ads_char_limits_utms_and_stop_slop():
+def test_x_ads_char_limits_utms_rfc3986_and_stop_slop():
     assert len(X_ADS) == 5
     for ad_id, ad in X_ADS.items():
         assert len(ad["tweet_text"]) <= 280, f"{ad_id} exceeds 280 chars ({len(ad['tweet_text'])})"
         assert "utm_source=x" in ad["url"]
-        assert "utm_medium=promoted_tweet" in ad["url"]
+        assert "utm_medium=organic" in ad["url"]
+        ok, msg = validate_url_rfc3986(ad["url"])
+        assert ok, f"{ad_id} invalid URL: {msg}"
         assert ad["hook"] in NEWS_HOOKS
         assert check_stop_slop(ad["tweet_text"]) == [], f"{ad_id} failed stop-slop"
 
 
-def test_meta_ads_limits_utms_and_stop_slop():
+def test_meta_ads_limits_utms_rfc3986_and_stop_slop():
     assert len(META_ADS) == 5
     for ad_id, ad in META_ADS.items():
         assert len(ad["headline"]) <= 40, f"{ad_id} headline too long ({len(ad['headline'])})"
         assert len(ad["description"]) <= 45, f"{ad_id} description too long ({len(ad['description'])})"
         assert "utm_source=meta" in ad["url"]
-        assert "utm_medium=feed" in ad["url"]
+        assert "utm_medium=organic_feed" in ad["url"]
+        ok, msg = validate_url_rfc3986(ad["url"])
+        assert ok, f"{ad_id} invalid URL: {msg}"
         assert ad["hook"] in NEWS_HOOKS
         combined = f"{ad['primary_text']}\n{ad['headline']}\n{ad['description']}"
         assert check_stop_slop(combined) == [], f"{ad_id} failed stop-slop"
@@ -68,13 +75,15 @@ def test_linkedin_notes_strict_200_char_cap():
         assert check_stop_slop(text) == [], f"{note_id} failed stop-slop"
 
 
-def test_budget_split_and_verify_campaign():
-    assert CAMPAIGN_META["total_budget_usd"] == 20.00
-    assert CAMPAIGN_META["x_budget_usd"] + CAMPAIGN_META["meta_budget_usd"] == 20.00
+def test_zero_dollar_organic_budget_and_verify_campaign():
+    assert CAMPAIGN_META["distribution_mode"] == "organic_zero_dollar"
+    assert CAMPAIGN_META["total_budget_usd"] == 0.00
+    assert CAMPAIGN_META["x_budget_usd"] + CAMPAIGN_META["meta_budget_usd"] == 0.00
+    assert CAMPAIGN_META["product_version"] == "1.3.0"
     assert verify_campaign(verbose=False) is True
 
 
-def test_export_payload_and_format_copy():
+def test_export_payload_staged_json_parity_and_format_copy():
     payload = build_export_payload()
     assert len(payload["x_ads"]) == 5
     assert len(payload["meta_ads"]) == 5
@@ -82,9 +91,15 @@ def test_export_payload_and_format_copy():
     assert "easyDNS" in format_ad_for_copy("x_01_easydns")
     assert "Headline:" in format_ad_for_copy("meta_03_shopify")
 
+    staged = json.loads(STAGED_JSON_PATH.read_text(encoding="utf-8"))
+    assert staged == payload, "dec2026_newsjack_staged.json drifted from stage_newsjack_ad_campaign.py"
+    raw_staged = STAGED_JSON_PATH.read_text(encoding="utf-8")
+    assert "v1.2.4" not in raw_staged
+    assert "#pricing?" not in raw_staged
+    assert "C:\\\\AgyHut" not in raw_staged
+
 
 def test_thirty_second_video_ad_exists_and_has_valid_streams():
-    import json
     import subprocess
 
     video_path = CREATIVES_DIR / "orbit_30s_newsjack_ad.mp4"
