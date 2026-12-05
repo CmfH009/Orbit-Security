@@ -11,7 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Tuple
+from typing import Any, Callable, Dict, List, Optional, Protocol
 
 from orbit_security.agency_retainer import RetainerTier
 from orbit_security.billing.catalog import (
@@ -235,18 +235,24 @@ def verify_stripe_signature(
         logger.warning("Missing Stripe-Signature header.")
         return False
 
-    items: Dict[str, str] = {}
+    timestamp_str: Optional[str] = None
+    v1_sigs: List[str] = []
     for part in sig_header.split(","):
         if "=" in part:
             k, v = part.split("=", 1)
-            items[k.strip()] = v.strip()
+            key = k.strip()
+            val = v.strip()
+            if key == "t":
+                timestamp_str = val
+            elif key == "v1" and val:
+                v1_sigs.append(val)
 
-    if "t" not in items or "v1" not in items:
+    if not timestamp_str or not v1_sigs:
         logger.warning("Malformed Stripe-Signature header: %s", sig_header)
         return False
 
     try:
-        ts = int(items["t"])
+        ts = int(timestamp_str)
     except ValueError:
         return False
 
@@ -261,7 +267,7 @@ def verify_stripe_signature(
 
     signed_payload = f"{ts}.".encode("utf-8") + payload
     expected_sig = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected_sig, items["v1"])
+    return any(hmac.compare_digest(expected_sig, candidate) for candidate in v1_sigs)
 
 
 # ---------------------------------------------------------------------------

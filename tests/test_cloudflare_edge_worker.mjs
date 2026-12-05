@@ -108,7 +108,13 @@ test('SSRF guard blocks non-https and private/metadata upstream URLs', () => {
   assert.equal(isAllowedPublicHttpsUrl('https://127.0.0.1/hook'), false);
   assert.equal(isAllowedPublicHttpsUrl('https://169.254.169.254/latest/meta-data'), false);
   assert.equal(isAllowedPublicHttpsUrl('https://10.0.0.1/internal'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://100.64.0.1/cgnat'), false);
   assert.equal(isAllowedPublicHttpsUrl('https://localhost:8080/hook'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://[::1]/hook'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://[fe80::1]/hook'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://[fd00:ec2::254]/latest'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://[::ffff:127.0.0.1]/hook'), false);
+  assert.equal(isAllowedPublicHttpsUrl('https://[::ffff:169.254.169.254]/meta'), false);
 });
 
 test('handleHealth & Pages Function /api/health respond 200 on GET and 405 on POST', async () => {

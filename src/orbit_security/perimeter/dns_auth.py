@@ -51,8 +51,12 @@ class DnsAuthAuditMixin:
                         org_answers = await self.resolver.resolve(f"_dmarc.{org_domain}", "TXT")
                         org_records = [b"".join(rd.strings).decode("utf-8", errors="ignore") for rd in org_answers]
                         org_dmarc = next((r for r in org_records if r.startswith("v=DMARC1")), None)
-                        if org_dmarc and ("p=reject" in org_dmarc or "p=quarantine" in org_dmarc):
-                            return None
+                        if org_dmarc:
+                            sp_m = re.search(r"(?:^|[;\s])sp\s*=\s*([a-zA-Z]+)", org_dmarc, re.IGNORECASE)
+                            p_m = re.search(r"(?:^|[;\s])p\s*=\s*([a-zA-Z]+)", org_dmarc, re.IGNORECASE)
+                            effective_policy = (sp_m.group(1) if sp_m else (p_m.group(1) if p_m else "")).lower()
+                            if effective_policy in ("reject", "quarantine"):
+                                return None
                     except Exception:
                         pass
 

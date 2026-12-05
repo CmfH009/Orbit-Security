@@ -27,7 +27,7 @@
             sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 9);
             // Update URL without reload
             urlParams.set('session', sessionId);
-            window.history.replaceState({}, '', `${window.location.pathname}?${urlParams.toString()}`);
+            window.history.replaceState({}, '', `${window.location.pathname}?${urlParams.toString()}${window.location.hash || ''}`);
         }
         return sessionId;
     }
@@ -457,7 +457,7 @@
             ? `v=spf1 ${uniqueIps.map(ip => (ip.includes(':') ? `ip6:${ip}` : `ip4:${ip}`)).join(' ')} -all`
             : String(spfRecord || '').trim();
         const hasVoidError = voidLookups > 2;
-        const status = (hasLoop || hasVoidError || totalLookups >= maxLookups)
+        const status = (hasLoop || hasVoidError || totalLookups > maxLookups)
             ? 'CRITICAL'
             : (totalLookups >= 8 ? 'WARNING' : 'SAFE');
 
@@ -1538,7 +1538,7 @@
                 font: helveticaBold, 
                 color: primaryColor 
             });
-            page.drawText(`This executive audit certifies that ${finalAgencyName} maintains continuous perimeter surveillance over ${cleanDomain}. Our automated sentinel engines patrol against external hijacking, domain decay, and spoofing vectors.`, {
+            page.drawText(toWinAnsi(`This executive audit certifies that ${finalAgencyName} maintains continuous perimeter surveillance over ${cleanDomain}. Our automated sentinel engines patrol against external hijacking, domain decay, and spoofing vectors.`), {
                 x: 55, 
                 y: 108, 
                 size: 7, 
@@ -1549,7 +1549,7 @@
             });
 
             // Footer
-            page.drawText(`Compiled & Certified by ${finalAgencyName}  |  Powered by Orbit Security Sentinel Mesh  |  Confidential`, {
+            page.drawText(toWinAnsi(`Compiled & Certified by ${finalAgencyName}  |  Powered by Orbit Security Sentinel Mesh  |  Confidential`), {
                 x: 40, 
                 y: 45, 
                 size: 7, 
@@ -1657,17 +1657,11 @@
 
         if (typeof window !== 'undefined') {
             // 1. Explicit window or localStorage custom telemetry endpoint
+            // (Never persist untrusted ?telemetry= query params into localStorage.)
             if (window.ORBIT_TELEMETRY_ENDPOINT) addEp(window.ORBIT_TELEMETRY_ENDPOINT);
             try {
                 const storedEp = localStorage.getItem(TELEMETRY_ENDPOINT_STORAGE_KEY);
-                if (storedEp) addEp(storedEp);
-                if (window.location && window.location.search) {
-                    const u = new URLSearchParams(window.location.search).get('telemetry');
-                    if (u && !['off', '0', 'false'].includes(u.toLowerCase())) {
-                        addEp(u);
-                        localStorage.setItem(TELEMETRY_ENDPOINT_STORAGE_KEY, u);
-                    }
-                }
+                if (storedEp && /^https?:\/\//i.test(storedEp)) addEp(storedEp);
             } catch (_) {}
 
             // 2. Relative origin backend (when running non-GitHub Pages web server)
@@ -1686,18 +1680,11 @@
                 addEp('http://127.0.0.1:9095/api/orbit/radar/telemetry');
             }
 
-            // 5. Webhook collector (window, localStorage, or ?webhook= URL param)
+            // 5. Webhook collector (explicit window or localStorage setter only; never ?webhook= hijack)
             if (window.ORBIT_RADAR_WEBHOOK) addEp(window.ORBIT_RADAR_WEBHOOK);
             try {
                 const storedWh = localStorage.getItem(TELEMETRY_WEBHOOK_STORAGE_KEY);
-                if (storedWh) addEp(storedWh);
-                if (window.location && window.location.search) {
-                    const wh = new URLSearchParams(window.location.search).get('webhook');
-                    if (wh) {
-                        addEp(wh);
-                        localStorage.setItem(TELEMETRY_WEBHOOK_STORAGE_KEY, wh);
-                    }
-                }
+                if (storedWh && /^https?:\/\//i.test(storedWh)) addEp(storedWh);
             } catch (_) {}
         }
         return endpoints;
@@ -2063,7 +2050,7 @@
         const total = Number(tree.totalLookups) || 0;
         const max = Number(tree.maxLookups) || SPF_LOOKUP_LIMIT;
         const pct = Math.min(100, Math.round((total / max) * 100));
-        const danger = Boolean(tree.exceedsLimit || tree.hasLoop || tree.voidLookups > 2 || total >= max);
+        const danger = Boolean(tree.exceedsLimit || tree.hasLoop || tree.voidLookups > 2 || total > max);
 
         label.textContent = `${total}/${max} lookups`;
         label.className = `font-bold ${danger ? 'text-red-400' : (total >= 8 ? 'text-amber-400' : 'text-emerald-400')}`;
@@ -2073,7 +2060,7 @@
         if (notice) {
             const notes = [];
             if (tree.hasLoop) notes.push('PermError: circular include/redirect chain detected.');
-            if (tree.exceedsLimit || total >= max) notes.push(`PermError: ${total} lookups reach/exceed the RFC 7208 limit of ${max}.`);
+            if (tree.exceedsLimit || total > max) notes.push(`PermError: ${total} lookups exceed the RFC 7208 limit of ${max}.`);
             if (tree.voidLookups > 0) notes.push(`${tree.voidLookups} void lookup(s) — RFC 7208 allows 2.`);
             if (notes.length) {
                 notice.textContent = `⚠ ${notes.join(' ')}`;
@@ -2237,7 +2224,7 @@ ${agency}`;
             if (typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function' && window.location && window.location.protocol !== 'file:') {
                 const params = new URLSearchParams(window.location.search || '');
                 params.set('domain', domain);
-                window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+                window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}${window.location.hash || ''}`);
             }
         } catch (_) {}
         scanBtn.disabled = true;
@@ -3498,7 +3485,7 @@ ${payload.url}`;
 
         if (spfStatus !== 'missing' || !isStaticHost) {
             const rawSpf = (spfResult.raw || spfPolicy || '').toLowerCase();
-            const hasOverLimitLookups = spfTree && (spfTree.lookupCount >= 10 || spfTree.hasLoop || spfTree.voidLookups > 2);
+            const hasOverLimitLookups = spfTree && (spfTree.lookupCount > 10 || spfTree.hasLoop || spfTree.voidLookups > 2);
             if (hasOverLimitLookups || spfResult.status === 'permerror') {
                 spfStatus = 'warn';
                 spfScore = 0;
@@ -3506,7 +3493,7 @@ ${payload.url}`;
                     ? 'circular include/redirect loop'
                     : (spfTree?.voidLookups > 2
                         ? `${spfTree.voidLookups} void lookups exceeds RFC 7208 limit of 2`
-                        : `${spfTree?.lookupCount || '>=10'} lookups reaches/exceeds RFC 7208 limit of 10`);
+                        : `${spfTree?.lookupCount || '>10'} lookups exceeds RFC 7208 limit of 10`);
                 spfPolicy = (spfPolicy || '') + ` (PermError: ${reason})`;
             } else if (rawSpf.includes('-all')) {
                 spfStatus = 'pass';

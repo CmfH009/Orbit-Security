@@ -2,12 +2,13 @@
 
 ## Supported Versions
 
-Orbit Security actively maintains and publishes security updates for the latest `main` branch and `1.1.x` release line:
+Orbit Security actively maintains and publishes security updates for the latest `main` branch and `1.3.x` / `1.4.x` release lines:
 
 | Version | Supported |
 |---|---|
-| `1.1.x` (`main`) | :white_check_mark: Yes |
-| `< 1.1.0` | :x: No |
+| `1.4.x` (`main`, upcoming) | :white_check_mark: Yes |
+| `1.3.x` (current release) | :white_check_mark: Yes |
+| `< 1.3.0` | :x: No |
 
 ---
 
@@ -40,8 +41,8 @@ Please include:
 ## Scope & Rules of Engagement
 
 ### In Scope
-- `CmfH009/Orbit-Security` source code, CLI (`orbit-security`, `orbit-recon`), and composite GitHub Action (`action.yml`).
-- Public web surface at `https://cmfh009.github.io/Orbit-Security/`.
+- `CmfH009/Orbit-Security` source code, CLI (`orbit-security`, `orbit-recon`), Cloudflare Pages Functions (`functions/api/`), MainWP connector (`integrations/mainwp-orbit-security/`), and composite GitHub Action (`action.yml`).
+- Public web surfaces at `https://orbit-security.pages.dev` and `https://cmfh009.github.io/Orbit-Security/`.
 
 ### Out of Scope
 - Denial of Service (DoS) or volumetric traffic flooding.

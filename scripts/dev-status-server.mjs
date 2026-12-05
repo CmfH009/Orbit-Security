@@ -292,9 +292,31 @@ function setupWatchers() {
   }
 }
 
+function isLoopbackHostHeader(rawHost) {
+  const host = String(rawHost || '').trim().toLowerCase().split(':')[0];
+  return host === '127.0.0.1' || host === 'localhost' || host === '[::1]' || host === '::1';
+}
+
+function isAllowedLocalOrigin(rawOrigin) {
+  if (!rawOrigin) return true;
+  try {
+    const parsed = new URL(rawOrigin);
+    return ['http:', 'https:'].includes(parsed.protocol) && isLoopbackHostHeader(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${HOST}:${PORT}`);
   const pathname = url.pathname;
+
+  if (req.method === 'POST') {
+    if (!isLoopbackHostHeader(req.headers.host) || !isAllowedLocalOrigin(req.headers.origin)) {
+      sendJson(res, 403, { ok: false, message: 'Forbidden: cross-origin or non-loopback POST blocked' });
+      return;
+    }
+  }
 
   if (req.method === 'GET' && (pathname === '/' || pathname === '/dev-status.html')) {
     try {

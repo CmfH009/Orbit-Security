@@ -153,9 +153,26 @@ class DuckDBEngine:
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, lambda: self.execute_query(sql, **kwargs))
 
+    @staticmethod
+    def _escape_sql_literal(value: str) -> str:
+        return value.replace("'", "''")
+
+    @staticmethod
+    def _validate_columns(columns: str) -> str:
+        import re as _re
+
+        clean = (columns or "*").strip()
+        if clean == "*":
+            return "*"
+        if ";" in clean or "--" in clean or "/*" in clean or not _re.match(
+            r"^[A-Za-z0-9_.,\s*\"()]+$", clean
+        ):
+            raise ValueError(f"Unsafe SQL column specification: {columns!r}")
+        return clean
+
     def _get_table_source(self, file_path: Union[str, Path]) -> str:
         """Resolve appropriate DuckDB reader table function based on file extension."""
-        norm_path = self.normalize_path(file_path)
+        norm_path = self._escape_sql_literal(self.normalize_path(file_path))
         ext = Path(file_path).suffix.lower()
 
         if ext in (".parquet", ".pq"):
@@ -176,12 +193,15 @@ class DuckDBEngine:
     ) -> List[Dict[str, Any]]:
         """Query a Parquet, CSV, or JSON file directly using DuckDB file readers."""
         table_source = self._get_table_source(file_path)
+        safe_columns = self._validate_columns(columns)
 
-        query = f"SELECT {columns} FROM {table_source}"
+        query = f"SELECT {safe_columns} FROM {table_source}"
         if sql_filter:
+            if ";" in sql_filter or "--" in sql_filter or "/*" in sql_filter:
+                raise ValueError("Unsafe SQL filter expression rejected")
             query += f" WHERE {sql_filter}"
-        if limit:
-            query += f" LIMIT {limit}"
+        if limit is not None:
+            query += f" LIMIT {max(0, int(limit))}"
 
         return self.execute_query(query)
 
@@ -206,12 +226,13 @@ class DuckDBEngine:
         stats = overview[0] if overview else {}
 
         # Top queried domains
+        safe_top_n = max(1, int(top_n))
         top_domains_sql = f"""
             SELECT domain, count(*) as query_count, min(status) as status
             FROM {table_source}
             GROUP BY domain
             ORDER BY query_count DESC
-            LIMIT {top_n}
+            LIMIT {safe_top_n}
         """
         top_domains = self.execute_query(top_domains_sql)
 
@@ -238,12 +259,14 @@ class DuckDBEngine:
     ) -> List[Dict[str, Any]]:
         """Query CVE JSON/Parquet feed for high-severity vulnerabilities."""
         table_source = self._get_table_source(file_path)
+        safe_min_cvss = float(min_cvss)
+        safe_limit = max(1, int(limit))
         sql = f"""
             SELECT *
             FROM {table_source}
-            WHERE cvss_score >= {min_cvss}
+            WHERE cvss_score >= {safe_min_cvss}
             ORDER BY cvss_score DESC
-            LIMIT {limit}
+            LIMIT {safe_limit}
         """
         return self.execute_query(sql)
 
@@ -285,7 +308,7 @@ class DuckDBEngine:
         """Export SQL query results directly into Parquet file format."""
         out_p = Path(output_parquet_path).resolve()
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        norm_out = self.normalize_path(out_p)
+        norm_out = self._escape_sql_literal(self.normalize_path(out_p))
 
         clean_query = query.strip().rstrip(";")
         export_sql = f"COPY ({clean_query}) TO '{norm_out}' (FORMAT PARQUET);"

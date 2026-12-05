@@ -114,13 +114,15 @@ jobs:
           PY
 
       - name: "Autonomous Perimeter Recon & DNS Hygiene Audit"
+        env:
+          TARGET_OVERRIDE: ${{ github.event.inputs.target_override }}
         run: |
-          TARGETS_ARG="--targets-file .orbit-targets.txt"
-          if [ -n "${{ github.event.inputs.target_override }}" ]; then
-            TARGETS_ARG="${{ github.event.inputs.target_override }}"
+          TARGETS_ARGS=(--targets-file .orbit-targets.txt)
+          if [ -n "$TARGET_OVERRIDE" ]; then
+            TARGETS_ARGS=("$TARGET_OVERRIDE")
           fi
 
-          python tools/orbit-recon.py $TARGETS_ARG \
+          python tools/orbit-recon.py "${TARGETS_ARGS[@]}" \
             --markdown "orbit-recon-report.md"
 
           if [ -f "orbit-recon-report.md" ]; then

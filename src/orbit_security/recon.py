@@ -656,7 +656,18 @@ def run_bulk_recon(
         except SecurityValidationError as sve:
             if not json_output:
                 print(f"  • {RED}{BOLD}[REJECTED INPUT]{RESET} '{raw_domain}': {sve}")
-            results.append({"target": raw_domain, "error": str(sve), "score": 0, "grade": "F", "dns": {}, "perimeter": {}})
+            results.append({
+                "target": raw_domain,
+                "error": str(sve),
+                "score": 0,
+                "grade": "F",
+                "dns": {},
+                "perimeter": {"headers_found": {}, "exposures": []},
+                "cisa_kev_matches": [],
+                "has_takeover": False,
+                "has_exposure": False,
+                "has_kev": False,
+            })
             continue
 
         dns_res = resolve_dns(domain)
@@ -735,11 +746,12 @@ def run_bulk_recon(
             "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
         for r in results:
-            cname = r["dns"].get("cname") or "Apex Direct"
-            if r["has_takeover"]:
+            cname = r.get("dns", {}).get("cname") or "Apex Direct"
+            if r.get("has_takeover"):
                 cname = f"🚨 **Dangling CNAME ({r['dns'].get('matched_service', 'SaaS')})**"
-            h_count = f"{len(r['perimeter'].get('headers_found', {}))}/{len(SECURITY_HEADERS)}"
-            exp_text = f"🚨 {len(r['perimeter']['exposures'])} exposed" if r["has_exposure"] else "Clean"
+            h_count = f"{len(r.get('perimeter', {}).get('headers_found', {}))}/{len(SECURITY_HEADERS)}"
+            exposures = r.get("perimeter", {}).get("exposures", [])
+            exp_text = f"🚨 {len(exposures)} exposed" if r.get("has_exposure") else "Clean"
             kev_text = f"🚨 **{len(r.get('cisa_kev_matches', []))} KEV Match**" if r.get("has_kev") else "Clean"
             md_lines.append(
                 f"| `{r['target']}` | **{r['score']}/100** | **{r['grade']}** | {cname} | {h_count} | {exp_text} | {kev_text} |"

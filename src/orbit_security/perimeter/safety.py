@@ -98,14 +98,38 @@ async def is_parked_or_reserved_domain(
     return False
 
 
+_CGNAT_NETWORK = ipaddress.ip_network("100.64.0.0/10")
+
+
+def _extract_host_without_port(hostname: str) -> str:
+    """Extract normalized host or IP literal from host[:port] or [ipv6][:port]."""
+    raw = (hostname or "").strip().lower()
+    if not raw:
+        return ""
+    if raw.startswith("["):
+        end_bracket = raw.find("]")
+        if end_bracket != -1:
+            return raw[1:end_bracket].strip()
+        return raw.strip("[]").strip()
+    if raw.count(":") == 1:
+        # host:port (IPv4 or DNS name)
+        return raw.split(":", 1)[0].strip()
+    # Unbracketed IPv6 literal (multiple colons) or bare host
+    return raw
+
+
 def is_safe_ip(ip_str: str) -> bool:
     """Verifies that an IP is a public, routable Internet address.
 
-    Blocks private RFC 1918, loopback, link-local, carrier-grade NAT, multicast,
-    and cloud metadata endpoints (AWS, GCP, Azure, Alibaba).
+    Blocks private RFC 1918, loopback, link-local, carrier-grade NAT (RFC 6598),
+    multicast, IPv4-mapped IPv6 private/CGNAT addresses, IPv6 zone IDs, and
+    cloud metadata endpoints (AWS, GCP, Azure, Alibaba).
     """
     try:
-        ip = ipaddress.ip_address(ip_str.strip())
+        clean = ip_str.strip().strip("[]").split("%", 1)[0]
+        ip = ipaddress.ip_address(clean)
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
         if (
             ip.is_private
             or ip.is_loopback
@@ -113,7 +137,10 @@ def is_safe_ip(ip_str: str) -> bool:
             or ip.is_multicast
             or ip.is_reserved
             or ip.is_unspecified
+            or not ip.is_global
         ):
+            return False
+        if isinstance(ip, ipaddress.IPv4Address) and ip in _CGNAT_NETWORK:
             return False
         # Specific cloud metadata IP addresses
         if str(ip) in ("169.254.169.254", "fd00:ec2::254", "100.100.100.200"):
@@ -127,13 +154,13 @@ def is_safe_host(hostname: str, *, resolve_dns: bool = True) -> bool:
     """Validates that a hostname does not resolve to an internal, loopback, or cloud metadata address."""
     if not hostname:
         return False
-    host = hostname.split(":")[0].strip("[]").strip().lower()
+    host = _extract_host_without_port(hostname)
     if not host:
         return False
 
-    # Check if host is direct IP
+    # Check if host is direct IP (including IPv6 with optional %zone)
     try:
-        ipaddress.ip_address(host)
+        ipaddress.ip_address(host.split("%", 1)[0])
         return is_safe_ip(host)
     except ValueError:
         pass
@@ -175,13 +202,13 @@ async def async_is_safe_host(hostname: str) -> bool:
     if not hostname:
         return False
 
-    host = hostname.split(":")[0].strip("[]").strip().lower()
+    host = _extract_host_without_port(hostname)
     if not host:
         return False
 
-    # Check if host is direct IP
+    # Check if host is direct IP (including IPv6 with optional %zone)
     try:
-        ipaddress.ip_address(host)
+        ipaddress.ip_address(host.split("%", 1)[0])
         return is_safe_ip(host)
     except ValueError:
         pass

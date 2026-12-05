@@ -225,9 +225,19 @@ class XHProbe:
         Returns:
             ProbeResult with response codes, headers, body, audit, and cert info.
         """
-        if not self.is_installed():
+        clean_url = (url or "").strip()
+        if not clean_url or clean_url.startswith("-"):
+            raise ValueError(f"Invalid probe URL rejected: {url!r}")
+        if headers:
+            for k, v in headers.items():
+                if str(k).startswith("-") or "\n" in str(k) or "\r" in str(k) or "\n" in str(v) or "\r" in str(v):
+                    raise ValueError(f"Unsafe HTTP header rejected: {k!r}")
+
+        # Route redirect-following live probes through guarded httpx so every 3xx hop
+        # is validated against PublicHostOnlyRoE (external `xh -F` bypasses Python hooks).
+        if not self.is_installed() or (follow_redirects and not offline):
             return self._fallback_httpx_probe(
-                url=url,
+                url=clean_url,
                 method=method,
                 headers=headers,
                 timeout_sec=timeout_sec,
@@ -240,7 +250,7 @@ class XHProbe:
         if not offline:
             from orbit_security.scanner import PublicHostOnlyRoE
 
-            target_url = url if "://" in url else f"https://{url}"
+            target_url = clean_url if "://" in clean_url else f"https://{clean_url}"
             enforce_egress_or_raise(target_url, PublicHostOnlyRoE())
 
         print_flag = "--print=HB" if offline else "--print=hb"
@@ -248,16 +258,14 @@ class XHProbe:
 
         if offline:
             cmd.append("--offline")
-        if follow_redirects:
-            cmd.append("-F")
         if not verify_ssl:
             cmd.extend(["--verify", "no"])
         if tls_version:
             cmd.extend(["--ssl", tls_version])
 
-        cmd.extend(["--timeout", str(timeout_sec)])
+        cmd.extend(["--timeout", str(timeout_sec), "--"])
         cmd.append(method.upper())
-        cmd.append(url)
+        cmd.append(clean_url)
 
         if headers:
             for k, v in headers.items():

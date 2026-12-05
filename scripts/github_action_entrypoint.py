@@ -16,9 +16,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -34,8 +36,44 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path and SRC_DIR.exists():
     sys.path.insert(0, str(SRC_DIR))
 
+from orbit_security import __version__ as ORBIT_VERSION
 from orbit_security.ast_sentinel import ASTCodeSentinel
 from orbit_security.github_sentinel import GitHubPRAuditor
+
+_REPO_SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def _escape_annotation_data(value: Any) -> str:
+    return (
+        str(value)
+        .replace("%", "%25")
+        .replace("\r", "%0D")
+        .replace("\n", "%0A")
+    )
+
+
+def _escape_annotation_property(value: Any) -> str:
+    return (
+        _escape_annotation_data(value)
+        .replace(":", "%3A")
+        .replace(",", "%2C")
+    )
+
+
+def format_github_error_annotation(
+    message: str,
+    *,
+    file_path: Optional[str] = None,
+    line: Optional[int] = None,
+) -> str:
+    """Format a GitHub Actions ::error annotation safely escaped against workflow command injection."""
+    props: List[str] = []
+    if file_path:
+        props.append(f"file={_escape_annotation_property(file_path)}")
+    if line is not None:
+        props.append(f"line={max(1, int(line))}")
+    prop_str = (" " + ",".join(props)) if props else " "
+    return f"::error{prop_str}::{_escape_annotation_data(message)}"
 
 SARIF_RULES: List[Dict[str, Any]] = [
     {
@@ -186,7 +224,8 @@ def load_ci_baseline_fingerprints(baseline_file: Optional[Path]) -> Set[str]:
         return set()
     try:
         raw = json.loads(Path(baseline_file).read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as exc:
+        print(f"::warning ::Failed to parse baseline file {baseline_file}: {exc}", file=sys.stderr)
         return set()
 
     fps: Set[str] = set()
@@ -401,7 +440,7 @@ def build_sarif_report(
                 "tool": {
                     "driver": {
                         "name": "Orbit Security CI/CD Gate",
-                        "version": "1.1.0",
+                        "version": ORBIT_VERSION,
                         "informationUri": "https://cmfh009.github.io/Orbit-Security/",
                         "rules": SARIF_RULES,
                     }
@@ -575,15 +614,20 @@ def upsert_sticky_pr_comment(
 
     repo_slug = (repo if repo is not None else os.environ.get("GITHUB_REPOSITORY", "")).strip()
     pr_num = pr_number if pr_number is not None else _resolve_pr_number_from_event()
-    if not repo_slug or not pr_num:
+    if not repo_slug or not pr_num or not _REPO_SLUG_RE.match(repo_slug):
         return {"status": "skipped_no_pr", "comment_id": None}
 
     base = api_url.rstrip("/")
+    parsed_api = urllib.parse.urlparse(base)
+    if parsed_api.scheme != "https" and not (
+        parsed_api.scheme == "http" and parsed_api.hostname in ("127.0.0.1", "localhost", "::1")
+    ):
+        return {"status": "error", "comment_id": None, "error": "Unsupported GitHub API URL scheme"}
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "OrbitSecurity-Action/1.3",
+        "User-Agent": f"OrbitSecurity-Action/{ORBIT_VERSION}",
         "Content-Type": "application/json",
     }
     body_md = render_sticky_pr_scorecard(report)
@@ -788,14 +832,26 @@ def main() -> int:
         )
 
     for issue in report["ast_issues"]:
-        print(f"::error file={issue.get('file', '')}::AST Sentinel: {issue.get('error') or issue.get('missing_imports')}")
+        print(
+            format_github_error_annotation(
+                f"AST Sentinel: {issue.get('error') or issue.get('missing_imports')}",
+                file_path=str(issue.get("file", "")),
+            )
+        )
     for vuln in report["vuln_graph_findings"]:
         print(
-            f"::error file={vuln.get('file', '')},line={vuln.get('lineno', 1)}::"
-            f"[{vuln.get('cwe')}] {vuln.get('sink_type')} ({vuln.get('symbol')})"
+            format_github_error_annotation(
+                f"[{vuln.get('cwe')}] {vuln.get('sink_type')} ({vuln.get('symbol')})",
+                file_path=str(vuln.get("file", "")),
+                line=int(vuln.get("lineno", 1) or 1),
+            )
         )
     for cve in report["cisa_kev_hits"]:
-        print(f"::error ::CISA KEV Actively Exploited Vulnerability detected in PR diff: {cve}")
+        print(
+            format_github_error_annotation(
+                f"CISA KEV Actively Exploited Vulnerability detected in PR diff: {cve}"
+            )
+        )
 
     print(
         f"[Orbit Security Gate] Verdict: {report['verdict']} | "

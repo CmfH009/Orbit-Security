@@ -90,11 +90,13 @@ class InboxTriageBridge:
         return self._deterministic_fallback(sender, subject, clean_body)
 
     def _build_prompt(self, sender: str, subject: str, clean_body: str) -> str:
+        safe_sender = PromptInjectionSanitizer.sanitize(sender or "")
+        safe_subject = PromptInjectionSanitizer.sanitize(subject or "")
         return (
             "You are Orbit Security's autonomous deal desk concierge.\n"
             "Analyze this inbound agency email and output a strict JSON InboundTriageDecision:\n"
-            f"Sender: {sender}\n"
-            f"Subject: {subject}\n"
+            f"Sender: {safe_sender}\n"
+            f"Subject: {safe_subject}\n"
             f"Body:\n{clean_body}\n\n"
             "Canonical Pricing: Monitoring: $499/mo, Remediation: $1,499/mo, Enterprise: $4,999/mo.\n"
             "Booking link: https://cal.com/orbit-security\n"

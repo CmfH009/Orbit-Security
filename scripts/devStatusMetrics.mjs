@@ -4,6 +4,7 @@
  * Zero side effects so node:test can verify every transform directly.
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 
 const CONVENTIONAL_RE =
@@ -1084,6 +1085,16 @@ export function resolveSafeRepoFile(rootDir, relPath) {
   const rel = path.relative(resolvedRoot, absPath);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
     return { ok: false, reason: 'Path escapes repository root' };
+  }
+  try {
+    const realRoot = fs.realpathSync(resolvedRoot);
+    const realAbs = fs.realpathSync(absPath);
+    const realRel = path.relative(realRoot, realAbs);
+    if (!realRel || realRel.startsWith('..') || path.isAbsolute(realRel)) {
+      return { ok: false, reason: 'Symlink escapes repository root' };
+    }
+  } catch {
+    // Non-existent path is handled by caller after containment check
   }
   return { ok: true, relPath: norm, absPath };
 }

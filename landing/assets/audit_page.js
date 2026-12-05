@@ -176,7 +176,8 @@
       let dmarcRecord = null;
       if (dmarc && dmarc.Answer) {
         for (const ans of dmarc.Answer) {
-          const dataClean = (ans.data || "").replace(/^"|"$/g, "");
+          if (ans.type !== undefined && ans.type !== 16) continue;
+          const dataClean = (ans.data || "").replace(/^"|"$/g, "").replace(/"\s+"/g, "");
           if (dataClean.startsWith("v=DMARC1")) {
             dmarcRecord = dataClean;
             break;
@@ -189,6 +190,9 @@
       const dmarcExp = document.getElementById("dmarcExplanation");
       const dmarcRaw = document.getElementById("dmarcRaw");
 
+      const dmarcPolicyMatch = dmarcRecord ? dmarcRecord.match(/(?:^|[;\s])p\s*=\s*([a-zA-Z]+)/i) : null;
+      const dmarcPolicy = dmarcPolicyMatch ? dmarcPolicyMatch[1].toLowerCase() : "";
+
       if (!dmarcRecord) {
         score -= 35;
         dmarcBadge.textContent = "CRITICAL FAIL";
@@ -196,7 +200,7 @@
         dmarcIcon.textContent = "🔴";
         dmarcExp.textContent = "Missing DMARC policy! Inbound gateways cannot verify SPF/DKIM alignment or drop forged emails.";
         dmarcRaw.textContent = "(No _dmarc record published in DNS)";
-      } else if (dmarcRecord.includes("p=none")) {
+      } else if (dmarcPolicy === "none") {
         score -= 15;
         dmarcBadge.textContent = "MONITORING ONLY";
         dmarcBadge.className = "text-xs px-2 py-0.5 rounded font-mono bg-amber-950 text-amber-400 border border-amber-800/40";

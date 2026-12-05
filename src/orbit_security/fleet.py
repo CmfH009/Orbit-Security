@@ -217,16 +217,17 @@ class FleetSentinel:
         if not client:
             raise ValueError(f"Client '{client_id}' not found in registry")
 
+        findings_list = list(findings or [])
         old_score = client.last_score
-        audit_score = score_findings(findings)
+        audit_score = score_findings(findings_list)
         new_score = override_score if override_score is not None else audit_score.score
         grade = override_grade if override_grade is not None else audit_score.grade
 
         critical_findings = sum(
-            1 for f in findings if coerce_severity(getattr(f, "severity", None)) == Severity.CRITICAL
+            1 for f in findings_list if coerce_severity(getattr(f, "severity", None)) == Severity.CRITICAL
         )
         high_findings = sum(
-            1 for f in findings if coerce_severity(getattr(f, "severity", None)) == Severity.HIGH
+            1 for f in findings_list if coerce_severity(getattr(f, "severity", None)) == Severity.HIGH
         )
 
         score_change = (new_score - old_score) if old_score is not None else 0

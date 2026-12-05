@@ -90,29 +90,36 @@ runs:
     - name: Execute Orbit Perimeter Sentinel
       if: inputs.target != '' || inputs.targets-file != ''
       shell: bash
+      env:
+        INPUT_FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+        INPUT_TARGETS_FILE: ${{ inputs.targets-file }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_MARKDOWN_SUMMARY: ${{ inputs.markdown-summary }}
+        INPUT_EXPORT_MARKDOWN: ${{ inputs.export-markdown }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        FLAGS=""
-        if [ "${{ inputs.fail-on-critical }}" = "true" ]; then
-          FLAGS="$FLAGS --fail-on-critical"
+        FLAGS=()
+        if [ "$INPUT_FAIL_ON_CRITICAL" = "true" ]; then
+          FLAGS+=(--fail-on-critical)
         fi
 
         TEMP_MD="${RUNNER_TEMP:-/tmp}/orbit_audit_summary.md"
-        FLAGS="$FLAGS --markdown $TEMP_MD"
+        FLAGS+=(--markdown "$TEMP_MD")
 
         EXIT_CODE=0
-        if [ -n "${{ inputs.targets-file }}" ]; then
-          python "${{ github.action_path }}/tools/orbit-recon.py" --targets-file "${{ inputs.targets-file }}" $FLAGS || EXIT_CODE=$?
-        elif [ -n "${{ inputs.target }}" ]; then
-          python "${{ github.action_path }}/tools/orbit-recon.py" "${{ inputs.target }}" $FLAGS || EXIT_CODE=$?
+        if [ -n "$INPUT_TARGETS_FILE" ]; then
+          python "$ACTION_PATH/tools/orbit-recon.py" --targets-file "$INPUT_TARGETS_FILE" "${FLAGS[@]}" || EXIT_CODE=$?
+        elif [ -n "$INPUT_TARGET" ]; then
+          python "$ACTION_PATH/tools/orbit-recon.py" "$INPUT_TARGET" "${FLAGS[@]}" || EXIT_CODE=$?
         fi
 
-        if [ "${{ inputs.markdown-summary }}" = "true" ] && [ -f "$TEMP_MD" ] && [ -n "$GITHUB_STEP_SUMMARY" ]; then
+        if [ "$INPUT_MARKDOWN_SUMMARY" = "true" ] && [ -f "$TEMP_MD" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
           cat "$TEMP_MD" >> "$GITHUB_STEP_SUMMARY"
         fi
 
-        if [ -n "${{ inputs.export-markdown }}" ] && [ -f "$TEMP_MD" ] && [ "$(realpath "$TEMP_MD")" != "$(realpath -m "${{ inputs.export-markdown }}")" ]; then
-          mkdir -p "$(dirname "${{ inputs.export-markdown }}")"
-          cp "$TEMP_MD" "${{ inputs.export-markdown }}"
+        if [ -n "$INPUT_EXPORT_MARKDOWN" ] && [ -f "$TEMP_MD" ] && [ "$(realpath "$TEMP_MD")" != "$(realpath -m "$INPUT_EXPORT_MARKDOWN")" ]; then
+          mkdir -p "$(dirname "$INPUT_EXPORT_MARKDOWN")"
+          cp "$TEMP_MD" "$INPUT_EXPORT_MARKDOWN"
         fi
 
         exit $EXIT_CODE
@@ -123,19 +130,26 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_TARGET_PATH: ${{ inputs.target-path }}
+        INPUT_SCAN_TYPES: ${{ inputs.scan-types }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_BASELINE_FILE: ${{ inputs.baseline-file }}
+        INPUT_COMMENT_PR: ${{ inputs.comment-pr }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         EXTRA_ARGS=()
-        if [ -n "${{ inputs.sarif-output }}" ]; then
-          EXTRA_ARGS+=(--sarif-output "${{ inputs.sarif-output }}")
+        if [ -n "$INPUT_SARIF_OUTPUT" ]; then
+          EXTRA_ARGS+=(--sarif-output "$INPUT_SARIF_OUTPUT")
         fi
-        if [ -n "${{ inputs.baseline-file }}" ]; then
-          EXTRA_ARGS+=(--baseline-file "${{ inputs.baseline-file }}")
+        if [ -n "$INPUT_BASELINE_FILE" ]; then
+          EXTRA_ARGS+=(--baseline-file "$INPUT_BASELINE_FILE")
         fi
-        if [ "${{ inputs.comment-pr }}" = "true" ]; then
+        if [ "$INPUT_COMMENT_PR" = "true" ]; then
           EXTRA_ARGS+=(--comment-pr "true")
         fi
-        python "${{ github.action_path }}/scripts/github_action_entrypoint.py" \
-          --target-path "${{ inputs.target-path }}" \
-          --scan-types "${{ inputs.scan-types }}" \
-          --fail-on-findings "${{ inputs.fail-on-findings }}" \
+        python "$ACTION_PATH/scripts/github_action_entrypoint.py" \
+          --target-path "$INPUT_TARGET_PATH" \
+          --scan-types "$INPUT_SCAN_TYPES" \
+          --fail-on-findings "$INPUT_FAIL_ON_FINDINGS" \
           "${EXTRA_ARGS[@]}"

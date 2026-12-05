@@ -142,11 +142,14 @@ class OpenCodeRemediationSynthesizer:
         # Verification step
         is_verified, notes = self.verify_patch(component, patch_content)
 
-        # Persist patch artifact
-        slug = re.sub(r"[^a-zA-Z0-9_\-]", "_", finding_id or finding_title).lower()
-        domain_slug = domain.replace(".", "_")
+        # Persist patch artifact safely confined inside patches_dir
+        slug = re.sub(r"[^a-zA-Z0-9_\-]", "_", finding_id or finding_title).strip("._-").lower() or "finding"
+        domain_slug = re.sub(r"[^a-zA-Z0-9_\-]", "_", domain).strip("._-").lower() or "target"
         filename = f"{domain_slug}_{slug}.patch"
-        dest_path = self.patches_dir / filename
+        base_patches = self.patches_dir.resolve()
+        dest_path = (base_patches / filename).resolve()
+        if not dest_path.is_relative_to(base_patches):
+            raise ValueError(f"Unsafe patch destination path outside patches_dir: {filename}")
         dest_path.write_text(patch_content, encoding="utf-8")
 
         artifact = RemediationPatchArtifact(

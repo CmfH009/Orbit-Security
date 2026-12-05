@@ -546,9 +546,9 @@ class ReportGenerator:
                                Paragraph("Link", ParagraphStyle("OsintH", fontName="Helvetica-Bold", fontSize=8.5))]]
                 for m in matches[:10]:
                     match_rows.append([
-                        Paragraph(m.get("name", ""), body_style),
-                        Paragraph(m.get("category", ""), body_style),
-                        Paragraph(m.get("link", ""), body_style),
+                        Paragraph(html.escape(str(m.get("name", ""))), body_style),
+                        Paragraph(html.escape(str(m.get("category", ""))), body_style),
+                        Paragraph(html.escape(str(m.get("link", ""))), body_style),
                     ])
                 t_osint = Table(match_rows, colWidths=[140, 120, 280])
                 t_osint.setStyle(TableStyle([
@@ -563,7 +563,7 @@ class ReportGenerator:
 
             pivot = osint.get("pivot_domains", [])
             if pivot:
-                pivot_text = ", ".join(f"<font face='Courier'>{d}</font>" for d in pivot[:20])
+                pivot_text = ", ".join(f"<font face='Courier'>{html.escape(str(d))}</font>" for d in pivot[:20])
                 story.append(Paragraph(f"Pivot Domains ({len(pivot)})", ParagraphStyle(
                     "OsintSubH2", parent=styles["Heading3"], fontSize=11, leading=14,
                     fontName="Helvetica-Bold", textColor=colors.HexColor("#0F172A"), spaceBefore=6, spaceAfter=4
@@ -724,7 +724,7 @@ class ReportGenerator:
         client_domains = list(getattr(agency, "client_domains", []) or [])
         total_domains = len(client_domains)
         avg_score = int(sum(getattr(d, "last_score", 100) for d in client_domains) / total_domains) if total_domains else 100
-        fleet_grade = "A+" if avg_score >= 95 else ("A" if avg_score >= 88 else ("B" if avg_score >= 75 else ("C" if avg_score >= 60 else "D")))
+        fleet_grade = "A+" if avg_score >= 95 else ("A" if avg_score >= 88 else ("B" if avg_score >= 75 else ("C" if avg_score >= 60 else ("D" if avg_score >= 45 else "F"))))
         crit_total = sum(int(getattr(d, "critical_findings", 0)) for d in client_domains)
         high_total = sum(int(getattr(d, "high_findings", 0)) for d in client_domains)
 

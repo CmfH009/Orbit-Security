@@ -603,7 +603,7 @@ class RadarTelemetryService(OnboardingAndFunnelMixin):
         slug = self.proposal_stager.domain_to_slug(clean_dom)
         camp_dir = (self.proposal_stager.campaigns_dir / slug).resolve()
         base_dir = self.proposal_stager.campaigns_dir.resolve()
-        if not str(camp_dir).startswith(str(base_dir)):
+        if not camp_dir.is_relative_to(base_dir):
             return {"ok": False, "error": "Access denied"}
 
         file_map = {
@@ -624,7 +624,7 @@ class RadarTelemetryService(OnboardingAndFunnelMixin):
             return {"ok": False, "error": f"Unsupported deliverable type: {file_type}"}
 
         target_path = (camp_dir / target_name).resolve()
-        if not str(target_path).startswith(str(camp_dir)) or not target_path.exists():
+        if not target_path.is_relative_to(camp_dir) or not target_path.exists():
             return {"ok": False, "error": f"Deliverable not found: {target_name}"}
 
         if target_name.endswith(".pdf"):

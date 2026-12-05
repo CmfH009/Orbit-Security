@@ -7,6 +7,7 @@ import hmac
 import http.server
 import json
 import os
+import re
 import threading
 import time
 import urllib.parse
@@ -56,6 +57,32 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             return xrip
         return self.client_address[0] if hasattr(self, "client_address") and self.client_address else "127.0.0.1"
 
+    _ALLOWED_CORS_ORIGINS = frozenset({
+        "https://cmfh009.github.io",
+        "https://orbit-security.pages.dev",
+    })
+
+    def _is_loopback_origin(self, origin: str) -> bool:
+        if not origin:
+            return False
+        try:
+            parsed = urllib.parse.urlparse(origin)
+            return parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in (
+                "127.0.0.1",
+                "localhost",
+                "::1",
+            )
+        except Exception:
+            return False
+
+    def _is_allowed_public_origin(self, origin: str) -> bool:
+        if not origin:
+            return False
+        if origin in self._ALLOWED_CORS_ORIGINS or self._is_loopback_origin(origin):
+            return True
+        extra = os.environ.get("ORBIT_ALLOWED_ORIGINS", "")
+        return origin in {o.strip() for o in extra.split(",") if o.strip()}
+
     def _is_authorized_reader(self) -> bool:
         """Restricts sensitive GET inspection endpoints (/leads, /deliverable, /telemetry) to loopback or Bearer auth."""
         auth_header = self.headers.get("Authorization", "").strip()
@@ -69,6 +96,11 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             return False
         host_hdr = (self.headers.get("Host") or "").lower().split(":")[0]
         if host_hdr.endswith((".lhr.life", ".localhost.run", ".ngrok.io", ".ngrok-free.app", ".trycloudflare.com")):
+            return False
+
+        # Reject cross-origin browser requests to loopback-only operator endpoints
+        origin_hdr = (self.headers.get("Origin") or "").strip()
+        if origin_hdr and not self._is_loopback_origin(origin_hdr):
             return False
 
         raw_ip = self.client_address[0] if hasattr(self, "client_address") and self.client_address else "127.0.0.1"
@@ -93,26 +125,40 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
                 }
             return True
 
-    def send_cors_headers(self, status: int = 200, content_type: str = "application/json"):
-        origin = self.headers.get("Origin", "*")
+    def send_cors_headers(
+        self,
+        status: int = 200,
+        content_type: str = "application/json",
+        *,
+        sensitive: bool = False,
+    ):
+        origin = (self.headers.get("Origin") or "").strip()
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Access-Control-Allow-Origin", origin or "*")
+        if not sensitive:
+            if not origin:
+                self.send_header("Access-Control-Allow-Origin", "*")
+            elif self._is_allowed_public_origin(origin):
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+        elif origin and self._is_loopback_origin(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header(
             "Access-Control-Allow-Headers",
             "Content-Type, Authorization, X-Orbit-Session, X-Requested-With",
         )
-        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "86400")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
 
-    def _send_json_error(self, status: int, message: str):
+    def _send_json_error(self, status: int, message: str, *, sensitive: bool = False):
         body = json.dumps({"ok": False, "error": message}).encode("utf-8")
-        self.send_cors_headers(status, "application/json")
+        self.send_cors_headers(status, "application/json", sensitive=sensitive)
         if status == 429:
             self.send_header("Retry-After", "60")
         self.send_header("Content-Length", str(len(body)))
@@ -189,7 +235,11 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             "/api/onboarding",
         ):
             if not self._is_authorized_reader():
-                self._send_json_error(403, "Forbidden: loopback or Bearer token required for telemetry inspection")
+                self._send_json_error(
+                    403,
+                    "Forbidden: loopback or Bearer token required for telemetry inspection",
+                    sensitive=True,
+                )
                 return
 
         if parsed.path in ("/api/orbit/radar/tunnel", "/api/radar/tunnel"):
@@ -208,14 +258,22 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             self._send_json_response(200, {"ok": True, **summary})
         elif parsed.path in ("/api/orbit/radar/telemetry", "/api/radar/telemetry"):
             q_params = urllib.parse.parse_qs(parsed.query)
-            limit = max(1, min(200, int(q_params.get("limit", [50])[0])))
+            try:
+                limit = max(1, min(200, int(q_params.get("limit", [50])[0])))
+            except (TypeError, ValueError):
+                self._send_json_error(400, "Invalid limit parameter")
+                return
             domain = q_params.get("domain", [None])[0]
             queries = self.service.get_recent_queries(limit=limit, domain=domain)
             stats = self.service.get_query_stats()
             self._send_json_response(200, {"ok": True, "count": len(queries), "stats": stats, "queries": queries})
         elif parsed.path in ("/api/orbit/radar/leads", "/api/radar/leads"):
             q_params = urllib.parse.parse_qs(parsed.query)
-            limit = max(1, min(200, int(q_params.get("limit", [50])[0])))
+            try:
+                limit = max(1, min(200, int(q_params.get("limit", [50])[0])))
+            except (TypeError, ValueError):
+                self._send_json_error(400, "Invalid limit parameter")
+                return
             leads = self.service.get_enriched_leads_summary(limit=limit)
             stats = self.service.get_query_stats()
             self._send_json_response(200, {"ok": True, "count": len(leads), "stats": stats, "leads": leads})
@@ -226,8 +284,9 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             res = self.service.get_deliverable_content(domain=domain, file_type=file_type)
             if res.get("ok") and res.get("is_binary") and q_params.get("raw", ["0"])[0] == "1":
                 pdf_bytes = Path(res["path"]).read_bytes()
+                safe_filename = re.sub(r"[^A-Za-z0-9._-]", "_", str(res.get("filename") or "audit.pdf"))
                 self.send_cors_headers(200, "application/pdf")
-                self.send_header("Content-Disposition", f'inline; filename="{res["filename"]}"')
+                self.send_header("Content-Disposition", f'inline; filename="{safe_filename}"')
                 self.send_header("Content-Length", str(len(pdf_bytes)))
                 self.end_headers()
                 self.wfile.write(pdf_bytes)
@@ -245,7 +304,11 @@ class RadarTelemetryHTTPHandler(http.server.BaseHTTPRequestHandler):
             self._send_json_error(400, "Invalid Content-Length header")
             return None
 
-        if content_length < 0 or content_length > max_bytes:
+        if content_length < 0:
+            self._send_json_error(400, "Invalid negative Content-Length header")
+            return None
+
+        if content_length > max_bytes:
             try:
                 self.rfile.read(min(content_length, 65536))
             except Exception:

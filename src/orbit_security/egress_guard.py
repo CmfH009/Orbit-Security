@@ -52,9 +52,11 @@ class EgressDecision:
 
 def _is_bogon_or_internal_ip(raw_ip: str) -> bool:
     """Return True if the IP belongs to loopback, private, link-local, CGNAT, or reserved space."""
-    # Strip IPv6 zone index if present (e.g., fe80::1%eth0)
-    clean_ip = raw_ip.split("%", 1)[0]
+    # Strip IPv6 zone index and brackets if present (e.g., fe80::1%eth0)
+    clean_ip = raw_ip.strip().strip("[]").split("%", 1)[0]
     ip_obj = ipaddress.ip_address(clean_ip)
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        ip_obj = ip_obj.ipv4_mapped
     if (
         ip_obj.is_private
         or ip_obj.is_loopback
@@ -62,6 +64,7 @@ def _is_bogon_or_internal_ip(raw_ip: str) -> bool:
         or ip_obj.is_reserved
         or ip_obj.is_multicast
         or ip_obj.is_unspecified
+        or not ip_obj.is_global
     ):
         return True
     if isinstance(ip_obj, ipaddress.IPv4Address) and ip_obj in _CGNAT_NETWORK:

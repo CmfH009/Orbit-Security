@@ -439,17 +439,30 @@ class ASTCodeSentinel:
         """Alias for inspect_directory to support recursive orchestrator calls."""
         return self.inspect_directory(dir_path, max_files=max_files)
 
+    @staticmethod
+    def _iter_python_files(dir_p: Path, max_files: int) -> List[Path]:
+        """Collect up to max_files .py files while pruning hidden, virtualenv, and cache dirs first."""
+        excluded = {"__pycache__", "venv", "node_modules"}
+        collected: List[Path] = []
+        for root, dirs, files in os.walk(dir_p):
+            dirs[:] = sorted(
+                d for d in dirs if not d.startswith(".") and d not in excluded
+            )
+            for fname in sorted(files):
+                if fname.endswith(".py"):
+                    collected.append(Path(root) / fname)
+                    if len(collected) >= max_files:
+                        return collected
+        return collected
+
     def inspect_directory(self, dir_path: Path, max_files: int = 200) -> Dict[str, Any]:
         """Inspects all Python files in a directory."""
         dir_p = Path(dir_path)
-        py_files = list(dir_p.rglob("*.py"))[:max_files]
+        py_files = self._iter_python_files(dir_p, max_files)
         results = []
         total_missing = 0
 
         for f in py_files:
-            # Skip hidden, virtual environments and pycache
-            if any(part.startswith(".") or part in ("__pycache__", "venv", "node_modules") for part in f.parts):
-                continue
             res = self.inspect_file(f)
             if not res["ok"]:
                 total_missing += len(res.get("missing_imports", []))
@@ -478,14 +491,12 @@ class ASTCodeSentinel:
     def build_security_vulnerability_matrix(self, dir_path: Path, max_files: int = 200) -> Dict[str, Any]:
         """Builds a GraphRAG-compatible AST Security Vulnerability Matrix across a directory (Project #13)."""
         dir_p = Path(dir_path)
-        py_files = [dir_p] if dir_p.is_file() else list(dir_p.rglob("*.py"))[:max_files]
+        py_files = [dir_p] if dir_p.is_file() else self._iter_python_files(dir_p, max_files)
         nodes: List[Dict[str, Any]] = []
         edges: List[Dict[str, Any]] = []
         findings: List[Dict[str, Any]] = []
 
         for f in py_files:
-            if any(part.startswith(".") or part in ("__pycache__", "venv", "node_modules") for part in f.parts):
-                continue
             try:
                 src = f.read_text(encoding="utf-8")
                 tree = ast.parse(src, filename=str(f))

@@ -148,6 +148,9 @@ class EverythingSearcher:
                 )
             raise EverythingNotInstalledError("es.exe not found on system PATH or known locations.")
 
+        if not isinstance(query, str) or query.lstrip().startswith("-"):
+            raise ValueError(f"Unsafe Everything query starting with option flag rejected: {query!r}")
+
         cmd = [self.es_path, "-n", str(max_results)]
 
         if case_sensitive:
@@ -245,6 +248,9 @@ class EverythingSearcher:
             if fallback_on_ipc_error:
                 return len(self._fallback_search(query, max_results=999999, regex=False, extension=None, root=fallback_root))
             raise EverythingNotInstalledError("es.exe not installed.")
+
+        if not isinstance(query, str) or query.lstrip().startswith("-"):
+            raise ValueError(f"Unsafe Everything query starting with option flag rejected: {query!r}")
 
         cmd = [self.es_path, "-get-result-count", query]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec)

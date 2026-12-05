@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
-import re
-from typing import Any, List, Optional
+from typing import List, Optional
 from urllib.parse import urlparse
 
-import dns.exception
+import dns.resolver
 import httpx
 
 from orbit_security.models import Finding, Severity
 from orbit_security.perimeter._hooks import resolve_scanner_attr
 from orbit_security.perimeter.safety import (
     async_is_safe_host,
-    is_parked_or_reserved_domain,
     is_static_hosting_domain,
 )
 from orbit_security.signatures import (

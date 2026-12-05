@@ -89,8 +89,16 @@ def generate_action_token(domain: str, action: str = "stage_retainer") -> str:
 
 
 def verify_action_token(domain: str, action: str, token: str) -> bool:
-    """Validates an action token in constant time."""
+    """Validates an action token in constant time.
+
+    Fails closed on Cloud Run (``K_SERVICE`` set) when ``ORBIT_ACTION_SALT`` is
+    unconfigured so the public source-code fallback salt can never authorize
+    remote requests.
+    """
     if not token or not domain:
+        return False
+    if os.environ.get("K_SERVICE") and not os.environ.get("ORBIT_ACTION_SALT", "").strip():
+        logger.error("Rejected action token on Cloud Run because ORBIT_ACTION_SALT is unset.")
         return False
     expected = generate_action_token(domain, action)
     return hmac.compare_digest(expected, token)

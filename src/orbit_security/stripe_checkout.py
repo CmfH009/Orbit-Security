@@ -8,8 +8,10 @@ CLI flags, and stdlib ``http.server`` signup/portal/subscription routes.
 from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import hmac
 import json
 import logging
+import os
 from pathlib import Path
 import re
 from typing import Any, Callable, Dict, Optional, Type
@@ -158,10 +160,34 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
         else:
             self._send_text(404, "Not found", "text/plain")
 
+    MAX_FORM_BYTES = 65536
+    _SUBSCRIPTION_ID_RE = re.compile(r"^sub_[A-Za-z0-9_]+$")
+
+    def _is_authorized_admin(self) -> bool:
+        """Require Bearer ORBIT_ADMIN_TOKEN whenever configured or on non-loopback requests."""
+        expected = os.environ.get("ORBIT_ADMIN_TOKEN", "").strip()
+        auth_header = (self.headers.get("Authorization") or "").strip()
+        if expected:
+            if not auth_header.startswith("Bearer "):
+                return False
+            return hmac.compare_digest(auth_header[7:].strip(), expected)
+        if self.headers.get("X-Forwarded-For") or self.headers.get("X-Real-IP"):
+            return False
+        raw_ip = self.client_address[0] if getattr(self, "client_address", None) else ""
+        return raw_ip in ("127.0.0.1", "::1", "localhost")
+
+    def _validate_subscription_id(self, subscription_id: str) -> bool:
+        return bool(subscription_id and self._SUBSCRIPTION_ID_RE.match(subscription_id))
+
     def _read_form(self) -> Dict[str, str]:
-        """Read and parse a URL-encoded or JSON request body into a dict of str values."""
-        length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(length)
+        """Read and parse a bounded URL-encoded or JSON request body into a dict of str values."""
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError as exc:
+            raise ValueError("Invalid Content-Length header") from exc
+        if length < 0 or length > self.MAX_FORM_BYTES:
+            raise ValueError(f"Request body exceeds {self.MAX_FORM_BYTES} byte limit")
+        raw = self.rfile.read(length) if length > 0 else b""
         content_type = (self.headers.get("Content-Type") or "").lower()
         if "application/json" in content_type and raw.strip():
             payload = json.loads(raw.decode("utf-8"))
@@ -210,12 +236,12 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
             else:
                 session = create_checkout_session(**kwargs)
 
-            checkout_url = session.get("url")
-            if not checkout_url:
-                raise RuntimeError("Stripe session missing checkout URL")
+            checkout_url = str(session.get("url") or "").strip()
+            if not checkout_url or not checkout_url.startswith("https://checkout.stripe.com/"):
+                raise RuntimeError("Stripe session returned invalid checkout URL")
 
             self.send_response(302)
-            self.send_header("Location", str(checkout_url))
+            self.send_header("Location", checkout_url)
             self.end_headers()
             logger.info(
                 "Redirecting agency %s to Stripe Checkout: %s", agency_id, checkout_url
@@ -230,12 +256,18 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_update_subscription(self):
+        if not self._is_authorized_admin():
+            self._send_json(401, {"status": "ERROR", "message": "Unauthorized"})
+            return
         try:
             form = self._read_form()
             subscription_id = form.get("subscription_id", "").strip()
             new_tier_str = form.get("new_tier", "").strip()
             if not subscription_id:
                 raise RuntimeError("subscription_id is required")
+            if not self._validate_subscription_id(subscription_id):
+                self._send_json(400, {"status": "ERROR", "message": "Invalid subscription_id format"})
+                return
             try:
                 new_tier = resolve_retainer_tier(new_tier_str, strict=True)
             except ValueError as exc:
@@ -259,6 +291,9 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
             self._send_json(502, {"status": "ERROR", "message": str(exc)})
 
     def _handle_cancel_subscription(self):
+        if not self._is_authorized_admin():
+            self._send_json(401, {"status": "ERROR", "message": "Unauthorized"})
+            return
         try:
             form = self._read_form()
             subscription_id = form.get("subscription_id", "").strip()
@@ -269,6 +304,9 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
             )
             if not subscription_id:
                 raise RuntimeError("subscription_id is required")
+            if not self._validate_subscription_id(subscription_id):
+                self._send_json(400, {"status": "ERROR", "message": "Invalid subscription_id format"})
+                return
 
             if self.billing is not None:
                 result = self.billing.cancel_subscription(
@@ -292,11 +330,18 @@ class StripeCheckoutRequestHandler(BaseHTTPRequestHandler):
             self._send_json(502, {"status": "ERROR", "message": str(exc)})
 
     def _serve_subscription(self, subscription_id: str):
+        if not self._is_authorized_admin():
+            self._send_json(401, {"status": "ERROR", "message": "Unauthorized"})
+            return
+        decoded_id = urllib.parse.unquote(subscription_id).strip()
+        if not self._validate_subscription_id(decoded_id):
+            self._send_json(400, {"status": "ERROR", "message": "Invalid subscription_id format"})
+            return
         try:
             if self.billing is not None:
-                sub = self.billing.get_subscription(subscription_id)
+                sub = self.billing.get_subscription(decoded_id)
             else:
-                sub = get_subscription(subscription_id)
+                sub = get_subscription(decoded_id)
             self._send_json(
                 200,
                 {

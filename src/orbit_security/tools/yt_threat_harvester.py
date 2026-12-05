@@ -166,8 +166,19 @@ class YTThreatHarvester:
     def is_installed(self) -> bool:
         return bool(self.yt_dlp_path and os.path.isfile(self.yt_dlp_path))
 
+    @staticmethod
+    def _validate_media_url(url: str) -> str:
+        from urllib.parse import urlparse
+
+        clean = (url or "").strip()
+        parsed = urlparse(clean)
+        if not clean or clean.startswith("-") or parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(f"Unsafe media URL rejected: {url!r}")
+        return clean
+
     def get_video_info(self, url: str, timeout_sec: float = 30.0) -> VideoMetadata:
         """Fetch video metadata and chapter markers without downloading media."""
+        clean_url = self._validate_media_url(url)
         if not self.is_installed():
             raise YTDLPNotInstalledError("yt-dlp binary is not installed.")
 
@@ -176,7 +187,8 @@ class YTThreatHarvester:
             "--dump-json",
             "--skip-download",
             "--no-warnings",
-            url,
+            "--",
+            clean_url,
         ]
 
         try:
@@ -196,7 +208,7 @@ class YTThreatHarvester:
             data = json.loads(lines[0])
             return VideoMetadata.from_dict(data)
         except json.JSONDecodeError as e:
-            raise VideoExtractionError(f"Failed to parse yt-dlp JSON: {e}")
+            raise VideoExtractionError(f"Failed to parse yt-dlp JSON: {e}") from e
 
     def extract_threat_intel(self, meta: VideoMetadata) -> Dict[str, Any]:
         """Analyze talk title, description, tags, and chapters for CTI indicators."""
@@ -232,6 +244,7 @@ class YTThreatHarvester:
         timeout_sec: float = 180.0,
     ) -> Path:
         """Download and convert media stream into extracted audio."""
+        clean_url = self._validate_media_url(url)
         if not self.is_installed():
             raise YTDLPNotInstalledError("yt-dlp binary is not installed.")
 
@@ -247,7 +260,8 @@ class YTThreatHarvester:
             "-o", out_template,
             "--no-playlist",
             "--no-warnings",
-            url,
+            "--",
+            clean_url,
         ]
 
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec)
@@ -274,6 +288,7 @@ class YTThreatHarvester:
         timeout_sec: float = 60.0,
     ) -> Optional[Path]:
         """Download transcript / subtitles for rapid keyword text searching."""
+        clean_url = self._validate_media_url(url)
         if not self.is_installed():
             raise YTDLPNotInstalledError("yt-dlp binary is not installed.")
 
@@ -290,7 +305,8 @@ class YTThreatHarvester:
             "--convert-subs", "vtt",
             "-o", out_template,
             "--no-warnings",
-            url,
+            "--",
+            clean_url,
         ]
 
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec)
@@ -358,8 +374,11 @@ class YTThreatHarvester:
         meta = self.get_video_info(url)
         intel = self.extract_threat_intel(meta)
 
-        safe_id = re.sub(r'[\\/*?:"<>|]', "_", meta.id) or "video"
-        out_path = Path(output_dir).resolve() / safe_id
+        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(meta.id or "")).strip("_") or "video"
+        base_out = Path(output_dir).resolve()
+        out_path = (base_out / safe_id).resolve()
+        if not out_path.is_relative_to(base_out):
+            raise ValueError(f"Unsafe harvest output path for video id: {meta.id!r}")
         out_path.mkdir(parents=True, exist_ok=True)
 
         audio_file = None

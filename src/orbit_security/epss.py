@@ -227,7 +227,11 @@ class EpssCorrelator:
                 tier=self.classify_tier(score),
             )
 
-        # 3. Live API request to FIRST EPSS endpoint
+        # 3. Live API request to FIRST EPSS endpoint (validate CVE format strictly)
+        import re as _re
+
+        if not _re.match(r"^CVE-\d{4}-\d{4,}$", clean_cve):
+            return None
         url = EPSS_API_URL.format(cve_id=clean_cve)
         try:
             req = urllib.request.Request(

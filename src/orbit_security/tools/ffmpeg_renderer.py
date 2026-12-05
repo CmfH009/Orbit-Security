@@ -262,11 +262,11 @@ class FFmpegRenderer:
 
             with open(concat_file, "w", encoding="utf-8") as f:
                 for fp in frame_paths:
-                    norm = str(Path(fp).resolve()).replace("\\", "/")
+                    norm = str(Path(fp).resolve()).replace("\\", "/").replace("'", "'\\''")
                     f.write(f"file '{norm}'\n")
                     f.write(f"duration {duration_per_frame:.4f}\n")
                 # Last line repeat required by ffmpeg concat demuxer
-                last_norm = str(Path(frame_paths[-1]).resolve()).replace("\\", "/")
+                last_norm = str(Path(frame_paths[-1]).resolve()).replace("\\", "/").replace("'", "'\\''")
                 f.write(f"file '{last_norm}'\n")
 
             cmd = [

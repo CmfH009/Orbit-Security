@@ -81,13 +81,17 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
 
     @staticmethod
     async def _check_redirect_ssrf(response: httpx.Response):
-        """Event hook to prevent SSRF via open redirect chains."""
+        """Event hook to prevent SSRF via open redirect chains or dangerous URI schemes."""
         if response.is_redirect:
             location = response.headers.get("location")
             if location:
                 target_url = str(response.url.join(location))
                 parsed = urlparse(target_url)
-                if parsed.hostname and not await async_is_safe_host(parsed.hostname):
+                if parsed.scheme.lower() not in ("http", "https"):
+                    raise httpx.RequestError(
+                        f"SSRF blocked: Redirect to non-HTTP(S) scheme '{parsed.scheme}' prohibited."
+                    )
+                if not parsed.hostname or not await async_is_safe_host(parsed.hostname):
                     raise httpx.RequestError(
                         f"SSRF blocked: Redirect to internal/private host '{parsed.hostname}' prohibited."
                     )

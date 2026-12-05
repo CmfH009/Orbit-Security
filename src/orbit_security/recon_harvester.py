@@ -331,8 +331,10 @@ class JsRouteExtractor:
     ) -> Dict[str, Any]:
         """Fetches page HTML, downloads referenced scripts, and aggregates extracted endpoints."""
         parsed = urllib.parse.urlparse(target_url)
-        host = parsed.netloc.split(":")[0]
-        if not is_safe_host(host):
+        if parsed.scheme not in ("http", "https"):
+            return {"error": "Target URL scheme blocked by SSRF filter", "url": target_url}
+        host = (parsed.hostname or "").strip().lower()
+        if not host or not is_safe_host(host):
             return {"error": "Target host blocked by SSRF filter", "url": target_url}
 
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrbitSecurity/1.0"}
@@ -341,21 +343,34 @@ class JsRouteExtractor:
         all_subs: Set[str] = set()
         all_keys: List[Dict[str, str]] = []
 
+        def _check_final_url(resp_obj: Any) -> bool:
+            final_url = resp_obj.geturl() if hasattr(resp_obj, "geturl") else None
+            if isinstance(final_url, str) and final_url:
+                fp = urllib.parse.urlparse(final_url)
+                fh = (fp.hostname or "").strip().lower()
+                if fp.scheme not in ("http", "https") or not fh or not is_safe_host(fh):
+                    return False
+            return True
+
         try:
             req = urllib.request.Request(target_url, headers=headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if not _check_final_url(resp):
+                    return {"error": "Redirect target blocked by SSRF filter", "url": target_url}
                 html = resp.read().decode("utf-8", errors="ignore")
                 script_urls = cls.extract_script_urls(html, target_url)
 
                 for s_url in script_urls[:max_scripts]:
                     s_parsed = urllib.parse.urlparse(s_url)
-                    s_host = s_parsed.netloc.split(":")[0]
-                    if not is_safe_host(s_host):
+                    s_host = (s_parsed.hostname or "").strip().lower()
+                    if s_parsed.scheme not in ("http", "https") or not s_host or not is_safe_host(s_host):
                         continue
 
                     try:
                         s_req = urllib.request.Request(s_url, headers=headers)
                         with urllib.request.urlopen(s_req, timeout=timeout) as s_resp:
+                            if not _check_final_url(s_resp):
+                                continue
                             js_text = s_resp.read().decode("utf-8", errors="ignore")
                             res = cls.extract_endpoints_and_assets(js_text, host)
                             all_routes.update(res["api_routes"])

@@ -273,7 +273,8 @@ def _version_matches_advisory(ver: str, vuln: KevVulnerability) -> bool:
         return False
 
     v_desc = f"{vuln.short_description} {vuln.notes}".lower()
-    return ver in v_desc or ver in vuln.notes
+    ver_pat = re.compile(rf"(?<![0-9.]){re.escape(ver.lower())}(?![0-9.])")
+    return bool(ver_pat.search(v_desc))
 
 
 class CisaKevCatalog:

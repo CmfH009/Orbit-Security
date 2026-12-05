@@ -252,7 +252,10 @@ class WebhookDispatcher:
         payload_data: Dict[str, Any],
         timeout_seconds: float = 5.0,
     ) -> bool:
-        """Sends JSON payload via HTTP POST to webhook endpoint."""
+        """Sends JSON payload via HTTP POST to a validated public HTTPS/HTTP webhook endpoint."""
+        if not _is_safe_webhook_url(webhook_url):
+            logger.warning("Blocked unsafe webhook URL (SSRF / scheme guard): %s", webhook_url)
+            return False
         try:
             req = urllib.request.Request(
                 webhook_url,
@@ -640,28 +643,30 @@ class WebhookDispatcher:
 
     @staticmethod
     def send_windows_toast(title: str, message: str, timeout_seconds: float = 3.0) -> bool:
-        """Sends native Windows desktop notification / toast safely without blocking."""
+        """Sends native Windows desktop notification / toast safely via env vars (zero shell interpolation)."""
         if sys.platform != "win32":
             return False
 
         try:
-            clean_title = re.sub(r'["`$\r\n]', ' ', title).strip()
-            clean_msg = re.sub(r'["`$\r\n]', ' ', message).strip()
-
             ps_cmd = (
-                f"[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; "
-                f"$template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); "
-                f"$textNodes = $template.GetElementsByTagName('text'); "
-                f"$textNodes.Item(0).AppendChild($template.CreateTextNode('{clean_title}')) > $null; "
-                f"$textNodes.Item(1).AppendChild($template.CreateTextNode('{clean_msg}')) > $null; "
-                f"$toast = [Windows.UI.Notifications.ToastNotification]::new($template); "
-                f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('OrbitSecurity').Show($toast);"
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; "
+                "$template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); "
+                "$textNodes = $template.GetElementsByTagName('text'); "
+                "$textNodes.Item(0).AppendChild($template.CreateTextNode($env:ORBIT_TOAST_TITLE)) > $null; "
+                "$textNodes.Item(1).AppendChild($template.CreateTextNode($env:ORBIT_TOAST_MSG)) > $null; "
+                "$toast = [Windows.UI.Notifications.ToastNotification]::new($template); "
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('OrbitSecurity').Show($toast);"
             )
+
+            toast_env = dict(os.environ)
+            toast_env["ORBIT_TOAST_TITLE"] = str(title)
+            toast_env["ORBIT_TOAST_MSG"] = str(message)
 
             res = subprocess.run(
                 ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
                 capture_output=True,
                 text=True,
+                env=toast_env,
                 timeout=timeout_seconds,
             )
             return res.returncode == 0

@@ -3,7 +3,30 @@
 from __future__ import annotations
 
 import importlib
+import importlib.metadata
+from pathlib import Path
 from typing import Any
+
+
+def _resolve_package_version() -> str:
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    if pyproject.is_file():
+        try:
+            import tomllib
+
+            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            ver = str(data.get("project", {}).get("version", "")).strip()
+            if ver:
+                return ver
+        except Exception:
+            pass
+    try:
+        return importlib.metadata.version("orbit-security")
+    except Exception:
+        return "1.3.1"
+
+
+__version__: str = _resolve_package_version()
 
 _LAZY_IMPORTS = {
     "AgencyBranding": ("orbit_security.models", "AgencyBranding"),
@@ -38,7 +61,7 @@ _LAZY_IMPORTS = {
     "CriticVerificationResult": ("orbit_security.report_verifier", "CriticVerificationResult"),
 }
 
-__all__ = list(_LAZY_IMPORTS.keys())
+__all__ = ["__version__", *list(_LAZY_IMPORTS.keys())]
 
 
 def __getattr__(name: str) -> Any:

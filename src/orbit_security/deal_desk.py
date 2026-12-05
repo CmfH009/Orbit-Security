@@ -446,12 +446,12 @@ class RetainerDealDeskConcierge:
                 bb = get_blackboard()
                 bb.publish(
                     event_type="CLIENT_BUNDLE_GENERATED",
-                    data=bundle_payload,
+                    payload=bundle_payload,
                     source="deal_desk",
                     topic="commercial",
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Failed to publish CLIENT_BUNDLE_GENERATED to blackboard: %s", exc)
 
         return result
 

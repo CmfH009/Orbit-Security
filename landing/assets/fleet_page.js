@@ -175,15 +175,18 @@
             const dmarcData = await queryDoH(`_dmarc.${domain}`, 'TXT');
             if (dmarcData && dmarcData.Answer) {
                 for (const ans of dmarcData.Answer) {
-                    const txt = (ans.data || "").toLowerCase();
+                    if (ans.type !== undefined && ans.type !== 16) continue;
+                    const txt = (ans.data || "").replace(/^"|"$/g, "").replace(/"\s+"/g, "").toLowerCase();
                     if (txt.includes("v=dmarc1")) {
-                        if (txt.includes("p=reject")) {
+                        const pMatch = txt.match(/(?:^|[;\s])p\s*=\s*([a-z]+)/);
+                        const pVal = pMatch ? pMatch[1] : "";
+                        if (pVal === "reject") {
                             dmarc = "v=DMARC1; p=reject";
                             dmarcScore = 35;
-                        } else if (txt.includes("p=quarantine")) {
+                        } else if (pVal === "quarantine") {
                             dmarc = "v=DMARC1; p=quarantine";
                             dmarcScore = 25;
-                        } else if (txt.includes("p=none")) {
+                        } else if (pVal === "none") {
                             dmarc = "v=DMARC1; p=none";
                             dmarcScore = 12;
                         } else {

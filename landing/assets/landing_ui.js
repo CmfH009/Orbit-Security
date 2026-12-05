@@ -299,6 +299,41 @@ Let us know if you'd like us to activate your 24/7 perimeter sentinel as part of
 
 Best regards,
 {{AGENCY}}`
+    },
+    upsell: {
+        subject: 'Quick security upgrade for clientbrand.com (PDF attached)',
+        body: `Hi team,
+
+We ran a passive DNS and email anti-spoofing audit across your domain perimeter at {{AGENCY}} and compiled an executive PDF scorecard for your review.
+
+To keep your brand domains, SSL certificates, and customer emails locked down continuously, we now include 24/7 perimeter drift monitoring plus 1st-of-month Executive Audit PDFs in our $250/mo Care Plan add-on.
+
+Reply "LOCK IT DOWN" and we will activate monitoring today.
+
+Best regards,
+{{AGENCY}}`
+    },
+    takeover: {
+        subject: '[Action Recommended] Subdomain CNAME hygiene review for your brand perimeter',
+        body: `Hi team,
+
+During our routine passive DNS hygiene review at {{AGENCY}}, we checked for orphaned third-party CNAME pointers (retired Shopify, GitHub Pages, or campaign subdomains) that attackers can hijack to serve spoofed pages on your brand domain.
+
+We packaged automated 24/7 dangling CNAME detection and copy-paste DNS fixpacks into our monthly Care Plan retainer. Would you like us to attach your baseline scorecard and enable continuous monitoring?
+
+Best regards,
+{{AGENCY}}`
+    },
+    dmarc: {
+        subject: 'DMARC & SPF Deliverability Audit for your customer emails',
+        body: `Hi team,
+
+Gmail and Yahoo now enforce strict SPF, DKIM, and DMARC alignment for brand senders. Our team at {{AGENCY}} ran a passive RFC-8484 DNS check on your domain authentication posture and prepared a concise PDF summary with ready-to-apply DNS records.
+
+Let us know if you'd like us to deploy the fixpack and include monthly compliance reporting in your care retainer.
+
+Best regards,
+{{AGENCY}}`
     }
 };
 
@@ -428,13 +463,13 @@ function switchPitchTemplate(key) {
     if (subjEl) subjEl.textContent = tpl.subject;
     if (bodyEl) bodyEl.textContent = tpl.body.replace(/\{\{AGENCY\}\}/g, agency);
 
-    ['cve', 'quarterly', 'handover'].forEach(k => {
+    ['cve', 'quarterly', 'handover', 'upsell', 'takeover', 'dmarc'].forEach(k => {
         const btn = document.getElementById('pitchTab-' + k);
         if (!btn) return;
         if (k === key) {
-            btn.className = 'pitch-tab-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 cursor-pointer whitespace-nowrap';
+            btn.className = 'pitch-tab-btn min-h-[36px] px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold cursor-pointer whitespace-nowrap';
         } else {
-            btn.className = 'pitch-tab-btn min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer whitespace-nowrap';
+            btn.className = 'pitch-tab-btn min-h-[36px] px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-white text-[11px] font-mono cursor-pointer whitespace-nowrap';
         }
     });
 }
@@ -1211,9 +1246,9 @@ if (typeof document !== 'undefined' && !window.__landingUiDelegationBound) {
         } else if (action === 'flipbook-real-scan') {
             closePdfFlipbookModal();
             if (typeof runRealScanFromFlipbook === 'function') runRealScanFromFlipbook();
-        } else if (action === 'switch-pitch-template') {
-            switchPitchTemplate(el.dataset.template);
-        } else if (action === 'copy-client-pitch') {
+        } else if (action === 'switch-pitch-template' || action === 'switch-pitch') {
+            switchPitchTemplate(el.dataset.template || el.dataset.pitch);
+        } else if (action === 'copy-client-pitch' || action === 'copy-pitch') {
             copyClientPitch();
         } else if (action === 'copy-client-invite') {
             if (typeof copyClientInviteLink === 'function') copyClientInviteLink();

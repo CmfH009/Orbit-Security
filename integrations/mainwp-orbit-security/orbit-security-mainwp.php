@@ -55,7 +55,7 @@ class Orbit_Security_MainWP_Connector {
         }
         check_admin_referer( 'orbit_security_save_settings_nonce' );
 
-        $api_url = isset( $_POST['orbit_api_url'] ) ? esc_url_raw( wp_unslash( $_POST['orbit_api_url'] ) ) : '';
+        $api_url = isset( $_POST['orbit_api_url'] ) ? esc_url_raw( wp_unslash( $_POST['orbit_api_url'] ), array( 'https' ) ) : '';
         $api_key = isset( $_POST['orbit_api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['orbit_api_key'] ) ) : '';
 
         update_option(
@@ -71,8 +71,8 @@ class Orbit_Security_MainWP_Connector {
     }
 
     public static function query_passive_doh( $domain ) {
-        $clean = strtolower( trim( preg_replace( '/[^a-zA-Z0-9.-]/', '', $domain ) ) );
-        if ( empty( $clean ) ) {
+        $clean = strtolower( trim( preg_replace( '/[^a-zA-Z0-9.-]/', '', $domain ), " \t\n\r\0\x0B.-" ) );
+        if ( empty( $clean ) || false !== strpos( $clean, '..' ) || ! preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/', $clean ) ) {
             return array( 'domain' => '', 'dmarc' => 'UNKNOWN', 'spf' => 'UNKNOWN' );
         }
 
@@ -81,8 +81,8 @@ class Orbit_Security_MainWP_Connector {
 
         return array(
             'domain' => $clean,
-            'dmarc'  => $dmarc ? $dmarc : 'MISSING',
-            'spf'    => $spf ? $spf : 'MISSING',
+            'dmarc'  => null === $dmarc ? 'LOOKUP_ERROR' : ( $dmarc ? $dmarc : 'MISSING' ),
+            'spf'    => null === $spf ? 'LOOKUP_ERROR' : ( $spf ? $spf : 'MISSING' ),
         );
     }
 
@@ -96,14 +96,22 @@ class Orbit_Security_MainWP_Connector {
             )
         );
         if ( is_wp_error( $response ) ) {
-            return '';
+            return null;
+        }
+        $code = (int) wp_remote_retrieve_response_code( $response );
+        if ( $code < 200 || $code >= 300 ) {
+            return null;
         }
         $body = json_decode( wp_remote_retrieve_body( $response ), true );
+        if ( ! is_array( $body ) ) {
+            return null;
+        }
         if ( empty( $body['Answer'] ) || ! is_array( $body['Answer'] ) ) {
             return '';
         }
         foreach ( $body['Answer'] as $ans ) {
-            $data = isset( $ans['data'] ) ? trim( (string) $ans['data'], '"' ) : '';
+            $raw_data = isset( $ans['data'] ) ? trim( (string) $ans['data'], '"' ) : '';
+            $data     = (string) preg_replace( '/"\s+"/', '', $raw_data );
             if ( stripos( $data, $prefix ) !== false ) {
                 return $data;
             }
@@ -157,8 +165,15 @@ class Orbit_Security_MainWP_Connector {
             return;
         }
         $settings = get_option( self::OPTION_KEY, array( 'api_url' => '', 'api_key' => '' ) );
-        $test_dom = isset( $_GET['orbit_domain'] ) ? sanitize_text_field( wp_unslash( $_GET['orbit_domain'] ) ) : '';
-        $result   = $test_dom ? self::query_passive_doh( $test_dom ) : null;
+        $test_dom = '';
+        $result   = null;
+        if (
+            isset( $_GET['orbit_domain'], $_GET['_orbit_doh_nonce'] )
+            && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_orbit_doh_nonce'] ) ), 'orbit_security_passive_doh' )
+        ) {
+            $test_dom = sanitize_text_field( wp_unslash( $_GET['orbit_domain'] ) );
+            $result   = $test_dom ? self::query_passive_doh( $test_dom ) : null;
+        }
         ?>
         <div class="wrap">
             <h1>Orbit Security &mdash; Passive DNS &amp; DMARC Perimeter</h1>
@@ -166,6 +181,7 @@ class Orbit_Security_MainWP_Connector {
 
             <form method="get" action="">
                 <input type="hidden" name="page" value="orbit-security-mainwp" />
+                <?php wp_nonce_field( 'orbit_security_passive_doh', '_orbit_doh_nonce', false ); ?>
                 <label for="orbit_domain"><strong>Quick Passive DoH Audit:</strong></label>
                 <input type="text" id="orbit_domain" name="orbit_domain" value="<?php echo esc_attr( $test_dom ); ?>" placeholder="clientbrand.com" />
                 <button type="submit" class="button button-primary">Run Passive Check</button>

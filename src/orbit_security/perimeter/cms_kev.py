@@ -7,11 +7,14 @@ CISA KEV advisories with explicit backport/advisory confidence metadata.
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import httpx
+
+logger = logging.getLogger("orbit_security.cms_kev")
 
 from orbit_security.cisa_kev import CisaKevCatalog, KevVulnerability, _version_matches_advisory
 from orbit_security.egress_guard import create_guarded_async_httpx_client
@@ -581,7 +584,9 @@ class CmsKevAuditor:
                 report.cms_detected = cms_name
                 report.cms_version = cms_ver
                 report.components = comps
-            except Exception:
+            except Exception as exc:
+                logger.warning("CMS/KEV passive homepage probe failed for %s: %s", clean_domain, exc)
+                report.error = f"Homepage probe failed: {exc}"
                 return report
 
             # 2. Passive WordPress checks (only run read-only GETs; skip if non-WP CMS clearly identified)

@@ -19,6 +19,7 @@
  * 5. Serves GET /api/health status probe.
  */
 
+export const EDGE_VERSION = "1.3.1";
 export const DEFAULT_ORIGIN_BASE = "https://cmfh009.github.io/Orbit-Security";
 export const DEFAULT_STRIPE_TOLERANCE_SECONDS = 600;
 const MAX_FUNNEL_BODY_BYTES = 64 * 1024;
@@ -125,18 +126,25 @@ export function isAllowedPublicHttpsUrl(rawUrl) {
   }
   if (parsed.protocol !== "https:") return false;
   const host = parsed.hostname.toLowerCase();
+  const bare = host.replace(/^\[|\]$/g, "").split("%")[0];
   if (
-    !host ||
-    host === "localhost" ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host === "::1" ||
-    /^127\./.test(host) ||
-    /^10\./.test(host) ||
-    /^192\.168\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-    /^0\./.test(host)
+    !bare ||
+    bare === "localhost" ||
+    bare.endsWith(".local") ||
+    bare.endsWith(".internal") ||
+    bare.endsWith(".localhost") ||
+    bare === "::1" ||
+    bare === "::" ||
+    /^fe[89ab][0-9a-f]:/.test(bare) ||
+    /^f[cd][0-9a-f]{2}:/.test(bare) ||
+    /^::ffff:/.test(bare) ||
+    /^127\./.test(bare) ||
+    /^10\./.test(bare) ||
+    /^192\.168\./.test(bare) ||
+    /^169\.254\./.test(bare) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(bare) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(bare) ||
+    /^0\./.test(bare)
   ) {
     return false;
   }
@@ -286,7 +294,7 @@ export async function handleHealth(request) {
     {
       ok: true,
       service: "orbit-security-edge",
-      version: "1.3.1",
+      version: EDGE_VERSION,
       endpoints: [
         "/api/health",
         "/api/orbit/funnel",
@@ -309,8 +317,12 @@ export async function handleFunnelTelemetry(request, env = {}, ctx = null, url =
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
   }
 
+  const declaredLen = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_FUNNEL_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
+  }
   const rawText = await request.text();
-  if (rawText.length > MAX_FUNNEL_BODY_BYTES) {
+  if (new TextEncoder().encode(rawText).byteLength > MAX_FUNNEL_BODY_BYTES) {
     return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
   }
 
@@ -339,7 +351,7 @@ export async function handleFunnelTelemetry(request, env = {}, ctx = null, url =
           const prev = Number.parseInt((await env.ORBIT_FUNNEL_KV.get(kvKey)) || "0", 10);
           await env.ORBIT_FUNNEL_KV.put(kvKey, String(prev + 1), { expirationTtl: 60 * 60 * 24 * 90 });
         }
-      })()
+      })().catch((err) => console.error("orbit_funnel_kv_error", String(err)))
     );
   }
 
@@ -349,7 +361,7 @@ export async function handleFunnelTelemetry(request, env = {}, ctx = null, url =
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ events: accepted }),
-      }).catch(() => {})
+      }).catch((err) => console.error("orbit_funnel_upstream_error", String(err)))
     );
   }
 
@@ -367,8 +379,12 @@ export async function handleOnboarding(request, env = {}, ctx = null, url = null
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405, corsHeaders);
   }
 
+  const declaredLen = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_FUNNEL_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
+  }
   const rawText = await request.text();
-  if (rawText.length > MAX_FUNNEL_BODY_BYTES) {
+  if (new TextEncoder().encode(rawText).byteLength > MAX_FUNNEL_BODY_BYTES) {
     return jsonResponse({ ok: false, error: "Payload too large" }, 413, corsHeaders);
   }
 
@@ -396,7 +412,7 @@ export async function handleOnboarding(request, env = {}, ctx = null, url = null
         `onboarding:${record.client_reference_id}`,
         JSON.stringify(record),
         { expirationTtl: 60 * 60 * 24 * 30 }
-      )
+      ).catch((err) => console.error("orbit_onboarding_kv_error", String(err)))
     );
   }
 
@@ -406,7 +422,7 @@ export async function handleOnboarding(request, env = {}, ctx = null, url = null
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(record),
-      }).catch(() => {})
+      }).catch((err) => console.error("orbit_onboarding_upstream_error", String(err)))
     );
   }
 
@@ -428,8 +444,12 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
     return jsonResponse({ ok: false, error: "Webhook signing secret not configured" }, 503);
   }
 
+  const declaredLen = Number.parseInt(request.headers.get("Content-Length") || "0", 10);
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_WEBHOOK_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: "Payload too large" }, 413);
+  }
   const rawBody = await request.text();
-  if (rawBody.length > MAX_WEBHOOK_BODY_BYTES) {
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_WEBHOOK_BODY_BYTES) {
     return jsonResponse({ ok: false, error: "Payload too large" }, 413);
   }
 
@@ -478,11 +498,9 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
         livemode: Boolean(event.livemode),
         received_at: new Date().toISOString(),
       };
-      schedule(
-        env.ORBIT_STRIPE_KV.put(receiptKey, JSON.stringify(receipt), {
-          expirationTtl: 60 * 60 * 24 * 30,
-        })
-      );
+      await env.ORBIT_STRIPE_KV.put(receiptKey, JSON.stringify(receipt), {
+        expirationTtl: 60 * 60 * 24 * 30,
+      });
     }
   }
 
@@ -498,7 +516,13 @@ export async function handleStripeWebhook(request, env = {}, ctx = null) {
           "X-Orbit-Edge-Verified": "1",
         },
         body: rawBody,
-      }).catch(() => {})
+      })
+        .then((resp) => {
+          if (!resp.ok) {
+            console.error("orbit_stripe_upstream_status", eventId, resp.status);
+          }
+        })
+        .catch((err) => console.error("orbit_stripe_upstream_error", eventId, String(err)))
     );
   }
 
@@ -536,7 +560,11 @@ export default {
     }
     let decodedPath = url.pathname;
     try {
-      decodedPath = decodeURIComponent(url.pathname);
+      for (let i = 0; i < 2; i += 1) {
+        const next = decodeURIComponent(decodedPath);
+        if (next === decodedPath) break;
+        decodedPath = next;
+      }
     } catch {
       return jsonResponse({ ok: false, error: "Invalid path" }, 400);
     }
@@ -550,7 +578,7 @@ export default {
       method: request.method,
       headers: {
         Accept: request.headers.get("Accept") || "*/*",
-        "User-Agent": request.headers.get("User-Agent") || "Orbit-Edge-Worker/1.3.1",
+        "User-Agent": request.headers.get("User-Agent") || `Orbit-Edge-Worker/${EDGE_VERSION}`,
       },
       redirect: "follow",
     });
