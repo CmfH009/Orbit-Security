@@ -82,6 +82,31 @@ def test_landing_and_docs_funnel_telemetry_js_identical():
     assert landing_js.read_bytes() == docs_js.read_bytes()
 
 
+def test_github_pages_funnel_and_onboarding_csp_allow_cloudflare_pages():
+    for rel in ("landing/index.html", "landing/signup.html", "landing/audit.html"):
+        html = (ROOT / rel).read_text(encoding="utf-8")
+        assert "https://orbit-security.pages.dev" in html, (
+            f"{rel} meta CSP connect-src must allow https://orbit-security.pages.dev for GitHub Pages funnel telemetry"
+        )
+    signup_js = (ROOT / "landing" / "assets" / "signup_page.js").read_text(encoding="utf-8")
+    assert "https://orbit-security.pages.dev/api/orbit/onboarding" in signup_js
+
+
+def test_funnel_telemetry_js_node_suite():
+    import shutil
+    import subprocess
+
+    node_exe = shutil.which("node")
+    assert node_exe is not None, "Node.js is required to test landing/assets/funnel_telemetry.js"
+    proc = subprocess.run(
+        [node_exe, str(ROOT / "tests" / "test_funnel_telemetry.js")],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    assert proc.returncode == 0, f"Funnel telemetry JS tests failed:\n{proc.stdout}\n{proc.stderr}"
+
+
 def test_funnel_telemetry_service_sanitizes_pii_and_computes_summary(tmp_path):
     svc = RadarTelemetryService(
         queries_file=tmp_path / "radar_queries.jsonl",

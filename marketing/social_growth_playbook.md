@@ -1,26 +1,28 @@
-# Orbit Security v1.3.0: Zero-Dollar Social Growth & Community Playbook
+# Orbit Security v1.4.0: Zero-Dollar Social Growth & Community Playbook
 
 Author: Carson Haynes (`@_arsoncode`), Founder & Systems Architect
 Budget Policy: Strictly `$0` organic distribution (`COMMERCIAL_OUTREACH_FROZEN = True`, zero paid ad spend, zero automated social posting daemons)
-Target: Organic open-source adoption (`pip install orbit-security`, GitHub Action, MainWP 1.3.0, Colab demo) and inbound agency subscriptions (`$29 / $59 / $99` per mo for `15 / 40 / 100` domains)
+Licensing Model: `AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial` (`v1.3.1` and earlier remain permanently MIT; see `LICENSING.md`)
+Target: Organic open-source adoption (`pip install orbit-security`, GitHub Marketplace `@v1.4.0`, MainWP 1.4.0, Colab demo) and inbound agency subscriptions (`$29 / $59 / $99` per mo for `15 / 40 / 100` domains)
 
 ## 0. Voice & Anti-Slop Guardrails (Mandatory)
 - Follow `<AGENT_SKILLS>/stop-slop/SKILL.md` before posting anything on X, LinkedIn, Reddit, or Hacker News.
-- Hard caps: LinkedIn connection notes `<= 200` chars; X posts `<= 280` chars (aim `<= 200` chars for rapid-fire builder takes).
-- Formatting bans: zero em-dashes, zero hashtag blocks, zero rocket/shield/thread/chart/bulb/pointing emojis, and zero engagement-bait sign-offs. Ground every post in concrete DNS, DMARC, TLS/CT, CISA KEV, or CLI facts.
+- Hard caps: LinkedIn connection notes `<= 200` chars; X posts `<= 280` chars (aim `<= 200` chars for rapid-fire builder takes); Show HN titles `<= 80` chars.
+- Formatting bans: zero em-dashes, zero en-dashes, zero hashtag blocks, zero rocket/shield/thread/chart/bulb/pointing emojis, and zero engagement-bait sign-offs. Ground every post in concrete DNS, DMARC, TLS/CT, CISA KEV, Ed25519 licensing, or CLI facts.
+- Telemetry routing: link live browser scanner demos to `https://orbit-security.pages.dev/` (enforcing CSP, 100/100 Grade A+, direct `ORBIT_FUNNEL_KV` recording).
 
 ## Executive Summary
 
 Orbit Security's zero-dollar growth relies on inspectable technical proof over marketing copy. Agencies care about three operational outcomes:
-1. Backing up existing `$150-$350/mo` client care plans with tangible monthly proof (`orbit-security monthly-dispatch`).
-2. Catching silent post-launch drift (52-provider dangling CNAMEs, DMARC `p=none`, shadow certs via `--tls-ct`, WordPress `--cms-kev` exposure) before clients call.
+1. Backing up existing `$150-$350/mo` client care plans with tangible monthly proof (`orbit-security monthly-dispatch` with deterministic SHA-256 `audit_receipt` hashes).
+2. Catching silent post-launch drift (52-provider / 75-fingerprint dangling CNAMEs, DMARC `p=none`, shadow certs via `--tls-ct`, WordPress `--cms-kev` exposure) before clients call.
 3. Running passive checks without handing over cloud write keys or burning senior developer hours.
 
 Four zero-dollar organic distribution vectors:
 - **Vector 1:** High-signal technical replies on the curated X List (`Infosec & Zero-Day Watch`).
-- **Vector 2:** Technical breakdown threads grounded in dangling CNAMEs, DMARC, TLS/CT, and v1.3.0 tooling.
-- **Vector 3:** Opt-in public perimeter checks and zero-install Google Colab demos.
-- **Vector 4:** Open-source release syndication across Show HN, Reddit (`r/netsec`, `r/sysadmin`, `r/webdev`), GitHub Marketplace, MainWP communities, and LinkedIn.
+- **Vector 2:** Technical breakdown threads grounded in dangling CNAMEs, DMARC, TLS/CT, and v1.4.0 tooling.
+- **Vector 3:** Opt-in public perimeter checks and zero-install Google Colab / Cloudflare Pages browser demos.
+- **Vector 4:** Open-source release syndication across Show HN, Reddit (`r/netsec`, `r/sysadmin`, `r/webdev`), GitHub Marketplace (`@v1.4.0`), MainWP communities, and LinkedIn.
 
 ## 1. Curated X List Engagement Playbook
 
@@ -39,7 +41,7 @@ List URL: `https://x.com/i/lists/2103939027368051079` (`Infosec & Zero-Day Watch
 - **Defensive engineering reply (Practitioners):**
   > Passive DoH plus Certificate Transparency deltas (`--tls-ct`) let teams verify dangling CNAMEs and unexpected subdomains across 52 SaaS providers without active probing or storing cloud API keys.
 
-## 2. Technical Storytelling Thread on X (v1.3.0)
+## 2. Technical Storytelling Thread on X (v1.4.0)
 
 Cadence: Tuesday or Wednesday, 9:30 AM EST. Zero emojis, zero em-dashes, <= 280 chars per post.
 
@@ -76,38 +78,38 @@ An attacker opens a low-cost account on that SaaS provider and binds promo.brand
 They now control valid HTTPS delivery under brand.com, parent-scoped cookies, Let's Encrypt certificates, and authentic phishing pages.
 ```
 
-### Post 5 (The Open-Source Fix in v1.3.0)
+### Post 5 (The Open-Source Fix in v1.4.0)
 ```text
 You do not need an enterprise contract or cloud write keys to detect this.
 
-Install Orbit Security v1.3.0 from PyPI:
+Install Orbit Security v1.4.0 from PyPI (AGPLv3, free):
 pip install orbit-security
 orbit-security scan clientbrand.com --tls-ct --cms-kev
 
-It checks 52 takeover providers, DMARC/SPF, CT shadow certs, and WordPress KEV risk passively.
+Checks 52 takeover providers, DMARC/SPF, CT certs, and KEV risk passively.
 ```
 
 ### Post 6 (Drift Alerts & Agency Retainers)
 ```text
 Run orbit-security diff against a baseline JSON to alert Slack, Discord, or an HMAC webhook only when new drift appears.
 
-For agencies, orbit-security monthly-dispatch automates 1st-of-month co-branded PDF reports across 15, 40, or 100 client domains ($29-$99/mo).
+For agencies, commercial tiers ($29-$99/mo, offline Ed25519 keys) unlock --white-label PDFs and 1st-of-month dispatch for 15-100 sites.
 ```
 
 ### Post 7 (Try Zero-Install)
 ```text
 Test an authorized domain with zero local setup:
 
-Browser DoH scanner: https://cmfh009.github.io/Orbit-Security/
-Zero-install Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
-MIT source: https://github.com/CmfH009/Orbit-Security
+Browser DoH scanner: https://orbit-security.pages.dev/
+Zero-install Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+Source (AGPLv3 / Commercial): https://github.com/CmfH009/Orbit-Security
 ```
 
 ## 3. Opt-In Public Perimeter Check Format (X)
 
 ### Announcement Post (Zero Emojis, Zero Engagement-Bait Clutter)
 ```text
-Running free passive perimeter checks for web and Shopify agencies today using Orbit Security v1.3.0.
+Running free passive perimeter checks for web and Shopify agencies today using Orbit Security v1.4.0.
 
 Reply with a domain you own or manage and I will run a read-only DoH audit covering DMARC/SPF enforcement, 52 takeover providers, --tls-ct expiry, and HTTP headers.
 ```
@@ -126,92 +128,155 @@ Fix: move _dmarc.[domain] from p=none to p=quarantine after verifying authorized
 
 ### Opted-In DM Follow-Up (Only When Requested)
 ```text
-Hey [Name], here is the 1-page PDF audit for [domain] from Orbit Security v1.3.0: [Attach PDF].
+Hey [Name], here is the 1-page PDF audit for [domain] from Orbit Security v1.4.0: [Attach PDF].
 
-You can run these free anytime via pip install orbit-security or the Google Colab notebook. If you ever want automated 1st-of-month white-label PDFs across up to 40 client domains ($59/mo), details are at https://cmfh009.github.io/Orbit-Security/#pricing.
+You can run these free anytime via pip install orbit-security or the Google Colab notebook. If you ever want automated 1st-of-month white-label PDFs across up to 40 client domains ($59/mo), details are at https://orbit-security.pages.dev/#pricing.
 
 Carson (@_arsoncode)
 ```
 
-## 4. Cross-Platform Organic Syndication Drafts (v1.3.0)
+## 4. Cross-Platform Organic Syndication Drafts (v1.4.0 Dual-Licensed)
 
 ### A. LinkedIn Founder Post (Agency Founders & CTOs)
 ```text
 Every web agency owner has heard a client ask what their $250/mo maintenance plan actually covers when the site has not changed.
 
-The problem is not that maintenance lacks value. The problem is that invisible stewardship looks like zero work until a forgotten marketing subdomain gets hijacked or a client domain gets spoofed in a refund scam.
+Invisible maintenance looks like zero work until a forgotten marketing subdomain gets hijacked or a client domain gets spoofed in a refund scam.
 
-That is why I built Orbit Security v1.3.0 (MIT open-core on PyPI via pip install orbit-security, plus managed agency tiers at $29/$59/$99 per mo for 15/40/100 sites). It passively audits 52 SaaS takeover providers, DMARC/SPF alignment, --tls-ct shadow certificates, and WordPress --cms-kev exposure (with a MainWP 1.3.0 widget), fires orbit-security diff webhook alerts on drift, and automates 1st-of-month co-branded PDF reports via monthly-dispatch.
+I shipped Orbit Security v1.4.0 (AGPLv3 open-source CLI via pip install orbit-security, plus commercial white-label agency plans at $29/$59/$99 per mo for 15/40/100 sites using offline Ed25519 keys). It passively audits 52 SaaS takeover providers (75 fingerprints), DMARC/SPF alignment, --tls-ct shadow certificates, and WordPress --cms-kev exposure (with a MainWP 1.4.0 connector), stamps deterministic SHA-256 audit receipts, fires orbit-security diff webhook alerts on drift, and automates 1st-of-month white-label PDF dispatch.
 
-Try the zero-install Google Colab demo or browser scanner here:
-https://cmfh009.github.io/Orbit-Security/?utm_source=linkedin&utm_medium=organic&utm_campaign=v130_retainer_story
+Try the browser DoH scanner or zero-install Colab demo here:
+https://orbit-security.pages.dev/?utm_source=linkedin&utm_medium=organic&utm_campaign=v140_retainer_story
 ```
 
 ### B. Reddit Developer Communities (`r/netsec`, `r/sysadmin`, `r/webdev`)
-- **Tone:** Technical, transparent, MIT-first. Lead with the GitHub repository, PyPI install, and Colab notebook before mentioning managed hosting.
-- **Title for `r/webdev`:**
-  `I built an open-source Python CLI and Colab notebook (Orbit Security v1.3.0) that passively audits client DNS, 52 takeover providers, TLS/CT certs, and WordPress KEV risk`
-- **Title for `r/sysadmin`:**
-  `Orbit Security v1.3.0 (MIT): passive DoH/DMARC/52-provider takeover auditor with --tls-ct shadow-cert checks and baseline diff webhooks`
+- **Tone:** Technical, transparent, upfront on `AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial` (`v1.3.1` permanently MIT). Lead with GitHub, PyPI, and live Cloudflare Pages demo before mentioning commercial tiers. Omit pricing tables in `r/netsec`.
 - **Title for `r/netsec`:**
-  `orbit-security v1.3.0: passive perimeter auditor (52 takeover signatures, RFC 7489 DMARC/SPF, CT log deltas, read-only CMS KEV, SARIF 2.1.0 PR gate)`
-- **Body Summary (adapt slightly per subreddit):**
+  `orbit-security v1.4.0 (AGPLv3): passive perimeter auditor (52 takeover providers, RFC 7489 DMARC/SPF, CT log deltas, read-only CMS KEV, SARIF 2.1.0, SHA-256 provenance)`
+- **Title for `r/sysadmin`:**
+  `Orbit Security v1.4.0 (AGPLv3): passive DNS/DMARC/52-provider takeover auditor with --tls-ct shadow certs, baseline diff webhooks, and SHA-256 audit receipts`
+- **Title for `r/webdev` (post on Showoff Saturday):**
+  `I built Orbit Security v1.4.0, an open-source Python CLI and browser DoH scanner that catches dangling CNAMEs, DMARC p=none, expiring certs, and WordPress KEV risk across client domains`
+- **Body (`r/netsec`, strictly technical, zero pricing copy):**
   ```text
-  Built Orbit Security v1.3.0 (MIT) for small teams and web agencies that need passive external perimeter hygiene without handing over cloud write keys or paying for enterprise ASM suites.
+  Released Orbit Security v1.4.0, a Python 3.12+ passive external perimeter auditor and CI/CD gate built for small security teams and web agencies that need read-only checks without storing cloud write credentials.
 
-  Install: `pip install orbit-security` (Python 3.13+, published via OIDC with Sigstore attestations)
-  Zero-install demo: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
   Source: https://github.com/CmfH009/Orbit-Security
-  Browser DoH scanner: https://cmfh009.github.io/Orbit-Security/
+  Install: pip install orbit-security (PyPI OIDC Trusted Publisher)
+  Browser DoH scanner: https://orbit-security.pages.dev/
+  Zero-install Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
 
-  What is new in v1.3.0:
-  - `--tls-ct`: passive TLS expiry/cipher inspection plus Certificate Transparency (crt.sh) shadow-cert delta detection
-  - `orbit-security diff`: versioned flat JSON fleet baseline diffs with Slack, Discord, and HMAC-SHA256 webhook alerts on net-new drift
-  - `--cms-kev` + MainWP 1.3.0 connector: passive read-only WordPress exposure and CISA KEV mapping with advisory backport confidence tags
-  - Composite GitHub Action (`CmfH009/Orbit-Security@v1.3.0`): opt-in sticky PR scorecards, `.orbit-baseline.json` legacy suppression, and SARIF 2.1.0 upload
-  - `orbit-security monthly-dispatch`: automated 1st-of-month white-label PDF dispatch plus BIND/Terraform DNS fixpacks
+  Technical scope:
+  - Subdomain takeover checks across 52 SaaS providers (75 fingerprints) with parked-page filtering and strict SSRF/private-IP blocking on all outbound HTTP probes
+  - RFC 7489 DMARC enforcement (p=none vs quarantine/reject), SPF lookup-tree validation, CAA, and 7-header HTTP security surface grading
+  - --tls-ct: socket TLS expiry/chain inspection plus crt.sh Certificate Transparency shadow-cert delta checks
+  - --cms-kev: passive WordPress/CMS fingerprinting mapped against CISA KEV with backport confidence tagging
+  - orbit-security diff: flat JSON fleet baseline snapshots with net-new drift alerts over Slack, Discord, or HMAC-SHA256 webhooks
+  - Composite GitHub Action (CmfH009/Orbit-Security@v1.4.0): static AST, secret, and CISA KEV checks with .orbit-baseline.json suppression and SARIF 2.1.0 upload
 
-  All external probes enforce strict SSRF/private-IP blocking and read-only checks. Feedback on false-positive guards and additional takeover fingerprints is very welcome.
+  What changed in v1.4.0:
+  - Hardened SSRF host/IP validation, CLI/CI argument boundaries, fail-closed HMAC webhook verification, and enforcing CSP on the edge scanner
+  - Added deterministic SHA-256 audit_receipt provenance across Markdown, PDF, HTML, JSON, and SARIF outputs
+  - Switched prospectively from MIT (v1.3.1 and earlier stay permanently MIT) to dual-licensing (AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial) with offline Ed25519 commercial key verification (zero phone-home) for white-label attribution removal; all scanning and CI/CD features remain free under AGPLv3 (details in LICENSING.md)
+
+  Feedback welcome on takeover false-positive guards, CT delta noise reduction, or edge cases in the SSRF validator.
+  ```
+- **Body (`r/sysadmin`):**
+  ```text
+  Built Orbit Security v1.4.0 (Python 3.12+) to catch silent DNS and perimeter drift across client or company domains without handing over registrar/cloud API keys or paying for an enterprise ASM suite.
+
+  Source: https://github.com/CmfH009/Orbit-Security
+  Install: pip install orbit-security
+  Zero-install browser DoH check: https://orbit-security.pages.dev/
+  Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+  GitHub Marketplace Action: https://github.com/marketplace/actions/orbit-security-ci-cd-pr-perimeter-gate
+
+  What it checks passively:
+  - 52 SaaS takeover providers (75 fingerprints) to catch dangling CNAMEs left behind after canceled landing pages or SaaS trials
+  - DMARC (p=none vs quarantine/reject), SPF lookup limits, CAA records, and HTTP security headers
+  - --tls-ct: TLS certificate expiration checks and crt.sh Certificate Transparency shadow-cert deltas
+  - --cms-kev: read-only WordPress/CMS exposure mapping against CISA KEV (plus a MainWP 1.4.0 connector ZIP on the GitHub release)
+  - orbit-security diff: compares current scans against a versioned JSON baseline and fires Slack, Discord, or HMAC-SHA256 webhooks only on net-new drift
+  - Generates BIND and Terraform DNS fixpacks plus Markdown, JSON, SARIF 2.1.0, and PDF reports stamped with deterministic SHA-256 audit_receipt hashes
+
+  Licensing transparency (updated in v1.4.0):
+  - v1.3.1 and earlier stay permanently MIT.
+  - v1.4.0+ is dual-licensed (AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial). Every scanner check, CLI subcommand, GitHub Action, and MainWP connector is $0 under AGPLv3, and scanning your own repos or client domains never triggers AGPLv3 on your code or infrastructure (see LICENSING.md).
+  - Paid commercial licensing ($29/$59/$99 per mo for 15/40/100 domains) only applies if you want to strip AGPLv3 attribution for --white-label client reports, run managed hosting, or embed modified code in a closed-source SaaS. Commercial keys verify offline via Ed25519 with zero phone-home telemetry.
+
+  All outbound probes are read-only with private-IP / SSRF blocking. Curious what DNS or cert-expiry edge cases bite your fleet most often.
+  ```
+- **Body (`r/webdev`, Showoff Saturday):**
+  ```text
+  If you manage client sites for a web or Shopify agency, you have probably seen a forgotten marketing subdomain stay pointed at a canceled Unbounce, Netlify, S3, or GitHub Pages account, or a client ask what their monthly maintenance plan actually covers when nothing visually changed.
+
+  I built Orbit Security v1.4.0 (Python 3.12+) so small dev teams and agencies can run passive perimeter checks across client domains without storing cloud write keys.
+
+  Try or inspect it:
+  - GitHub repo: https://github.com/CmfH009/Orbit-Security
+  - CLI install: pip install orbit-security
+  - Live browser DoH scanner (no install): https://orbit-security.pages.dev/
+  - Google Colab demo: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+
+  What it does:
+  - Checks 52 SaaS takeover providers (75 fingerprints) for dangling CNAMEs, plus DMARC/SPF, CAA, and HTTP security headers
+  - --tls-ct checks socket TLS expiry and crt.sh Certificate Transparency deltas for unexpected shadow subdomains
+  - --cms-kev maps passive WordPress/CMS exposure against CISA KEV and pairs with a MainWP 1.4.0 connector
+  - orbit-security diff diffs against a saved JSON fleet baseline and alerts Slack, Discord, or HMAC webhooks only on new drift
+  - Generates BIND and Terraform DNS fixpacks, SARIF 2.1.0 reports (via the CmfH009/Orbit-Security@v1.4.0 GitHub Action), and executive PDFs with deterministic SHA-256 provenance receipts
+
+  Licensing note for v1.4.0:
+  All checks, the CLI, the GitHub Action, and the MainWP plugin are 100% free under AGPL-3.0-or-later (and v1.3.1 and earlier remain MIT forever). Scanning client sites or running it in private CI/CD never makes your code AGPL. If an agency wants clean --white-label reports with Orbit attribution removed or automated 1st-of-month managed dispatch, commercial tiers are $29/$59/$99 per mo (15/40/100 domains) using offline Ed25519 license keys with zero phone-home. Full plain-English FAQ is in LICENSING.md.
+
+  Let me know if you hit any false positives on agency stacks (Shopify, Webflow, Pantheon, Cloudflare) or want another SaaS takeover provider added.
   ```
 
 ### C. Hacker News (`Show HN`)
-- **Title:** `Show HN: Orbit Security v1.3 – Passive DNS, 52-provider takeover & TLS/CT auditor`
-- **Text:**
+- **Submit URL:** `https://github.com/CmfH009/Orbit-Security`
+- **Title (76 chars):** `Show HN: Orbit Security v1.4 - Passive DNS, takeover, TLS/CT and KEV auditor`
+- **Maker First Comment (post immediately after submission):**
   ```text
-  Hi HN, I am Carson. While working with web and Shopify agencies, I kept seeing the same post-launch failure mode: teams spin up campaign subdomains pointing to SaaS providers (Unbounce, Shopify, S3, GitHub Pages, Netlify), cancel the SaaS subscription later, and leave the CNAME dangling while DMARC sits on p=none and shadow certificates accumulate in CT logs.
+  Hi HN, I'm Carson. I built Orbit Security after seeing the same post-launch failure mode across web and Shopify agencies: a team spins up a campaign subdomain pointed at a SaaS host (Unbounce, Shopify, S3, GitHub Pages, Netlify), cancels the SaaS plan months later, and leaves the CNAME dangling while DMARC sits on p=none and stray certificates accumulate in CT logs.
 
-  I built Orbit Security (MIT, Python 3.13+, `pip install orbit-security`) to audit external perimeters 100% passively with zero cloud API keys stored:
+  Orbit Security v1.4.0 is a passive external perimeter auditor in Python 3.12+ (pip install orbit-security, published on PyPI via OIDC) that runs read-only checks without storing cloud API keys or running intrusive probes:
 
-  - 52 SaaS takeover provider signatures (76 fingerprints) with false-positive guards
-  - RFC 7489 DMARC, SPF lookup-tree, CAA, and HTTP security header audits
-  - `--tls-ct` TLS handshake expiry and Certificate Transparency (crt.sh) shadow-cert delta checks
-  - `orbit-security diff` versioned JSON fleet baselines with Slack/Discord/HMAC webhook drift alerts
-  - `--cms-kev` read-only WordPress/CMS KEV risk mapping + MainWP 1.3.0 connector
-  - Composite GitHub Action (`CmfH009/Orbit-Security@v1.3.0`) with sticky PR scorecards, `.orbit-baseline.json` suppression, and SARIF 2.1.0 upload
-  - White-label executive PDFs + BIND/Terraform DNS fixpacks
+  - 52 SaaS takeover provider signatures (75 fingerprints) with false-positive guards and strict SSRF / private-IP blocking
+  - RFC 7489 DMARC, SPF lookup-tree, CAA, and HTTP security header checks
+  - --tls-ct for socket TLS expiry inspection and Certificate Transparency (crt.sh) shadow-cert deltas
+  - --cms-kev for passive WordPress/CMS exposure mapping against CISA KEV (plus a MainWP 1.4.0 connector ZIP)
+  - orbit-security diff for versioned JSON fleet baselines with Slack, Discord, and HMAC-SHA256 webhook alerts on net-new drift
+  - Dual-mode GitHub Action (CmfH009/Orbit-Security@v1.4.0) with sticky PR scorecards, .orbit-baseline.json suppression, and SARIF 2.1.0 upload
+  - Deterministic SHA-256 audit_receipt provenance across Markdown, PDF, HTML, JSON, and SARIF outputs, plus BIND and Terraform DNS fixpacks
 
-  Source: https://github.com/CmfH009/Orbit-Security
-  Zero-install Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
-  Browser DoH demo & open benchmark: https://cmfh009.github.io/Orbit-Security/
+  A note up front on licensing in v1.4.0:
+  Releases v1.3.1 and earlier remain permanently MIT. Starting in v1.4.0, the repo is dual-licensed under AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial. Every scanner check, CLI flag, GitHub Action gate, and MainWP plugin stays $0 and open under AGPLv3. Running the CLI or GitHub Action on proprietary repos or client domains never triggers AGPLv3 on your code or sites (normal program execution, documented in LICENSING.md).
 
-  Happy to answer questions on passive takeover false-positive suppression, CT delta noise, or the architecture.
+  The commercial tier ($29/$59/$99 per mo for 15/40/100 client domains) is for agencies that want clean --white-label PDF/portal output without AGPLv3 Section 7(b) attribution, managed 1st-of-month dispatch, or closed-source hosted SaaS modifications without Section 13 disclosure. Commercial license keys use offline Ed25519 signatures verified locally against a pinned public key (orbit-security license --verify), with zero phone-home calls and Web Crypto minting on Cloudflare Pages Functions.
+
+  Links:
+  - GitHub: https://github.com/CmfH009/Orbit-Security
+  - Live browser DoH scanner (Cloudflare Pages): https://orbit-security.pages.dev/
+  - Zero-install Google Colab notebook: https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb
+  - Licensing FAQ: https://github.com/CmfH009/Orbit-Security/blob/main/LICENSING.md
+
+  Happy to dig into the passive takeover false-positive suppression, offline Ed25519 key format, CT log noise filtering, or the AGPLv3 + commercial trade-offs.
   ```
 
-## 5. 14-Day Zero-Dollar Organic Distribution Cadence
+## 5. 14-Day Zero-Dollar Organic Distribution Cadence (v1.4.0)
 
 | Day | Platform | Organic Action |
 | :--- | :--- | :--- |
-| Day 1 | X (`@_arsoncode`) | Publish 7-part Technical Dangling CNAME & v1.3.0 Thread. |
-| Day 2 | X List | Quote-tweet breaking infosec news with passive DNS / DMARC engineering context. |
-| Day 3 | X (`@_arsoncode`) | Post opt-in free passive perimeter check offer. |
-| Day 4 | LinkedIn | Publish v1.3.0 Founder Release Post (`marketing/linkedin_strategy.md` Part 3). |
-| Day 5 | X | Deliver public audit scorecards for opted-in replies + DM sample PDFs when requested. |
-| Day 6 | Reddit | Submit `orbit-security v1.3.0` to `r/webdev` and `r/sysadmin` (GitHub + PyPI + Colab first). |
-| Day 7 | Hacker News | Submit `Show HN: Orbit Security v1.3`. |
+| Day 1 | X (`@_arsoncode`) & LinkedIn | Ship v1.4.0 announcement with cat ad creative (DONE 2026-12-05). |
+| Day 2 | Reddit (`r/webdev`) | Post v1.4.0 Showoff Saturday walkthrough linking GitHub + `https://orbit-security.pages.dev/`. |
+| Day 3 | X List | Quote-tweet breaking infosec news with passive DNS / DMARC engineering context. |
+| Day 4 | Hacker News | Submit `Show HN: Orbit Security v1.4` on a weekday morning US time with immediate maker comment. |
+| Day 5 | Reddit (`r/sysadmin`) | Share v1.4.0 DNS/DMARC/takeover + `--tls-ct` drift webhook workflow. |
+| Day 6 | X (`@_arsoncode`) | Post opt-in free passive perimeter check offer and deliver public scorecards. |
+| Day 7 | Reddit (`r/netsec`) | Post technical deep-dive on passive takeover false-positive guards, SSRF blocking, SARIF 2.1.0, and SHA-256 receipts. |
 | Day 8 | X List | Contribute technical replies on DMARC enforcement and CT log shadow certs. |
 | Day 9 | Meta Page | Post Astro-Cat Sentinel & Colab demo card to Orbit Security Facebook Page / Instagram. |
 | Day 10 | X (`@_arsoncode`) | Share reproducible benchmark metrics (`benchmark/index.html`) and before/after DNS hygiene fixpack. |
-| Day 11 | GitHub / MainWP | Verify GitHub Marketplace listing on `v1.3.0` and share MainWP `1.3.0` connector release notes in WordPress/MainWP community forums. |
+| Day 11 | GitHub / MainWP | Share GitHub Marketplace `@v1.4.0` and MainWP `1.4.0` connector release notes in WordPress/MainWP community forums. |
 | Day 12 | X (`@_arsoncode`) | Share sticky PR scorecard + `.orbit-baseline.json` GitHub Action walkthrough (`v130_02_cms_kev_mainwp_pr_gate.jpg`). |
 | Day 13 | X List | Curate 5 top weekly infosec disclosures with concise agency takeaways. |
 | Day 14 | All Channels | Share `orbit-security diff` Slack/Discord/HMAC webhook drift alert demo (`v130_01_tls_ct_drift_webhooks.jpg`). |

@@ -166,13 +166,12 @@ const STRIPE_LINKS = {
             const host = (typeof window !== 'undefined' && window.location && window.location.hostname)
                 ? String(window.location.hostname).toLowerCase()
                 : '';
-            if (
-                (proto === 'https:' || proto === 'http:') &&
-                host &&
-                host !== 'github.io' &&
-                !host.endsWith('.github.io')
-            ) {
-                endpoints.push(`${window.location.origin}/api/orbit/onboarding`);
+            if (proto === 'https:' || proto === 'http:') {
+                if (host === 'cmfh009.github.io') {
+                    endpoints.push('https://orbit-security.pages.dev/api/orbit/onboarding');
+                } else if (host && host !== 'github.io' && !host.endsWith('.github.io')) {
+                    endpoints.push(`${window.location.origin}/api/orbit/onboarding`);
+                }
             }
             if (!host || host === 'localhost' || host === '127.0.0.1') {
                 endpoints.push(

@@ -17,6 +17,8 @@
     const STORAGE_KEY = 'orbit_funnel_events_v1';
     const SESSION_KEY = 'orbit_funnel_session_anon';
     const OPTOUT_KEY = 'orbit_radar_telemetry_optout';
+    const OFFICIAL_GITHUB_PAGES_HOST = 'cmfh009.github.io';
+    const DEFAULT_PAGES_FUNNEL_ENDPOINT = 'https://orbit-security.pages.dev/api/orbit/funnel';
 
     if (typeof globalScope.fetchLater !== 'function' && typeof document !== 'undefined') {
         globalScope.fetchLater = function fetchLater(url, init) {
@@ -113,13 +115,13 @@
         if (globalScope.location) {
             const proto = String(globalScope.location.protocol || '').toLowerCase();
             const host = String(globalScope.location.hostname || '').toLowerCase();
-            if (
-                (proto === 'https:' || proto === 'http:') &&
-                host &&
-                host !== 'github.io' &&
-                !host.endsWith('.github.io')
-            ) {
-                return globalScope.location.origin + '/api/orbit/funnel';
+            if (proto === 'https:' || proto === 'http:') {
+                if (host === OFFICIAL_GITHUB_PAGES_HOST) {
+                    return DEFAULT_PAGES_FUNNEL_ENDPOINT;
+                }
+                if (host && host !== 'github.io' && !host.endsWith('.github.io')) {
+                    return globalScope.location.origin + '/api/orbit/funnel';
+                }
             }
         }
         return null;

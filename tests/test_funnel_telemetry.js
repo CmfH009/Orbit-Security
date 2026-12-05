@@ -120,7 +120,8 @@ function createHarness(options = {}) {
     assert.strictEqual(invalidHarness.sandbox.OrbitFunnelTelemetry.track('evil_step', {}), null);
 }
 
-// 4. GitHub Pages host skips cross-origin endpoint unless explicitly configured
+// 4. Official GitHub Pages mirror falls back to Cloudflare Pages funnel endpoint;
+//    third-party github.io forks stay silent unless explicitly configured.
 {
     const { sandbox, fetchLaterCalls } = createHarness({
         hostname: 'cmfh009.github.io',
@@ -128,8 +129,38 @@ function createHarness(options = {}) {
     });
     const res = sandbox.OrbitFunnelTelemetry.track('audit_run', { grade: 'A' });
     assert.strictEqual(res.step, 'audit_run');
-    assert.strictEqual(fetchLaterCalls.length, 0);
+    assert.strictEqual(fetchLaterCalls.length, 1);
+    assert.strictEqual(
+        fetchLaterCalls[0].url,
+        'https://orbit-security.pages.dev/api/orbit/funnel'
+    );
     assert.strictEqual(sandbox.OrbitFunnelTelemetry.getEvents().length, 1);
+}
+
+{
+    const { sandbox, fetchLaterCalls } = createHarness({
+        hostname: 'otheruser.github.io',
+        origin: 'https://otheruser.github.io'
+    });
+    const res = sandbox.OrbitFunnelTelemetry.track('audit_run', { grade: 'A' });
+    assert.strictEqual(res.step, 'audit_run');
+    assert.strictEqual(fetchLaterCalls.length, 0);
+    assert.strictEqual(sandbox.OrbitFunnelTelemetry.resolveFunnelEndpoint(), null);
+    assert.strictEqual(sandbox.OrbitFunnelTelemetry.getEvents().length, 1);
+}
+
+{
+    const { sandbox, fetchLaterCalls } = createHarness({
+        hostname: 'cmfh009.github.io',
+        origin: 'https://cmfh009.github.io'
+    });
+    sandbox.ORBIT_FUNNEL_ENDPOINT = 'https://custom.example.com/api/orbit/funnel';
+    sandbox.OrbitFunnelTelemetry.track('stripe_click', { tier: 'Growth' });
+    assert.strictEqual(fetchLaterCalls.length, 1);
+    assert.strictEqual(
+        fetchLaterCalls[0].url,
+        'https://custom.example.com/api/orbit/funnel'
+    );
 }
 
 console.log('ALL FUNNEL TELEMETRY JS TESTS PASSED');
