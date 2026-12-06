@@ -256,6 +256,21 @@ function collectCommercialAndDistribution(versionParity, roadmapProgress = null)
   const marketplacePublished = doneSliceIds.has('2.5');
   const wheelPresent = distFiles.some((f) => f.includes(ver) && f.endsWith('.whl'));
 
+  const pkgJson = readJsonSafe('package.json', {});
+  const licenseExpr = pkgJson?.license ? String(pkgJson.license).trim() : 'unknown';
+  const dualLicenseReady =
+    licenseExpr.includes('AGPL-3.0-or-later') &&
+    fs.existsSync(path.join(ROOT_DIR, 'LICENSE')) &&
+    fs.existsSync(path.join(ROOT_DIR, 'LICENSE-COMMERCIAL.md')) &&
+    fs.existsSync(path.join(ROOT_DIR, 'LICENSING.md')) &&
+    fs.existsSync(path.join(ROOT_DIR, 'NOTICE'));
+  const ed25519Pinned = fs.existsSync(path.join(ROOT_DIR, 'src', 'orbit_security', 'licensing.py'));
+  const wranglerTxt = readTextSafe('wrangler.toml');
+  const edgeKvConfigured =
+    wranglerTxt.includes('ORBIT_FUNNEL_KV') &&
+    wranglerTxt.includes('ORBIT_STRIPE_KV') &&
+    fs.existsSync(path.join(ROOT_DIR, 'src', 'orbit_security', 'billing', 'edge_fulfillment.py'));
+
   const channels = [
     {
       id: 'pypi',
@@ -320,6 +335,17 @@ function collectCommercialAndDistribution(versionParity, roadmapProgress = null)
           : 'landing/_headers -> docs/_headers + Pages Functions (/api/orbit/funnel, /api/stripe/webhook) staged; awaiting Cloudflare deploy',
       };
     })(),
+    {
+      id: 'edge-kv',
+      label: 'Cloudflare KV Telemetry & Edge Fulfillment',
+      ready: edgeKvConfigured,
+      artifactPresent: edgeKvConfigured && ed25519Pinned,
+      badgeText: edgeKvConfigured ? 'KV BOUND' : 'PENDING',
+      badgeTone: edgeKvConfigured ? 'done' : 'warn',
+      detail: edgeKvConfigured
+        ? 'ORBIT_FUNNEL_KV & ORBIT_STRIPE_KV bound in wrangler.toml; run Edge KV Telemetry gate or orbit-security edge-ops --telemetry'
+        : 'Bind ORBIT_FUNNEL_KV and ORBIT_STRIPE_KV in wrangler.toml',
+    },
   ];
 
   return {
@@ -328,6 +354,10 @@ function collectCommercialAndDistribution(versionParity, roadmapProgress = null)
     partnerAgencies: agencyList.length,
     stripeConfigured: hasStripeKey && hasWebhookSecret,
     kycVerified,
+    licenseExpr,
+    dualLicenseReady,
+    ed25519Pinned,
+    edgeKvConfigured,
     tiers: [
       { name: 'Agency Starter', price: '$29/mo', domains: 15 },
       { name: 'Agency Growth', price: '$59/mo', domains: 40 },
@@ -373,6 +403,13 @@ const CORE_PYTEST_FILES = [
   'tests/test_orbit_readiness_audit.py',
   'tests/test_opencode_remediation.py',
   'tests/test_audit_scoring.py',
+  'tests/test_phase1_security_hardening.py',
+  'tests/test_phase3_licensing_and_provenance.py',
+  'tests/test_spdx_and_licensing_metadata.py',
+  'tests/test_edge_fulfillment.py',
+  'tests/test_tls_monitor.py',
+  'tests/test_baseline_diff.py',
+  'tests/test_cms_kev.py',
 ];
 
 export function runCorePytestSync() {
@@ -428,6 +465,8 @@ export function collectDevStatus({
   const functionStats = scanDirFiles('functions', null, { readLines: false });
   const workflowStats = scanDirFiles('.github', null, { readLines: false });
   const docMdStats = scanDirFiles('docs', /\.md$/i, { readLines: false });
+  const marketingStats = scanDirFiles('marketing', /\.md$/i, { readLines: false });
+  const toolsStats = scanDirFiles('tools', null, { readLines: false });
   const siteConfigPaths = ['landing/_headers', 'docs/_headers'].filter((rel) =>
     fs.existsSync(path.join(ROOT_DIR, rel))
   );
@@ -450,6 +489,8 @@ export function collectDevStatus({
     ...functionStats.map((f) => f.path),
     ...workflowStats.map((f) => f.path),
     ...docMdStats.map((f) => f.path),
+    ...marketingStats.map((f) => f.path),
+    ...toolsStats.map((f) => f.path),
     ...siteConfigPaths,
   ]);
 

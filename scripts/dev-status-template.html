@@ -886,6 +886,11 @@
         <button class="btn btn-primary gate-btn" data-gate="landing" type="button">Landing Check</button>
         <button class="btn gate-btn" data-gate="pytest-core" type="button">Core Pytest</button>
         <button class="btn gate-btn" data-gate="pytest-full" type="button">Full Pytest</button>
+        <button class="btn gate-btn" data-gate="spdx" type="button">SPDX License</button>
+        <button class="btn gate-btn" data-gate="ratchet" type="button">Arch Ratchet</button>
+        <button class="btn gate-btn" data-gate="edge-worker" type="button">Edge Worker</button>
+        <button class="btn gate-btn" data-gate="v14-security" type="button">v1.4 Hardening</button>
+        <button class="btn gate-btn" data-gate="edge-telemetry" type="button">Edge KV Telemetry</button>
         <button class="btn gate-btn" data-gate="readiness" type="button">Readiness Audit</button>
         <button class="btn gate-btn" data-gate="release" type="button">Release Gate</button>
         <button class="btn gate-btn" data-gate="mainwp" type="button">MainWP Check</button>
@@ -1558,15 +1563,20 @@
         srBadge.className = `badge badge-${comm.stripeConfigured && comm.kycVerified ? 'done' : 'warn'}`;
 
         const stripeLiveRun = s.gateRuns?.['stripe-live'];
-        const webhookOk = stripeLiveRun?.detail === 'ALL OK';
+        const webhookOk = stripeLiveRun?.detail === 'ALL OK' || (comm.channels || []).some((c) => c.id === 'cloudflare' && c.badgeTone === 'done');
+        const edgeTelRun = s.gateRuns?.['edge-telemetry'];
         document.getElementById('commercial-body').innerHTML = `
           <div class="chip-row" style="margin-bottom:10px">
             <span class="badge badge-${comm.paidSubscribers > 0 ? 'done' : 'warn'}">Paid Subscribers: ${comm.paidSubscribers || 0}</span>
             <span class="badge badge-planned">Active Clients: ${comm.activeClients || 0}</span>
             <span class="badge badge-${webhookOk ? 'done' : 'warn'}">Webhook: ${webhookOk ? 'Live Verified' : 'Cutover Pending'}</span>
+            <span class="badge badge-${comm.dualLicenseReady ? 'done' : 'warn'}">Dual License: ${comm.dualLicenseReady ? 'AGPLv3 + Commercial' : 'Check'}</span>
+            <span class="badge badge-${comm.ed25519Pinned ? 'done' : 'warn'}">Ed25519 k1: ${comm.ed25519Pinned ? 'Pinned' : 'Missing'}</span>
+            <span class="badge badge-${comm.edgeKvConfigured ? 'done' : 'warn'}">Edge KV: ${comm.edgeKvConfigured ? 'Bound' : 'Unbound'}</span>
             <span class="badge badge-next">Partner Portals: ${s.landingPages?.portalCount || 0}</span>
             <span class="badge badge-next">GEO Guides: ${s.landingPages?.guideCount || 0}</span>
           </div>
+          ${edgeTelRun?.detail ? `<div class="note-msg" style="margin-bottom:8px">Last KV Probe: <span class="mono">${esc(edgeTelRun.detail)}</span></div>` : '<div class="note-msg" style="margin-bottom:8px">Click <strong>Edge KV Telemetry</strong> in the Gate Command Deck to probe live ORBIT_FUNNEL_KV &amp; ORBIT_STRIPE_KV counts.</div>'}
           <table class="data-table">
             <thead><tr><th>Tier</th><th>Monthly</th><th>Domain Cap</th></tr></thead>
             <tbody>
@@ -1922,6 +1932,11 @@
         { label: 'Gate: Run Landing Check', hint: 'gate', run: () => triggerGate('landing') },
         { label: 'Gate: Run Core Pytest', hint: 'gate', run: () => triggerGate('pytest-core') },
         { label: 'Gate: Run Full Pytest Suite', hint: 'gate', run: () => triggerGate('pytest-full') },
+        { label: 'Gate: Run SPDX Dual-License Check', hint: 'gate', run: () => triggerGate('spdx') },
+        { label: 'Gate: Run Architecture Ratchet', hint: 'gate', run: () => triggerGate('ratchet') },
+        { label: 'Gate: Run Cloudflare Edge Worker Tests', hint: 'gate', run: () => triggerGate('edge-worker') },
+        { label: 'Gate: Run v1.4 Security & Licensing Suite', hint: 'gate', run: () => triggerGate('v14-security') },
+        { label: 'Gate: Probe Live Cloudflare KV Telemetry', hint: 'gate', run: () => triggerGate('edge-telemetry') },
         { label: 'Gate: Run Readiness Audit', hint: 'gate', run: () => triggerGate('readiness') },
         { label: 'Gate: Run Release Gate', hint: 'gate', run: () => triggerGate('release') },
         { label: 'Gate: Run MainWP Check', hint: 'gate', run: () => triggerGate('mainwp') },

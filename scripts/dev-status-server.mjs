@@ -133,9 +133,30 @@ function getGateSpecs() {
         'tests/test_orbit_readiness_audit.py',
         'tests/test_opencode_remediation.py',
         'tests/test_audit_scoring.py',
+        'tests/test_phase1_security_hardening.py',
+        'tests/test_phase3_licensing_and_provenance.py',
+        'tests/test_spdx_and_licensing_metadata.py',
+        'tests/test_edge_fulfillment.py',
+        'tests/test_tls_monitor.py',
+        'tests/test_baseline_diff.py',
+        'tests/test_cms_kev.py',
       ],
     },
     'pytest-full': { label: 'Full Pytest', cmd: py, args: ['-m', 'pytest', '-o', 'addopts=', '--tb=short', '-m', 'not live'] },
+    spdx: { label: 'SPDX License', cmd: py, args: ['-m', 'pytest', '-o', 'addopts=', '-q', 'tests/test_spdx_and_licensing_metadata.py'] },
+    ratchet: { label: 'Arch Ratchet', cmd: 'node', args: ['scripts/check_architecture_ratchet.mjs'] },
+    'edge-worker': { label: 'Edge Worker', cmd: 'node', args: ['--test', 'tests/test_cloudflare_edge_worker.mjs'] },
+    'v14-security': {
+      label: 'v1.4 Hardening',
+      cmd: py,
+      args: [
+        '-m', 'pytest', '-o', 'addopts=', '-q',
+        'tests/test_phase1_security_hardening.py',
+        'tests/test_phase3_licensing_and_provenance.py',
+        'tests/test_edge_fulfillment.py',
+      ],
+    },
+    'edge-telemetry': { label: 'Edge KV Telemetry', cmd: py, args: ['-m', 'orbit_security.cli', 'edge-ops', '--telemetry', '--json'] },
     readiness: { label: 'Readiness Audit', cmd: py, args: ['scripts/orbit_readiness_audit.py', '--verify-cutover'] },
     release: { label: 'Release Gate', cmd: py, args: ['scripts/verify_release.py'] },
     mainwp: { label: 'MainWP Check', cmd: py, args: ['scripts/package_mainwp_connector.py', '--check'] },
@@ -257,12 +278,17 @@ function setupWatchers() {
     path.join(ROOT_DIR, 'pyproject.toml'),
     path.join(ROOT_DIR, 'package.json'),
     path.join(ROOT_DIR, 'ROADMAP.md'),
+    path.join(ROOT_DIR, 'wrangler.toml'),
     path.join(ROOT_DIR, 'src', 'orbit_security'),
     path.join(ROOT_DIR, 'ops'),
     path.join(ROOT_DIR, 'scripts'),
     path.join(ROOT_DIR, 'tests'),
     path.join(ROOT_DIR, 'landing'),
     path.join(ROOT_DIR, 'docs'),
+    path.join(ROOT_DIR, 'functions'),
+    path.join(ROOT_DIR, 'infra'),
+    path.join(ROOT_DIR, 'marketing'),
+    path.join(ROOT_DIR, 'tools'),
     path.join(ROOT_DIR, 'integrations'),
     path.join(ROOT_DIR, '.git', 'HEAD'),
   ];
@@ -422,6 +448,14 @@ const server = http.createServer(async (req, res) => {
         if (parsed) {
           parsedTests = { ...parsed, scope: gateId === 'pytest-full' ? 'full' : 'core' };
           detail = `${parsed.passedTests}/${parsed.totalTests} passed`;
+        }
+      } else if (gateId === 'edge-telemetry') {
+        try {
+          const parsed = JSON.parse(result.output);
+          const f = parsed.funnel_totals || {};
+          detail = `audits=${f.audit_run ?? 0} · signups=${f.signup_view ?? 0} · clicks=${f.stripe_click ?? 0} · licenses=${parsed.license_count ?? 0}`;
+        } catch {
+          // keep default detail
         }
       } else if (gateId === 'stripe-live') {
         try {

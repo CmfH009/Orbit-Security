@@ -1,151 +1,43 @@
 {
-  "generatedAt": "2026-12-05T14:16:59.259Z",
+  "generatedAt": "2026-12-06T05:55:10.179Z",
   "projectName": "Orbit Security · Engineering & Ops Deck",
   "version": "1.4.0",
   "roadmap": {
-    "activeStackId": "stack-2",
-    "activeStackName": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
-    "activeBlockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
-    "totalSlices": 6,
-    "doneCount": 6,
-    "totalDoneSlicesAllStacks": 20,
+    "activeStackId": "stack-7",
+    "activeStackName": "Stack 7 — Post-v1.4.0 Polish & Gate 2 First Paid Agency Account",
+    "activeBlockName": "Block 4 — Orbit Security v1.4.0: Dual-Licensing, Hardening & Gate 2 Conversion",
+    "totalSlices": 4,
+    "doneCount": 2,
+    "totalDoneSlicesAllStacks": 26,
     "inProgressCount": 0,
-    "totalTasks": 18,
-    "doneTasks": 18,
-    "percent": 100,
-    "nextSlice": null,
+    "totalTasks": 10,
+    "doneTasks": 6,
+    "percent": 50,
+    "nextSlice": {
+      "id": "7.3",
+      "title": "Weekday Organic Distribution Push & Live Funnel Validation",
+      "phaseNumber": 2
+    },
     "phases": [
       {
-        "id": "phase-2-1",
+        "id": "phase-7-1",
         "number": 1,
-        "name": "v1.2.5 Patch & Technical Floor Polish",
-        "goal": "Ship all post-v1.2.4 fixes with lean core CLI deps, green Stripe verifier, and strict version parity.",
+        "name": "Post-v1.4.0 Deck, Landing Showcase & Ecosystem Hygiene",
+        "goal": "Bring every operator deck, conversion surface, and workspace skill into full v1.4.0 parity ahead of weekday Show HN / community launches.",
         "totalSlices": 2,
         "doneCount": 2,
         "inProgressCount": 0,
         "percent": 100,
         "slices": [
           {
-            "id": "2.1",
-            "title": "Lean Core CLI Dependencies & Package Metadata Parity",
+            "id": "7.1",
+            "title": "v1.4.0 Dev Status Deck Refresh, Gate Wiring & Edge KV Telemetry",
             "status": "done",
-            "completedAt": "2026-12-03",
-            "summary": "Moved desktop/media/AI packages into pyproject.toml optional extras, synced package.json to 1.2.5 MIT, and verified MainWP parity.",
-            "moduleStatuses": [
-              {
-                "path": "pyproject.toml",
-                "exists": true
-              },
-              {
-                "path": "package.json",
-                "exists": true
-              },
-              {
-                "path": "integrations/mainwp-orbit-security/orbit-security-mainwp.php",
-                "exists": true
-              },
-              {
-                "path": "scripts/orbit_readiness_audit.py",
-                "exists": true
-              }
-            ],
-            "testStatuses": [
-              {
-                "path": "tests/test_pypi_packaging.py",
-                "exists": true
-              },
-              {
-                "path": "tests/test_orbit_readiness_audit.py",
-                "exists": true
-              }
-            ],
-            "tasks": [
-              {
-                "id": "2.1.a",
-                "title": "Split heavy optional extras out of pyproject.toml core deps",
-                "status": "done"
-              },
-              {
-                "id": "2.1.b",
-                "title": "Align package.json, MainWP, README, and ROADMAP to v1.2.5",
-                "status": "done"
-              },
-              {
-                "id": "2.1.c",
-                "title": "Read project version dynamically in orbit_readiness_audit.py",
-                "status": "done"
-              }
-            ],
-            "tasksTotal": 3,
-            "tasksDone": 3
-          },
-          {
-            "id": "2.2",
-            "title": "Live Stripe Checkout Verifier Fix & Local v1.2.5 Tag",
-            "status": "done",
-            "completedAt": "2026-12-03",
-            "summary": "Accepted both /c/pay/ and /g/pay/ Stripe checkout URL prefixes, added regression test, verified live $29/$59/$99 roundtrip, and tagged v1.2.5 locally.",
-            "moduleStatuses": [
-              {
-                "path": "scripts/verify_stripe_live.py",
-                "exists": true
-              },
-              {
-                "path": ".github/workflows/orbit-ci.yml",
-                "exists": true
-              }
-            ],
-            "testStatuses": [
-              {
-                "path": "tests/test_verify_stripe_live.py",
-                "exists": true
-              }
-            ],
-            "tasks": [
-              {
-                "id": "2.2.a",
-                "title": "Support /g/pay/cs_live_ checkout URL prefix in verify_stripe_live.py",
-                "status": "done"
-              },
-              {
-                "id": "2.2.b",
-                "title": "Verify core_checkout_and_fulfillment_ok=true against live Stripe",
-                "status": "done"
-              },
-              {
-                "id": "2.2.c",
-                "title": "Commit and tag v1.2.5 locally with full gate green",
-                "status": "done"
-              }
-            ],
-            "tasksTotal": 3,
-            "tasksDone": 3
-          }
-        ]
-      },
-      {
-        "id": "phase-2-2",
-        "number": 2,
-        "name": "Studio-One-Style SSE Engineering & Drift Dashboard",
-        "goal": "Replace cluttered dashboards with one fast, zero-dependency, collapsible tabbed deck built for Orbit Security.",
-        "totalSlices": 2,
-        "doneCount": 2,
-        "inProgressCount": 0,
-        "percent": 100,
-        "slices": [
-          {
-            "id": "2.3",
-            "title": "Structured Roadmap Schema & Pure Metrics / Drift Engine",
-            "status": "done",
-            "completedAt": "2026-12-03",
-            "summary": "Created Block/Stack/Phase/Slice/Task roadmap.json plus zero-side-effect metrics, version parity, script sprawl, landing bloat, and secret-safe file guard.",
+            "completedAt": "2026-12-05",
+            "summary": "Added Block 4 (Stacks 6 & 7) to roadmap.json, wired v1.4.0 SPDX/Ratchet/Edge Worker/Hardening/KV Telemetry gates into dev-status-server.mjs, expanded CORE_PYTEST_FILES, and regenerated public/dev-status.html.",
             "moduleStatuses": [
               {
                 "path": "roadmap.json",
-                "exists": true
-              },
-              {
-                "path": "scripts/devStatusMetrics.mjs",
                 "exists": true
               },
               {
@@ -153,7 +45,11 @@
                 "exists": true
               },
               {
-                "path": "scripts/generate-dev-status.mjs",
+                "path": "scripts/dev-status-server.mjs",
+                "exists": true
+              },
+              {
+                "path": "scripts/dev-status-template.html",
                 "exists": true
               }
             ],
@@ -169,18 +65,18 @@
             ],
             "tasks": [
               {
-                "id": "2.3.a",
-                "title": "Author roadmap.json with Blocks, Stacks, Slices, and Atomic Tasks",
+                "id": "7.1.a",
+                "title": "Record Block 4 (v1.4.0 + Gate 2 Conversion) in roadmap.json and switch activeStack to stack-7",
                 "status": "done"
               },
               {
-                "id": "2.3.b",
-                "title": "Implement pure metrics, version parity, and retired-script drift radar",
+                "id": "7.1.b",
+                "title": "Add SPDX, Arch Ratchet, Edge Worker, v1.4 Hardening, and Edge KV Telemetry gates to SSE deck",
                 "status": "done"
               },
               {
-                "id": "2.3.c",
-                "title": "Add node --test suite covering drift, parity, and .env path guards",
+                "id": "7.1.c",
+                "title": "Surface dual-licensing, pinned Ed25519, and Cloudflare KV status in Release tab",
                 "status": "done"
               }
             ],
@@ -188,53 +84,61 @@
             "tasksDone": 3
           },
           {
-            "id": "2.4",
-            "title": "Zero-Dep SSE Server & Single-Page Collapsible Tabbed UI",
+            "id": "7.2",
+            "title": "v1.4.0 Public Conversion Copy, Fleet Telemetry CSP & Colab Parity",
             "status": "done",
-            "completedAt": "2026-12-03",
-            "summary": "Built localhost:5185 SSE server with live gate streaming, interactive task toggles, diff viewer, 5 themes, and AgyHut portfolio auto-discovery.",
+            "completedAt": "2026-12-05",
+            "summary": "Surfaced v1.4.0 dual-licensing, offline Ed25519 keys, SHA-256 receipts, --tls-ct, --cms-kev, and monthly-dispatch across landing pages, wired funnel telemetry CSP on fleet.html, bumped Colab PYPI_SPEC to >=1.4.0, and passed npm run build:landing + check:landing (98/98 parity).",
             "moduleStatuses": [
               {
-                "path": "scripts/dev-status-server.mjs",
+                "path": "landing/index.html",
                 "exists": true
               },
               {
-                "path": "scripts/dev-status-template.html",
+                "path": "landing/features.html",
                 "exists": true
               },
               {
-                "path": "public/dev-status.json",
+                "path": "landing/faq.html",
                 "exists": true
               },
               {
-                "path": "public/dev-status.html",
+                "path": "landing/signup.html",
+                "exists": true
+              },
+              {
+                "path": "landing/fleet.html",
+                "exists": true
+              },
+              {
+                "path": "tools/orbit_cloud_recon_colab.ipynb",
                 "exists": true
               }
             ],
             "testStatuses": [
               {
-                "path": "tests/devStatus.test.mjs",
+                "path": "tests/test_radar_parity_suite.js",
                 "exists": true
               },
               {
-                "path": "tests/test_dev_status_dashboard.py",
+                "path": "tests/test_simplecat_visuals_and_scroll.js",
                 "exists": true
               }
             ],
             "tasks": [
               {
-                "id": "2.4.a",
-                "title": "Wire allowlisted Orbit gate runner with live SSE log stream",
+                "id": "7.2.a",
+                "title": "Highlight v1.4.0 capabilities and AGPLv3/Commercial licensing on index, features, faq, and signup",
                 "status": "done"
               },
               {
-                "id": "2.4.b",
-                "title": "Build 6 collapsible views, command palette, diff viewer, and theme switcher",
+                "id": "7.2.b",
+                "title": "Wire funnel_telemetry.js and orbit-security.pages.dev connect-src CSP on fleet.html",
                 "status": "done"
               },
               {
-                "id": "2.4.c",
-                "title": "Verify live rendered UI in headless browser across desktop and mobile",
+                "id": "7.2.c",
+                "title": "Bump Colab notebook PYPI_SPEC to orbit-security>=1.4.0 and verify npm run check:landing",
                 "status": "done"
               }
             ],
@@ -244,104 +148,71 @@
         ]
       },
       {
-        "id": "phase-2-3",
-        "number": 3,
-        "name": "Gate 2 — Organic Distribution & Live Revenue Cutover",
-        "goal": "Publish v1.2.5 to GitHub Marketplace/MainWP, configure PyPI OIDC (holding first PyPI wheel upload until Slice 3.1 strips retired modules), bind custom domain with edge headers, and cut over live Stripe webhook.",
+        "id": "phase-7-2",
+        "number": 2,
+        "name": "Gate 2 Organic Launch & First Paid Subscription",
+        "goal": "Execute weekday zero-dollar organic launches, verify live funnel telemetry, and settle the first $29-$99/mo agency retainer end-to-end.",
         "totalSlices": 2,
-        "doneCount": 2,
+        "doneCount": 0,
         "inProgressCount": 0,
-        "percent": 100,
+        "percent": 0,
         "slices": [
           {
-            "id": "2.5",
-            "title": "v1.2.5 GitHub Marketplace Listing, MainWP ZIP & PyPI OIDC Prep",
-            "status": "done",
-            "completedAt": "2026-12-04",
-            "summary": "Published GitHub Release v1.2.5 with MainWP 1.2.5 ZIP + SHA-256 attached, listed CmfH009/Orbit-Security@v1.2.5 on GitHub Marketplace (Security + Code quality), and configured PyPI OIDC Trusted Publisher with verified live wheel upload (run 47300248113).",
+            "id": "7.3",
+            "title": "Weekday Organic Distribution Push & Live Funnel Validation",
+            "status": "next",
+            "completedAt": null,
+            "summary": "Execute queued Show HN, r/sysadmin, r/netsec, and LinkedIn posts and verify live audit_run -> pdf_export -> signup_view -> stripe_click counts in ORBIT_FUNNEL_KV.",
             "moduleStatuses": [
               {
-                "path": ".github/workflows/publish-pypi.yml",
+                "path": "marketing/social_growth_playbook.md",
                 "exists": true
               },
               {
-                "path": "action.yml",
-                "exists": true
-              },
-              {
-                "path": "docs/RELEASE_DISTRIBUTION.md",
+                "path": "marketing/linkedin_strategy.md",
                 "exists": true
               }
             ],
             "testStatuses": [
               {
-                "path": "tests/test_pypi_packaging.py",
+                "path": "tests/test_edge_fulfillment.py",
                 "exists": true
               }
             ],
             "tasks": [
               {
-                "id": "2.5.a",
-                "title": "Push main (cb6b6bc) and v1.2.5 tag to origin",
-                "status": "done"
+                "id": "7.3.a",
+                "title": "Verify live browser telemetry write to ORBIT_FUNNEL_KV via edge-ops --telemetry",
+                "status": "pending"
               },
               {
-                "id": "2.5.b",
-                "title": "Publish v1.2.5 Action to GitHub Marketplace and attach dist/orbit-security-mainwp-1.2.5.zip",
-                "status": "done"
-              },
-              {
-                "id": "2.5.c",
-                "title": "Configure PyPI & TestPyPI Trusted Publishers OIDC (hold live upload until Slice 3.1 cleans wheel)",
-                "status": "done"
+                "id": "7.3.b",
+                "title": "Publish queued Show HN and community launches on US weekday morning window",
+                "status": "pending"
               }
             ],
-            "tasksTotal": 3,
-            "tasksDone": 3
+            "tasksTotal": 2,
+            "tasksDone": 0
           },
           {
-            "id": "2.6",
-            "title": "Zero-Dollar Cloudflare Pages Edge Headers & Live Stripe Webhook Cutover",
-            "status": "done",
-            "completedAt": "2026-12-05",
-            "summary": "Deployed docs/ (with enforcing CSP + all 6 other security headers in landing/_headers -> docs/_headers) and Pages Functions (/api/health, /api/orbit/funnel, /api/orbit/onboarding, /api/stripe/webhook) to https://orbit-security.pages.dev ($0 tier). Verified 100/100 Grade A+ with 0 HTTP header warnings via tools/orbit-recon.py, bound STRIPE_WEBHOOK_SECRET with fail-closed HMAC-SHA256 verification (400 bad sig, 200 valid sig), repointed and enabled Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2, and passed verify_stripe_live.py --verify-all --strict-endpoints.",
+            "id": "7.4",
+            "title": "First Paid Agency Subscription Settled & v1.4.1 Tag Cut",
+            "status": "planned",
+            "completedAt": null,
+            "summary": "Settle the first real $29-$99/mo Stripe checkout end-to-end via edge-ops --sync (portal, SLA PDF, Fixpack ZIP, welcome email) and cut clean v1.4.1 parity tag.",
             "moduleStatuses": [
               {
-                "path": "landing/_headers",
+                "path": "src/orbit_security/billing/edge_fulfillment.py",
                 "exists": true
               },
               {
-                "path": "docs/_headers",
-                "exists": true
-              },
-              {
-                "path": "functions/api/stripe/webhook.js",
-                "exists": true
-              },
-              {
-                "path": "functions/api/orbit/funnel.js",
-                "exists": true
-              },
-              {
-                "path": "infra/cloudflare_worker_edge_headers.js",
-                "exists": true
-              },
-              {
-                "path": "src/orbit_security/stripe_webhook.py",
+                "path": "ROADMAP.md",
                 "exists": true
               }
             ],
             "testStatuses": [
               {
-                "path": "tests/test_cloudflare_edge_worker.mjs",
-                "exists": true
-              },
-              {
-                "path": "tests/test_funnel_telemetry.py",
-                "exists": true
-              },
-              {
-                "path": "tests/test_stripe_webhook.py",
+                "path": "tests/test_edge_fulfillment.py",
                 "exists": true
               },
               {
@@ -351,23 +222,18 @@
             ],
             "tasks": [
               {
-                "id": "2.6.a",
-                "title": "Deploy Cloudflare Pages enforcing all 7 HTTP security headers on https://orbit-security.pages.dev and verify 0 header warnings",
-                "status": "done"
+                "id": "7.4.a",
+                "title": "Fulfill first real paid agency subscription with verified Ed25519 license and portal",
+                "status": "pending"
               },
               {
-                "id": "2.6.b",
-                "title": "Point and enable live Stripe webhook we_1UUzmSAP6kIX0oll9Ib1Dkk2 to https://orbit-security.pages.dev/api/stripe/webhook with STRIPE_WEBHOOK_SECRET bound",
-                "status": "done"
-              },
-              {
-                "id": "2.6.c",
-                "title": "Verify verify_stripe_live.py --verify-all --strict-endpoints exits 0 and live HMAC-SHA256 webhook verification passes",
-                "status": "done"
+                "id": "7.4.b",
+                "title": "Cut v1.4.1 release tag to reconcile post-v1.4.0 commits on main",
+                "status": "pending"
               }
             ],
-            "tasksTotal": 3,
-            "tasksDone": 3
+            "tasksTotal": 2,
+            "tasksDone": 0
           }
         ]
       }
@@ -1699,6 +1565,488 @@
             ]
           }
         ]
+      },
+      {
+        "id": "stack-6",
+        "name": "Stack 6 — v1.4.0 Hardening, Dual-Licensing, Ed25519 & Edge Ops",
+        "blockId": "block-4",
+        "blockName": "Block 4 — Orbit Security v1.4.0: Dual-Licensing, Hardening & Gate 2 Conversion",
+        "status": "done",
+        "summary": "Shipped v1.4.0 across 4 phases plus KV edge fulfillment: SSRF/CLI/CI/billing/CSP hardening, AGPLv3 + Commercial dual-licensing with SPDX CI gate, zero-phone-home Ed25519 keys with Worker minting and SHA-256 audit receipts, and wrangler KV telemetry/fulfillment CLI.",
+        "totalSlices": 4,
+        "doneCount": 4,
+        "inProgressCount": 0,
+        "totalTasks": 10,
+        "doneTasks": 10,
+        "percent": 100,
+        "nextSlice": null,
+        "phases": [
+          {
+            "id": "phase-6-1",
+            "number": 1,
+            "name": "Security Hardening & Dual-License Governance",
+            "goal": "Harden runtime boundaries across Python and edge workers, and establish AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial with CI enforcement.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "6.1",
+                "title": "Perimeter SSRF, CLI/CI Injection, Billing Auth & Landing CSP Hardening",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Hardened perimeter SSRF IP validation, CLI/CI shell boundaries, billing webhook auth, and landing page CSP across Python and edge runtimes.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/perimeter/safety.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/webhooks.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/dev-status-server.mjs",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_phase1_security_hardening.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "6.1.a",
+                    "title": "Harden SSRF validation and CLI/CI command execution boundaries",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.1.b",
+                    "title": "Lock billing webhook verification and loopback POST checks on dev-status-server",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.1.c",
+                    "title": "Enforce strict landing CSP headers and add Phase 1 security regression suite",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "6.2",
+                "title": "AGPL-3.0-or-later + Commercial Dual-License Stack & SPDX CI Gate",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Adopted AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial with LICENSE, LICENSE-COMMERCIAL.md, LICENSING.md, NOTICE, TRADEMARKS.md, CLA.md, and automated SPDX CI enforcement (preserving MIT on v1.3.1 and earlier).",
+                "moduleStatuses": [
+                  {
+                    "path": "LICENSE",
+                    "exists": true
+                  },
+                  {
+                    "path": "LICENSE-COMMERCIAL.md",
+                    "exists": true
+                  },
+                  {
+                    "path": "LICENSING.md",
+                    "exists": true
+                  },
+                  {
+                    "path": "NOTICE",
+                    "exists": true
+                  },
+                  {
+                    "path": "TRADEMARKS.md",
+                    "exists": true
+                  },
+                  {
+                    "path": "CLA.md",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_spdx_and_licensing_metadata.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "6.2.a",
+                    "title": "Publish dual-license legal/governance stack and historical MIT boundary",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.2.b",
+                    "title": "Add SPDX license headers across source files and wire SPDX CI gate in orbit-ci.yml",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 2,
+                "tasksDone": 2
+              }
+            ]
+          },
+          {
+            "id": "phase-6-2",
+            "number": 2,
+            "name": "Offline Ed25519 Licensing, Provenance & Cloudflare KV Edge Ops",
+            "goal": "Ship zero-phone-home commercial keys minted on Stripe checkout, deterministic SHA-256 receipts, and live Cloudflare KV telemetry/fulfillment sync.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "6.3",
+                "title": "Offline Ed25519 Commercial Licensing, Worker Minting & SHA-256 Audit Receipts",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Shipped pinned k1 Ed25519 offline verification (orbit-security license), Cloudflare Worker Web Crypto minting, AGPLv3 Section 7(b) vs --white-label gating, and deterministic SHA-256 audit_receipt provenance across outputs.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/licensing.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli_handlers/license_cmd.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "infra/cloudflare_worker_edge_headers.js",
+                    "exists": true
+                  },
+                  {
+                    "path": "functions/api/stripe/webhook.js",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_phase3_licensing_and_provenance.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_cloudflare_edge_worker.mjs",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "6.3.a",
+                    "title": "Implement offline Ed25519 license verification with pinned production k1 keyring",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.3.b",
+                    "title": "Wire Cloudflare Worker Web Crypto minting and --white-label attribution gate",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.3.c",
+                    "title": "Emit deterministic SHA-256 audit_receipt provenance and cut v1.4.0 across all channels",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "6.4",
+                "title": "Cloudflare KV Edge Fulfillment Sync, Funnel Telemetry CLI & Checkout Alerts",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Bound ORBIT_FUNNEL_KV and ORBIT_STRIPE_KV in wrangler.toml, routed GitHub Pages telemetry to Cloudflare Pages, and shipped orbit-security edge-ops (--telemetry | --sync) with fail-open paid-checkout operator alerts.",
+                "moduleStatuses": [
+                  {
+                    "path": "wrangler.toml",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/billing/edge_fulfillment.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "src/orbit_security/cli_handlers/edge_ops_cmd.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "functions/api/orbit/funnel.js",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_edge_fulfillment.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_cloudflare_edge_worker.mjs",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "6.4.a",
+                    "title": "Bind ORBIT_FUNNEL_KV and ORBIT_STRIPE_KV in wrangler.toml and route Pages telemetry",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.4.b",
+                    "title": "Ship orbit-security edge-ops --telemetry and human-gated --sync fulfillment stager",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 2,
+                "tasksDone": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stack-7",
+        "name": "Stack 7 — Post-v1.4.0 Polish & Gate 2 First Paid Agency Account",
+        "blockId": "block-4",
+        "blockName": "Block 4 — Orbit Security v1.4.0: Dual-Licensing, Hardening & Gate 2 Conversion",
+        "status": "active",
+        "summary": "Align the Dev Status Deck, public conversion pages, Colab notebook, and workspace skills to v1.4.0, then convert Gate 2 organic traffic into the first paid agency subscriber.",
+        "totalSlices": 4,
+        "doneCount": 2,
+        "inProgressCount": 0,
+        "totalTasks": 10,
+        "doneTasks": 6,
+        "percent": 50,
+        "nextSlice": {
+          "id": "7.3",
+          "title": "Weekday Organic Distribution Push & Live Funnel Validation",
+          "phaseNumber": 2
+        },
+        "phases": [
+          {
+            "id": "phase-7-1",
+            "number": 1,
+            "name": "Post-v1.4.0 Deck, Landing Showcase & Ecosystem Hygiene",
+            "goal": "Bring every operator deck, conversion surface, and workspace skill into full v1.4.0 parity ahead of weekday Show HN / community launches.",
+            "totalSlices": 2,
+            "doneCount": 2,
+            "inProgressCount": 0,
+            "percent": 100,
+            "slices": [
+              {
+                "id": "7.1",
+                "title": "v1.4.0 Dev Status Deck Refresh, Gate Wiring & Edge KV Telemetry",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Added Block 4 (Stacks 6 & 7) to roadmap.json, wired v1.4.0 SPDX/Ratchet/Edge Worker/Hardening/KV Telemetry gates into dev-status-server.mjs, expanded CORE_PYTEST_FILES, and regenerated public/dev-status.html.",
+                "moduleStatuses": [
+                  {
+                    "path": "roadmap.json",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/devStatusCollector.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/dev-status-server.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "scripts/dev-status-template.html",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/devStatus.test.mjs",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_dev_status_dashboard.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "7.1.a",
+                    "title": "Record Block 4 (v1.4.0 + Gate 2 Conversion) in roadmap.json and switch activeStack to stack-7",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.1.b",
+                    "title": "Add SPDX, Arch Ratchet, Edge Worker, v1.4 Hardening, and Edge KV Telemetry gates to SSE deck",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.1.c",
+                    "title": "Surface dual-licensing, pinned Ed25519, and Cloudflare KV status in Release tab",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              },
+              {
+                "id": "7.2",
+                "title": "v1.4.0 Public Conversion Copy, Fleet Telemetry CSP & Colab Parity",
+                "status": "done",
+                "completedAt": "2026-12-05",
+                "summary": "Surfaced v1.4.0 dual-licensing, offline Ed25519 keys, SHA-256 receipts, --tls-ct, --cms-kev, and monthly-dispatch across landing pages, wired funnel telemetry CSP on fleet.html, bumped Colab PYPI_SPEC to >=1.4.0, and passed npm run build:landing + check:landing (98/98 parity).",
+                "moduleStatuses": [
+                  {
+                    "path": "landing/index.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "landing/features.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "landing/faq.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "landing/signup.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "landing/fleet.html",
+                    "exists": true
+                  },
+                  {
+                    "path": "tools/orbit_cloud_recon_colab.ipynb",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_radar_parity_suite.js",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_simplecat_visuals_and_scroll.js",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "7.2.a",
+                    "title": "Highlight v1.4.0 capabilities and AGPLv3/Commercial licensing on index, features, faq, and signup",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.2.b",
+                    "title": "Wire funnel_telemetry.js and orbit-security.pages.dev connect-src CSP on fleet.html",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.2.c",
+                    "title": "Bump Colab notebook PYPI_SPEC to orbit-security>=1.4.0 and verify npm run check:landing",
+                    "status": "done"
+                  }
+                ],
+                "tasksTotal": 3,
+                "tasksDone": 3
+              }
+            ]
+          },
+          {
+            "id": "phase-7-2",
+            "number": 2,
+            "name": "Gate 2 Organic Launch & First Paid Subscription",
+            "goal": "Execute weekday zero-dollar organic launches, verify live funnel telemetry, and settle the first $29-$99/mo agency retainer end-to-end.",
+            "totalSlices": 2,
+            "doneCount": 0,
+            "inProgressCount": 0,
+            "percent": 0,
+            "slices": [
+              {
+                "id": "7.3",
+                "title": "Weekday Organic Distribution Push & Live Funnel Validation",
+                "status": "next",
+                "completedAt": null,
+                "summary": "Execute queued Show HN, r/sysadmin, r/netsec, and LinkedIn posts and verify live audit_run -> pdf_export -> signup_view -> stripe_click counts in ORBIT_FUNNEL_KV.",
+                "moduleStatuses": [
+                  {
+                    "path": "marketing/social_growth_playbook.md",
+                    "exists": true
+                  },
+                  {
+                    "path": "marketing/linkedin_strategy.md",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_edge_fulfillment.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "7.3.a",
+                    "title": "Verify live browser telemetry write to ORBIT_FUNNEL_KV via edge-ops --telemetry",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "7.3.b",
+                    "title": "Publish queued Show HN and community launches on US weekday morning window",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 2,
+                "tasksDone": 0
+              },
+              {
+                "id": "7.4",
+                "title": "First Paid Agency Subscription Settled & v1.4.1 Tag Cut",
+                "status": "planned",
+                "completedAt": null,
+                "summary": "Settle the first real $29-$99/mo Stripe checkout end-to-end via edge-ops --sync (portal, SLA PDF, Fixpack ZIP, welcome email) and cut clean v1.4.1 parity tag.",
+                "moduleStatuses": [
+                  {
+                    "path": "src/orbit_security/billing/edge_fulfillment.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "ROADMAP.md",
+                    "exists": true
+                  }
+                ],
+                "testStatuses": [
+                  {
+                    "path": "tests/test_edge_fulfillment.py",
+                    "exists": true
+                  },
+                  {
+                    "path": "tests/test_verify_stripe_live.py",
+                    "exists": true
+                  }
+                ],
+                "tasks": [
+                  {
+                    "id": "7.4.a",
+                    "title": "Fulfill first real paid agency subscription with verified Ed25519 license and portal",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "7.4.b",
+                    "title": "Cut v1.4.1 release tag to reconcile post-v1.4.0 commits on main",
+                    "status": "pending"
+                  }
+                ],
+                "tasksTotal": 2,
+                "tasksDone": 0
+              }
+            ]
+          }
+        ]
       }
     ],
     "driftWarnings": [],
@@ -1709,6 +2057,13 @@
         "blockName": "Block 1 — Open-Core Perimeter Engine & Public Trust Surface",
         "status": "done",
         "summary": "Shipped passive DoH/DMARC/SPF/takeover scanner, 52-provider table, BIND/Terraform fixpacks, white-label executive PDFs, GitHub Action with SARIF 2.1.0, and MainWP connector."
+      },
+      {
+        "id": "stack-2",
+        "name": "Stack 2 — v1.2.5 Hygiene, Dev Status Deck & Revenue Cutover",
+        "blockName": "Block 2 — v1.2.5 Patch, Engineering Deck & Gate 2 Cutover",
+        "status": "done",
+        "summary": "Button up v1.2.5 loose ends, ship the lightweight Studio-One-inspired SSE Dev Status Deck, and finish Gate 2 live distribution and Stripe webhook cutover."
       },
       {
         "id": "stack-3",
@@ -1730,6 +2085,13 @@
         "blockName": "Block 3 — Orbit Security v1.3.0: Clean Core, Multi-Page Showcase & Agency Cloud",
         "status": "done",
         "summary": "Ship all five agreed v1.3.0 capabilities across two phases: passive TLS/CT monitor, fleet baseline diff with webhooks, passive CMS/KEV mapping, sticky GitHub Action PR scorecards, and scheduled monthly PDF dispatch."
+      },
+      {
+        "id": "stack-6",
+        "name": "Stack 6 — v1.4.0 Hardening, Dual-Licensing, Ed25519 & Edge Ops",
+        "blockName": "Block 4 — Orbit Security v1.4.0: Dual-Licensing, Hardening & Gate 2 Conversion",
+        "status": "done",
+        "summary": "Shipped v1.4.0 across 4 phases plus KV edge fulfillment: SSRF/CLI/CI/billing/CSP hardening, AGPLv3 + Commercial dual-licensing with SPDX CI gate, zero-phone-home Ed25519 keys with Worker minting and SHA-256 audit receipts, and wrangler KV telemetry/fulfillment CLI."
       }
     ]
   },
@@ -2378,16 +2740,249 @@
             ]
           }
         ]
+      },
+      {
+        "id": "block-4",
+        "name": "Block 4 — Orbit Security v1.4.0: Dual-Licensing, Hardening & Gate 2 Conversion",
+        "status": "active",
+        "stacks": [
+          {
+            "id": "stack-6",
+            "name": "Stack 6 — v1.4.0 Hardening, Dual-Licensing, Ed25519 & Edge Ops",
+            "summary": "Shipped v1.4.0 across 4 phases plus KV edge fulfillment: SSRF/CLI/CI/billing/CSP hardening, AGPLv3 + Commercial dual-licensing with SPDX CI gate, zero-phone-home Ed25519 keys with Worker minting and SHA-256 audit receipts, and wrangler KV telemetry/fulfillment CLI.",
+            "status": "done",
+            "row": 4,
+            "col": 1,
+            "lane": "core",
+            "dependsOn": [
+              "stack-5"
+            ],
+            "doneSlices": 4,
+            "totalSlices": 4,
+            "percent": 100,
+            "phases": [
+              {
+                "id": "phase-6-1",
+                "number": 1,
+                "name": "Security Hardening & Dual-License Governance",
+                "doneCount": 2,
+                "totalSlices": 2,
+                "percent": 100
+              },
+              {
+                "id": "phase-6-2",
+                "number": 2,
+                "name": "Offline Ed25519 Licensing, Provenance & Cloudflare KV Edge Ops",
+                "doneCount": 2,
+                "totalSlices": 2,
+                "percent": 100
+              }
+            ],
+            "slices": [
+              {
+                "id": "6.1",
+                "title": "Perimeter SSRF, CLI/CI Injection, Billing Auth & Landing CSP Hardening",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "6.1.a",
+                    "title": "Harden SSRF validation and CLI/CI command execution boundaries",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.1.b",
+                    "title": "Lock billing webhook verification and loopback POST checks on dev-status-server",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.1.c",
+                    "title": "Enforce strict landing CSP headers and add Phase 1 security regression suite",
+                    "status": "done"
+                  }
+                ]
+              },
+              {
+                "id": "6.2",
+                "title": "AGPL-3.0-or-later + Commercial Dual-License Stack & SPDX CI Gate",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "6.2.a",
+                    "title": "Publish dual-license legal/governance stack and historical MIT boundary",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.2.b",
+                    "title": "Add SPDX license headers across source files and wire SPDX CI gate in orbit-ci.yml",
+                    "status": "done"
+                  }
+                ]
+              },
+              {
+                "id": "6.3",
+                "title": "Offline Ed25519 Commercial Licensing, Worker Minting & SHA-256 Audit Receipts",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "6.3.a",
+                    "title": "Implement offline Ed25519 license verification with pinned production k1 keyring",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.3.b",
+                    "title": "Wire Cloudflare Worker Web Crypto minting and --white-label attribution gate",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.3.c",
+                    "title": "Emit deterministic SHA-256 audit_receipt provenance and cut v1.4.0 across all channels",
+                    "status": "done"
+                  }
+                ]
+              },
+              {
+                "id": "6.4",
+                "title": "Cloudflare KV Edge Fulfillment Sync, Funnel Telemetry CLI & Checkout Alerts",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "6.4.a",
+                    "title": "Bind ORBIT_FUNNEL_KV and ORBIT_STRIPE_KV in wrangler.toml and route Pages telemetry",
+                    "status": "done"
+                  },
+                  {
+                    "id": "6.4.b",
+                    "title": "Ship orbit-security edge-ops --telemetry and human-gated --sync fulfillment stager",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stack-7",
+            "name": "Stack 7 — Post-v1.4.0 Polish & Gate 2 First Paid Agency Account",
+            "summary": "Align the Dev Status Deck, public conversion pages, Colab notebook, and workspace skills to v1.4.0, then convert Gate 2 organic traffic into the first paid agency subscriber.",
+            "status": "active",
+            "row": 4,
+            "col": 2,
+            "lane": "conversion",
+            "dependsOn": [
+              "stack-6"
+            ],
+            "doneSlices": 2,
+            "totalSlices": 4,
+            "percent": 50,
+            "phases": [
+              {
+                "id": "phase-7-1",
+                "number": 1,
+                "name": "Post-v1.4.0 Deck, Landing Showcase & Ecosystem Hygiene",
+                "doneCount": 2,
+                "totalSlices": 2,
+                "percent": 100
+              },
+              {
+                "id": "phase-7-2",
+                "number": 2,
+                "name": "Gate 2 Organic Launch & First Paid Subscription",
+                "doneCount": 0,
+                "totalSlices": 2,
+                "percent": 0
+              }
+            ],
+            "slices": [
+              {
+                "id": "7.1",
+                "title": "v1.4.0 Dev Status Deck Refresh, Gate Wiring & Edge KV Telemetry",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "7.1.a",
+                    "title": "Record Block 4 (v1.4.0 + Gate 2 Conversion) in roadmap.json and switch activeStack to stack-7",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.1.b",
+                    "title": "Add SPDX, Arch Ratchet, Edge Worker, v1.4 Hardening, and Edge KV Telemetry gates to SSE deck",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.1.c",
+                    "title": "Surface dual-licensing, pinned Ed25519, and Cloudflare KV status in Release tab",
+                    "status": "done"
+                  }
+                ]
+              },
+              {
+                "id": "7.2",
+                "title": "v1.4.0 Public Conversion Copy, Fleet Telemetry CSP & Colab Parity",
+                "status": "done",
+                "tasks": [
+                  {
+                    "id": "7.2.a",
+                    "title": "Highlight v1.4.0 capabilities and AGPLv3/Commercial licensing on index, features, faq, and signup",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.2.b",
+                    "title": "Wire funnel_telemetry.js and orbit-security.pages.dev connect-src CSP on fleet.html",
+                    "status": "done"
+                  },
+                  {
+                    "id": "7.2.c",
+                    "title": "Bump Colab notebook PYPI_SPEC to orbit-security>=1.4.0 and verify npm run check:landing",
+                    "status": "done"
+                  }
+                ]
+              },
+              {
+                "id": "7.3",
+                "title": "Weekday Organic Distribution Push & Live Funnel Validation",
+                "status": "next",
+                "tasks": [
+                  {
+                    "id": "7.3.a",
+                    "title": "Verify live browser telemetry write to ORBIT_FUNNEL_KV via edge-ops --telemetry",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "7.3.b",
+                    "title": "Publish queued Show HN and community launches on US weekday morning window",
+                    "status": "pending"
+                  }
+                ]
+              },
+              {
+                "id": "7.4",
+                "title": "First Paid Agency Subscription Settled & v1.4.1 Tag Cut",
+                "status": "planned",
+                "tasks": [
+                  {
+                    "id": "7.4.a",
+                    "title": "Fulfill first real paid agency subscription with verified Ed25519 license and portal",
+                    "status": "pending"
+                  },
+                  {
+                    "id": "7.4.b",
+                    "title": "Cut v1.4.1 release tag to reconcile post-v1.4.0 commits on main",
+                    "status": "pending"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
   "codebase": {
-    "totalFiles": 115,
-    "coreFiles": 115,
+    "totalFiles": 117,
+    "coreFiles": 117,
     "retiredFiles": 0,
-    "totalLines": 40953,
+    "totalLines": 41783,
     "retiredLines": 0,
-    "withinTargetCount": 110,
+    "withinTargetCount": 112,
     "withinTargetPct": 96,
     "overTargetCount": 5,
     "overWarnCount": 0,
@@ -2450,6 +3045,12 @@
         "budgetStatus": "ok"
       },
       {
+        "path": "src/orbit_security/billing/edge_fulfillment.py",
+        "lines": 678,
+        "retired": false,
+        "budgetStatus": "ok"
+      },
+      {
         "path": "src/orbit_security/notifications.py",
         "lines": 678,
         "retired": false,
@@ -2466,16 +3067,10 @@
         "lines": 672,
         "retired": false,
         "budgetStatus": "ok"
-      },
-      {
-        "path": "src/orbit_security/perimeter/cms_kev.py",
-        "lines": 666,
-        "retired": false,
-        "budgetStatus": "ok"
       }
     ],
     "retiredList": [],
-    "testFilesCount": 149,
+    "testFilesCount": 150,
     "scriptsCount": 72
   },
   "scriptsSprawl": {
@@ -2491,8 +3086,8 @@
     "totalPages": 34,
     "portalCount": 9,
     "guideCount": 3,
-    "totalBytes": 911382,
-    "totalSizeLabel": "890.0 KB",
+    "totalBytes": 916113,
+    "totalSizeLabel": "894.6 KB",
     "warnKb": 100,
     "bloatedCount": 0,
     "bloatedPages": [],
@@ -2510,9 +3105,18 @@
         "path": "landing/index.html",
         "name": "index.html",
         "kind": "core",
-        "sizeBytes": 69657,
-        "kb": 68,
+        "sizeBytes": 70403,
+        "kb": 68.8,
         "lines": 853,
+        "bloated": false
+      },
+      {
+        "path": "landing/features.html",
+        "name": "features.html",
+        "kind": "core",
+        "sizeBytes": 61389,
+        "kb": 60,
+        "lines": 712,
         "bloated": false
       },
       {
@@ -2534,15 +3138,6 @@
         "bloated": false
       },
       {
-        "path": "landing/features.html",
-        "name": "features.html",
-        "kind": "core",
-        "sizeBytes": 59731,
-        "kb": 58.3,
-        "lines": 695,
-        "bloated": false
-      },
-      {
         "path": "landing/about.html",
         "name": "about.html",
         "kind": "core",
@@ -2555,9 +3150,9 @@
         "path": "landing/fleet.html",
         "name": "fleet.html",
         "kind": "core",
-        "sizeBytes": 49206,
-        "kb": 48.1,
-        "lines": 585,
+        "sizeBytes": 49314,
+        "kb": 48.2,
+        "lines": 586,
         "bloated": false
       },
       {
@@ -2582,16 +3177,16 @@
         "path": "landing/faq.html",
         "name": "faq.html",
         "kind": "core",
-        "sizeBytes": 28968,
-        "kb": 28.3,
-        "lines": 280,
+        "sizeBytes": 31121,
+        "kb": 30.4,
+        "lines": 292,
         "bloated": false
       },
       {
         "path": "landing/signup.html",
         "name": "signup.html",
         "kind": "core",
-        "sizeBytes": 28147,
+        "sizeBytes": 28180,
         "kb": 27.5,
         "lines": 365,
         "bloated": false
@@ -2600,7 +3195,7 @@
         "path": "landing/audit.html",
         "name": "audit.html",
         "kind": "core",
-        "sizeBytes": 27555,
+        "sizeBytes": 27588,
         "kb": 26.9,
         "lines": 380,
         "bloated": false
@@ -2609,8 +3204,8 @@
   },
   "versionParity": {
     "canonical": "1.4.0",
-    "gitTag": "v1.3.1",
-    "commitsAheadOfTag": 7,
+    "gitTag": "v1.4.0",
+    "commitsAheadOfTag": 6,
     "sources": [
       {
         "id": "pyproject",
@@ -2645,20 +3240,13 @@
       {
         "id": "gitTag",
         "label": "Latest Git Tag",
-        "version": "1.3.1",
-        "matches": false
+        "version": "1.4.0",
+        "matches": true
       }
     ],
-    "mismatches": [
-      {
-        "id": "gitTag",
-        "label": "Latest Git Tag",
-        "version": "1.3.1",
-        "matches": false
-      }
-    ],
+    "mismatches": [],
     "ok": false,
-    "status": "fail"
+    "status": "warn"
   },
   "landingDocsParity": {
     "inSync": true,
@@ -2674,17 +3262,17 @@
     "sizeLabel": "0 B"
   },
   "driftRadar": {
-    "status": "fail",
-    "failCount": 1,
-    "warnCount": 0,
+    "status": "warn",
+    "failCount": 0,
+    "warnCount": 1,
     "totalCount": 1,
     "alerts": [
       {
-        "id": "version-mismatch",
-        "severity": "fail",
-        "category": "Version Parity",
-        "title": "1 version source drifted from 1.4.0",
-        "detail": "Latest Git Tag=1.3.1"
+        "id": "tag-ahead",
+        "severity": "warn",
+        "category": "Release Tag",
+        "title": "6 commits ahead of v1.4.0",
+        "detail": "Unreleased commits sit on main past the latest version tag."
       }
     ]
   },
@@ -2700,6 +3288,10 @@
     "partnerAgencies": 9,
     "stripeConfigured": true,
     "kycVerified": true,
+    "licenseExpr": "AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial",
+    "dualLicenseReady": true,
+    "ed25519Pinned": true,
+    "edgeKvConfigured": true,
     "tiers": [
       {
         "name": "Agency Starter",
@@ -2731,10 +3323,10 @@
         "id": "marketplace",
         "label": "GitHub Action Marketplace",
         "ready": true,
-        "artifactPresent": false,
+        "artifactPresent": true,
         "badgeText": "LISTED",
         "badgeTone": "done",
-        "detail": "CmfH009/Orbit-Security@v1.3.1 (Marketplace listing live)"
+        "detail": "CmfH009/Orbit-Security@v1.4.0 (Marketplace listing live)"
       },
       {
         "id": "mainwp",
@@ -2753,6 +3345,15 @@
         "badgeText": "LIVE ($0)",
         "badgeTone": "done",
         "detail": "Live on https://orbit-security.pages.dev (7/7 headers, 0 orbit-recon warnings, signed /api/stripe/webhook & /api/orbit/funnel)"
+      },
+      {
+        "id": "edge-kv",
+        "label": "Cloudflare KV Telemetry & Edge Fulfillment",
+        "ready": true,
+        "artifactPresent": true,
+        "badgeText": "KV BOUND",
+        "badgeTone": "done",
+        "detail": "ORBIT_FUNNEL_KV & ORBIT_STRIPE_KV bound in wrangler.toml; run Edge KV Telemetry gate or orbit-security edge-ops --telemetry"
       }
     ]
   },
@@ -2760,12 +3361,12 @@
     "totalSuites": 1,
     "passedSuites": 1,
     "failedSuites": 0,
-    "totalTests": 73,
-    "passedTests": 73,
+    "totalTests": 164,
+    "passedTests": 164,
     "failedTests": 0,
     "pendingTests": 0,
-    "durationMs": 3530,
-    "ranAt": "2026-12-05T05:39:06.884Z",
+    "durationMs": 9430,
+    "ranAt": "2026-12-06T05:55:10.177Z",
     "scope": "core"
   },
   "testHistory": [
@@ -2810,6 +3411,13 @@
       "totalTests": 73,
       "failedTests": 0,
       "durationMs": 3530
+    },
+    {
+      "ts": "2026-12-06T05:55:10.178Z",
+      "passedTests": 164,
+      "totalTests": 164,
+      "failedTests": 0,
+      "durationMs": 9430
     }
   ],
   "gates": {
@@ -2817,8 +3425,8 @@
       {
         "id": "pytest",
         "label": "Core Pytest",
-        "status": "warn",
-        "detail": "73/73 passed (stale)",
+        "status": "ok",
+        "detail": "164/164 passed",
         "targetView": "overview"
       },
       {
@@ -2831,8 +3439,8 @@
       {
         "id": "version",
         "label": "Version Parity",
-        "status": "fail",
-        "detail": "1 mismatch",
+        "status": "warn",
+        "detail": "v1.4.0 (+6)",
         "targetView": "security"
       },
       {
@@ -2850,7 +3458,7 @@
     "overdueCount": 0,
     "overdueGates": [],
     "lastReviewedAt": "2026-12-05",
-    "lastReviewedSlice": "2.6",
+    "lastReviewedSlice": "7.2",
     "slicesSinceReview": 0,
     "cadenceSlices": 4,
     "reviewDue": false
@@ -2865,42 +3473,76 @@
   },
   "git": {
     "branch": "main",
-    "dirtyCount": 32,
+    "dirtyCount": 17,
     "dirtyFiles": [
-      "M README.md",
-      "M ROADMAP.md",
-      "M docs/assets/simple_cat_data.js",
+      "M docs/assets/styles.min.css",
       "M docs/faq.html",
       "M docs/features.html",
       "M docs/fleet.html",
       "M docs/index.html",
-      "M docs/showcase.html",
-      "M infra/cloudflare_worker_edge_headers.js",
-      "M integrations/mainwp-orbit-security/README.md",
-      "M integrations/mainwp-orbit-security/orbit-security-mainwp.php",
-      "M integrations/mainwp-orbit-security/readme.txt",
-      "M landing/assets/simple_cat_data.js",
+      "M landing/assets/styles.min.css",
       "M landing/faq.html",
       "M landing/features.html",
       "M landing/fleet.html",
       "M landing/index.html",
-      "M landing/showcase.html",
-      "M package.json",
       "M public/dev-status.html",
       "M public/dev-status.json",
-      "M pyproject.toml",
-      "M scripts/build-landing-partials.mjs",
+      "M roadmap.json",
+      "M scripts/dev-status-server.mjs",
       "M scripts/dev-status-template.html",
-      "M scripts/orbit_readiness_audit.py",
-      "M src/orbit_security/__init__.py",
-      "M src/orbit_security/licensing.py",
-      "M src/orbit_security/perimeter/tls_monitor.py",
-      "M tests/test_phase3_licensing_and_provenance.py",
-      "M tests/test_pypi_packaging.py",
-      "M tests/test_spdx_and_licensing_metadata.py",
-      "M uv.lock"
+      "M scripts/devStatusCollector.mjs",
+      "M tools/orbit_cloud_recon_colab.ipynb"
     ],
     "recentCommits": [
+      {
+        "hash": "d1fb6e3",
+        "date": "2026-12-05T22:29:28-07:00",
+        "type": "docs",
+        "scope": "advisory",
+        "subject": "docs(advisory): archive published Acronis CVE-2026-87887 KEV draft pack"
+      },
+      {
+        "hash": "bc3683c",
+        "date": "2026-12-05T19:55:10-07:00",
+        "type": "docs",
+        "scope": "marketing",
+        "subject": "docs(marketing): align agency reply kit and LinkedIn strategy to v1.4.0 and pause blocked Reddit channel"
+      },
+      {
+        "hash": "5edbd24",
+        "date": "2026-12-05T18:25:43-07:00",
+        "type": "chore",
+        "scope": "marketing",
+        "subject": "chore(marketing): refresh v1.4.0 organic campaign packs, staging scripts, and tests"
+      },
+      {
+        "hash": "a34c37f",
+        "date": "2026-12-05T09:56:37-07:00",
+        "type": "feat",
+        "scope": "billing",
+        "subject": "feat(billing): add KV edge fulfillment sync, telemetry CLI, and fail-open checkout alerts"
+      },
+      {
+        "hash": "f72abf8",
+        "date": "2026-12-05T09:18:11-07:00",
+        "type": "feat",
+        "scope": "landing",
+        "subject": "feat(landing): route GitHub Pages funnel telemetry to Cloudflare Pages and update v1.4.0 launch playbook"
+      },
+      {
+        "hash": "c31156c",
+        "date": "2026-12-05T08:10:00-07:00",
+        "type": "chore",
+        "scope": "cloudflare",
+        "subject": "chore(cloudflare): add wrangler.toml with ORBIT_FUNNEL_KV and ORBIT_STRIPE_KV bindings"
+      },
+      {
+        "hash": "e89da02",
+        "date": "2026-12-05T07:37:24-07:00",
+        "type": "other",
+        "scope": null,
+        "subject": "release(v1.4.0): pin production Ed25519 k1 public key, bump version parity, and verify landing QA (Phase 4)"
+      },
       {
         "hash": "5c4aac7",
         "date": "2026-12-05T07:02:59-07:00",
@@ -2956,257 +3598,153 @@
         "type": "other",
         "scope": null,
         "subject": "release(v1.3.1): bump 6-source version parity, fix TLS SARIF driver version, and sync Slice 2.6 roadmap"
-      },
-      {
-        "hash": "299f563",
-        "date": "2026-12-04T23:33:07-07:00",
-        "type": "chore",
-        "scope": "roadmap",
-        "subject": "chore(roadmap): record live zero-dollar Cloudflare Pages and Stripe webhook Slice 2.6 cutover"
-      },
-      {
-        "hash": "3e0927d",
-        "date": "2026-12-04T23:14:13-07:00",
-        "type": "feat",
-        "scope": "edge",
-        "subject": "feat(edge): enforce all 7 CSP/security headers and stage zero-dollar Cloudflare Pages Functions"
-      },
-      {
-        "hash": "86956b8",
-        "date": "2026-12-04T23:01:33-07:00",
-        "type": "chore",
-        "scope": "marketing",
-        "subject": "chore(marketing): refresh v1.3.0 zero-dollar organic campaigns, fix RFC 3986 UTMs, and scrub policy residue"
-      },
-      {
-        "hash": "6635d64",
-        "date": "2026-12-04T22:47:22-07:00",
-        "type": "refactor",
-        "scope": "core",
-        "subject": "refactor(core): decompose >1200L modules, archive retired scripts, and clean v1.3.0 docs"
-      },
-      {
-        "hash": "496464b",
-        "date": "2026-12-04T21:58:56-07:00",
-        "type": "other",
-        "scope": null,
-        "subject": "release(v1.3.0): bump 6-source version parity, fix reporter heading, and enable Colab PyPI fast-path"
-      },
-      {
-        "hash": "a121b2e",
-        "date": "2026-12-04T20:33:00-07:00",
-        "type": "feat",
-        "scope": "colab",
-        "subject": "feat(colab): revamp zero-install perimeter audit notebook and add README badge"
-      },
-      {
-        "hash": "aead120",
-        "date": "2026-12-04T13:04:01-07:00",
-        "type": "fix",
-        "scope": "ci",
-        "subject": "fix(ci): push Threat Wire CVE refresh to rolling branch and PR to respect protected main"
       }
     ]
   },
   "latest": {
     "files": [
       {
-        "path": "landing/fleet.html",
-        "lines": 585,
-        "mtimeMs": 1796480143963.0605,
-        "updatedAt": "2026-12-05T14:15:43.963Z"
+        "path": "roadmap.json",
+        "lines": 896,
+        "mtimeMs": 1796536479811.6658,
+        "updatedAt": "2026-12-06T05:54:39.811Z"
+      },
+      {
+        "path": "landing/faq.html",
+        "lines": 292,
+        "mtimeMs": 1796536398953.1628,
+        "updatedAt": "2026-12-06T05:53:18.953Z"
+      },
+      {
+        "path": "landing/features.html",
+        "lines": 712,
+        "mtimeMs": 1796536398486.5425,
+        "updatedAt": "2026-12-06T05:53:18.486Z"
       },
       {
         "path": "landing/index.html",
         "lines": 853,
-        "mtimeMs": 1796480143538.5974,
-        "updatedAt": "2026-12-05T14:15:43.538Z"
+        "mtimeMs": 1796536397962.1782,
+        "updatedAt": "2026-12-06T05:53:17.962Z"
       },
       {
-        "path": "landing/showcase.html",
-        "lines": 691,
-        "mtimeMs": 1796479843822.5776,
-        "updatedAt": "2026-12-05T14:10:43.822Z"
+        "path": "landing/fleet.html",
+        "lines": 586,
+        "mtimeMs": 1796536397407.7595,
+        "updatedAt": "2026-12-06T05:53:17.407Z"
       },
       {
-        "path": "landing/features.html",
-        "lines": 695,
-        "mtimeMs": 1796479843816.4092,
-        "updatedAt": "2026-12-05T14:10:43.816Z"
+        "path": "scripts/dev-status-server.mjs",
+        "lines": 680,
+        "mtimeMs": 1796536324116.655,
+        "updatedAt": "2026-12-06T05:52:04.116Z"
       },
       {
-        "path": "landing/faq.html",
-        "lines": 280,
-        "mtimeMs": 1796479843814.758,
-        "updatedAt": "2026-12-05T14:10:43.814Z"
+        "path": "scripts/devStatusCollector.mjs",
+        "lines": 663,
+        "mtimeMs": 1796536323688.5244,
+        "updatedAt": "2026-12-06T05:52:03.688Z"
       },
       {
-        "path": "tests/test_spdx_and_licensing_metadata.py",
-        "lines": 239,
-        "mtimeMs": 1796479833181.67,
-        "updatedAt": "2026-12-05T14:10:33.181Z"
+        "path": "tests/test_meta_ad_campaign.py",
+        "lines": 105,
+        "mtimeMs": 1796520026227.5146,
+        "updatedAt": "2026-12-06T01:20:26.227Z"
       },
       {
-        "path": "tests/test_pypi_packaging.py",
-        "lines": 100,
-        "mtimeMs": 1796479832689.3208,
-        "updatedAt": "2026-12-05T14:10:32.689Z"
+        "path": "tests/test_x_ad_campaign.py",
+        "lines": 126,
+        "mtimeMs": 1796520025864.602,
+        "updatedAt": "2026-12-06T01:20:25.864Z"
       },
       {
-        "path": "scripts/orbit_readiness_audit.py",
-        "lines": 921,
-        "mtimeMs": 1796479832163.5586,
-        "updatedAt": "2026-12-05T14:10:32.163Z"
-      },
-      {
-        "path": "scripts/build-landing-partials.mjs",
-        "lines": 246,
-        "mtimeMs": 1796479831180.1917,
-        "updatedAt": "2026-12-05T14:10:31.180Z"
-      },
-      {
-        "path": "src/orbit_security/perimeter/tls_monitor.py",
-        "lines": 672,
-        "mtimeMs": 1796479794166.6824,
-        "updatedAt": "2026-12-05T14:09:54.166Z"
+        "path": "tests/test_newsjack_ad_campaign.py",
+        "lines": 141,
+        "mtimeMs": 1796520025486.3015,
+        "updatedAt": "2026-12-06T01:20:25.486Z"
       }
     ],
     "diffStat": {
-      "filesChanged": 32,
-      "insertions": 376,
-      "deletions": 228,
+      "filesChanged": 17,
+      "insertions": 1460,
+      "deletions": 588,
       "entries": [
         {
-          "path": "README.md",
-          "changes": "10 +-"
-        },
-        {
-          "path": "ROADMAP.md",
-          "changes": "12 +-"
-        },
-        {
-          "path": "docs/assets/simple_cat_data.js",
+          "path": "docs/assets/styles.min.css",
           "changes": "2 +-"
         },
         {
           "path": "docs/faq.html",
-          "changes": "2 +-"
+          "changes": "14 +-"
         },
         {
           "path": "docs/features.html",
-          "changes": "2 +-"
+          "changes": "17 +"
         },
         {
           "path": "docs/fleet.html",
-          "changes": "2 +-"
+          "changes": "3 +-"
         },
         {
           "path": "docs/index.html",
-          "changes": "6 +-"
+          "changes": "12 +-"
         },
         {
-          "path": "docs/showcase.html",
-          "changes": "2 +-"
-        },
-        {
-          "path": "infra/cloudflare_worker_edge_headers.js",
-          "changes": "2 +-"
-        },
-        {
-          "path": "integrations/mainwp-orbit-security/README.md",
-          "changes": "4 +-"
-        },
-        {
-          "path": ".../orbit-security-mainwp.php",
-          "changes": "2 +-"
-        },
-        {
-          "path": "integrations/mainwp-orbit-security/readme.txt",
-          "changes": "7 +-"
-        },
-        {
-          "path": "landing/assets/simple_cat_data.js",
+          "path": "landing/assets/styles.min.css",
           "changes": "2 +-"
         },
         {
           "path": "landing/faq.html",
-          "changes": "2 +-"
+          "changes": "14 +-"
         },
         {
           "path": "landing/features.html",
-          "changes": "2 +-"
+          "changes": "17 +"
         },
         {
           "path": "landing/fleet.html",
-          "changes": "2 +-"
+          "changes": "3 +-"
         },
         {
           "path": "landing/index.html",
-          "changes": "6 +-"
-        },
-        {
-          "path": "landing/showcase.html",
-          "changes": "2 +-"
-        },
-        {
-          "path": "package.json",
-          "changes": "2 +-"
+          "changes": "12 +-"
         },
         {
           "path": "public/dev-status.html",
-          "changes": "4 +-"
+          "changes": "19 +-"
         },
         {
           "path": "public/dev-status.json",
-          "changes": "483 +++++++++++++--------"
+          "changes": "1595 +++++++++++++++++++++++------------"
         },
         {
-          "path": "pyproject.toml",
-          "changes": "2 +-"
+          "path": "roadmap.json",
+          "changes": "244 +++++-"
         },
         {
-          "path": "scripts/build-landing-partials.mjs",
-          "changes": "8 +-"
+          "path": "scripts/dev-status-server.mjs",
+          "changes": "34 +"
         },
         {
           "path": "scripts/dev-status-template.html",
-          "changes": "2 +-"
+          "changes": "17 +-"
         },
         {
-          "path": "scripts/orbit_readiness_audit.py",
-          "changes": "2 +-"
+          "path": "scripts/devStatusCollector.mjs",
+          "changes": "41 +"
         },
         {
-          "path": "src/orbit_security/__init__.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "src/orbit_security/licensing.py",
-          "changes": "4 +-"
-        },
-        {
-          "path": "src/orbit_security/perimeter/tls_monitor.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "tests/test_phase3_licensing_and_provenance.py",
-          "changes": "14 +"
-        },
-        {
-          "path": "tests/test_pypi_packaging.py",
-          "changes": "2 +-"
-        },
-        {
-          "path": "tests/test_spdx_and_licensing_metadata.py",
-          "changes": "6 +-"
-        },
-        {
-          "path": "uv.lock",
+          "path": "tools/orbit_cloud_recon_colab.ipynb",
           "changes": "2 +-"
         }
       ]
     },
     "retroLog": [
+      {
+        "date": "2026-12-05",
+        "title": "v1.4.0 Dual-License Release, Edge KV Ops & Dev Status Deck Refresh",
+        "summary": "Shipped Orbit Security v1.4.0 (SSRF/CSP hardening, AGPLv3 + Commercial dual-licensing with SPDX CI gate, offline Ed25519 keys with Cloudflare Worker minting, SHA-256 audit receipts, and ORBIT_FUNNEL_KV / ORBIT_STRIPE_KV edge-ops CLI), refreshed the Dev Status Deck to Block 4 / Stack 7 with live v1.4.0 gates, and aligned public conversion surfaces."
+      },
       {
         "date": "2026-12-05",
         "title": "Zero-Dollar Slice 2.6 Cloudflare Pages Cutover & Track A v1.3.0 Organic Refresh",
@@ -3235,6 +3773,11 @@
     ]
   },
   "retroLog": [
+    {
+      "date": "2026-12-05",
+      "title": "v1.4.0 Dual-License Release, Edge KV Ops & Dev Status Deck Refresh",
+      "summary": "Shipped Orbit Security v1.4.0 (SSRF/CSP hardening, AGPLv3 + Commercial dual-licensing with SPDX CI gate, offline Ed25519 keys with Cloudflare Worker minting, SHA-256 audit receipts, and ORBIT_FUNNEL_KV / ORBIT_STRIPE_KV edge-ops CLI), refreshed the Dev Status Deck to Block 4 / Stack 7 with live v1.4.0 gates, and aligned public conversion surfaces."
+    },
     {
       "date": "2026-12-05",
       "title": "Zero-Dollar Slice 2.6 Cloudflare Pages Cutover & Track A v1.3.0 Organic Refresh",

@@ -129,7 +129,7 @@
 <details name="faq" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 open:border-emerald-500/40 transition-colors">
 <summary class="cursor-pointer font-bold text-white text-base select-none">Can we put our agency logo, corporate palette, and contact info on the PDF?</summary>
 <div class="mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
-<p>Yes, 100%. Active subscribers receive a white-label commercial license. All PDFs compile locally inside browser RAM using <code class="text-emerald-400 font-mono">pdf-lib</code> so client data never touches third-party cloud PDF renderers.</p>
+<p>Yes, 100%. Active commercial subscribers receive an offline-verifiable Ed25519 license key unlocking <code class="text-emerald-400 font-mono">--white-label</code> CLI PDFs and hosted co-branded portals without AGPLv3 attribution banners. Browser PDFs compile locally inside browser RAM using <code class="text-emerald-400 font-mono">pdf-lib</code> so client data never touches third-party cloud PDF renderers.</p>
 </div>
 </details>
 <details name="faq" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 open:border-emerald-500/40 transition-colors">
@@ -148,6 +148,18 @@
 <summary class="cursor-pointer font-bold text-white text-base select-none">Does Orbit Security verify SPF, DKIM, and DMARC plus active CVE exposure for agency fleets?</summary>
 <div class="mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
 <p>Yes. Every domain audit validates RFC 7208 SPF, DKIM, and RFC 7489 DMARC enforcement alongside CISA KEV and FIRST EPSS threat correlation across single domains or entire agency fleets.</p>
+</div>
+</details>
+<details name="faq" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 open:border-emerald-500/40 transition-colors">
+<summary class="cursor-pointer font-bold text-white text-base select-none">How does v1.4.0 dual-licensing (AGPLv3 vs. Commercial) and offline Ed25519 verification work?</summary>
+<div class="mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+<p>Starting in v1.4.0, Orbit Security is dual-licensed under <code class="text-emerald-400 font-mono">AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial</code> (v1.3.1 and earlier remain permanently MIT). The free self-hosted CLI preserves reasonable attribution notices under AGPLv3 Section 7(b). Paid agency plans mint an offline Ed25519 license verified locally via <code class="text-emerald-400 font-mono">orbit-security license --verify</code> with zero phone-home telemetry, unlocking <code class="text-emerald-400 font-mono">--white-label</code> deliverables and scheduled <code class="text-emerald-400 font-mono">monthly-dispatch</code>.</p>
+</div>
+</details>
+<details name="faq" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 open:border-emerald-500/40 transition-colors">
+<summary class="cursor-pointer font-bold text-white text-base select-none">What are deterministic SHA-256 audit receipts, --tls-ct, and --cms-kev checks?</summary>
+<div class="mt-3 pt-3 border-t border-slate-800/80 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+<p>Every v1.4.0 scan embeds a deterministic SHA-256 <code class="text-emerald-400 font-mono">audit_receipt</code> across Markdown, PDF, HTML, JSON, and SARIF 2.1.0 outputs so clients can verify report integrity. Opt-in <code class="text-emerald-400 font-mono">--tls-ct</code> inspects passive TLS expiry and Certificate Transparency shadow certs, while <code class="text-emerald-400 font-mono">--cms-kev</code> maps passive WordPress/CMS exposure hints to CISA KEV.</p>
 </div>
 </details>
 <details name="faq" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 open:border-emerald-500/40 transition-colors">
