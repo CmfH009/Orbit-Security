@@ -267,12 +267,12 @@ https://orbit-security.pages.dev/?utm_source=linkedin&utm_medium=organic&utm_cam
 | Day | Platform | Organic Action |
 | :--- | :--- | :--- |
 | Day 1 | X (`@_arsoncode`), LinkedIn & Facebook | Ship v1.4.0 announcement with lap-cat creative (DONE 2026-12-05). |
-| Day 2 | Reddit (`r/webdev`) | Post v1.4.0 Showoff Saturday walkthrough linking GitHub + `https://orbit-security.pages.dev/` (DONE 2026-12-05 via `arsoncarson` / `u/MurkyMirror2506`; Show HN, `r/sysadmin`, and `r/netsec` held for Mon-Wed US mornings). |
+| Day 2 | Reddit (`r/webdev`) | BLOCKED 2026-12-05: Reddit blocked `arsoncarson` / `u/MurkyMirror2506` after the Showoff Saturday attempt; do not queue Reddit distribution until resolved. |
 | Day 3 | X List | Quote-tweet breaking infosec news with passive DNS / DMARC engineering context. |
 | Day 4 | Hacker News | Submit `Show HN: Orbit Security v1.4` on a weekday morning US time with immediate maker comment. |
-| Day 5 | Reddit (`r/sysadmin`) | Share v1.4.0 DNS/DMARC/takeover + `--tls-ct` drift webhook workflow. |
+| Day 5 | Reddit (`r/sysadmin`) | PAUSED (Reddit channel blocked 2026-12-05): reroute v1.4.0 DNS/DMARC/takeover + `--tls-ct` drift webhook workflow to X, LinkedIn, or Dev.to/Lobsters. |
 | Day 6 | X (`@_arsoncode`) | Post opt-in free passive perimeter check offer and deliver public scorecards. |
-| Day 7 | Reddit (`r/netsec`) | Post technical deep-dive on passive takeover false-positive guards, SSRF blocking, SARIF 2.1.0, and SHA-256 receipts. |
+| Day 7 | Reddit (`r/netsec`) | PAUSED (Reddit channel blocked 2026-12-05): reroute technical deep-dive on passive takeover false-positive guards, SSRF blocking, SARIF 2.1.0, and SHA-256 receipts to Show HN / Dev.to / X. |
 | Day 8 | X List | Contribute technical replies on DMARC enforcement and CT log shadow certs. |
 | Day 9 | Meta Page | Share Astro-Cat Sentinel follow-up & Colab demo card on Orbit Security Facebook Page / Instagram. |
 | Day 10 | X (`@_arsoncode`) | Share reproducible benchmark metrics (`benchmark/index.html`) and before/after DNS hygiene fixpack. |
