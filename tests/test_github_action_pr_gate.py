@@ -173,7 +173,11 @@ def test_sticky_pr_comment_creates_then_updates_idempotently(mock_urlopen):
 
 
 @patch("urllib.request.urlopen")
-def test_sticky_pr_comment_graceful_fallback_on_missing_token_pr_or_403_permissions(mock_urlopen):
+def test_sticky_pr_comment_graceful_fallback_on_missing_token_pr_or_403_permissions(mock_urlopen, monkeypatch):
+    # Isolate from live GitHub Actions pull_request runner env (e.g. GITHUB_EVENT_PATH on PRs)
+    for var in ("GITHUB_EVENT_PATH", "GITHUB_REF", "GITHUB_TOKEN", "GITHUB_REPOSITORY"):
+        monkeypatch.delenv(var, raising=False)
+
     report = {
         "verdict": "PASS",
         "passed": True,
