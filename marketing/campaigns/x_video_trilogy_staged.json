@@ -1,26 +1,26 @@
 [
   {
     "id": "post_1",
-    "title": "Astro-Cat Gameplay & Browser DoH Radar Showcase (v1.3.0)",
+    "title": "Astro-Cat Gameplay & Browser DoH Radar Showcase (v1.4.0)",
     "video_path": "marketing/assets/orbit_astro_cat_gameplay_x.mp4",
     "fallback_live_video_url": "https://cmfh009.github.io/Orbit-Security/assets/orbit_security_explainer_v4.mp4",
-    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid1",
-    "tweet_text": "Skip stock padlocks. Orbit v1.3.0 pairs an Astro-Cat HUD with a passive DoH scanner (52 takeover providers, DMARC, --tls-ct, --cms-kev).\n\nTry free in browser or Colab:\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid1"
+    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid1",
+    "tweet_text": "Skip stock padlocks. Orbit v1.4.0 pairs an Astro-Cat HUD with a passive DoH scanner (52 takeover providers, DMARC, --tls-ct, --cms-kev).\n\nTry free in browser or Colab:\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid1"
   },
   {
     "id": "post_2",
-    "title": "Orbit Security v1.3.0 Feature Montage",
+    "title": "Orbit Security v1.4.0 Feature Montage",
     "video_path": "marketing/assets/orbit_montage_master.mp4",
     "fallback_live_video_url": "https://cmfh009.github.io/Orbit-Security/assets/orbit_security_explainer_v4.mp4",
-    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid2",
-    "tweet_text": "Orbit v1.3.0 on PyPI (pip install orbit-security):\n- --tls-ct shadow-cert checks\n- orbit-security diff webhooks\n- --cms-kev + MainWP 1.3.0\n- Sticky PR scorecards + SARIF\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid2"
+    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid2",
+    "tweet_text": "Orbit v1.4.0 on PyPI (pip install orbit-security):\n- --tls-ct shadow-cert checks\n- orbit-security diff webhooks\n- --cms-kev + MainWP 1.4.0\n- Sticky PR scorecards + SARIF\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid2"
   },
   {
     "id": "post_3",
-    "title": "Automated 1st-of-Month Care Plan Proof (v1.3.0)",
+    "title": "Automated 1st-of-Month Care Plan Proof (v1.4.0)",
     "video_path": "marketing/assets/orbit_teardown_master.mp4",
     "fallback_live_video_url": "https://cmfh009.github.io/Orbit-Security/assets/orbit_security_explainer_v4.mp4",
-    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid3#pricing",
-    "tweet_text": "How agencies back up $250/mo care plans:\n1. Passive DoH + --tls-ct + --cms-kev scan\n2. Catch dangling CNAMEs (52 providers)\n3. Send monthly-dispatch PDFs\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v130_vid3#pricing"
+    "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid3#pricing",
+    "tweet_text": "How agencies back up $250/mo care plans:\n1. Passive DoH + --tls-ct + --cms-kev scan\n2. Catch dangling CNAMEs (52 providers)\n3. Send monthly-dispatch PDFs\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=v140_vid3#pricing"
   }
 ]

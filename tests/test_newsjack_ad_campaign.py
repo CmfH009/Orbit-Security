@@ -79,7 +79,7 @@ def test_zero_dollar_organic_budget_and_verify_campaign():
     assert CAMPAIGN_META["distribution_mode"] == "organic_zero_dollar"
     assert CAMPAIGN_META["total_budget_usd"] == 0.00
     assert CAMPAIGN_META["x_budget_usd"] + CAMPAIGN_META["meta_budget_usd"] == 0.00
-    assert CAMPAIGN_META["product_version"] == "1.3.1"
+    assert CAMPAIGN_META["product_version"] == "1.4.0"
     assert verify_campaign(verbose=False) is True
 
 

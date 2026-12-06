@@ -1,5 +1,5 @@
 {
-  "campaign": "Orbit Security v1.3.0 Dec 2026 Zero-Dollar Organic Pack",
+  "campaign": "Orbit Security v1.4.0 Dec 2026 Zero-Dollar Organic Pack",
   "distribution_mode": "organic_zero_dollar",
   "budget_usd": 0.0,
   "playbook": "marketing/campaigns/dec2026_newsjack_ad_pack.md",
@@ -32,7 +32,7 @@
       "spoken": "Today's zero-dollar organic queue: post the easyDNS zero-key perimeter cards on X and Meta with the five-part DNS breakdown thread."
     },
     "2026-12-05": {
-      "theme": "Bazaarvoice DMARC Spoofing, --cms-kev & MainWP 1.3.0",
+      "theme": "Bazaarvoice DMARC Spoofing, --cms-kev & MainWP 1.4.0",
       "posts": [
         "Post organic X card x_02_bazaarvoice + ad_02_bazaarvoice_dmarc_phish.jpg",
         "Publish 4-part Bazaarvoice DMARC thread (Thread B in dec2026_newsjack_ad_pack.md)",

@@ -1,9 +1,9 @@
 {
   "campaign": {
-    "campaign_id": "orbit_dec2026_newsjack_v131",
-    "campaign_name": "Orbit Security v1.3.1 - Dec 2026 Organic Breaking-News Suite",
-    "created_date": "2026-12-04",
-    "product_version": "1.3.1",
+    "campaign_id": "orbit_dec2026_newsjack_v140",
+    "campaign_name": "Orbit Security v1.4.0 - Dec 2026 Organic Breaking-News Suite",
+    "created_date": "2026-12-05",
+    "product_version": "1.4.0",
     "distribution_mode": "organic_zero_dollar",
     "total_budget_usd": 0.0,
     "x_budget_usd": 0.0,
@@ -41,7 +41,7 @@
       "hook": "easydns",
       "creative": "marketing/assets/ads_dec2026/ad_01_easydns_dns_drift.jpg",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_easydns",
-      "tweet_text": "easyDNS lost ~600 customer AWS keys and 28,941 unsalted mail hashes.\n\nOrbit v1.3.1 runs passive DoH, --tls-ct shadow-cert checks, and diff drift alerts with zero API keys:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_easydns",
+      "tweet_text": "easyDNS lost ~600 customer AWS keys and 28,941 unsalted mail hashes.\n\nOrbit v1.4.0 runs passive DoH, --tls-ct shadow-cert checks, and diff drift alerts with zero API keys:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_easydns",
       "char_count": 275
     },
     "x_02_bazaarvoice": {
@@ -57,7 +57,7 @@
       "hook": "shopify_dec1",
       "creative": "marketing/assets/ads_dec2026/ad_03_shopify_dec1_cutoff.jpg",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_shopify#pricing",
-      "tweet_text": "Shopify began rejecting non-compliant storefront apps before the Jan 1 delisting.\n\nPair app audits with Orbit v1.3.1 monthly-dispatch PDFs across 40 sites ($1.48/site):\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_shopify#pricing",
+      "tweet_text": "Shopify began rejecting non-compliant storefront apps before the Jan 1 delisting.\n\nPair app audits with Orbit v1.4.0 monthly-dispatch PDFs across 40 sites ($1.48/site):\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_shopify#pricing",
       "char_count": 280
     },
     "x_04_kev": {
@@ -65,7 +65,7 @@
       "hook": "cisa_kev",
       "creative": "marketing/assets/ads_dec2026/ad_04_cisa_kev_72hr_clock.jpg",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_kev",
-      "tweet_text": "CISA gave 72h to patch CVE-2026-61500 as AI tools weaponize KEVs fast.\n\nOrbit v1.3.1 GitHub Action adds sticky PR scorecards, .orbit-baseline.json & SARIF:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_kev",
+      "tweet_text": "CISA gave 72h to patch CVE-2026-61500 as AI tools weaponize KEVs fast.\n\nOrbit v1.4.0 GitHub Action adds sticky PR scorecards, .orbit-baseline.json & SARIF:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_kev",
       "char_count": 255
     },
     "x_05_wave": {
@@ -73,7 +73,7 @@
       "hook": "breach_wave",
       "creative": "marketing/assets/ads_dec2026/ad_05_enterprise_meltdown_retainer.jpg",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_wave#pricing",
-      "tweet_text": "This week: BRED bank offline, Pacific Blue Cross hit (1.7M), pCloud Pass vaults stolen.\n\nSend clients a white-label Orbit v1.3.1 PDF on the 1st or test free in Colab:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_wave#pricing",
+      "tweet_text": "This week: BRED bank offline, Pacific Blue Cross hit (1.7M), pCloud Pass vaults stolen.\n\nSend clients a white-label Orbit v1.4.0 PDF on the 1st or test free in Colab:\n\nhttps://cmfh009.github.io/Orbit-Security/?utm_source=x&utm_medium=organic&utm_campaign=dec2026_wave#pricing",
       "char_count": 275
     }
   },
@@ -86,7 +86,7 @@
       "description": "Passive --tls-ct, diff alerts & client PDFs",
       "call_to_action": "Learn More",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=dec2026_easydns&utm_content=card_01",
-      "primary_text": "Last week's easyDNS breach exposed ~600 customer AWS keys, 100,000 accounts, and 28,941 unsalted mail password hashes after an internal monitoring server was compromised.\n\nEvery third-party dashboard holding your agency's cloud keys is another blast radius.\n\nOrbit Security v1.3.1 audits client domains externally over passive DNS-over-HTTPS with zero cloud credentials or server agents. Run pip install orbit-security or launch the zero-install Google Colab notebook to check 52 takeover signatures, DMARC posture, --tls-ct shadow certificates, and orbit-security diff webhook drift alerts.",
+      "primary_text": "Last week's easyDNS breach exposed ~600 customer AWS keys, 100,000 accounts, and 28,941 unsalted mail password hashes after an internal monitoring server was compromised.\n\nEvery third-party dashboard holding your agency's cloud keys is another blast radius.\n\nOrbit Security v1.4.0 audits client domains externally over passive DNS-over-HTTPS with zero cloud credentials or server agents. Run pip install orbit-security or launch the zero-install Google Colab notebook to check 52 takeover signatures, DMARC posture, --tls-ct shadow certificates, and orbit-security diff webhook drift alerts.",
       "headline_chars": 35,
       "description_chars": 43
     },
@@ -98,7 +98,7 @@
       "description": "Check DMARC, 52 takeovers & --cms-kev free",
       "call_to_action": "Learn More",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=dec2026_bazaarvoice&utm_content=card_02",
-      "primary_text": "Retailers just warned shoppers after the Bazaarvoice supply-chain breach exposed real customer names, emails, and exact order numbers right after Cyber Monday.\n\nWhen real order data leaks, scammers launch fake refund and delivery phishing campaigns wearing the retailer's domain. If your client's DMARC record sits at p=none, spoofed mail slips through.\n\nOrbit Security v1.3.1 monitors 15, 40, or 100 client domains for DMARC gaps, SPF errors, 52-provider subdomain takeover risks, and passive WordPress --cms-kev exposure (with MainWP 1.3.1), sending white-label PDF reports on the 1st.",
+      "primary_text": "Retailers just warned shoppers after the Bazaarvoice supply-chain breach exposed real customer names, emails, and exact order numbers right after Cyber Monday.\n\nWhen real order data leaks, scammers launch fake refund and delivery phishing campaigns wearing the retailer's domain. If your client's DMARC record sits at p=none, spoofed mail slips through.\n\nOrbit Security v1.4.0 monitors 15, 40, or 100 client domains for DMARC gaps, SPF errors, 52-provider subdomain takeover risks, and passive WordPress --cms-kev exposure (with MainWP 1.4.0), sending white-label PDF reports on the 1st.",
       "headline_chars": 35,
       "description_chars": 42
     },
@@ -110,7 +110,7 @@
       "description": "40 client sites monitored for $59/mo total",
       "call_to_action": "Learn More",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=dec2026_shopify&utm_content=card_03#pricing",
-      "primary_text": "On December 1, Shopify began rejecting new storefront app deploys missing allowed_sources ahead of the January 1 delisting cutoff.\n\nMerchants are paying attention to storefront perimeter security. That gives Shopify Plus agencies a clear reason to offer a $250/mo continuous security care plan.\n\nOrbit Security v1.3.1 handles the external audit layer for $59/mo across 40 client sites ($1.48 per site). Passive DNS, DMARC, CSP headers, --tls-ct expiry checks, orbit-security diff Slack/Discord drift webhooks, and 1st-of-month monthly-dispatch white-label PDFs run automatically.",
+      "primary_text": "On December 1, Shopify began rejecting new storefront app deploys missing allowed_sources ahead of the January 1 delisting cutoff.\n\nMerchants are paying attention to storefront perimeter security. That gives Shopify Plus agencies a clear reason to offer a $250/mo continuous security care plan.\n\nOrbit Security v1.4.0 handles the external audit layer for $59/mo across 40 client sites ($1.48 per site). Passive DNS, DMARC, CSP headers, --tls-ct expiry checks, orbit-security diff Slack/Discord drift webhooks, and 1st-of-month monthly-dispatch white-label PDFs run automatically.",
       "headline_chars": 38,
       "description_chars": 42
     },
@@ -122,7 +122,7 @@
       "description": "SARIF 2.1.0 + .orbit-baseline.json in CI",
       "call_to_action": "Learn More",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=dec2026_kev&utm_content=card_04",
-      "primary_text": "CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3 RCE) to the KEV catalog on November 30 with a December 3 federal patch deadline. Automated AI-driven tooling now weaponizes newly listed KEV flaws within minutes.\n\nOrbit Security v1.3.1 ships a free, MIT-licensed composite GitHub Action (CmfH009/Orbit-Security@v1.3.1) with AST code hygiene, secret scanning, CISA KEV gating, opt-in sticky PR scorecards, .orbit-baseline.json legacy suppression, and native SARIF 2.1.0 upload.",
+      "primary_text": "CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3 RCE) to the KEV catalog on November 30 with a December 3 federal patch deadline. Automated AI-driven tooling now weaponizes newly listed KEV flaws within minutes.\n\nOrbit Security v1.4.0 ships a free, AGPLv3-licensed composite GitHub Action (CmfH009/Orbit-Security@v1.4.0) with AST code hygiene, secret scanning, CISA KEV gating, opt-in sticky PR scorecards, .orbit-baseline.json legacy suppression, and native SARIF 2.1.0 upload.",
       "headline_chars": 35,
       "description_chars": 40
     },
@@ -134,22 +134,22 @@
       "description": "Auto monthly-dispatch PDFs from $29/mo",
       "call_to_action": "Learn More",
       "url": "https://cmfh009.github.io/Orbit-Security/?utm_source=meta&utm_medium=organic_feed&utm_campaign=dec2026_wave&utm_content=card_05#pricing",
-      "primary_text": "Over the past seven days, BRED Banque Populaire took online banking offline after a cyberattack, Pacific Blue Cross disrupted claims for 1.7 million members, and pCloud confirmed backend vault exfiltration.\n\nYour agency clients are reading these headlines. Deliver a co-branded Orbit Security v1.3.1 Perimeter Audit PDF on the 1st of every month via orbit-security monthly-dispatch covering DNS drift, DMARC spoofing risk, --tls-ct certificate deltas, and --cms-kev checks starting at $29/mo (15 sites), or test free in Google Colab.",
+      "primary_text": "Over the past seven days, BRED Banque Populaire took online banking offline after a cyberattack, Pacific Blue Cross disrupted claims for 1.7 million members, and pCloud confirmed backend vault exfiltration.\n\nYour agency clients are reading these headlines. Deliver a co-branded Orbit Security v1.4.0 Perimeter Audit PDF on the 1st of every month via orbit-security monthly-dispatch covering DNS drift, DMARC spoofing risk, --tls-ct certificate deltas, and --cms-kev checks starting at $29/mo (15 sites), or test free in Google Colab.",
       "headline_chars": 40,
       "description_chars": 38
     }
   },
   "linkedin_notes": {
     "li_note_shopify": {
-      "text": "Saw your team builds Shopify Plus stores. Built Orbit Security v1.3.1 (free PyPI CLI + Colab demo) for passive DNS, --tls-ct, and monthly agency PDFs. Happy to connect.",
+      "text": "Saw your team builds Shopify Plus stores. Built Orbit Security v1.4.0 (free PyPI CLI + Colab demo) for passive DNS, --tls-ct, and monthly agency PDFs. Happy to connect.",
       "char_count": 168
     },
     "li_note_agency": {
-      "text": "After the easyDNS and Bazaarvoice leaks, agencies are auditing client DMARC, CNAMEs, and WordPress --cms-kev exposure. I maintain Orbit Security v1.3.1 (MIT). Worth connecting.",
-      "char_count": 176
+      "text": "After the easyDNS and Bazaarvoice leaks, agencies are auditing client DMARC, CNAMEs, and WordPress --cms-kev exposure. I maintain Orbit Security v1.4.0 (AGPLv3). Worth connecting.",
+      "char_count": 179
     },
     "li_note_devops": {
-      "text": "Shipped Orbit Security v1.3.1 on PyPI and GitHub Actions with sticky PR scorecards, .orbit-baseline.json suppression, diff drift webhooks, and SARIF 2.1.0. Glad to connect.",
+      "text": "Shipped Orbit Security v1.4.0 on PyPI and GitHub Actions with sticky PR scorecards, .orbit-baseline.json suppression, diff drift webhooks, and SARIF 2.1.0. Glad to connect.",
       "char_count": 172
     }
   }

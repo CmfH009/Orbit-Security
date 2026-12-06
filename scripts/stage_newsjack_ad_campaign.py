@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Orbit Security: December 2026 Breaking-News Organic Campaign Staging Engine (v1.3.1).
+"""Orbit Security: December 2026 Breaking-News Organic Campaign Staging Engine (v1.4.0).
 
 Validates, exports, and copies ready-to-post zero-dollar X, Meta organic, and LinkedIn
 variants grounded in verified late-November / early-December 2026 security incidents
-and Orbit Security v1.3.1 capabilities.
+and Orbit Security v1.4.0 capabilities.
 """
 
 from __future__ import annotations
@@ -31,10 +31,10 @@ FORBIDDEN_EMOJIS = ("🚀", "🛡️", "🥂", "👉", "🧵", "👇", "🎯", "
 HASHTAG_RE = re.compile(r"(?:^|\s)#[A-Za-z0-9_]+")
 
 CAMPAIGN_META: dict[str, Any] = {
-    "campaign_id": "orbit_dec2026_newsjack_v131",
-    "campaign_name": "Orbit Security v1.3.1 - Dec 2026 Organic Breaking-News Suite",
-    "created_date": "2026-12-04",
-    "product_version": "1.3.1",
+    "campaign_id": "orbit_dec2026_newsjack_v140",
+    "campaign_name": "Orbit Security v1.4.0 - Dec 2026 Organic Breaking-News Suite",
+    "created_date": "2026-12-05",
+    "product_version": "1.4.0",
     "distribution_mode": "organic_zero_dollar",
     "total_budget_usd": 0.00,
     "x_budget_usd": 0.00,
@@ -76,7 +76,7 @@ X_ADS: dict[str, dict[str, Any]] = {
         "url": f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_easydns",
         "tweet_text": (
             "easyDNS lost ~600 customer AWS keys and 28,941 unsalted mail hashes.\n\n"
-            "Orbit v1.3.1 runs passive DoH, --tls-ct shadow-cert checks, and diff drift alerts with zero API keys:\n\n"
+            "Orbit v1.4.0 runs passive DoH, --tls-ct shadow-cert checks, and diff drift alerts with zero API keys:\n\n"
             f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_easydns"
         ),
     },
@@ -98,7 +98,7 @@ X_ADS: dict[str, dict[str, Any]] = {
         "url": f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_shopify#pricing",
         "tweet_text": (
             "Shopify began rejecting non-compliant storefront apps before the Jan 1 delisting.\n\n"
-            "Pair app audits with Orbit v1.3.1 monthly-dispatch PDFs across 40 sites ($1.48/site):\n\n"
+            "Pair app audits with Orbit v1.4.0 monthly-dispatch PDFs across 40 sites ($1.48/site):\n\n"
             f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_shopify#pricing"
         ),
     },
@@ -109,7 +109,7 @@ X_ADS: dict[str, dict[str, Any]] = {
         "url": f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_kev",
         "tweet_text": (
             "CISA gave 72h to patch CVE-2026-61500 as AI tools weaponize KEVs fast.\n\n"
-            "Orbit v1.3.1 GitHub Action adds sticky PR scorecards, .orbit-baseline.json & SARIF:\n\n"
+            "Orbit v1.4.0 GitHub Action adds sticky PR scorecards, .orbit-baseline.json & SARIF:\n\n"
             f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_kev"
         ),
     },
@@ -120,7 +120,7 @@ X_ADS: dict[str, dict[str, Any]] = {
         "url": f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_wave#pricing",
         "tweet_text": (
             "This week: BRED bank offline, Pacific Blue Cross hit (1.7M), pCloud Pass vaults stolen.\n\n"
-            "Send clients a white-label Orbit v1.3.1 PDF on the 1st or test free in Colab:\n\n"
+            "Send clients a white-label Orbit v1.4.0 PDF on the 1st or test free in Colab:\n\n"
             f"{DESTINATION_BASE}?utm_source=x&utm_medium=organic&utm_campaign=dec2026_wave#pricing"
         ),
     },
@@ -139,7 +139,7 @@ META_ADS: dict[str, dict[str, Any]] = {
             "Last week's easyDNS breach exposed ~600 customer AWS keys, 100,000 accounts, and 28,941 unsalted "
             "mail password hashes after an internal monitoring server was compromised.\n\n"
             "Every third-party dashboard holding your agency's cloud keys is another blast radius.\n\n"
-            "Orbit Security v1.3.1 audits client domains externally over passive DNS-over-HTTPS with zero "
+            "Orbit Security v1.4.0 audits client domains externally over passive DNS-over-HTTPS with zero "
             "cloud credentials or server agents. Run pip install orbit-security or launch the zero-install "
             "Google Colab notebook to check 52 takeover signatures, DMARC posture, --tls-ct shadow certificates, "
             "and orbit-security diff webhook drift alerts."
@@ -158,8 +158,8 @@ META_ADS: dict[str, dict[str, Any]] = {
             "names, emails, and exact order numbers right after Cyber Monday.\n\n"
             "When real order data leaks, scammers launch fake refund and delivery phishing campaigns wearing "
             "the retailer's domain. If your client's DMARC record sits at p=none, spoofed mail slips through.\n\n"
-            "Orbit Security v1.3.1 monitors 15, 40, or 100 client domains for DMARC gaps, SPF errors, "
-            "52-provider subdomain takeover risks, and passive WordPress --cms-kev exposure (with MainWP 1.3.1), "
+            "Orbit Security v1.4.0 monitors 15, 40, or 100 client domains for DMARC gaps, SPF errors, "
+            "52-provider subdomain takeover risks, and passive WordPress --cms-kev exposure (with MainWP 1.4.0), "
             "sending white-label PDF reports on the 1st."
         ),
     },
@@ -176,7 +176,7 @@ META_ADS: dict[str, dict[str, Any]] = {
             "of the January 1 delisting cutoff.\n\n"
             "Merchants are paying attention to storefront perimeter security. That gives Shopify Plus "
             "agencies a clear reason to offer a $250/mo continuous security care plan.\n\n"
-            "Orbit Security v1.3.1 handles the external audit layer for $59/mo across 40 client sites "
+            "Orbit Security v1.4.0 handles the external audit layer for $59/mo across 40 client sites "
             "($1.48 per site). Passive DNS, DMARC, CSP headers, --tls-ct expiry checks, orbit-security diff "
             "Slack/Discord drift webhooks, and 1st-of-month monthly-dispatch white-label PDFs run automatically."
         ),
@@ -193,7 +193,7 @@ META_ADS: dict[str, dict[str, Any]] = {
             "CISA added CVE-2026-61500 (Rejetto HFS CVSS 9.3 RCE) to the KEV catalog on November 30 with a "
             "December 3 federal patch deadline. Automated AI-driven tooling now weaponizes newly listed KEV "
             "flaws within minutes.\n\n"
-            "Orbit Security v1.3.1 ships a free, MIT-licensed composite GitHub Action (CmfH009/Orbit-Security@v1.3.1) "
+            "Orbit Security v1.4.0 ships a free, AGPLv3-licensed composite GitHub Action (CmfH009/Orbit-Security@v1.4.0) "
             "with AST code hygiene, secret scanning, CISA KEV gating, opt-in sticky PR scorecards, "
             ".orbit-baseline.json legacy suppression, and native SARIF 2.1.0 upload."
         ),
@@ -210,7 +210,7 @@ META_ADS: dict[str, dict[str, Any]] = {
             "Over the past seven days, BRED Banque Populaire took online banking offline after a cyberattack, "
             "Pacific Blue Cross disrupted claims for 1.7 million members, and pCloud confirmed backend vault "
             "exfiltration.\n\n"
-            "Your agency clients are reading these headlines. Deliver a co-branded Orbit Security v1.3.1 "
+            "Your agency clients are reading these headlines. Deliver a co-branded Orbit Security v1.4.0 "
             "Perimeter Audit PDF on the 1st of every month via orbit-security monthly-dispatch covering DNS "
             "drift, DMARC spoofing risk, --tls-ct certificate deltas, and --cms-kev checks starting at $29/mo "
             "(15 sites), or test free in Google Colab."
@@ -220,15 +220,15 @@ META_ADS: dict[str, dict[str, Any]] = {
 
 LINKEDIN_NOTES: dict[str, str] = {
     "li_note_shopify": (
-        "Saw your team builds Shopify Plus stores. Built Orbit Security v1.3.1 (free PyPI CLI + Colab "
+        "Saw your team builds Shopify Plus stores. Built Orbit Security v1.4.0 (free PyPI CLI + Colab "
         "demo) for passive DNS, --tls-ct, and monthly agency PDFs. Happy to connect."
     ),
     "li_note_agency": (
         "After the easyDNS and Bazaarvoice leaks, agencies are auditing client DMARC, CNAMEs, and "
-        "WordPress --cms-kev exposure. I maintain Orbit Security v1.3.1 (MIT). Worth connecting."
+        "WordPress --cms-kev exposure. I maintain Orbit Security v1.4.0 (AGPLv3). Worth connecting."
     ),
     "li_note_devops": (
-        "Shipped Orbit Security v1.3.1 on PyPI and GitHub Actions with sticky PR scorecards, "
+        "Shipped Orbit Security v1.4.0 on PyPI and GitHub Actions with sticky PR scorecards, "
         ".orbit-baseline.json suppression, diff drift webhooks, and SARIF 2.1.0. Glad to connect."
     ),
 }
@@ -285,7 +285,7 @@ def verify_campaign(verbose: bool = True) -> bool:
     ok = True
     if verbose:
         print("=" * 70)
-        print("ORBIT SECURITY v1.3.1: DEC 2026 ORGANIC BREAKING-NEWS CAMPAIGN AUDIT")
+        print("ORBIT SECURITY v1.4.0: DEC 2026 ORGANIC BREAKING-NEWS CAMPAIGN AUDIT")
         print("=" * 70)
 
     # Zero-dollar budget guardrail
@@ -421,7 +421,7 @@ def format_ad_for_copy(ad_id: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Orbit Security v1.3.1: Dec 2026 Organic Breaking-News Staging Engine"
+        description="Orbit Security v1.4.0: Dec 2026 Organic Breaking-News Staging Engine"
     )
     parser.add_argument("--verify", action="store_true", help="Validate all creatives, limits, UTMs, and stop-slop gates")
     parser.add_argument("--write-json", action="store_true", help="Write staged campaign JSON manifest to marketing/campaigns/")
