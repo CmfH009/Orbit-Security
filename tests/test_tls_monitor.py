@@ -280,6 +280,32 @@ def test_tls_snapshot_pqc_readiness_finding_and_sarif():
     assert results[0]["level"] == "note"
 
 
+def test_pqc_finding_maps_to_transport_pillar_and_scoring():
+    findings = evaluate_tls_snapshot(
+        _make_snapshot(pqc_supported=False, negotiated_key_exchange_group="X25519")
+    )
+    assert len(findings) == 1
+    pillars = dict(_summarize_security_pillars(findings))
+    assert pillars["Transport & TLS"] == findings[0].severity.value
+    assert pillars["SSL Certificate"] == "PASS"
+    scored = score_findings(findings)
+    assert scored.score < 100
+
+
+def test_scanner_audit_tls_emits_pqc_finding(monkeypatch):
+    from orbit_security.scanner import OrbitSecurityScanner
+
+    def _fake_inspect(self, domain, port=443, *, now=None, check_pqc=True):
+        assert check_pqc is True
+        return _make_snapshot(domain=domain, pqc_supported=False, negotiated_key_exchange_group="X25519")
+
+    monkeypatch.setattr(TlsCertificateMonitor, "inspect_tls", _fake_inspect)
+    scanner = OrbitSecurityScanner.__new__(OrbitSecurityScanner)
+    scanner.timeout = 4.0
+    findings = scanner.audit_tls("clientbrand.com")
+    assert any("Post-Quantum" in f.title for f in findings)
+
+
 def test_probe_pqc_key_exchange_blocks_ssrf_and_handles_mock_socket(monkeypatch):
     import socket as _socket
 
