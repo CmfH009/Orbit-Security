@@ -2386,6 +2386,17 @@ ${agency}`;
                         </div>
                     </div>
 
+                    <!-- Post-Scan Agency Retainer Conversion Strip -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/40 text-xs">
+                        <div class="text-slate-200 leading-snug">
+                            <span class="font-bold text-emerald-300">Automate monthly PDFs for ${safeDomain}</span>
+                            <span class="text-slate-300"> &middot; Monitor 15 client domains on Starter ($29/mo) or 40 on Growth ($59/mo).</span>
+                        </div>
+                        <a href="signup.html?domain=${encodeURIComponent(audit.domain || '')}&amp;tier=starter" class="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wide whitespace-nowrap transition-colors">
+                            Monitor Fleet ($29/mo) &rarr;
+                        </a>
+                    </div>
+
                     <!-- Social Share & Mobile Clip Action Bar for Live Scan Result -->
                     <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-emerald-500/30 text-xs font-mono">
                         <span class="text-[11px] text-emerald-400 font-bold flex items-center gap-1.5">

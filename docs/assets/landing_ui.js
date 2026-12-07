@@ -1196,6 +1196,9 @@ if (typeof document !== 'undefined' && !window.__landingUiDelegationBound) {
             const href = stripeLink.getAttribute('href') || '';
             const tier = href.includes('8x29ASgAk3V15X2el6cs801') ? 'Starter' : (href.includes('5kQ14mbg0bnt716a4Qcs802') ? 'Pro' : 'Growth');
             window.OrbitFunnelTelemetry.track('stripe_click', { tier, source: 'pricing_cta' });
+            if (typeof window.OrbitFunnelTelemetry.flush === 'function') {
+                window.OrbitFunnelTelemetry.flush();
+            }
         }
         const el = e.target && e.target.closest ? e.target.closest('[data-ui-action]') : null;
         if (!el) return;

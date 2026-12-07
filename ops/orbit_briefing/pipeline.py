@@ -1065,6 +1065,8 @@ def render_markdown(
         v24 = int(web_analytics.get("visits_24h", 0) or 0)
         pv7 = int(web_analytics.get("pageviews_7d", 0) or 0)
         v7 = int(web_analytics.get("visits_7d", 0) or 0)
+        bot_v7 = int(web_analytics.get("bot_visits_7d", 0) or 0)
+        bot_suffix = f", `{bot_v7}` bots filtered" if bot_v7 > 0 else ""
         top_paths = web_analytics.get("top_paths") or []
         top_refs = web_analytics.get("top_referrers") or []
         top_path_str = (
@@ -1097,7 +1099,7 @@ def render_markdown(
         web_analytics_line = (
             f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
             f"**24h:** `{pv24}` views (`{v24}` visits) | "
-            f"**7d:** `{pv7}` views (`{v7}` visits) | "
+            f"**7d:** `{pv7}` views (`{v7}` visits{bot_suffix}) | "
             f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}{vitals_suffix}{funnel_suffix}"
         )
     elif web_analytics.get("configured") and wa_status == "error":

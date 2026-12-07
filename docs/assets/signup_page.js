@@ -314,6 +314,9 @@ const STRIPE_LINKS = {
 
             if (typeof window !== 'undefined' && window.OrbitFunnelTelemetry && typeof window.OrbitFunnelTelemetry.track === 'function') {
                 window.OrbitFunnelTelemetry.track('stripe_click', { tier: activeTier, source: 'signup_checkout' });
+                if (typeof window.OrbitFunnelTelemetry.flush === 'function') {
+                    window.OrbitFunnelTelemetry.flush();
+                }
             }
 
             const submitBtn = typeof document !== 'undefined' ? document.getElementById('submitBtn') : null;

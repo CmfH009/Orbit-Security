@@ -2143,7 +2143,7 @@
                 </span>
             </div>
 
-            <div id="desktop-station-deck" class="hidden sm:flex flex-col text-left px-3 py-2 bg-slate-950/90 border-2 border-emerald-500 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.25)] backdrop-blur-md" style="box-shadow: 3px 3px 0px #064e3b;">
+            <div id="desktop-station-deck" class="hidden flex-col text-left px-3 py-2 bg-slate-950/90 border-2 border-emerald-500 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.25)] backdrop-blur-md" style="box-shadow: 3px 3px 0px #064e3b;">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-1.5">
                         <span class="text-[9px] font-arcade text-emerald-400 tracking-wider">ORBIT L4 STATION</span>
@@ -2293,14 +2293,10 @@
         if (dockAvatar) {
             dockAvatar.addEventListener("click", (e) => {
                 e.stopPropagation();
-                if (window.innerWidth < 640) {
-                    toggleTouchDrawer();
+                if (copilot.state !== 'docked') {
+                    dockAstroCat();
                 } else {
-                    if (copilot.state === 'docked') {
-                        petStationCat();
-                    } else {
-                        dockAstroCat();
-                    }
+                    toggleTouchDrawer();
                 }
             });
         }

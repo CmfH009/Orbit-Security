@@ -1706,6 +1706,7 @@ def query_cloudflare_web_analytics(
         "visits_24h": 0,
         "pageviews_7d": 0,
         "visits_7d": 0,
+        "bot_visits_7d": 0,
         "by_host_7d": {},
         "top_paths": [],
         "top_referrers": [],
@@ -1727,21 +1728,28 @@ def query_cloudflare_web_analytics(
         accounts(filter: {accountTag: $accountTag}) {
           last24h: rumPageloadEventsAdaptiveGroups(
             limit: 10
-            filter: {datetime_geq: $start24h, datetime_leq: $end, requestHost_in: $hosts}
+            filter: {datetime_geq: $start24h, datetime_leq: $end, requestHost_in: $hosts, bot: 0}
           ) {
             count
             sum { visits }
           }
           last7d: rumPageloadEventsAdaptiveGroups(
             limit: 10
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts, bot: 0}
+          ) {
+            count
+            sum { visits }
+          }
+          bots7d: rumPageloadEventsAdaptiveGroups(
+            limit: 10
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts, bot: 1}
           ) {
             count
             sum { visits }
           }
           byHost7d: rumPageloadEventsAdaptiveGroups(
             limit: 10
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts, bot: 0}
             orderBy: [count_DESC]
           ) {
             count
@@ -1750,7 +1758,7 @@ def query_cloudflare_web_analytics(
           }
           topPaths: rumPageloadEventsAdaptiveGroups(
             limit: 5
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts, bot: 0}
             orderBy: [count_DESC]
           ) {
             count
@@ -1759,7 +1767,7 @@ def query_cloudflare_web_analytics(
           }
           topReferers: rumPageloadEventsAdaptiveGroups(
             limit: 5
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts, bot: 0}
             orderBy: [count_DESC]
           ) {
             count
@@ -1813,10 +1821,12 @@ def query_cloudflare_web_analytics(
         acct = accounts[0] if accounts else {}
         g24 = acct.get("last24h") or []
         g7d = acct.get("last7d") or []
+        gbots = acct.get("bots7d") or []
         base_result["pageviews_24h"] = sum(int(x.get("count", 0) or 0) for x in g24)
         base_result["visits_24h"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g24)
         base_result["pageviews_7d"] = sum(int(x.get("count", 0) or 0) for x in g7d)
         base_result["visits_7d"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g7d)
+        base_result["bot_visits_7d"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in gbots)
         base_result["by_host_7d"] = {
             str((x.get("dimensions") or {}).get("requestHost") or "unknown"): {
                 "pageviews": int(x.get("count", 0) or 0),
