@@ -16,11 +16,14 @@ from orbit_security.perimeter.tls_monitor import (
     CtIssuanceRecord,
     TlsCertificateMonitor,
     TlsCertificateSnapshot,
+    build_pqc_client_hello,
     detect_ct_delta,
     evaluate_ct_delta,
     evaluate_tls_snapshot,
     findings_to_sarif,
     parse_crtsh_entries,
+    parse_server_hello_key_share_group,
+    probe_pqc_key_exchange,
 )
 from orbit_security.reporter import ReportGenerator, _summarize_security_pillars
 from orbit_security.scoring import score_findings
@@ -221,3 +224,90 @@ def test_tls_and_ct_findings_wire_into_scoring_reporter_and_sarif(tmp_path):
     assert "ORBIT-TLS-PROTOCOL" in result_rule_ids
     assert "ORBIT-CT-WILDCARD" in result_rule_ids
     assert "ORBIT-CT-DELTA" in result_rule_ids
+
+
+def _synthetic_hrr_for_group(group_id: int) -> bytes:
+    """Build a minimal TLS 1.3 HelloRetryRequest record carrying *group_id* in key_share."""
+    import struct
+
+    hrr_random = bytes.fromhex(
+        "cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c"
+    )
+    ext_vers = struct.pack("!HHH", 0x002B, 2, 0x0304)
+    ext_ks = struct.pack("!HHH", 0x0033, 2, group_id)
+    exts = ext_vers + ext_ks
+    body = b"\x03\x03" + hrr_random + b"\x00" + struct.pack("!H", 0x1301) + b"\x00"
+    body += struct.pack("!H", len(exts)) + exts
+    hs = b"\x02" + len(body).to_bytes(3, "big") + body
+    return b"\x16\x03\x03" + struct.pack("!H", len(hs)) + hs
+
+
+def test_pqc_client_hello_and_server_hello_group_parser():
+    ch = build_pqc_client_hello("example.com")
+    assert ch[:3] == b"\x16\x03\x01"
+    assert b"example.com" in ch
+    assert b"\x11\xec" in ch  # X25519MLKEM768 NamedGroup
+
+    assert parse_server_hello_key_share_group(_synthetic_hrr_for_group(0x11EC)) == 0x11EC
+    assert parse_server_hello_key_share_group(_synthetic_hrr_for_group(0x001D)) == 0x001D
+    assert parse_server_hello_key_share_group(b"\x15\x03\x03\x00\x02\x02\x28") is None  # TLS alert
+    assert parse_server_hello_key_share_group(b"") is None
+
+
+def test_tls_snapshot_pqc_readiness_finding_and_sarif():
+    hybrid_group_name = "X25519" + "MLKEM768"
+    supported = evaluate_tls_snapshot(
+        _make_snapshot(pqc_supported=True, negotiated_key_exchange_group=hybrid_group_name)
+    )
+    assert supported == []
+
+    skipped = evaluate_tls_snapshot(_make_snapshot(pqc_supported=None))
+    assert skipped == []
+
+    missing = evaluate_tls_snapshot(
+        _make_snapshot(pqc_supported=False, negotiated_key_exchange_group="X25519")
+    )
+    assert len(missing) == 1
+    assert missing[0].severity == Severity.LOW
+    assert "Post-Quantum" in missing[0].title
+    assert "X25519MLKEM768" in missing[0].title
+    assert "X25519" in missing[0].evidence
+
+    sarif = findings_to_sarif(missing, domain="clientbrand.com")
+    results = sarif["runs"][0]["results"]
+    assert len(results) == 1
+    assert results[0]["ruleId"] == "ORBIT-TLS-PQC"
+    assert results[0]["level"] == "note"
+
+
+def test_probe_pqc_key_exchange_blocks_ssrf_and_handles_mock_socket(monkeypatch):
+    import socket as _socket
+
+    assert probe_pqc_key_exchange("127.0.0.1") == (None, "")
+    assert probe_pqc_key_exchange("169.254.169.254") == (None, "")
+
+    class _FakeSocket:
+        def __init__(self, payload: bytes):
+            self._payload = payload
+            self.sent = b""
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def sendall(self, data: bytes):
+            self.sent += data
+
+        def recv(self, _bufsize: int) -> bytes:
+            return self._payload
+
+    monkeypatch.setattr("orbit_security.perimeter.tls_monitor.is_safe_host", lambda _h: True)
+    monkeypatch.setattr("orbit_security.perimeter.tls_monitor.enforce_egress_or_raise", lambda *_a, **_kw: None)
+
+    monkeypatch.setattr(_socket, "create_connection", lambda *_a, **_kw: _FakeSocket(_synthetic_hrr_for_group(0x11EC)))
+    assert probe_pqc_key_exchange("pqc.example.com") == (True, "X25519MLKEM768")
+
+    monkeypatch.setattr(_socket, "create_connection", lambda *_a, **_kw: _FakeSocket(_synthetic_hrr_for_group(0x001D)))
+    assert probe_pqc_key_exchange("legacy.example.com") == (False, "X25519")

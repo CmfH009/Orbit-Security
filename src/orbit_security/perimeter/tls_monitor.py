@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import os
 import socket
 import ssl
+import struct
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import httpx
 
@@ -23,6 +25,18 @@ from orbit_security.perimeter.safety import PublicHostOnlyRoE, async_is_safe_hos
 
 WEAK_TLS_PROTOCOLS = frozenset({"SSLv2", "SSLv3", "TLSv1", "TLSv1.0", "TLSv1.1"})
 WEAK_CIPHER_TOKENS = ("RC4", "DES", "3DES", "NULL", "EXPORT", "MD5", "ANON")
+PQC_HYBRID_GROUPS: Dict[int, str] = {
+    0x11EC: "X25519MLKEM768",
+    0x11EB: "SecP256r1MLKEM768",
+    0x11ED: "SecP384r1MLKEM1024",
+}
+TLS_NAMED_GROUPS: Dict[int, str] = {
+    **PQC_HYBRID_GROUPS,
+    0x001D: "X25519",
+    0x0017: "secp256r1",
+    0x0018: "secp384r1",
+    0x0019: "secp521r1",
+}
 
 TLS_CT_SARIF_RULES: List[Dict[str, Any]] = [
     {
@@ -48,6 +62,14 @@ TLS_CT_SARIF_RULES: List[Dict[str, Any]] = [
         "name": "WeakTlsCipherSuite",
         "shortDescription": {"text": "Weak or legacy TLS cipher suite negotiated."},
         "defaultConfiguration": {"level": "warning"},
+    },
+    {
+        "id": "ORBIT-TLS-PQC",
+        "name": "MissingPostQuantumKeyExchange",
+        "shortDescription": {
+            "text": "TLS endpoint does not negotiate hybrid post-quantum key exchange (X25519MLKEM768)."
+        },
+        "defaultConfiguration": {"level": "note"},
     },
     {
         "id": "ORBIT-CT-WILDCARD",
@@ -94,6 +116,8 @@ class TlsCertificateSnapshot:
     cipher_suite: str = ""
     chain_valid: bool = True
     error: str = ""
+    pqc_supported: Optional[bool] = None
+    negotiated_key_exchange_group: str = ""
 
 
 @dataclass
@@ -260,7 +284,130 @@ def evaluate_tls_snapshot(
             )
         )
 
+    if snapshot.pqc_supported is False:
+        group_label = snapshot.negotiated_key_exchange_group or "classical/none"
+        findings.append(
+            Finding(
+                title="Missing Hybrid Post-Quantum TLS Key Exchange (X25519MLKEM768)",
+                severity=Severity.LOW,
+                category="Transport Security",
+                description=(
+                    f"TLS endpoint {target} negotiated classical-only key exchange ({group_label}) instead of "
+                    "hybrid post-quantum X25519MLKEM768, leaving sessions exposed to harvest-now-decrypt-later "
+                    "collection ahead of 2027 CNSA 2.0 timelines."
+                ),
+                remediation=(
+                    "Enable hybrid post-quantum key agreement (X25519MLKEM768) on your CDN, load balancer, "
+                    "or TLS 1.3 reverse proxy (OpenSSL 3.5+, BoringSSL, or Cloudflare PQC)."
+                ),
+                target=target,
+                evidence=f"Negotiated group: {group_label} (expected X25519MLKEM768 / 0x11EC)",
+            )
+        )
+
     return findings
+
+
+def build_pqc_client_hello(hostname: str) -> bytes:
+    """Build a passive TLS 1.3 ClientHello offering X25519MLKEM768 with empty key_share.
+
+    Per RFC 8446 Section 4.1.4/4.2.8, sending an empty key_share elicits a ServerHello
+    HelloRetryRequest whose key_share extension reports the server's preferred NamedGroup.
+    """
+    host_b = (hostname or "").strip().lower().rstrip(".").encode("idna")
+    sni_entry = b"\x00" + struct.pack("!H", len(host_b)) + host_b
+    sni_list = struct.pack("!H", len(sni_entry)) + sni_entry
+    ext_sni = struct.pack("!HH", 0x0000, len(sni_list)) + sni_list
+
+    # supported_versions (0x002b): TLS 1.3 (0x0304)
+    ext_vers = struct.pack("!HHBH", 0x002B, 3, 2, 0x0304)
+
+    # supported_groups (0x000a): X25519MLKEM768 (0x11EC), X25519 (0x001D), secp256r1 (0x0017)
+    groups = struct.pack("!HHH", 0x11EC, 0x001D, 0x0017)
+    ext_groups = struct.pack("!HHH", 0x000A, len(groups) + 2, len(groups)) + groups
+
+    # signature_algorithms (0x000d)
+    sig_algs = struct.pack("!HHHHHH", 0x0403, 0x0503, 0x0804, 0x0805, 0x0806, 0x0401)
+    ext_sigs = struct.pack("!HHH", 0x000D, len(sig_algs) + 2, len(sig_algs)) + sig_algs
+
+    # key_share (0x0033): empty client_shares list to trigger HelloRetryRequest selected_group
+    ext_ks = struct.pack("!HHH", 0x0033, 2, 0)
+
+    exts = ext_sni + ext_vers + ext_groups + ext_sigs + ext_ks
+
+    body = b"\x03\x03" + os.urandom(32) + b"\x00"
+    ciphers = struct.pack("!HHH", 0x1301, 0x1302, 0x1303)
+    body += struct.pack("!H", len(ciphers)) + ciphers
+    body += b"\x01\x00"
+    body += struct.pack("!H", len(exts)) + exts
+
+    hs = b"\x01" + len(body).to_bytes(3, "big") + body
+    return b"\x16\x03\x01" + struct.pack("!H", len(hs)) + hs
+
+
+def parse_server_hello_key_share_group(data: bytes) -> Optional[int]:
+    """Extract the 16-bit NamedGroup from a TLS 1.3 ServerHello/HelloRetryRequest key_share."""
+    if not data or len(data) < 9 or data[0] != 0x16:
+        return None
+    rec_len = struct.unpack("!H", data[3:5])[0]
+    hs = data[5 : 5 + rec_len]
+    if len(hs) < 40 or hs[0] != 0x02:
+        return None
+    pos = 4 + 2 + 32  # handshake header + legacy_version + random
+    if pos >= len(hs):
+        return None
+    sid_len = hs[pos]
+    pos += 1 + sid_len + 2 + 1  # session_id + cipher_suite + compression_method
+    if pos + 2 > len(hs):
+        return None
+    ext_total = struct.unpack("!H", hs[pos : pos + 2])[0]
+    pos += 2
+    end = min(pos + ext_total, len(hs))
+    while pos + 4 <= end:
+        etype, elen = struct.unpack("!HH", hs[pos : pos + 4])
+        pos += 4
+        if pos + elen > end:
+            break
+        if etype == 0x0033 and elen >= 2:
+            return struct.unpack("!H", hs[pos : pos + 2])[0]
+        pos += elen
+    return None
+
+
+def probe_pqc_key_exchange(
+    domain: str,
+    port: int = 443,
+    *,
+    timeout: float = 4.0,
+) -> Tuple[Optional[bool], str]:
+    """Passively probe whether *domain* negotiates hybrid post-quantum key exchange.
+
+    Returns ``(True, group_name)`` when a hybrid PQC group is selected,
+    ``(False, group_name)`` when classical-only or no PQC group is negotiated,
+    and ``(None, "")`` when blocked by SSRF guard or inconclusive due to network errors.
+    """
+    clean_domain = (domain or "").strip().lower().rstrip(".")
+    if not clean_domain or not is_safe_host(clean_domain):
+        return (None, "")
+    try:
+        enforce_egress_or_raise(f"https://{clean_domain}:{port}", PublicHostOnlyRoE())
+        client_hello = build_pqc_client_hello(clean_domain)
+        with socket.create_connection((clean_domain, port), timeout=timeout) as sock:  # roe-exempt: passive TLS 1.3 ClientHello PQC group probe gated by enforce_egress_or_raise
+            sock.sendall(client_hello)
+            resp = sock.recv(4096)
+    except Exception:
+        return (None, "")
+
+    if not resp:
+        return (None, "")
+    # TLS alert record (0x15): server rejected TLS 1.3 / PQC ClientHello
+    if resp[0] == 0x15:
+        return (False, "tls1.3-rejected")
+    grp = parse_server_hello_key_share_group(resp)
+    if grp is None:
+        return (False, "none")
+    group_name = TLS_NAMED_GROUPS.get(grp, f"0x{grp:04x}")
+    return (grp in PQC_HYBRID_GROUPS, group_name)
 
 
 def parse_crtsh_entries(raw_entries: Sequence[Dict[str, Any]], domain: str) -> List[CtIssuanceRecord]:
@@ -424,6 +571,8 @@ def _sarif_rule_for_finding(finding: Finding) -> str:
         return "ORBIT-CT-DELTA"
     if "expired" in title or "expiring" in title or "renewal window" in title:
         return "ORBIT-TLS-EXPIRY"
+    if "post-quantum" in title or "pqc" in title or "mlkem" in title:
+        return "ORBIT-TLS-PQC"
     if "protocol" in title:
         return "ORBIT-TLS-PROTOCOL"
     if "cipher" in title:
@@ -504,6 +653,7 @@ class TlsCertificateMonitor:
         port: int = 443,
         *,
         now: Optional[datetime.datetime] = None,
+        check_pqc: bool = True,
     ) -> TlsCertificateSnapshot:
         """Perform a passive verified TLS handshake and extract certificate metadata."""
         clean_domain = (domain or "").strip().lower().rstrip(".")
@@ -537,6 +687,11 @@ class TlsCertificateMonitor:
                 for kind, val in (cert.get("subjectAltName") or ())
                 if kind == "DNS"
             ]
+            pqc_ok: Optional[bool] = None
+            kex_group = ""
+            if check_pqc:
+                pqc_ok, kex_group = probe_pqc_key_exchange(clean_domain, port, timeout=self.timeout)
+
             return TlsCertificateSnapshot(
                 domain=clean_domain,
                 port=port,
@@ -550,6 +705,8 @@ class TlsCertificateMonitor:
                 cipher_suite=cipher_name,
                 chain_valid=True,
                 error="",
+                pqc_supported=pqc_ok,
+                negotiated_key_exchange_group=kex_group,
             )
         except ssl.SSLCertVerificationError as exc:
             return TlsCertificateSnapshot(
