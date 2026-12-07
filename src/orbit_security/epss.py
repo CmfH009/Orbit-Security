@@ -317,7 +317,9 @@ class EpssCorrelator:
         domain: Optional[str] = None,
         blackboard: Any = None,
     ) -> List[Dict[str, Any]]:
-        """Joint correlation combining CISA KEV known weaponization with EPSS 30-day forecast."""
+        """Joint correlation combining CISA KEV, EPSS 30-day forecast, NIST LEV, and CISA SSVC."""
+        from orbit_security.threat_triage import triage_cve
+
         results: List[Dict[str, Any]] = []
 
         for cve in cve_ids:
@@ -339,11 +341,22 @@ class EpssCorrelator:
             else:
                 threat_level = "ELEVATED" if epss_score >= 0.10 else "LOW"
 
+            lev_assessment, ssvc_decision = triage_cve(
+                in_cisa_kev=is_in_kev,
+                epss_score=epss_score,
+                automatable=is_in_kev or epss_score >= 0.35,
+                technical_impact="total" if (is_in_kev or epss_score >= 0.50) else "partial",
+                mission_wellbeing="high" if is_in_kev else "medium",
+            )
+
             entry = {
                 "cve_id": clean_cve,
                 "in_cisa_kev": is_in_kev,
                 "epss_score": epss_score,
                 "epss_percentile": percentile,
+                "nist_lev": lev_assessment.lev_score,
+                "ssvc_exploitation": ssvc_decision.exploitation,
+                "ssvc_decision": ssvc_decision.decision,
                 "threat_level": threat_level,
                 "vendor": kev_entry.vendor_project if kev_entry else "unknown",
                 "product": kev_entry.product if kev_entry else "unknown",
