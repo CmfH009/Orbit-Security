@@ -12,6 +12,7 @@ from orbit_security.cli_handlers.commands import (
     handle_remediate,
     handle_sherlock_osint,
     handle_takeover_poc,
+    handle_triage,
     handle_tui,
 )
 from orbit_security.cli_handlers.diff_cmd import handle_diff
@@ -40,6 +41,7 @@ __all__ = [
     "handle_remediate",
     "handle_sherlock_osint",
     "handle_takeover_poc",
+    "handle_triage",
     "handle_tui",
     "run_scan",
 ]

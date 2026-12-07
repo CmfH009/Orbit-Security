@@ -117,6 +117,22 @@ def compact_radar_dataset(
     )
     combined_entries = kev_sorted + non_kev_sorted
 
+    from orbit_security.threat_triage import triage_cve
+
+    for entry in combined_entries:
+        is_kev = bool(entry.get("is_cisa_kev", False))
+        epss_val = float(entry.get("epss", 0.0))
+        lev_res, ssvc_res = triage_cve(
+            in_cisa_kev=is_kev,
+            epss_score=epss_val,
+            automatable=is_kev or epss_val >= 0.35,
+            technical_impact="total" if (is_kev or epss_val >= 0.50) else "partial",
+            mission_wellbeing="high" if is_kev else "medium",
+        )
+        entry["nist_lev"] = lev_res.lev_score
+        entry["ssvc_exploitation"] = ssvc_res.exploitation
+        entry["ssvc_decision"] = ssvc_res.decision
+
     def _build_payload(entries: List[Dict[str, Any]]) -> Dict[str, Any]:
         return {
             "generated_at": cisa_kev_data.get("catalogVersion", "2026-10-25"),

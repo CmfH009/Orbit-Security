@@ -101,18 +101,61 @@ def handle_radar(args) -> int:
         print(json.dumps(feed, indent=2))
         return 0
     entries = feed.get("vulnerabilities", [])[: args.limit]
-    table = Table(title=f"Orbit CISA KEV + EPSS Compact Radar ({feed.get('total_tracked', len(entries))} total)", border_style="cyan")
+    table = Table(title=f"Orbit CISA KEV + EPSS + SSVC Compact Radar ({feed.get('total_tracked', len(entries))} total)", border_style="cyan")
     table.add_column("CVE ID", style="bold red")
     table.add_column("Vendor / Product", style="white")
     table.add_column("EPSS", style="bold yellow")
+    table.add_column("SSVC", style="bold green")
     table.add_column("Due Date", style="magenta")
     for item in entries:
         table.add_row(
             str(item.get("cve", "")),
             f"{item.get('vendor', '')} {item.get('product', '')}".strip(),
             f"{float(item.get('epss', 0.0)) * 100:.1f}%",
+            str(item.get("ssvc_decision", "N/A")),
             str(item.get("due_date", "N/A")),
         )
+    console.print(table)
+    return 0
+
+
+def handle_triage(args) -> int:
+    """Correlate a CVE across CISA KEV, EPSS, NIST LEV, CISA SSVC, OSV, EUVD, and optional VulnCheck KEV."""
+    from orbit_security.cisa_kev import CisaKevCatalog
+    from orbit_security.epss import EpssCorrelator
+    from orbit_security.threat_feeds import (
+        EuvdClient,
+        MultiCatalogThreatIntel,
+        OsvClient,
+        VulnCheckKevClient,
+    )
+
+    offline = bool(getattr(args, "offline", False))
+    intel = MultiCatalogThreatIntel(
+        cisa_kev=CisaKevCatalog(),
+        epss=EpssCorrelator(),
+        osv=None if offline else OsvClient(),
+        euvd=None if offline else EuvdClient(),
+        vulncheck=None if offline else VulnCheckKevClient(),
+    )
+    res = intel.enrich_cve(
+        args.cve_id,
+        days_since_published=int(getattr(args, "days", 30)),
+    )
+    if getattr(args, "json", False):
+        print(json.dumps(res, indent=2))
+        return 0
+
+    table = Table(title=f"Orbit Multi-Catalog Threat Triage: {res['cve_id']}", border_style="cyan")
+    table.add_column("Signal", style="bold cyan")
+    table.add_column("Value", style="bold white")
+    table.add_row("SSVC Decision", f"{res['ssvc_decision']} ({res['ssvc_exploitation']})")
+    table.add_row("NIST LEV", f"{res['nist_lev'] * 100:.2f}% (likely={res['likely_exploited']})")
+    table.add_row("EPSS (30d)", f"{res['epss_score'] * 100:.2f}% (pct={res['epss_percentile'] * 100:.1f}%)")
+    table.add_row("CISA KEV", str(res["in_cisa_kev"]))
+    table.add_row("ENISA EUVD Exploited", str(res["in_euvd_exploited"]))
+    table.add_row("VulnCheck KEV", str(res["in_vulncheck_kev"]))
+    table.add_row("Sources Matched", ", ".join(res["sources_matched"]) or "none")
     console.print(table)
     return 0
 

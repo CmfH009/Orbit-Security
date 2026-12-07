@@ -26,6 +26,7 @@ from orbit_security.cli_handlers import (  # noqa: F401
     handle_remediate,
     handle_sherlock_osint,
     handle_takeover_poc,
+    handle_triage,
     handle_tui,
     run_scan,
 )
@@ -116,10 +117,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Radar command
     radar_parser = subparsers.add_parser(
-        "radar", help="Refresh and inspect compacted CISA KEV + EPSS intelligence feed"
+        "radar", help="Refresh and inspect compacted CISA KEV + EPSS + SSVC intelligence feed"
     )
     radar_parser.add_argument("--limit", type=int, default=15, help="Rows to display (default: 15)")
     radar_parser.add_argument("--json", action="store_true", help="Output raw compacted JSON")
+
+    # Triage command
+    triage_parser = subparsers.add_parser(
+        "triage", help="Correlate a CVE across CISA KEV, EPSS, NIST LEV, CISA SSVC, OSV, EUVD, and VulnCheck KEV"
+    )
+    triage_parser.add_argument("cve_id", help="CVE identifier (e.g. CVE-2024-21887)")
+    triage_parser.add_argument("--days", type=int, default=30, help="Days since CVE publication for NIST LEV windowing (default: 30)")
+    triage_parser.add_argument("--offline", action="store_true", help="Skip live OSV/EUVD/VulnCheck network queries")
+    triage_parser.add_argument("--json", action="store_true", help="Output structured JSON triage payload")
 
     # Email-audit command
     email_parser = subparsers.add_parser(
@@ -252,6 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
 _DISPATCH = {
     "tui": handle_tui,
     "radar": handle_radar,
+    "triage": handle_triage,
     "email-audit": handle_email_audit,
     "pr-gate": handle_pr_gate,
     "radar-telemetry": handle_radar_telemetry,

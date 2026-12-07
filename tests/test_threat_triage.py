@@ -122,3 +122,59 @@ def test_epss_kev_fusion_attaches_nist_lev_and_ssvc(tmp_path):
     assert low["ssvc_exploitation"] == "none"
     assert low["ssvc_decision"] == "Track"
     assert low["nist_lev"] == 0.0
+
+
+def test_compact_radar_dataset_includes_nist_lev_and_ssvc(tmp_path):
+    from orbit_security.tools.compact_radar_feed import compact_radar_dataset
+
+    kev_data = {
+        "catalogVersion": "2026.12",
+        "vulnerabilities": [
+            {
+                "cveID": "CVE-2024-21887",
+                "vendorProject": "Ivanti",
+                "product": "Connect Secure",
+                "vulnerabilityName": "Ivanti Command Injection",
+                "dateAdded": "2024-01-10",
+                "shortDescription": "Command injection vulnerability.",
+                "requiredAction": "Apply vendor patch.",
+                "dueDate": "2024-01-31",
+            }
+        ],
+    }
+    epss_data = {
+        "CVE-2024-21887": {"epss": 0.94, "percentile": 0.99, "date": "2026-12-07"},
+        "CVE-2026-99001": {"epss": 0.72, "percentile": 0.98, "date": "2026-12-07"},
+    }
+    payload = compact_radar_dataset(
+        cisa_kev_data=kev_data,
+        epss_data=epss_data,
+        output_path=tmp_path / "radar.json",
+        sync_to_landing=False,
+    )
+    by_cve = {v["cve"]: v for v in payload["vulnerabilities"]}
+    assert by_cve["CVE-2024-21887"]["ssvc_decision"] == "Act"
+    assert by_cve["CVE-2024-21887"]["ssvc_exploitation"] == "active"
+    assert by_cve["CVE-2024-21887"]["nist_lev"] >= 0.94
+
+    assert by_cve["CVE-2026-99001"]["ssvc_exploitation"] == "active"
+    assert by_cve["CVE-2026-99001"]["ssvc_decision"] in ("Act", "Attend")
+    assert by_cve["CVE-2026-99001"]["nist_lev"] >= 0.72
+
+
+def test_cli_triage_command_outputs_json(capsys):
+    import json
+    from orbit_security.cli import build_parser
+    from orbit_security.cli_handlers.commands import handle_triage
+
+    parser = build_parser()
+    args = parser.parse_args(["triage", "CVE-2024-21887", "--offline", "--json"])
+    rc = handle_triage(args)
+    assert rc == 0
+    captured = json.loads(capsys.readouterr().out)
+    assert captured["cve_id"] == "CVE-2024-21887"
+    assert captured["in_cisa_kev"] is True
+    assert captured["ssvc_exploitation"] == "active"
+    assert captured["ssvc_decision"] == "Act"
+    assert captured["nist_lev"] >= captured["epss_score"]
+    assert "cisa_kev" in captured["sources_matched"]
