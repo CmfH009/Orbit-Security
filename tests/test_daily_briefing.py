@@ -1154,6 +1154,165 @@ def test_master_briefing_parser_drops_retired_paid_bounty_radar_section():
     assert any("Gemini 4 Live" in h for h in parsed["highlights"])
 
 
+def test_triage_email_messages_reconciles_superseded_ci_failure_via_newer_ci_green_email():
+    """A newer [CI GREEN] self-email supersedes an older folded GitHub Run failed alert for the same repo/branch."""
+    import datetime
+    from types import SimpleNamespace
+    from orbit_briefing.email_cockpit import triage_email_messages
+
+    now = datetime.datetime(2026, 12, 7, 12, 0, tzinfo=datetime.timezone.utc)
+    fail_msg = SimpleNamespace(
+        id="m-fail",
+        subject="[CmfH009/Orbit-Security] Run failed: Orbit Security CI - main\r\n (91d4ad7)",
+        sender="notifications@github.com",
+        date=now - datetime.timedelta(hours=2),
+        is_read=False,
+    )
+    green_msg = SimpleNamespace(
+        id="m-green",
+        subject="[CI GREEN] CmfH009/Orbit-Security main (1416146)",
+        sender="carsonmail009@gmail.com",
+        date=now - datetime.timedelta(hours=1),
+        is_read=False,
+    )
+    digest = SimpleNamespace(
+        total_scanned=2,
+        unread_count=2,
+        urgent_items=[],
+        work_items=[
+            SimpleNamespace(message_id="m-fail", subject=fail_msg.subject, sender=fail_msg.sender),
+            SimpleNamespace(message_id="m-green", subject=green_msg.subject, sender=green_msg.sender),
+        ],
+        financial_totals={},
+        hygiene_stats={},
+    )
+
+    triaged = triage_email_messages(messages=[fail_msg, green_msg], digest=digest, now_ts=now.timestamp())
+    assert triaged["ci_alerts"] == []
+    assert len(triaged["resolved_ci_alerts"]) == 1
+    assert "91d4ad7" in triaged["resolved_ci_alerts"][0]
+    assert "1416146" in triaged["resolved_ci_alerts"][0]
+    assert len(triaged["ci_green_signals"]) == 1
+    assert triaged["ci_green_signals"][0]["sha"] == "1416146"
+    assert triaged["unread_non_ci_count"] == 0
+
+
+def test_triage_email_messages_keeps_newer_ci_failure_after_older_ci_green_email():
+    """An older [CI GREEN] email must never suppress a newer GitHub Run failed alert."""
+    import datetime
+    from types import SimpleNamespace
+    from orbit_briefing.email_cockpit import triage_email_messages
+
+    now = datetime.datetime(2026, 12, 7, 12, 0, tzinfo=datetime.timezone.utc)
+    older_green = SimpleNamespace(
+        id="m-green-old",
+        subject="[CI GREEN] CmfH009/Orbit-Security main (24b7bf2) - all workflows passing",
+        sender="carsonmail009@gmail.com",
+        date=now - datetime.timedelta(hours=3),
+        is_read=True,
+    )
+    newer_fail = SimpleNamespace(
+        id="m-fail-new",
+        subject="[CmfH009/Orbit-Security] Run failed: Orbit Security CI - main (deadbee)",
+        sender="notifications@github.com",
+        date=now - datetime.timedelta(hours=1),
+        is_read=False,
+    )
+    digest = SimpleNamespace(
+        total_scanned=2,
+        unread_count=1,
+        urgent_items=[],
+        work_items=[
+            SimpleNamespace(message_id="m-green-old", subject=older_green.subject, sender=older_green.sender),
+            SimpleNamespace(message_id="m-fail-new", subject=newer_fail.subject, sender=newer_fail.sender),
+        ],
+        financial_totals={},
+        hygiene_stats={},
+    )
+
+    triaged = triage_email_messages(messages=[older_green, newer_fail], digest=digest, now_ts=now.timestamp())
+    assert len(triaged["ci_alerts"]) == 1
+    assert "deadbee" in triaged["ci_alerts"][0]
+    assert all("[CI GREEN]" not in a for a in triaged["ci_alerts"])
+    assert triaged["resolved_ci_alerts"] == []
+
+
+def test_reconcile_ci_alerts_resolves_superseded_failure_via_ci_green_when_live_ci_unavailable():
+    """When live GitHub API data is empty, a [CI GREEN] signal resolves superseded Orbit-Security failure alerts."""
+    folded_alert = "[CmfH009/Orbit-Security] Run failed: Orbit Security CI - main\r\n (91d4ad7)"
+    green_signals = [
+        {
+            "repo": "CmfH009/Orbit-Security",
+            "branch": "main",
+            "sha": "1416146",
+            "subject": "[CI GREEN] CmfH009/Orbit-Security main (1416146)",
+        }
+    ]
+
+    reconciled = reconcile_ci_alerts_with_live_status(
+        [folded_alert],
+        live_ci={},
+        ci_green_signals=green_signals,
+    )
+    assert reconciled["active_failures"] == 0
+    assert len(reconciled["resolved_alerts"]) == 1
+    assert "1416146" in reconciled["summary_markdown"]
+    assert "RESOLVED" in reconciled["summary_markdown"]
+    assert "green" in reconciled["spoken_note"].lower()
+
+    # Also handles mixed inline [CI GREEN] + Run failed subjects passed directly
+    mixed = reconcile_ci_alerts_with_live_status(
+        [
+            "[CI GREEN] CmfH009/Orbit-Security main (1416146)",
+            folded_alert,
+        ],
+        live_ci={},
+    )
+    assert mixed["active_failures"] == 0
+    assert len(mixed["resolved_alerts"]) == 1
+    assert "1416146" in mixed["summary_markdown"]
+
+
+def test_reconcile_ci_alerts_never_counts_standalone_ci_green_email_as_failure():
+    """A standalone [CI GREEN] notification must never raise a false failure alarm."""
+    reconciled = reconcile_ci_alerts_with_live_status(
+        ["[CI GREEN] CmfH009/Orbit-Security main (1416146)"],
+        live_ci={},
+    )
+    assert reconciled["active_failures"] == 0
+    assert reconciled["resolved_alerts"] == []
+    assert "green" in reconciled["spoken_note"].lower()
+
+
+def test_verify_critic_snapshot_marks_superseded_ci_failure_resolved_by_ci_green():
+    """Pure in-memory critic verification marks superseded failure emails resolved via [CI GREEN] when live_ci is empty."""
+    from orbit_briefing.models import TelemetrySnapshot
+    from orbit_briefing.pipeline import verify_critic_snapshot
+
+    snapshot = TelemetrySnapshot(
+        email_data={
+            "ci_alerts": [
+                "[CmfH009/Orbit-Security] Run failed: Orbit Security CI - main\r\n (91d4ad7)",
+            ],
+            "ci_green_signals": [
+                {
+                    "repo": "CmfH009/Orbit-Security",
+                    "branch": "main",
+                    "sha": "1416146",
+                    "subject": "[CI GREEN] CmfH009/Orbit-Security main (1416146)",
+                }
+            ],
+        },
+        live_ci={},
+    )
+    critic = verify_critic_snapshot(snapshot)
+    assert critic["active_ci_failures"] == []
+    assert len(critic["resolved_ci_alerts"]) == 1
+    assert "1416146" in critic["resolved_ci_alerts"][0]
+    assert any(c["status"] == "RESOLVED_BY_CI_GREEN" for c in critic["checks"])
+
+
+
 
 
 

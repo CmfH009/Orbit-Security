@@ -15,7 +15,13 @@ from ._sanitize import (
     sanitize_intel_news,
     sanitize_master_briefing,
 )
-from .email_cockpit import _clean_subject
+from .email_cockpit import (
+    _clean_single_line,
+    _clean_subject,
+    find_superseding_ci_green,
+    is_ci_green_subject,
+    parse_ci_green_subject,
+)
 from .models import (
     BriefingConfig,
     BriefingResult,
@@ -86,29 +92,87 @@ def _is_other_repo_ci_alert(alert_text: str) -> bool:
     return "/" in repo_tag and "orbit-security" not in repo_tag
 
 
+def _collect_ci_green_signals(
+    raw_signals: Optional[Sequence[Any]] = None,
+    inline_subjects: Optional[Sequence[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Normalizes structured or subject-string [CI GREEN] signals into deduplicated dicts."""
+    collected: List[Dict[str, Any]] = []
+    seen: set[Tuple[str, str, str]] = set()
+
+    def _add(item: Dict[str, Any]) -> None:
+        repo = str(item.get("repo") or "").strip()
+        sha = str(item.get("sha") or "").strip()
+        branch = str(item.get("branch") or "").strip()
+        if not repo or not sha:
+            return
+        key = (repo.split("/")[-1].lower(), branch.lower(), sha.lower())
+        if key in seen:
+            return
+        seen.add(key)
+        collected.append(
+            {
+                "repo": repo,
+                "branch": branch,
+                "sha": sha,
+                "subject": _clean_single_line(str(item.get("subject") or f"[CI GREEN] {repo} {branch} ({sha})")),
+                "timestamp_utc": float(item.get("timestamp_utc") or 0.0),
+            }
+        )
+
+    for sig in raw_signals or ():
+        if isinstance(sig, dict):
+            _add(sig)
+        elif isinstance(sig, str):
+            parsed = parse_ci_green_subject(sig)
+            if parsed:
+                _add(parsed)
+
+    for subj in inline_subjects or ():
+        parsed = parse_ci_green_subject(str(subj))
+        if parsed:
+            _add(parsed)
+
+    collected.sort(key=lambda g: float(g.get("timestamp_utc") or 0.0), reverse=True)
+    return collected
+
+
 def reconcile_ci_alerts_with_live_status(
     email_ci_alerts: Sequence[str],
     live_ci: Dict[str, Any],
     archived_in_imap: int = 0,
+    *,
+    ci_green_signals: Optional[Sequence[Any]] = None,
+    pre_resolved_alerts: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
-    """Reconciles historical Orbit-Security inbox CI failure emails against live GitHub Actions HEAD status."""
-    orbit_alerts = [str(a) for a in (email_ci_alerts or []) if not _is_other_repo_ci_alert(str(a))]
+    """Reconciles historical Orbit-Security inbox CI failure emails against live GitHub Actions HEAD status and [CI GREEN] signals."""
+    raw_alerts = [_clean_single_line(str(a)) for a in (email_ci_alerts or []) if str(a).strip()]
+    green_signals = _collect_ci_green_signals(raw_signals=ci_green_signals, inline_subjects=raw_alerts)
+    orbit_alerts = [
+        a for a in raw_alerts if not is_ci_green_subject(a) and not _is_other_repo_ci_alert(a)
+    ]
+    prior_resolved = [
+        _clean_single_line(str(a))
+        for a in (pre_resolved_alerts or ())
+        if str(a).strip() and not _is_other_repo_ci_alert(str(a))
+    ]
+
     head_sha = live_ci.get("head_sha", "")
     all_green = bool(live_ci.get("all_green", False))
     failing_wf = live_ci.get("failing_workflows", [])
 
     if all_green:
+        all_resolved = list(dict.fromkeys([*prior_resolved, *orbit_alerts]))
         lines = [f"  - 🟢 All GitHub Actions green on `HEAD` (`{head_sha}`)"]
         if archived_in_imap > 0:
             lines.append(
                 f"  - 🧹 Auto-archived {archived_in_imap} superseded CI failure notification(s) to `Orbit/CI-CD`"
             )
-        for s in orbit_alerts[:3]:
-            clean_s = s.replace("\r", "").replace("\n", " ").strip()
-            lines.append(f"  - ✅ [RESOLVED on HEAD {head_sha}] {clean_s}")
+        for s in all_resolved[:3]:
+            lines.append(f"  - ✅ [RESOLVED on HEAD {head_sha}] {s}")
         return {
             "active_failures": 0,
-            "resolved_alerts": list(orbit_alerts),
+            "resolved_alerts": all_resolved,
             "archived_in_imap": archived_in_imap,
             "summary_markdown": "\n".join(lines),
             "spoken_note": f"all CI test runs are green on HEAD {head_sha}",
@@ -118,30 +182,67 @@ def reconcile_ci_alerts_with_live_status(
         active_count = len(failing_wf)
         lines = [f"  - ⚠️ Live failing workflow on `HEAD` (`{head_sha}`): {wf}" for wf in failing_wf[:3]]
         for s in orbit_alerts[:2]:
-            clean_s = s.replace("\r", "").replace("\n", " ").strip()
-            lines.append(f"  - ⚠️ {clean_s}")
+            lines.append(f"  - ⚠️ {s}")
         return {
             "active_failures": active_count,
-            "resolved_alerts": [],
+            "resolved_alerts": list(prior_resolved),
             "summary_markdown": "\n".join(lines),
             "spoken_note": f"heads up, {active_count} GitHub CI workflows failing on HEAD",
         }
 
-    ci_count = len(orbit_alerts)
-    summary_str = (
-        "\n".join([f"  - ⚠️ {s.replace(chr(13), '').replace(chr(10), ' ').strip()}" for s in orbit_alerts[:3]])
-        if ci_count > 0
-        else "  - All GitHub Actions green on CmfH009/Orbit-Security"
+    unresolved_alerts: List[str] = []
+    resolved_by_green: List[str] = list(prior_resolved)
+    latest_orbit_green = next(
+        (g for g in green_signals if g["repo"].split("/")[-1].lower() == "orbit-security"),
+        None,
     )
+
+    for alert in orbit_alerts:
+        m = _BRIEFING_CI_LINE_RE.search(alert)
+        superseding = None
+        if m and green_signals:
+            superseding = find_superseding_ci_green(
+                repo=m.group("repo").strip(),
+                branch=m.group("branch").strip(),
+                sha=m.group("sha").strip(),
+                fail_ts=0.0,
+                green_signals=green_signals,
+            )
+        elif latest_orbit_green is not None and "run failed" in alert.lower():
+            superseding = latest_orbit_green
+
+        if superseding:
+            resolved_by_green.append(f"{alert} [RESOLVED via CI GREEN {superseding['sha']}]")
+        else:
+            unresolved_alerts.append(alert)
+
+    if not unresolved_alerts:
+        if latest_orbit_green is not None:
+            g_sha = latest_orbit_green["sha"]
+            lines = [f"  - 🟢 GitHub Actions verified green via `[CI GREEN]` (`{g_sha}`)"]
+            for s in resolved_by_green[:3]:
+                lines.append(f"  - ✅ [RESOLVED via CI GREEN {g_sha}] {s}")
+            return {
+                "active_failures": 0,
+                "resolved_alerts": resolved_by_green,
+                "archived_in_imap": archived_in_imap,
+                "summary_markdown": "\n".join(lines),
+                "spoken_note": f"all CI test runs are green per CI GREEN {g_sha}",
+            }
+        return {
+            "active_failures": 0,
+            "resolved_alerts": resolved_by_green,
+            "summary_markdown": "  - All GitHub Actions green on CmfH009/Orbit-Security",
+            "spoken_note": "all CI test runs are green",
+        }
+
+    ci_count = len(unresolved_alerts)
+    summary_str = "\n".join([f"  - ⚠️ {s}" for s in unresolved_alerts[:3]])
     return {
         "active_failures": ci_count,
-        "resolved_alerts": [],
+        "resolved_alerts": resolved_by_green,
         "summary_markdown": summary_str,
-        "spoken_note": (
-            f"heads up, {ci_count} GitHub CI failures logged in Orbit CI CD"
-            if ci_count > 0
-            else "all CI test runs are green"
-        ),
+        "spoken_note": f"heads up, {ci_count} GitHub CI failures logged in Orbit CI CD",
     }
 
 
@@ -361,6 +462,8 @@ def extract_critic_ci_candidates(
 
     for item in delta.get("ci_cd_all", []) or []:
         if isinstance(item, dict) and item.get("repo") and item.get("sha"):
+            if item.get("is_ci_green") or is_ci_green_subject(str(item.get("subject") or "")):
+                continue
             key = (str(item["repo"]).lower(), str(item["sha"]).lower())
             if key not in seen_ci_keys:
                 seen_ci_keys.add(key)
@@ -370,7 +473,7 @@ def extract_critic_ci_candidates(
                         "workflow": str(item.get("workflow") or "CI"),
                         "branch": str(item.get("branch") or "main"),
                         "sha": str(item["sha"]),
-                        "subject": str(item.get("subject") or ""),
+                        "subject": _clean_single_line(str(item.get("subject") or "")),
                     }
                 )
 
@@ -381,7 +484,10 @@ def extract_critic_ci_candidates(
         for line in (sections.get(sec_k, []) or [])
     ]
     for line in [*sec_ci_lines, *(email_ci_alerts or ())]:
-        m = _BRIEFING_CI_LINE_RE.search(str(line))
+        clean_line = _clean_single_line(str(line))
+        if is_ci_green_subject(clean_line):
+            continue
+        m = _BRIEFING_CI_LINE_RE.search(clean_line)
         if m:
             key = (m.group("repo").strip().lower(), m.group("sha").strip().lower())
             if key not in seen_ci_keys:
@@ -392,7 +498,7 @@ def extract_critic_ci_candidates(
                         "workflow": m.group("workflow").strip(),
                         "branch": m.group("branch").strip(),
                         "sha": m.group("sha").strip(),
-                        "subject": str(line),
+                        "subject": clean_line,
                     }
                 )
     return ci_candidates
@@ -432,6 +538,14 @@ def verify_critic_snapshot(snapshot: TelemetrySnapshot) -> Dict[str, Any]:
 
     repo_git_states = {k.lower(): v for k, v in (snapshot.repo_git_states or {}).items()}
     multi_repo_ci = {k.lower(): v for k, v in (snapshot.multi_repo_ci or {}).items()}
+    delta_greens = [
+        item for item in (delta.get("ci_cd_all", []) or [])
+        if isinstance(item, dict) and (item.get("is_ci_green") or is_ci_green_subject(str(item.get("subject") or "")))
+    ]
+    all_green_signals = _collect_ci_green_signals(
+        raw_signals=[*(snapshot.email_data.get("ci_green_signals", []) or []), *delta_greens],
+        inline_subjects=snapshot.email_data.get("ci_alerts", []),
+    )
 
     # 1. Multi-Repo CI Failure Reconciliation (purely over pre-collected git & CI state)
     for ci in ci_candidates:
@@ -490,9 +604,22 @@ def verify_critic_snapshot(snapshot: TelemetrySnapshot) -> Dict[str, Any]:
             checks.append({"check": f"CI:{repo_full}", "status": "LOCALLY_SUPERSEDED", "detail": msg})
             resolved_ci_alerts.append(msg)
         else:
-            msg = f"`{repo_full}` `{wf}` failure flagged on `{branch}` (`{fail_sha}`)"
-            checks.append({"check": f"CI:{repo_full}", "status": "ACTIVE_FAILURE", "detail": msg})
-            active_ci_failures.append(msg)
+            green_match = find_superseding_ci_green(
+                repo=repo_full,
+                branch=branch,
+                sha=fail_sha,
+                fail_ts=0.0,
+                green_signals=all_green_signals,
+            )
+            if green_match:
+                g_sha = green_match["sha"]
+                msg = f"`{repo_full}` `{wf}` failure on `{fail_sha}` superseded by `[CI GREEN]` confirmation (`{g_sha}`)"
+                checks.append({"check": f"CI:{repo_full}", "status": "RESOLVED_BY_CI_GREEN", "detail": msg})
+                resolved_ci_alerts.append(msg)
+            else:
+                msg = f"`{repo_full}` `{wf}` failure flagged on `{branch}` (`{fail_sha}`)"
+                checks.append({"check": f"CI:{repo_full}", "status": "ACTIVE_FAILURE", "detail": msg})
+                active_ci_failures.append(msg)
 
     # 2. Go MCP SDK CVE-2026-34742 (< v1.4.0 DNS Rebinding) Check over pre-collected go.mod files
     mb_blob = _build_master_briefing_blob(mb)
@@ -1580,6 +1707,8 @@ class BriefingEngine:
                 sanitized.email_data.get("ci_alerts", []),
                 sanitized.live_ci,
                 archived_in_imap=sanitized.archived_ci_count,
+                ci_green_signals=sanitized.email_data.get("ci_green_signals", []),
+                pre_resolved_alerts=sanitized.email_data.get("resolved_ci_alerts", []),
             )
         )
 

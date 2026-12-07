@@ -76,6 +76,7 @@ def sanitize_email_data(email_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "awaiting_external_reply",
         "historical_alerts_sample",
         "ci_alerts",
+        "resolved_ci_alerts",
         "deal_threads",
     ):
         items = cleaned.get(list_key)
@@ -83,6 +84,18 @@ def sanitize_email_data(email_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             cleaned[list_key] = [
                 sanitize_inbound_text(item, max_chars=600) for item in items
             ]
+    if isinstance(cleaned.get("ci_green_signals"), list):
+        sanitized_greens = []
+        for entry in cleaned["ci_green_signals"]:
+            if isinstance(entry, dict):
+                g_copy = dict(entry)
+                for text_k in ("repo", "branch", "sha", "subject"):
+                    if g_copy.get(text_k) is not None:
+                        g_copy[text_k] = sanitize_inbound_text(str(g_copy[text_k]), max_chars=500)
+                sanitized_greens.append(g_copy)
+            else:
+                sanitized_greens.append(sanitize_inbound_text(str(entry), max_chars=500))
+        cleaned["ci_green_signals"] = sanitized_greens
     if isinstance(cleaned.get("email_hygiene"), dict):
         hyg = dict(cleaned["email_hygiene"])
         if "master_briefing" in hyg:

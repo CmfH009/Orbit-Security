@@ -106,6 +106,10 @@ _GH_CI_SUBJECT_RE = re.compile(
     r"^\[(?P<repo>[^\]]+)\]\s*Run\s+(?P<state>failed|cancelled|timed out)\s*:\s*(?P<workflow>.+?)\s*-\s*(?P<branch>[^\s(]+)\s*\((?P<sha>[0-9a-fA-F]{6,40})\)",
     re.IGNORECASE,
 )
+_CI_GREEN_SUBJECT_RE = re.compile(
+    r"^\s*\[CI\s+GREEN\]\s*(?P<repo>[^\s(]+)(?:\s+(?P<branch>[^\s(]+))?\s*\((?P<sha>[0-9a-fA-F]{6,40})\)",
+    re.IGNORECASE,
+)
 
 _OUTBOUND_ACTION_CUE_RE = re.compile(
     r"\b(submitted|uploaded|replied|responded|sent|filed|appealed|resolved|completed|confirmed)\b",
@@ -270,6 +274,72 @@ def _clean_single_line(text: str) -> str:
 
 def _clean_subject(subject: str) -> str:
     return (subject or "").replace("\r", "").replace("\n", " ").strip()
+
+
+def _repo_short_name(repo: str) -> str:
+    return (repo or "").strip().split("/")[-1].strip().lower()
+
+
+def is_ci_green_subject(subject: str) -> bool:
+    """Returns True when an email subject is a [CI GREEN] confirmation alert."""
+    cleaned = _clean_single_line(subject)
+    return bool(_CI_GREEN_SUBJECT_RE.match(cleaned) or cleaned.lower().startswith("[ci green]"))
+
+
+def parse_ci_green_subject(subject: str, timestamp_utc: float = 0.0) -> Optional[Dict[str, Any]]:
+    """Parses a `[CI GREEN] <repo> [branch] (<sha>)` subject into structured metadata."""
+    cleaned = _clean_single_line(subject)
+    match = _CI_GREEN_SUBJECT_RE.match(cleaned)
+    if not match:
+        return None
+    return {
+        "repo": match.group("repo").strip(),
+        "branch": (match.group("branch") or "").strip(),
+        "sha": match.group("sha").strip(),
+        "subject": cleaned,
+        "timestamp_utc": float(timestamp_utc or 0.0),
+    }
+
+
+def find_superseding_ci_green(
+    *,
+    repo: str,
+    branch: str,
+    sha: str,
+    fail_ts: float,
+    green_signals: Sequence[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """Returns the newest [CI GREEN] signal that supersedes a CI failure alert, or None."""
+    target_short = _repo_short_name(repo)
+    target_branch = (branch or "").strip().lower()
+    target_sha = (sha or "").strip().lower()
+    if not target_short:
+        return None
+
+    ordered = sorted(
+        (g for g in (green_signals or ()) if isinstance(g, dict)),
+        key=lambda g: float(g.get("timestamp_utc") or 0.0),
+        reverse=True,
+    )
+    for green in ordered:
+        g_short = _repo_short_name(str(green.get("repo") or ""))
+        if g_short != target_short:
+            continue
+        g_branch = str(green.get("branch") or "").strip().lower()
+        if target_branch and g_branch and g_branch != target_branch:
+            continue
+        g_sha = str(green.get("sha") or "").strip().lower()
+        if not g_sha:
+            continue
+        g_ts = float(green.get("timestamp_utc") or 0.0)
+        same_sha = bool(target_sha) and (g_sha.startswith(target_sha) or target_sha.startswith(g_sha))
+        if fail_ts > 0.0 and g_ts > 0.0:
+            if g_ts >= fail_ts:
+                return green
+            continue
+        if not same_sha:
+            return green
+    return None
 
 
 def _normalize_thread_key(subject: str) -> str:
@@ -1119,6 +1189,13 @@ def query_post_briefing_email_delta(
             entry["workflow"] = ci_m.group("workflow").strip()
             entry["branch"] = ci_m.group("branch").strip()
             entry["sha"] = ci_m.group("sha").strip()
+        else:
+            green_info = parse_ci_green_subject(subj, timestamp_utc=ts)
+            if green_info:
+                entry["is_ci_green"] = True
+                entry["repo"] = green_info["repo"]
+                entry["branch"] = green_info["branch"]
+                entry["sha"] = green_info["sha"]
         return entry
 
     ci_all = [_format_entry(m, "ci_cd") for m in ci_msgs]
@@ -1610,7 +1687,7 @@ def _is_self_briefing_or_ci(subject: str, sender: str = "") -> Tuple[bool, bool]
         "orbit security daily operational briefing" in subj_low
         or "google ai daily briefing" in subj_low
     )
-    is_ci = any(k in comb_low for k in ("orbit-security", "cmfh009", "run failed"))
+    is_ci = any(k in comb_low for k in ("orbit-security", "cmfh009", "run failed", "[ci green]"))
     return is_self, is_ci
 
 
@@ -1758,11 +1835,71 @@ def triage_email_messages(
         if _normalize_thread_key(str(s))
     }
 
-    ci_alerts = [
-        sanitize_inbound_text(_clean_subject(w.subject), max_chars=500)
-        for w in getattr(digest, "work_items", [])
-        if any(k in f"{w.subject} {w.sender}".lower() for k in ("orbit-security", "cmfh009", "run failed", "secrets", "ci"))
-    ]
+    msg_ts_by_subj: Dict[str, float] = {}
+    green_by_key: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    for m in messages:
+        m_clean = _clean_single_line(str(getattr(m, "subject", "") or ""))
+        m_ts = _msg_epoch_ts(m)
+        if m_clean and m_ts > msg_ts_by_subj.get(m_clean.lower(), -1.0):
+            msg_ts_by_subj[m_clean.lower()] = m_ts
+        green_info = parse_ci_green_subject(m_clean, timestamp_utc=m_ts)
+        if green_info:
+            g_key = (
+                _repo_short_name(green_info["repo"]),
+                green_info["branch"].lower(),
+                green_info["sha"].lower(),
+            )
+            prev = green_by_key.get(g_key)
+            if prev is None or green_info["timestamp_utc"] >= float(prev.get("timestamp_utc") or 0.0):
+                green_by_key[g_key] = green_info
+
+    for w in getattr(digest, "work_items", []):
+        w_clean = _clean_single_line(str(getattr(w, "subject", "") or ""))
+        w_msg = msg_by_id.get(getattr(w, "message_id", None))
+        w_ts = _msg_epoch_ts(w_msg) if w_msg is not None else msg_ts_by_subj.get(w_clean.lower(), 0.0)
+        green_info = parse_ci_green_subject(w_clean, timestamp_utc=w_ts)
+        if green_info:
+            g_key = (
+                _repo_short_name(green_info["repo"]),
+                green_info["branch"].lower(),
+                green_info["sha"].lower(),
+            )
+            prev = green_by_key.get(g_key)
+            if prev is None or green_info["timestamp_utc"] >= float(prev.get("timestamp_utc") or 0.0):
+                green_by_key[g_key] = green_info
+
+    ci_green_signals = sorted(
+        green_by_key.values(),
+        key=lambda g: float(g.get("timestamp_utc") or 0.0),
+        reverse=True,
+    )
+
+    ci_alerts: List[str] = []
+    resolved_ci_alerts: List[str] = []
+    for w in getattr(digest, "work_items", []):
+        w_subj = getattr(w, "subject", "")
+        w_sender = getattr(w, "sender", "")
+        if not any(k in f"{w_subj} {w_sender}".lower() for k in ("orbit-security", "cmfh009", "run failed", "secrets", "ci")):
+            continue
+        clean_w_subj = _clean_single_line(str(w_subj or ""))
+        if is_ci_green_subject(clean_w_subj):
+            continue
+        sanitized_w = sanitize_inbound_text(clean_w_subj, max_chars=500)
+        ci_m = _GH_CI_SUBJECT_RE.match(clean_w_subj)
+        if ci_m and ci_green_signals:
+            w_msg = msg_by_id.get(getattr(w, "message_id", None))
+            fail_ts = _msg_epoch_ts(w_msg) if w_msg is not None else msg_ts_by_subj.get(clean_w_subj.lower(), 0.0)
+            superseding = find_superseding_ci_green(
+                repo=ci_m.group("repo").strip(),
+                branch=ci_m.group("branch").strip(),
+                sha=ci_m.group("sha").strip(),
+                fail_ts=fail_ts,
+                green_signals=ci_green_signals,
+            )
+            if superseding:
+                resolved_ci_alerts.append(f"{sanitized_w} [RESOLVED by CI GREEN {superseding['sha']}]")
+                continue
+        ci_alerts.append(sanitized_w)
     deal_threads = [
         sanitize_inbound_text(_clean_subject(d.subject), max_chars=500)
         for d in getattr(digest, "work_items", [])
@@ -1841,6 +1978,8 @@ def triage_email_messages(
         "historical_alerts_count": len(historical_urgent),
         "historical_alerts_sample": historical_urgent[:3],
         "ci_alerts": ci_alerts,
+        "resolved_ci_alerts": resolved_ci_alerts,
+        "ci_green_signals": ci_green_signals,
         "deal_threads": deal_threads,
         "total_financial_amount": total_fin,
         "financial_currency": "USD",
