@@ -45,6 +45,15 @@ def _isolate_stripe_env(monkeypatch):
     monkeypatch.delenv("STRIPE_WEBHOOK_SECRET", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _isolate_cloudflare_host_credentials(monkeypatch):
+    """Prevent unit tests from reading live host Cloudflare tokens or Wrangler OAuth files."""
+    monkeypatch.setenv("ORBIT_DISABLE_HOST_WRANGLER_OAUTH", "1")
+    monkeypatch.delenv("CLOUDFLARE_ANALYTICS_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_KV_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+
+
 _REPO_ROOT = str(Path(__file__).resolve().parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)

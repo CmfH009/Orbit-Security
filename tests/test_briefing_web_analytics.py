@@ -48,6 +48,31 @@ def test_query_cloudflare_web_analytics_unconfigured(monkeypatch):
     assert res["visits_7d"] == 0
 
 
+def test_host_wrangler_oauth_isolation_guardrail(monkeypatch, tmp_path):
+    """Autouse conftest fixture disables host Wrangler OAuth discovery while allowing explicit paths."""
+    import os
+    from orbit_briefing.system_collectors import _read_wrangler_oauth_token
+
+    assert os.getenv("ORBIT_DISABLE_HOST_WRANGLER_OAUTH") == "1"
+    assert os.getenv("CLOUDFLARE_ANALYTICS_TOKEN") is None
+    assert os.getenv("CLOUDFLARE_KV_TOKEN") is None
+    assert os.getenv("CLOUDFLARE_API_TOKEN") is None
+
+    fake_appdata = tmp_path / "AppData"
+    host_cfg = fake_appdata / "xdg.config" / ".wrangler" / "config" / "default.toml"
+    host_cfg.parent.mkdir(parents=True, exist_ok=True)
+    host_cfg.write_text('oauth_token = "host-secret-token"\n', encoding="utf-8")
+    monkeypatch.setenv("APPDATA", str(fake_appdata))
+
+    # Default discovery is blocked by ORBIT_DISABLE_HOST_WRANGLER_OAUTH=1
+    assert _read_wrangler_oauth_token() == ""
+    # Explicit config_path remains testable
+    assert _read_wrangler_oauth_token(config_path=host_cfg) == "host-secret-token"
+    # Unsetting the guard allows normal host discovery
+    monkeypatch.delenv("ORBIT_DISABLE_HOST_WRANGLER_OAUTH", raising=False)
+    assert _read_wrangler_oauth_token() == "host-secret-token"
+
+
 def test_query_cloudflare_web_analytics_prefers_analytics_token_from_dotenv(monkeypatch, tmp_path):
     monkeypatch.delenv("CLOUDFLARE_ANALYTICS_TOKEN", raising=False)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)

@@ -1505,6 +1505,8 @@ def _read_wrangler_oauth_token(config_path: Optional[Path] = None) -> str:
     if config_path is not None:
         candidates.append(Path(config_path))
     else:
+        if os.getenv("ORBIT_DISABLE_HOST_WRANGLER_OAUTH") == "1":
+            return ""
         appdata = os.getenv("APPDATA") or ""
         if appdata:
             candidates.append(Path(appdata) / "xdg.config" / ".wrangler" / "config" / "default.toml")
