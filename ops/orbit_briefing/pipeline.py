@@ -1077,11 +1077,18 @@ def render_markdown(
             if top_refs
             else "none yet"
         )
+        vitals = web_analytics.get("web_vitals_7d") or {}
+        vitals_parts = []
+        if "lcp_p75_ms" in vitals:
+            vitals_parts.append(f"LCP `{vitals['lcp_p75_ms']}ms`")
+        if "cls_p75" in vitals:
+            vitals_parts.append(f"CLS `{vitals['cls_p75']}`")
+        vitals_suffix = f" | **Vitals (p75):** {' · '.join(vitals_parts)}" if vitals_parts else ""
         web_analytics_line = (
             f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
             f"**24h:** `{pv24}` views (`{v24}` visits) | "
             f"**7d:** `{pv7}` views (`{v7}` visits) | "
-            f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}"
+            f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}{vitals_suffix}"
         )
     elif web_analytics.get("configured") and wa_status == "error":
         wa_err = str(web_analytics.get("error") or "query failed")
@@ -1089,7 +1096,7 @@ def render_markdown(
     else:
         web_analytics_line = (
             f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
-            "Not configured (set `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` in `.env`)"
+            "Not configured (set `CLOUDFLARE_ANALYTICS_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` in `.env`)"
         )
 
     feed_status = str(cal_tasks.get("feed_status") or "").strip()

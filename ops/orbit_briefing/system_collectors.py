@@ -1492,17 +1492,32 @@ def _read_dotenv_kv(env_path: Path) -> Dict[str, str]:
     return vals
 
 
+DEFAULT_ORBIT_ANALYTICS_HOSTS: Tuple[str, ...] = (
+    "cmfh009.github.io",
+    "orbit-security.pages.dev",
+)
+
+
 def query_cloudflare_web_analytics(
     *,
     token: Optional[str] = None,
     account_id: Optional[str] = None,
-    host: str = "cmfh009.github.io",
+    host: Optional[str] = None,
+    hosts: Optional[Sequence[str]] = None,
     env_path: Optional[Path] = None,
     timeout_sec: float = 15.0,
 ) -> Dict[str, Any]:
-    """Queries Cloudflare GraphQL Web Analytics (RUM) for 24h and 7d traffic on the GitHub Pages site."""
+    """Queries Cloudflare GraphQL Web Analytics (RUM) for 24h/7d traffic and Core Web Vitals across Orbit Security hosts."""
     import urllib.error
     import urllib.request
+
+    if hosts is not None:
+        resolved_hosts = [str(h).strip() for h in hosts if str(h).strip()]
+    elif host is not None and str(host).strip():
+        resolved_hosts = [str(host).strip()]
+    else:
+        resolved_hosts = list(DEFAULT_ORBIT_ANALYTICS_HOSTS)
+    host_label = resolved_hosts[0] if len(resolved_hosts) == 1 else " + ".join(resolved_hosts)
 
     dotenv_vals = _read_dotenv_kv(Path(env_path) if env_path is not None else (_REPO_ROOT / ".env"))
     resolved_token = (
@@ -1524,14 +1539,17 @@ def query_cloudflare_web_analytics(
 
     base_result: Dict[str, Any] = {
         "configured": bool(resolved_token and resolved_account),
-        "host": host,
+        "host": host_label,
+        "hosts": resolved_hosts,
         "status": "unconfigured",
         "pageviews_24h": 0,
         "visits_24h": 0,
         "pageviews_7d": 0,
         "visits_7d": 0,
+        "by_host_7d": {},
         "top_paths": [],
         "top_referrers": [],
+        "web_vitals_7d": {},
         "error": None,
     }
     if not resolved_token or not resolved_account:
@@ -1544,26 +1562,35 @@ def query_cloudflare_web_analytics(
     end_utc = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     query = """
-    query RumBriefing($accountTag: string, $host: string, $start24h: Time, $start7d: Time, $end: Time) {
+    query RumBriefing($accountTag: string, $hosts: [string!], $start24h: Time, $start7d: Time, $end: Time) {
       viewer {
         accounts(filter: {accountTag: $accountTag}) {
           last24h: rumPageloadEventsAdaptiveGroups(
             limit: 10
-            filter: {datetime_geq: $start24h, datetime_leq: $end, requestHost: $host}
+            filter: {datetime_geq: $start24h, datetime_leq: $end, requestHost_in: $hosts}
           ) {
             count
             sum { visits }
           }
           last7d: rumPageloadEventsAdaptiveGroups(
             limit: 10
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
           ) {
             count
             sum { visits }
           }
+          byHost7d: rumPageloadEventsAdaptiveGroups(
+            limit: 10
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+            orderBy: [count_DESC]
+          ) {
+            count
+            sum { visits }
+            dimensions { requestHost }
+          }
           topPaths: rumPageloadEventsAdaptiveGroups(
-            limit: 3
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+            limit: 5
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
             orderBy: [count_DESC]
           ) {
             count
@@ -1571,13 +1598,24 @@ def query_cloudflare_web_analytics(
             dimensions { requestPath }
           }
           topReferers: rumPageloadEventsAdaptiveGroups(
-            limit: 3
-            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost: $host}
+            limit: 5
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
             orderBy: [count_DESC]
           ) {
             count
             sum { visits }
             dimensions { refererHost }
+          }
+          vitals7d: rumWebVitalsEventsAdaptiveGroups(
+            limit: 5
+            filter: {datetime_geq: $start7d, datetime_leq: $end, requestHost_in: $hosts}
+          ) {
+            count
+            quantiles {
+              largestContentfulPaintP75
+              interactionToNextPaintP75
+              cumulativeLayoutShiftP75
+            }
           }
         }
       }
@@ -1588,7 +1626,7 @@ def query_cloudflare_web_analytics(
             "query": query,
             "variables": {
                 "accountTag": resolved_account,
-                "host": host,
+                "hosts": resolved_hosts,
                 "start24h": start_24h,
                 "start7d": start_7d,
                 "end": end_utc,
@@ -1619,6 +1657,13 @@ def query_cloudflare_web_analytics(
         base_result["visits_24h"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g24)
         base_result["pageviews_7d"] = sum(int(x.get("count", 0) or 0) for x in g7d)
         base_result["visits_7d"] = sum(int((x.get("sum") or {}).get("visits", 0) or 0) for x in g7d)
+        base_result["by_host_7d"] = {
+            str((x.get("dimensions") or {}).get("requestHost") or "unknown"): {
+                "pageviews": int(x.get("count", 0) or 0),
+                "visits": int((x.get("sum") or {}).get("visits", 0) or 0),
+            }
+            for x in (acct.get("byHost7d") or [])
+        }
         base_result["top_paths"] = [
             {
                 "path": str((x.get("dimensions") or {}).get("requestPath") or "/"),
@@ -1635,6 +1680,20 @@ def query_cloudflare_web_analytics(
             }
             for x in (acct.get("topReferers") or [])[:3]
         ]
+        vitals_rows = acct.get("vitals7d") or []
+        if vitals_rows:
+            q_map = (vitals_rows[0] or {}).get("quantiles") or {}
+            lcp_us = q_map.get("largestContentfulPaintP75")
+            inp_us = q_map.get("interactionToNextPaintP75")
+            cls_val = q_map.get("cumulativeLayoutShiftP75")
+            vitals_out: Dict[str, Any] = {}
+            if isinstance(lcp_us, (int, float)) and lcp_us >= 0:
+                vitals_out["lcp_p75_ms"] = round(float(lcp_us) / 1000.0)
+            if isinstance(inp_us, (int, float)) and inp_us >= 0:
+                vitals_out["inp_p75_ms"] = round(float(inp_us) / 1000.0)
+            if isinstance(cls_val, (int, float)) and cls_val >= 0:
+                vitals_out["cls_p75"] = round(float(cls_val), 3)
+            base_result["web_vitals_7d"] = vitals_out
         base_result["status"] = "ok"
         return base_result
     except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:

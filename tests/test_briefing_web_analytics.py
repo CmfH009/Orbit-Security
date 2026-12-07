@@ -112,6 +112,50 @@ def test_query_cloudflare_web_analytics_parses_graphql():
     assert res["top_referrers"][1] == {"referrer": "github.com", "pageviews": 6, "visits": 3}
 
 
+def test_query_cloudflare_web_analytics_aggregates_both_hosts_and_vitals():
+    mock_gql = {
+        "data": {
+            "viewer": {
+                "accounts": [
+                    {
+                        "last24h": [{"count": 6, "sum": {"visits": 6}}],
+                        "last7d": [{"count": 103, "sum": {"visits": 100}}],
+                        "byHost7d": [
+                            {"count": 71, "sum": {"visits": 70}, "dimensions": {"requestHost": "cmfh009.github.io"}},
+                            {"count": 32, "sum": {"visits": 30}, "dimensions": {"requestHost": "orbit-security.pages.dev"}},
+                        ],
+                        "topPaths": [
+                            {"count": 27, "sum": {"visits": 26}, "dimensions": {"requestPath": "/Orbit-Security/"}},
+                        ],
+                        "topReferers": [
+                            {"count": 94, "sum": {"visits": 94}, "dimensions": {"refererHost": ""}},
+                        ],
+                        "vitals7d": [
+                            {
+                                "count": 68,
+                                "quantiles": {
+                                    "largestContentfulPaintP75": 2480000,
+                                    "interactionToNextPaintP75": 136000,
+                                    "cumulativeLayoutShiftP75": 0.001,
+                                },
+                            }
+                        ],
+                    }
+                ]
+            }
+        },
+        "errors": None,
+    }
+    with patch("urllib.request.urlopen", return_value=_FakeResponse(mock_gql)):
+        res = query_cloudflare_web_analytics(token="test-token", account_id="test-account-id")
+
+    assert res["status"] == "ok"
+    assert res["hosts"] == ["cmfh009.github.io", "orbit-security.pages.dev"]
+    assert res["pageviews_7d"] == 103
+    assert res["by_host_7d"]["orbit-security.pages.dev"] == {"pageviews": 32, "visits": 30}
+    assert res["web_vitals_7d"] == {"lcp_p75_ms": 2480, "inp_p75_ms": 136, "cls_p75": 0.001}
+
+
 def test_query_cloudflare_web_analytics_handles_network_error():
     with patch("urllib.request.urlopen", side_effect=OSError("network down")):
         res = query_cloudflare_web_analytics(
