@@ -1,99 +1,101 @@
-# 🛡️ Orbit Security: Attack Surface & Subdomain Hygiene Sentinel
+# 🛡️ Orbit Security: Passive Attack Surface & Perimeter Hygiene Auditor
 
 [![Orbit Security Perimeter Sentinel](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml/badge.svg)](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/CmfH009/Orbit-Security?color=cyan&label=release)](https://github.com/CmfH009/Orbit-Security/releases/latest)
 [![PyPI version](https://img.shields.io/pypi/v/orbit-security?color=10B981&label=PyPI)](https://pypi.org/project/orbit-security/)
 [![License: AGPL-3.0-or-later OR Commercial](https://img.shields.io/badge/License-AGPLv3%20%2F%20Commercial-10B981.svg)](LICENSE)
-[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
-[![Live Demo & Fleet Center](https://img.shields.io/badge/Fleet%20Center-Live%20Demo-10B981)](https://cmfh009.github.io/Orbit-Security/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Live Browser Scanner](https://img.shields.io/badge/Live%20DoH%20Scanner-Try%20Now-10B981)](https://orbit-security.pages.dev/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
 
-**Orbit Security** is an autonomous external perimeter auditor and attack surface sentinel built for web design, development, and digital marketing agencies. It monitors client domains for dangling CNAME takeovers, email spoofing risks (DMARC/SPF), exposed environment secrets (`.env`, `.git`), and expiring SSL certificates—automatically compiling co-branded, white-label monthly audit PDFs that agencies send to their clients to justify and elevate their recurring monthly maintenance retainers.
+**Orbit Security** is a passive external perimeter auditor and CI/CD security gate in Python 3.12+ built for engineering teams, sysadmins, and web agencies. It detects dangling CNAME subdomain takeovers (52 providers / 76 distinct fingerprints), email spoofing gaps (DMARC/SPF/CAA), Certificate Transparency shadow certs (`--tls-ct`), passive WordPress/CMS KEV risk (`--cms-kev`), and exposed files (`.env`, `.git`) using read-only checks with zero cloud write keys required.
+
+- **Try in browser (zero backend, RFC-8484 DoH):** <https://orbit-security.pages.dev/> (GitHub Pages mirror: <https://cmfh009.github.io/Orbit-Security/>)
+- **Try in Google Colab (zero local install):** [Open Colab Notebook](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
+- **Reproducible Benchmark & Raw JSON:** [`docs/benchmark/BENCHMARK.md`](docs/benchmark/BENCHMARK.md) · <https://orbit-security.pages.dev/benchmark/>
 
 ---
 
-## 📍 Project Status & Roadmap
+## 🚀 Quickstart (30 Seconds)
 
-| Artifact | What it is |
-|---|---|
-| [`ROADMAP.md`](ROADMAP.md) | Phase plan (Trust Surface → Product Integrity → Revenue Loop → AI-Search Authority → Scale & Harden) with owners, exit gates, risk register and a 14-day view |
-| [`SECURITY.md`](SECURITY.md) | Coordinated Vulnerability Disclosure policy, RFC 9116 `security.txt`, and CFAA Safe Harbor rules of engagement |
-| [`LICENSING.md`](LICENSING.md) | Plain-English Dual-License (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) & CI/CD FAQ |
-| Live showcase | <https://cmfh009.github.io/Orbit-Security/> · About: <https://cmfh009.github.io/Orbit-Security/about.html> |
-
-**Shipped in `v1.4.0` (building on `v1.3.1`):** Dual-license stack (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) with automated SPDX CI gate, perimeter SSRF/CLI/CI/billing/CSP security hardening, offline Ed25519 commercial licensing (`orbit-security license`) with Cloudflare Worker Web Crypto minting, AGPLv3 Section 7(b) attribution vs `--white-label` output gating, deterministic SHA-256 `audit_receipt` provenance, live Cloudflare Pages enforcing CSP + 7/7 HTTP security headers (`100/100 Grade A+`, `0` header warnings), passive TLS/CT expiry & shadow-cert monitoring (`--tls-ct`), versioned fleet baseline diff (`orbit-security diff`), passive WordPress/CMS KEV risk mapping (`--cms-kev`), composite GitHub Action (`CmfH009/Orbit-Security@v1.4.0`) with sticky PR scorecards and SARIF 2.1.0 export, scheduled 1st-of-month PDF dispatch (`orbit-security monthly-dispatch`), MainWP `1.4.0` connector, and a zero-install Google Colab audit notebook.
-
----
-
-## ⚖️ Open-Core Model: Free Self-Hosted CLI vs. Managed Agency Cloud
-
-Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
-
-| What you get | Free Self-Hosted (`v1.4.0`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
-|---|---|---|
-| **Core Scanner & Fixpacks** | Full Python 3.13 CLI, passive DoH/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
-| **Scheduling & Operations** | DIY — you install Python 3.13, maintain cron jobs across client lists, and fix breakages | **Zero ops** — continuous scans across 15, 40, or 100 client domains without touching a terminal |
-| **White-Label Delivery** | Manual PDF generation and email delivery | Hosted co-branded portals, custom logo/palette, and automated 1st-of-month executive PDF dispatch |
-| **Alerting & Support** | DIY webhook/Slack wiring | Dedicated Slack/webhook drift alerts, priority support, and custom SLA/security reviews (Pro tier) |
-
-Busy Shopify and WordPress agencies pay **$59/mo ($1.48/site)** to skip maintaining scripts and cron jobs and hand clients branded monthly reports on `$250/mo` care plans. -> [Start Managed Plan](https://cmfh009.github.io/Orbit-Security/#pricing)
-
-### Dual Licensing (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`)
-
-Starting after `v1.3.1` (for `v1.4.0` onward), Orbit Security is dual-licensed by **Carson (CmfH009)**:
-
-- **Open Source (`$0`):** [`LICENSE`](LICENSE) (`AGPL-3.0-or-later`). All scanning, DNS/DMARC/takeover checks, TLS/CT monitoring, CMS/KEV mapping, MainWP connector, and GitHub Action CI/CD gates are 100% free. Running the CLI or GitHub Action against your own repositories or client domains **never** triggers AGPLv3 copyleft on your code or websites (see [`LICENSING.md`](LICENSING.md)).
-- **Commercial License (`$29 / $59 / $99 per mo` or Custom OEM):** [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md) (`LicenseRef-Orbit-Commercial`). Unlocks clean `--white-label` removal of AGPLv3 Section 7(b) output attribution, hosted SaaS/network modifications without Section 13 source disclosure, and non-AGPL redistribution.
-- **Historical Boundary:** Releases `v1.3.1` (`2aa6df6`) and earlier remain permanently licensed under the MIT License.
-- **Governance & Attribution:** See [`NOTICE`](NOTICE) (Section 7(b) attribution and third-party notices), [`TRADEMARKS.md`](TRADEMARKS.md) (brand & Astro-Cat rules), [`CLA.md`](CLA.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
-
----
-
-## 🎯 The Daily Micro-Revenue Model ($10 – $100/day)
-
-Agencies charge 20–100+ clients between **$150 and $350/month** for "Website Maintenance & Care Plans". However, clients frequently ask: *"What are we paying you for if the site hasn't changed?"*
-
-By delivering a co-branded, high-polish Security & Perimeter Audit on the 1st of every month:
-1. **The agency protects and justifies their retainer revenue.**
-2. **You charge the agency $29 – $99/month.**
-3. **With just 15 to 25 agency accounts, you generate a reliable $50/day ($1,500/month) with near-zero marginal cost and virtually zero churn.**
-
----
-
-## 🚀 Quickstart
-
-### Try Zero-Install in Google Colab
-
-Run an authorized white-label perimeter audit (Markdown, JSON baseline, executive PDF, and DNS fixpack ZIP) directly in your browser with no local Python setup:
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
-
-### 0. Install the CLI (any machine)
-
-```powershell
+```bash
 pip install orbit-security
+orbit-security scan example.com --tls-ct --cms-kev --output-md audit.md
 ```
 
-That installs three entry points: `orbit-security` (full CLI), `orbit-recon` (standalone perimeter recon) and `agency-sentry`.
+`pip install orbit-security` (published via PyPI OIDC Trusted Publisher) installs three commands: `orbit-security` (full CLI + fleet diff + PDF/SARIF reports), `orbit-recon` (standalone perimeter scanner), and `agency-sentry`.
 
-> **PyPI & Source Install:** `orbit-security` is published on PyPI with OIDC Sigstore attestations (`pip install orbit-security`). To test unreleased `main` commits, run `pip install "orbit-security @ git+https://github.com/CmfH009/Orbit-Security.git"`.
+```bash
+# Diff current fleet posture against a saved baseline and alert on net-new drift only
+orbit-security diff --baseline baseline.json --targets-file domains.txt --slack-webhook "$SLACK_URL"
 
-### 1. Installation (development)
-```powershell
+# Generate an executive PDF report and BIND/Terraform DNS fixpack for a client domain
+orbit-security scan myclient.com --agency-name "Apex Digital Studio" --output-pdf client_audit.pdf
+
+# Install unreleased main branch directly from GitHub
+pip install "orbit-security @ git+https://github.com/CmfH009/Orbit-Security.git"
+```
+
+### Development Install
+```bash
 git clone https://github.com/CmfH009/Orbit-Security.git
 cd Orbit-Security
 uv sync
 ```
 
-### 2. Run a Live Audit
-```powershell
-uv run orbit-security scan example.com --agency-name "Apex Digital Studio" --output-pdf audit.pdf --output-md audit.md
-```
+---
 
-### 3. Specify Target Subdomains
-```powershell
-uv run orbit-security scan myclient.com --subdomains "staging.myclient.com,promo.myclient.com,dev.myclient.com" --output-pdf client_audit.pdf
-```
+## 📊 Reproducible Benchmark (Measured, Not Asserted Claims)
+
+Every number below comes from a single reproducible harness (`scripts/run_benchmark.py`) with raw JSON published beside it in [`docs/benchmark/benchmark_results.json`](docs/benchmark/benchmark_results.json) (see full limits and caveats in [`docs/benchmark/BENCHMARK.md`](docs/benchmark/BENCHMARK.md)):
+
+| Measurement | Measured Value | Notes |
+|---|---|---|
+| **Active Audit Latency (median)** | `4.06 s` | Network + scanner work; `19.19 s` wall clock with hard `1 req/s` politeness throttle |
+| **Takeover Signatures** | `52` providers / `76` fingerprints | `69` dangling hostname classes; requires both CNAME match and provider fingerprint/NXDOMAIN |
+| **Exploitability Grading vs Noise** | `447 / 514` (`87%`) hygiene-only | Replayed over `52` stored audits; rescued `13 / 18` domains from false D/F grades |
+| **False-Positive & SSRF Guards** | `21 / 21` guard tests passing | Blocks loopback/private/cloud-metadata IPs, `13` static CDN suffixes, `8` parked-page patterns |
+
+---
+
+## 📍 Project Artifacts & v1.4.0 Capabilities
+
+| Artifact | What it is |
+|---|---|
+| [`ROADMAP.md`](ROADMAP.md) | Release milestones, completed gates, and current execution plan |
+| [`SECURITY.md`](SECURITY.md) | Coordinated Vulnerability Disclosure policy, RFC 9116 `security.txt`, and Safe Harbor rules |
+| [`LICENSING.md`](LICENSING.md) | Plain-English Dual-License (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`) & CI/CD FAQ |
+| [`integrations/mainwp-orbit-security/`](integrations/mainwp-orbit-security/) | Native MainWP `1.4.0` WordPress agency dashboard extension (ZIP attached to GitHub Releases) |
+
+**What ships in `v1.4.0`:**
+- **Passive Perimeter Engine:** 52-provider dangling CNAME takeover checks, RFC 7489 DMARC/SPF/CAA checks, exposed `.env`/`.git` screening, socket TLS expiry + `crt.sh` Certificate Transparency shadow-cert deltas (`--tls-ct`), and passive WordPress/CMS CISA KEV risk mapping (`--cms-kev`).
+- **Drift Detection & Fixpacks:** Versioned fleet baseline JSON diff (`orbit-security diff`) with Slack/Discord/HMAC-SHA256 webhooks, deterministic SHA-256 `audit_receipt` provenance, and copy-ready BIND/Terraform DNS fixpacks.
+- **CI/CD & Agency Connectors:** Composite GitHub Action (`CmfH009/Orbit-Security@v1.4.0`) with static AST/secrets/KEV gating, sticky PR scorecards, `.orbit-baseline.json` suppression, SARIF 2.1.0 export, scheduled 1st-of-month PDF dispatch (`orbit-security monthly-dispatch`), and MainWP `1.4.0` connector.
+- **Hardening & Offline Licensing:** Enforced SSRF host/IP blocking, Cloudflare Pages enforcing CSP + 7/7 security headers (`100/100 Grade A+`), and zero-phone-home offline Ed25519 commercial license verification (`orbit-security license`).
+
+---
+
+## ⚖️ Open-Core Model & Dual Licensing
+
+Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
+
+| Capability | Free Self-Hosted (`v1.4.0`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
+|---|---|---|
+| **Core Scanner & Fixpacks** | Full Python 3.12+ CLI, passive DoH/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
+| **Scheduling & Operations** | Self-hosted CLI/cron across your own domain list | Continuous monitoring across 15, 40, or 100 client domains |
+| **White-Label Delivery** | Reports include standard AGPLv3 attribution | Clean `--white-label` client PDFs, hosted co-branded portals, automated 1st-of-month dispatch |
+| **Alerting & Support** | Self-configured Slack/Discord/HMAC webhooks | Priority support and custom SLA/security reviews (Pro tier) |
+
+Details & plans: <https://orbit-security.pages.dev/#pricing>
+
+### Dual Licensing (`AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial`)
+
+Starting with `v1.4.0`, Orbit Security is dual-licensed by **Carson Haynes (CmfH009)**:
+
+- **Open Source (`$0`):** [`LICENSE`](LICENSE) (`AGPL-3.0-or-later`). All scanning, DNS/DMARC/takeover checks, TLS/CT monitoring, CMS/KEV mapping, MainWP connector, and GitHub Action CI/CD gates are 100% free. Running the CLI or GitHub Action against your own repositories or client domains **never** triggers AGPLv3 copyleft on your code or websites (see [`LICENSING.md`](LICENSING.md)).
+- **Commercial License (`$29 / $59 / $99 per mo` or Custom OEM):** [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md) (`LicenseRef-Orbit-Commercial`). Unlocks clean `--white-label` removal of AGPLv3 Section 7(b) output attribution, hosted SaaS/network modifications without Section 13 source disclosure, and non-AGPL redistribution via offline Ed25519 license keys.
+- **Historical Boundary:** Releases `v1.3.1` (`2aa6df6`) and earlier remain permanently licensed under the MIT License.
+- **Governance & Attribution:** See [`NOTICE`](NOTICE) (Section 7(b) attribution and third-party notices), [`TRADEMARKS.md`](TRADEMARKS.md), [`CLA.md`](CLA.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

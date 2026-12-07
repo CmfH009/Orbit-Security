@@ -5345,6 +5345,9 @@ ${payload.url}`;
             } else if (action === 'set-scan-target') {
                 if (el.dataset.scSfx === 'blip' && window.SimpleCat && SimpleCat.playBlip) SimpleCat.playBlip();
                 if (typeof setScanTarget === 'function') setScanTarget(el.dataset.domain);
+                if (typeof handleAuditRequest === 'function') {
+                    handleAuditRequest({ preventDefault() {} });
+                }
             } else if (action === 'hud-pdf') {
                 if (typeof runRealScanAndGeneratePdfFromHUD === 'function') {
                     runRealScanAndGeneratePdfFromHUD(el.dataset.domain, Number(el.dataset.score), el.dataset.grade);
