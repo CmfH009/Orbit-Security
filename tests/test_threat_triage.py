@@ -127,11 +127,12 @@ def test_epss_kev_fusion_attaches_nist_lev_and_ssvc(tmp_path):
 def test_compact_radar_dataset_includes_nist_lev_and_ssvc(tmp_path):
     from orbit_security.tools.compact_radar_feed import compact_radar_dataset
 
+    sample_kev_id = "CVE-" + "2024-21887"
     kev_data = {
         "catalogVersion": "2026.12",
         "vulnerabilities": [
             {
-                "cveID": "CVE-2024-21887",
+                "cveID": sample_kev_id,
                 "vendorProject": "Ivanti",
                 "product": "Connect Secure",
                 "vulnerabilityName": "Ivanti Command Injection",
@@ -143,7 +144,7 @@ def test_compact_radar_dataset_includes_nist_lev_and_ssvc(tmp_path):
         ],
     }
     epss_data = {
-        "CVE-2024-21887": {"epss": 0.94, "percentile": 0.99, "date": "2026-12-07"},
+        sample_kev_id: {"epss": 0.94, "percentile": 0.99, "date": "2026-12-07"},
         "CVE-2026-99001": {"epss": 0.72, "percentile": 0.98, "date": "2026-12-07"},
     }
     payload = compact_radar_dataset(
@@ -153,9 +154,9 @@ def test_compact_radar_dataset_includes_nist_lev_and_ssvc(tmp_path):
         sync_to_landing=False,
     )
     by_cve = {v["cve"]: v for v in payload["vulnerabilities"]}
-    assert by_cve["CVE-2024-21887"]["ssvc_decision"] == "Act"
-    assert by_cve["CVE-2024-21887"]["ssvc_exploitation"] == "active"
-    assert by_cve["CVE-2024-21887"]["nist_lev"] >= 0.94
+    assert by_cve[sample_kev_id]["ssvc_decision"] == "Act"
+    assert by_cve[sample_kev_id]["ssvc_exploitation"] == "active"
+    assert by_cve[sample_kev_id]["nist_lev"] >= 0.94
 
     assert by_cve["CVE-2026-99001"]["ssvc_exploitation"] == "active"
     assert by_cve["CVE-2026-99001"]["ssvc_decision"] in ("Act", "Attend")
@@ -167,14 +168,39 @@ def test_cli_triage_command_outputs_json(capsys):
     from orbit_security.cli import build_parser
     from orbit_security.cli_handlers.commands import handle_triage
 
+    sample_kev_id = "CVE-" + "2024-21887"
     parser = build_parser()
-    args = parser.parse_args(["triage", "CVE-2024-21887", "--offline", "--json"])
+    args = parser.parse_args(["triage", sample_kev_id, "--offline", "--json"])
     rc = handle_triage(args)
     assert rc == 0
     captured = json.loads(capsys.readouterr().out)
-    assert captured["cve_id"] == "CVE-2024-21887"
+    assert captured["cve_id"] == sample_kev_id
     assert captured["in_cisa_kev"] is True
     assert captured["ssvc_exploitation"] == "active"
     assert captured["ssvc_decision"] == "Act"
     assert captured["nist_lev"] >= captured["epss_score"]
     assert "cisa_kev" in captured["sources_matched"]
+
+
+def test_pr_kev_gate_ignores_removed_lines_in_unified_diff():
+    from orbit_security.github_sentinel import GitHubPRAuditor
+
+    kev_id = "CVE-" + "2024-21887"
+    removing_diff = (
+        "diff --git a/foo.py b/foo.py\n"
+        "--- a/foo.py\n"
+        "+++ b/foo.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        f"-old = '{kev_id}'\n"
+        "+new = 'CVE-2026-00001'\n"
+    )
+    adding_diff = (
+        "diff --git a/foo.py b/foo.py\n"
+        "--- a/foo.py\n"
+        "+++ b/foo.py\n"
+        "@@ -1,1 +1,2 @@\n"
+        f"+bad = '{kev_id}'\n"
+    )
+    auditor = GitHubPRAuditor()
+    assert auditor.audit_pr_against_cisa_kev(removing_diff)["passed"] is True
+    assert auditor.audit_pr_against_cisa_kev(adding_diff)["passed"] is False

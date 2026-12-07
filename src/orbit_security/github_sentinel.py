@@ -320,11 +320,22 @@ class GitHubPRAuditor:
         # Always include canonical critical KEVs in offline baseline
         kev_set.update({"CVE-2024-21887", "CVE-2021-44228", "CVE-2024-3400", "CVE-2023-4966"})
 
-        cve_refs = {m.upper() for m in re.findall(r"CVE-\d{4}-\d{4,7}", diff_content or "", re.IGNORECASE)}
+        raw_diff = diff_content or ""
+        diff_lines = raw_diff.splitlines()
+        is_unified_diff = any(
+            line.startswith(("diff --git ", "@@ ", "+++ ", "--- ")) for line in diff_lines
+        )
+        scan_text = (
+            "\n".join(line[1:] for line in diff_lines if line.startswith("+") and not line.startswith("+++"))
+            if is_unified_diff
+            else raw_diff
+        )
+
+        cve_refs = {m.upper() for m in re.findall(r"CVE-\d{4}-\d{4,7}", scan_text, re.IGNORECASE)}
         matched_kev = sorted(cve_refs.intersection(kev_set))
 
         vulnerable_pkg_hits: List[str] = []
-        if re.search(r"log4j-core\s*==\s*2\.(0|1[0-4])\.", diff_content or "", re.IGNORECASE):
+        if re.search(r"log4j-core\s*==\s*2\.(0|1[0-4])\.", scan_text, re.IGNORECASE):
             vulnerable_pkg_hits.append("log4j-core<2.15.0 (CVE-2021-44228)")
             if "CVE-2021-44228" not in matched_kev:
                 matched_kev.append("CVE-2021-44228")

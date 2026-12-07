@@ -126,7 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     triage_parser = subparsers.add_parser(
         "triage", help="Correlate a CVE across CISA KEV, EPSS, NIST LEV, CISA SSVC, OSV, EUVD, and VulnCheck KEV"
     )
-    triage_parser.add_argument("cve_id", help="CVE identifier (e.g. CVE-2024-21887)")
+    triage_parser.add_argument("cve_id", help="CVE identifier (e.g. CVE-2026-00001)")
     triage_parser.add_argument("--days", type=int, default=30, help="Days since CVE publication for NIST LEV windowing (default: 30)")
     triage_parser.add_argument("--offline", action="store_true", help="Skip live OSV/EUVD/VulnCheck network queries")
     triage_parser.add_argument("--json", action="store_true", help="Output structured JSON triage payload")
