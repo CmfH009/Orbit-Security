@@ -69,6 +69,7 @@ from .system_collectors import (
     live_collector_adapters,
     probe_workspace_critic_evidence,
     query_campaign_outreach,
+    query_cloudflare_funnel_kv,
     query_cloudflare_web_analytics,
     query_daemon_health,
     query_geo_panel_telemetry,
@@ -143,6 +144,7 @@ __all__ = [
     "query_campaign_outreach",
     "query_live_github_ci_status",
     "query_geo_panel_telemetry",
+    "query_cloudflare_funnel_kv",
     "query_cloudflare_web_analytics",
     "probe_workspace_critic_evidence",
 ]

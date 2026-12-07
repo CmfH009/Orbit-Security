@@ -1084,11 +1084,21 @@ def render_markdown(
         if "cls_p75" in vitals:
             vitals_parts.append(f"CLS `{vitals['cls_p75']}`")
         vitals_suffix = f" | **Vitals (p75):** {' · '.join(vitals_parts)}" if vitals_parts else ""
+        funnel_kv = web_analytics.get("funnel_kv") or {}
+        funnel_suffix = ""
+        if funnel_kv.get("status") == "ok":
+            fev7 = int(funnel_kv.get("events_7d", 0) or 0)
+            by_step = funnel_kv.get("by_step_7d") or {}
+            if by_step:
+                step_summary = ", ".join(f"{k}: {v}" for k, v in list(by_step.items())[:3])
+                funnel_suffix = f" | **Funnel (7d):** `{fev7}` (`{step_summary}`)"
+            else:
+                funnel_suffix = f" | **Funnel (7d):** `{fev7}`"
         web_analytics_line = (
             f"- **Website Traffic (`{wa_host}` · Cloudflare Web Analytics):** "
             f"**24h:** `{pv24}` views (`{v24}` visits) | "
             f"**7d:** `{pv7}` views (`{v7}` visits) | "
-            f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}{vitals_suffix}"
+            f"**Top Path:** {top_path_str} | **Top Referrer:** {top_ref_str}{vitals_suffix}{funnel_suffix}"
         )
     elif web_analytics.get("configured") and wa_status == "error":
         wa_err = str(web_analytics.get("error") or "query failed")

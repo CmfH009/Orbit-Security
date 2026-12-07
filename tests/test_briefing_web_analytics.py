@@ -18,6 +18,7 @@ from orbit_briefing import (
     BriefingConfig,
     BriefingEngine,
     CollectorAdapters,
+    query_cloudflare_funnel_kv,
     query_cloudflare_web_analytics,
 )
 
@@ -65,7 +66,7 @@ def test_query_cloudflare_web_analytics_prefers_analytics_token_from_dotenv(monk
         return _FakeResponse({"data": {"viewer": {"accounts": [{}]}}, "errors": None})
 
     with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
-        res = query_cloudflare_web_analytics(env_path=env_file)
+        res = query_cloudflare_web_analytics(env_path=env_file, include_funnel_kv=False)
 
     assert res["configured"] is True
     assert res["status"] == "ok"
@@ -154,6 +155,87 @@ def test_query_cloudflare_web_analytics_aggregates_both_hosts_and_vitals():
     assert res["pageviews_7d"] == 103
     assert res["by_host_7d"]["orbit-security.pages.dev"] == {"pageviews": 32, "visits": 30}
     assert res["web_vitals_7d"] == {"lcp_p75_ms": 2480, "inp_p75_ms": 136, "cls_p75": 0.001}
+
+
+class _RawResponse:
+    def __init__(self, text: str) -> None:
+        self._raw = text.encode("utf-8")
+
+    def read(self) -> bytes:
+        return self._raw
+
+    def __enter__(self) -> "_RawResponse":
+        return self
+
+    def __exit__(self, *_args) -> bool:
+        return False
+
+
+def test_query_cloudflare_funnel_kv_aggregates_24h_and_7d():
+    keys_payload = {
+        "success": True,
+        "result": [
+            {"name": "funnel:2026-12-06:audit_run"},
+            {"name": "funnel:2026-12-03:audit_run"},
+            {"name": "funnel:2026-12-06:cta_click"},
+            {"name": "funnel:2026-11-01:audit_run"},  # older than 7d -> excluded
+        ],
+    }
+    values_by_suffix = {
+        "funnel%3A2026-12-06%3Aaudit_run": "2",
+        "funnel%3A2026-12-03%3Aaudit_run": "3",
+        "funnel%3A2026-12-06%3Acta_click": "1",
+    }
+
+    def _fake_urlopen(req, timeout=10.0):
+        url = req.full_url
+        if "/keys?" in url:
+            return _FakeResponse(keys_payload)
+        for suffix, val in values_by_suffix.items():
+            if url.endswith(suffix):
+                return _RawResponse(val)
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+        res = query_cloudflare_funnel_kv(
+            token="kv-token",
+            account_id="acct-1",
+            namespace_id="ns-1",
+            now_utc=datetime.datetime(2026, 12, 6, 22, 0, tzinfo=datetime.timezone.utc),
+        )
+
+    assert res["status"] == "ok"
+    assert res["events_24h"] == 3
+    assert res["events_7d"] == 6
+    assert res["by_step_24h"] == {"audit_run": 2, "cta_click": 1}
+    assert res["by_step_7d"] == {"audit_run": 5, "cta_click": 1}
+
+
+def test_briefing_engine_renders_funnel_kv_and_vitals():
+    adapters = CollectorAdapters.in_memory(
+        web_analytics={
+            "configured": True,
+            "status": "ok",
+            "host": "cmfh009.github.io + orbit-security.pages.dev",
+            "pageviews_24h": 6,
+            "visits_24h": 6,
+            "pageviews_7d": 103,
+            "visits_7d": 100,
+            "top_paths": [{"path": "/Orbit-Security/", "pageviews": 27, "visits": 26}],
+            "top_referrers": [{"referrer": "Direct", "pageviews": 94, "visits": 94}],
+            "web_vitals_7d": {"lcp_p75_ms": 2492, "cls_p75": 0.0},
+            "funnel_kv": {
+                "status": "ok",
+                "events_24h": 1,
+                "events_7d": 1,
+                "by_step_7d": {"audit_run": 1},
+            },
+        }
+    )
+    engine = BriefingEngine(adapters=adapters)
+    result = engine.run(BriefingConfig(now=datetime.datetime(2026, 12, 6, 9, 0), dry_run=True))
+    assert "LCP `2492ms`" in result.markdown
+    assert "Funnel (7d):** `1` (`audit_run: 1`)" in result.markdown
 
 
 def test_query_cloudflare_web_analytics_handles_network_error():

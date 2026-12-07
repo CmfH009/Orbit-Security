@@ -1496,6 +1496,163 @@ DEFAULT_ORBIT_ANALYTICS_HOSTS: Tuple[str, ...] = (
     "cmfh009.github.io",
     "orbit-security.pages.dev",
 )
+DEFAULT_ORBIT_FUNNEL_KV_ID = "304beb55d8a64b119b3d4011d42ce1da"
+
+
+def _read_wrangler_oauth_token(config_path: Optional[Path] = None) -> str:
+    """Reads the local Wrangler v4 OAuth bearer token if present on disk."""
+    candidates: List[Path] = []
+    if config_path is not None:
+        candidates.append(Path(config_path))
+    else:
+        appdata = os.getenv("APPDATA") or ""
+        if appdata:
+            candidates.append(Path(appdata) / "xdg.config" / ".wrangler" / "config" / "default.toml")
+        candidates.append(Path.home() / ".config" / ".wrangler" / "config" / "default.toml")
+
+    for path in candidates:
+        try:
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            m = re.search(r'^\s*oauth_token\s*=\s*"([^"]+)"', text, re.MULTILINE)
+            if m and m.group(1).strip():
+                return m.group(1).strip()
+        except OSError:
+            continue
+    return ""
+
+
+def _resolve_orbit_funnel_kv_id(wrangler_toml: Optional[Path] = None) -> str:
+    """Reads ORBIT_FUNNEL_KV namespace id from wrangler.toml with safe default."""
+    path = Path(wrangler_toml) if wrangler_toml is not None else (_REPO_ROOT / "wrangler.toml")
+    try:
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            m = re.search(
+                r'binding\s*=\s*"ORBIT_FUNNEL_KV"\s*[\r\n]+\s*id\s*=\s*"([^"]+)"',
+                text,
+            )
+            if m and m.group(1).strip():
+                return m.group(1).strip()
+    except OSError:
+        pass
+    return DEFAULT_ORBIT_FUNNEL_KV_ID
+
+
+def query_cloudflare_funnel_kv(
+    *,
+    token: Optional[str] = None,
+    account_id: Optional[str] = None,
+    namespace_id: Optional[str] = None,
+    env_path: Optional[Path] = None,
+    wrangler_config_path: Optional[Path] = None,
+    now_utc: Optional[datetime.datetime] = None,
+    timeout_sec: float = 10.0,
+) -> Dict[str, Any]:
+    """Queries Cloudflare ORBIT_FUNNEL_KV for 24h and 7d funnel step counts (e.g. audit_run)."""
+    dotenv_vals = _read_dotenv_kv(Path(env_path) if env_path is not None else (_REPO_ROOT / ".env"))
+    resolved_account = (
+        account_id
+        if account_id is not None
+        else (os.getenv("CLOUDFLARE_ACCOUNT_ID") or dotenv_vals.get("CLOUDFLARE_ACCOUNT_ID") or "")
+    ).strip()
+    resolved_token = (
+        token
+        if token is not None
+        else (
+            os.getenv("CLOUDFLARE_KV_TOKEN")
+            or dotenv_vals.get("CLOUDFLARE_KV_TOKEN")
+            or _read_wrangler_oauth_token(wrangler_config_path)
+        )
+    ).strip()
+    resolved_ns = (
+        namespace_id
+        if namespace_id is not None
+        else (
+            os.getenv("ORBIT_FUNNEL_KV_ID")
+            or dotenv_vals.get("ORBIT_FUNNEL_KV_ID")
+            or _resolve_orbit_funnel_kv_id()
+        )
+    ).strip()
+
+    base: Dict[str, Any] = {
+        "configured": bool(resolved_token and resolved_account and resolved_ns),
+        "status": "unconfigured",
+        "events_24h": 0,
+        "events_7d": 0,
+        "by_step_24h": {},
+        "by_step_7d": {},
+        "error": None,
+    }
+    if not resolved_token or not resolved_account or not resolved_ns:
+        base["error"] = "CLOUDFLARE_KV_TOKEN/Wrangler OAuth or CLOUDFLARE_ACCOUNT_ID not set"
+        return base
+
+    ref_now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    today_date = ref_now.date()
+    cutoff_7d = today_date - datetime.timedelta(days=6)
+    cutoff_24h = today_date - datetime.timedelta(days=1)
+
+    headers = {"Authorization": f"Bearer {resolved_token}"}
+    list_url = (
+        f"https://api.cloudflare.com/client/v4/accounts/{urllib.parse.quote(resolved_account, safe='')}"
+        f"/storage/kv/namespaces/{urllib.parse.quote(resolved_ns, safe='')}/keys?prefix=funnel:"
+    )
+    try:
+        req = urllib.request.Request(list_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if not body.get("success", False) or not isinstance(body.get("result"), list):
+            errors = body.get("errors") or []
+            base["status"] = "error"
+            base["error"] = str(errors[0])[:160] if errors else "unexpected KV list response"
+            return base
+
+        by_step_7d: Dict[str, int] = {}
+        by_step_24h: Dict[str, int] = {}
+        for item in body.get("result", []):
+            key_name = str((item or {}).get("name") or "")
+            parts = key_name.split(":", 2)
+            if len(parts) != 3 or parts[0] != "funnel":
+                continue
+            try:
+                day_val = datetime.date.fromisoformat(parts[1])
+            except ValueError:
+                continue
+            if day_val < cutoff_7d or day_val > today_date:
+                continue
+            step = parts[2].strip()
+            if not step:
+                continue
+            val_url = (
+                f"https://api.cloudflare.com/client/v4/accounts/{urllib.parse.quote(resolved_account, safe='')}"
+                f"/storage/kv/namespaces/{urllib.parse.quote(resolved_ns, safe='')}"
+                f"/values/{urllib.parse.quote(key_name, safe='')}"
+            )
+            val_req = urllib.request.Request(val_url, headers=headers)
+            with urllib.request.urlopen(val_req, timeout=timeout_sec) as vresp:
+                raw_val = vresp.read().decode("utf-8", errors="replace").strip()
+            try:
+                count = int(raw_val)
+            except ValueError:
+                continue
+            if count <= 0:
+                continue
+            by_step_7d[step] = by_step_7d.get(step, 0) + count
+            if day_val >= cutoff_24h:
+                by_step_24h[step] = by_step_24h.get(step, 0) + count
+
+        base["by_step_7d"] = dict(sorted(by_step_7d.items(), key=lambda kv: (-kv[1], kv[0])))
+        base["by_step_24h"] = dict(sorted(by_step_24h.items(), key=lambda kv: (-kv[1], kv[0])))
+        base["events_7d"] = sum(by_step_7d.values())
+        base["events_24h"] = sum(by_step_24h.values())
+        base["status"] = "ok"
+        return base
+    except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
+        base["status"] = "error"
+        base["error"] = str(exc)[:180]
+        return base
 
 
 def query_cloudflare_web_analytics(
@@ -1505,6 +1662,7 @@ def query_cloudflare_web_analytics(
     host: Optional[str] = None,
     hosts: Optional[Sequence[str]] = None,
     env_path: Optional[Path] = None,
+    include_funnel_kv: bool = True,
     timeout_sec: float = 15.0,
 ) -> Dict[str, Any]:
     """Queries Cloudflare GraphQL Web Analytics (RUM) for 24h/7d traffic and Core Web Vitals across Orbit Security hosts."""
@@ -1695,6 +1853,14 @@ def query_cloudflare_web_analytics(
                 vitals_out["cls_p75"] = round(float(cls_val), 3)
             base_result["web_vitals_7d"] = vitals_out
         base_result["status"] = "ok"
+        if include_funnel_kv and token is None:
+            funnel = query_cloudflare_funnel_kv(
+                account_id=resolved_account,
+                env_path=env_path,
+                timeout_sec=min(timeout_sec, 10.0),
+            )
+            if funnel.get("status") == "ok":
+                base_result["funnel_kv"] = funnel
         return base_result
     except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
         base_result["status"] = "error"
