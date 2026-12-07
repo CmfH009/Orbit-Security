@@ -124,6 +124,16 @@ def _build_agency_emblem(branding: object) -> RLImage | Drawing:
     return drawing
 
 
+def _pqc_readiness_label(findings: Iterable[Finding]) -> str:
+    """Return a concise post-quantum TLS readiness label from audit findings."""
+    for f in findings:
+        title = str(getattr(f, "title", "") or "")
+        evidence = str(getattr(f, "evidence", "") or "")
+        if "X25519MLKEM768" in title or "ORBIT-TLS-PQC" in title or "ORBIT-TLS-PQC" in evidence:
+            return "Classical Only (X25519MLKEM768 missing)"
+    return "Hybrid PQC Ready (X25519MLKEM768)"
+
+
 def _summarize_security_pillars(findings: Iterable[Finding]) -> List[Tuple[str, str]]:
     """Map findings onto core perimeter pillars, returning PASS or highest severity per pillar."""
     worst: dict[str, Tuple[int, str]] = {}
@@ -243,6 +253,7 @@ class ReportGenerator:
             f"- **Overall Assessment:** `{audit.grade}`",
             f"- **Total Findings:** `{len(audit.findings)}`",
             f"- **Subdomains Probed:** `{len(audit.subdomains_scanned)}`",
+            f"- **PQC Readiness:** `{_pqc_readiness_label(audit.findings)}`",
             "",
             "---",
             "",
@@ -448,7 +459,8 @@ class ReportGenerator:
                     f"<b>Security Hygiene Score:</b> {audit.score} / 100<br/>"
                     f"<b>Monitored Apex:</b> {safe_domain}<br/>"
                     f"<b>Subdomains Scanned:</b> {endpoints_label}<br/>"
-                    f"<b>Identified Findings:</b> {findings_label}",
+                    f"<b>Identified Findings:</b> {findings_label}<br/>"
+                    f"<b>PQC Readiness:</b> {html.escape(_pqc_readiness_label(audit.findings))}",
                     body_style,
                 ),
                 Paragraph(

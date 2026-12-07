@@ -165,3 +165,52 @@ def test_pdf_contains_pinned_footer_and_pillar_matrix(tmp_path):
     assert "DNS Takeover" in rendered
     assert "Email Auth" in rendered
     assert "Northstar Digital" in rendered
+
+
+def test_pqc_readiness_in_summary_and_pdf(tmp_path):
+    import base64
+    import re
+    import zlib
+    from orbit_security.reporter import _pqc_readiness_label
+
+    assert _pqc_readiness_label([]) == "Hybrid PQC Ready (X25519MLKEM768)"
+
+    pqc_finding = Finding(
+        title="Missing Hybrid Post-Quantum TLS Key Exchange (X25519MLKEM768)",
+        severity=Severity.LOW,
+        category="Transport Security",
+        description="TLS endpoint does not negotiate X25519MLKEM768.",
+        remediation="Enable X25519MLKEM768 on your CDN or TLS 1.3 proxy.",
+        target="https://clientcorp.com",
+        evidence="Negotiated group: X25519 (expected X25519MLKEM768 / 0x11EC)",
+    )
+    assert _pqc_readiness_label([pqc_finding]) == "Classical Only (X25519MLKEM768 missing)"
+
+    audit = DomainAuditResult(domain="clientcorp.com")
+    audit.findings.append(pqc_finding)
+    audit.calculate_grade_and_score()
+
+    md = ReportGenerator.generate_markdown(audit)
+    assert "PQC Readiness:" in md
+    assert "Classical Only (X25519MLKEM768 missing)" in md
+
+    pdf_path = tmp_path / "pqc_audit.pdf"
+    ReportGenerator.generate_pdf(audit, str(pdf_path))
+    raw = pdf_path.read_bytes()
+    chunks = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", raw, re.DOTALL):
+        stream_bytes = m.group(1).strip()
+        a85_payload = stream_bytes[:-2] if stream_bytes.endswith(b"~>") else stream_bytes
+        try:
+            decoded = base64.a85decode(a85_payload, adobe=False, ignorechars=b" \r\n\t")
+            chunks.append(zlib.decompress(decoded).decode("latin1", errors="ignore"))
+            continue
+        except Exception:
+            pass
+        try:
+            chunks.append(zlib.decompress(stream_bytes).decode("latin1", errors="ignore"))
+        except Exception:
+            pass
+    rendered = "\n".join(chunks)
+    assert "PQC Readiness:" in rendered
+    assert "Classical Only" in rendered
