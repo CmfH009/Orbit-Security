@@ -337,3 +337,29 @@ def test_probe_pqc_key_exchange_blocks_ssrf_and_handles_mock_socket(monkeypatch)
 
     monkeypatch.setattr(_socket, "create_connection", lambda *_a, **_kw: _FakeSocket(_synthetic_hrr_for_group(0x001D)))
     assert probe_pqc_key_exchange("legacy.example.com") == (False, "X25519")
+
+
+def test_crypto_agility_inventory_check():
+    from orbit_security.perimeter.tls_monitor import audit_crypto_agility_inventory
+
+    # Fully compliant: CAA present, hybrid PQC group, 256-bit AEAD
+    clean = audit_crypto_agility_inventory(
+        "pqc.example.com",
+        caa_records=['0 issue "letsencrypt.org"'],
+        negotiated_group="X25519MLKEM768",
+        cipher_suite="TLS_AES_256_GCM_SHA384",
+    )
+    assert clean == []
+
+    # Gaps: missing CAA, classical-only group, 128-bit cipher
+    gaps = audit_crypto_agility_inventory(
+        "legacy.example.com",
+        caa_records=[],
+        negotiated_group="X25519",
+        cipher_suite="TLS_AES_128_GCM_SHA256",
+    )
+    titles = [f.title for f in gaps]
+    assert len(gaps) == 3
+    assert any("CAA" in t for t in titles)
+    assert any("CNSA 2.0" in t and "Key Exchange" in t for t in titles)
+    assert any("CNSA 2.0" in t and "Symmetric" in t for t in titles)

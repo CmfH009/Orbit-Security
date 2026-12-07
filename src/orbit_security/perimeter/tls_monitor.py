@@ -561,6 +561,68 @@ def evaluate_ct_delta(report: CtDeltaReport) -> List[Finding]:
     return findings
 
 
+def audit_crypto_agility_inventory(
+    domain: str,
+    *,
+    caa_records: Optional[List[str]] = None,
+    negotiated_group: Optional[str] = None,
+    cipher_suite: Optional[str] = None,
+) -> List[Finding]:
+    """Audit CAA governance and CNSA 2.0 crypto-agility readiness for a domain."""
+    clean_domain = (domain or "").strip().lower()
+    findings: List[Finding] = []
+
+    if caa_records is not None and len(caa_records) == 0:
+        findings.append(
+            Finding(
+                title="Missing DNS CAA Record (Crypto-Agility Governance)",
+                severity=Severity.LOW,
+                category="Transport Security",
+                description=(
+                    "No RFC 8659 DNS CAA records were found. Without CAA, any public CA can issue "
+                    "certificates for this domain, weakening governance during PQC transitions."
+                ),
+                remediation="Publish DNS CAA issue and issuewild records restricting issuance to authorized CAs.",
+                target=clean_domain,
+                evidence="CAA records: none",
+            )
+        )
+
+    if negotiated_group is not None and negotiated_group not in PQC_HYBRID_GROUPS.values():
+        findings.append(
+            Finding(
+                title="CNSA 2.0 Crypto-Agility Gap: Classical-Only Key Exchange",
+                severity=Severity.LOW,
+                category="Transport Security",
+                description=(
+                    f"Endpoint negotiated classical-only group {negotiated_group} instead of hybrid "
+                    "post-quantum X25519MLKEM768, leaving traffic exposed to harvest-now-decrypt-later."
+                ),
+                remediation="Enable hybrid post-quantum key exchange (X25519MLKEM768) on your CDN or TLS 1.3 proxy.",
+                target=clean_domain,
+                evidence=f"Negotiated group: {negotiated_group}",
+            )
+        )
+
+    if cipher_suite is not None and "_256_" not in cipher_suite and "CHACHA20" not in cipher_suite:
+        findings.append(
+            Finding(
+                title="CNSA 2.0 Symmetric Strength Advisory: Non-256-Bit Cipher",
+                severity=Severity.INFO,
+                category="Transport Security",
+                description=(
+                    f"Endpoint negotiated {cipher_suite}, which does not meet CNSA 2.0 256-bit "
+                    "symmetric AEAD guidance."
+                ),
+                remediation="Prefer 256-bit AEAD suites such as TLS_AES_256_GCM_SHA384 or TLS_CHACHA20_POLY1305_SHA256.",
+                target=clean_domain,
+                evidence=f"Negotiated cipher: {cipher_suite}",
+            )
+        )
+
+    return findings
+
+
 def _sarif_rule_for_finding(finding: Finding) -> str:
     title = finding.title.lower()
     if "wildcard" in title:
