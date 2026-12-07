@@ -107,7 +107,8 @@ class InboxPollerMixin:
         try:
             mail = imaplib.IMAP4_SSL("imap.gmail.com", 993)
             mail.login(smtp_user, smtp_password)
-            mail.select("INBOX")
+            # Use readonly EXAMINE + BODY.PEEK[] so background polling never marks unread personal mail as \Seen
+            mail.select("INBOX", readonly=True)
 
             status, search_data = mail.search(None, "UNSEEN")
             if status != "OK" or not search_data[0]:
@@ -118,7 +119,7 @@ class InboxPollerMixin:
             print(f"[*] Found {len(message_ids)} unread messages in inbox.")
 
             for msg_id in message_ids[-max_messages:]:
-                res, data = mail.fetch(msg_id, "(RFC822)")
+                res, data = mail.fetch(msg_id, "(BODY.PEEK[])")
                 if res != "OK" or not data:
                     continue
 
