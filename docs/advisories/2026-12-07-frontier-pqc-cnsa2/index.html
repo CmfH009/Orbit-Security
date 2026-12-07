@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#060a16">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="Carson Haynes | Founder, Orbit Security">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cmfh009.github.io; object-src 'none'; base-uri 'self'; form-action 'self' https://buy.stripe.com; connect-src 'self' https://cloudflareinsights.com;">
+  <title>Frontier AI Cryptography Disclosure &amp; CNSA 2.0 Acceleration (ORBIT-ADV-2026-1207-PQC) | Orbit Security</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="icon" type="image/png" href="../../assets/logo.png">
+  <meta name="description" content="Orbit Security Threat Advisory ORBIT-ADV-2026-1207-PQC: Frontier AI cryptography disclosure, NSA CNSA 2.0 acceleration, X25519MLKEM768 hybrid TLS verification, and crypto-agility remediation.">
+  <link rel="canonical" href="https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Orbit Security">
+  <meta property="og:url" content="https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/">
+  <meta property="og:title" content="Frontier AI Cryptography Disclosure &amp; CNSA 2.0 Acceleration | Orbit Security Advisory">
+  <meta property="og:description" content="Audit external TLS perimeters for hybrid post-quantum X25519MLKEM768 key exchange and CNSA 2.0 crypto-agility readiness before 2027 deadlines.">
+  <meta property="og:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orbit Security Threat Advisory ORBIT-ADV-2026-1207-PQC">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@_arsoncode">
+  <meta name="twitter:creator" content="@_arsoncode">
+  <meta name="twitter:title" content="Frontier AI Cryptography Disclosure &amp; CNSA 2.0 Acceleration">
+  <meta name="twitter:description" content="Verify hybrid X25519MLKEM768 TLS key exchange, DNS CAA governance, and CNSA 2.0 crypto-agility readiness.">
+  <meta name="twitter:image" content="https://cmfh009.github.io/Orbit-Security/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/#webpage",
+        "url": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/",
+        "name": "Frontier AI Cryptography Disclosure & CNSA 2.0 Acceleration | Orbit Security",
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://cmfh009.github.io/Orbit-Security/#website" },
+        "about": { "@id": "https://cmfh009.github.io/Orbit-Security/#organization" },
+        "breadcrumb": { "@id": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/#breadcrumb" }
+      },
+      {
+        "@type": "TechArticle",
+        "@id": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/#article",
+        "headline": "Orbit Security Threat Advisory: Frontier AI Cryptography Disclosure & CNSA 2.0 Acceleration",
+        "author": { "@type": "Person", "name": "Carson Haynes", "url": "https://x.com/_arsoncode" },
+        "publisher": { "@id": "https://cmfh009.github.io/Orbit-Security/#organization" },
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "description": "Actionable perimeter verification for hybrid post-quantum TLS key exchange (X25519MLKEM768) and CNSA 2.0 crypto-agility readiness.",
+        "mainEntityOfPage": { "@id": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/#webpage" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://cmfh009.github.io/Orbit-Security/" },
+          { "@type": "ListItem", "position": 2, "name": "ORBIT-ADV-2026-1207-PQC", "item": "https://cmfh009.github.io/Orbit-Security/advisories/2026-12-07-frontier-pqc-cnsa2/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #060a16; color: #e2e8f0; line-height: 1.65; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #10b981; color: #022c22; padding: 0.75rem 1rem; font-weight: 700; }
+    .skip-link:focus { left: 1rem; top: 1rem; z-index: 100; border-radius: 6px; }
+    .site-header { border-bottom: 1px solid #1e293b; background: rgba(6, 10, 22, 0.92); }
+    .site-header-inner { max-width: 820px; margin: 0 auto; padding: 0.85rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    main { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    a { color: #38bdf8; }
+    a:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 4px; }
+    h1, h2, h3 { color: #f8fafc; line-height: 1.25; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.25rem; margin-top: 0; }
+    h3 { font-size: 1rem; margin-top: 1.1rem; }
+    .badge { display: inline-block; background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 0.75rem; }
+    .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.25rem 0; }
+    ul, ol { padding-left: 1.25rem; }
+    li { margin: 0.45rem 0; }
+    code { background: #1e293b; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; color: #7dd3fc; }
+    pre { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; }
+    pre code { background: transparent; padding: 0; color: #bae6fd; font-size: 0.875rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.75rem 1.25rem; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    .btn-primary { background: #10b981; color: #022c22; }
+    .btn-secondary { border: 1px solid #38bdf8; color: #e0f2fe; }
+    .site-footer { border-top: 1px solid #1e293b; max-width: 820px; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; font-size: 0.85rem; color: #94a3b8; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#advisory">Skip to advisory</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="../../index.html" style="font-weight: 700; color: #f8fafc; text-decoration: none;">Orbit Security</a>
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="../../audit.html">DNS Audit</a>
+        <a href="../../fleet.html">Fleet</a>
+        <a href="../../labs.html">Labs</a>
+        <a href="../../benchmark/index.html">Benchmark</a>
+        <a href="../../signup.html?tier=growth">Start Retainer</a>
+      </nav>
+    </div>
+  </header>
+  <main id="advisory">
+    <nav aria-label="Breadcrumb"><p><a href="../../index.html">&larr; Orbit Security Home</a></p></nav>
+    <span class="badge">ORBIT-ADV-2026-1207-PQC &middot; HIGH (STRATEGIC MIGRATION)</span>
+    <h1>Frontier AI Cryptography Disclosure &amp; CNSA 2.0 Acceleration</h1>
+    <p class="meta">Published 2026-12-07 &middot; Cryptographic Modernization, TLS Perimeter Hygiene, Post-Quantum Cryptography (PQC) &middot; <a href="../2026-12-07-frontier-pqc-cnsa2.md">Raw Markdown</a></p>
+
+    <div class="card">
+      <h2>Executive Summary</h2>
+      <p>In early December 2026, OpenAI and Anthropic independently disclosed theoretical mathematical weaknesses in foundational internet cryptography discovered while stress-testing unreleased frontier models. Both labs reported the findings to the U.S. government, triggering an urgent December 2 NSA advisory (<em>Immediate Actions to Push Toward Post-Quantum</em>) and a December 2&ndash;3 joint industry pledge by OpenAI, Anthropic, Google, Apple, Cloudflare, Amazon, Microsoft, Meta, and Oracle.</p>
+      <p>There is no active public exploit against RSA-2048, standard elliptic-curve cryptography, or NIST post-quantum standards today. However, AI-assisted mathematical discovery has compressed multi-year post-quantum migration roadmaps into an immediate 2027 operational deadline. Organizations with public TLS perimeters, long-lived certificates, or harvest-now-decrypt-later exposure need to inventory cryptographic dependencies and enable hybrid PQC key agreement now.</p>
+    </div>
+
+    <div class="card">
+      <h2>Technical Breakdown &amp; Verified Timeline</h2>
+      <ol>
+        <li><strong>Frontier Model Discovery:</strong> Stress-testing of unreleased OpenAI and Anthropic models uncovered theoretical mathematical weaknesses in core cryptographic primitives, alongside Anthropic theoretical research on lattice-based cryptographic structures.</li>
+        <li><strong>Government Directive (2026-12-02):</strong> NSA, CISA, and the Office of the National Cyber Director emphasized no immediate widespread threat while instructing National Security System owners and vendors to prioritize Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) compliance, cryptographic inventory, and crypto-agility. Strict NSS acquisition mandates begin in January 2027 with legacy phase-out targeted by 2030.</li>
+        <li><strong>Industry Acceleration (2026-12-02 to 2026-12-03):</strong> OpenAI and Anthropic committed to migrating core internal systems to post-quantum standards in the first half of 2027. Cloudflare and major cloud providers pulled internal PQC targets forward to 2027, while browser and CA ecosystems tightened timelines toward hybrid key exchange such as <code>X25519MLKEM768</code>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Affected Infrastructure &amp; Exposure Vectors</h2>
+      <ul>
+        <li><strong>External TLS / HTTPS Perimeters:</strong> Load balancers, CDNs, reverse proxies, and API gateways still negotiating classical-only key exchange (RSA or standalone ECDHE without hybrid ML-KEM).</li>
+        <li><strong>Long-Lived Data &amp; Secrets:</strong> Archived traffic, VPN tunnels, and encrypted backups vulnerable to harvest-now, decrypt-later collection.</li>
+        <li><strong>Hardcoded Cryptographic Dependencies:</strong> Legacy OpenSSL/BoringSSL builds, pinned certificate chains, and custom auth services lacking crypto-agility.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Actionable Remediation &amp; Verification Commands</h2>
+      <h3>1. Audit External TLS Endpoints for Hybrid PQC Support (<code>X25519MLKEM768</code>)</h3>
+      <p>Use OpenSSL 3.5+ (or a PQC-enabled TLS client) to verify whether your public edge negotiates hybrid post-quantum key exchange:</p>
+      <pre><code>openssl s_client -connect example.com:443 -groups X25519MLKEM768:X25519 -brief</code></pre>
+      <p>Confirm the negotiated group reports <code>X25519MLKEM768</code> rather than falling back to classical <code>X25519</code> or <code>P-256</code>.</p>
+
+      <h3>2. Inventory Local Cryptographic Libraries &amp; TLS Configurations</h3>
+      <p>Scan repositories and infrastructure manifests for pinned classical cipher suites, legacy TLS 1.2 fallbacks, or hardcoded key-exchange curves:</p>
+      <pre><code>rg -n "TLSv1\.2|ECDHE-RSA|prime256v1|secp256r1|RSA_WITH_" infra/ nginx/ deploy/</code></pre>
+
+      <h3>3. Enable Hybrid PQC at the Edge</h3>
+      <ul>
+        <li><strong>Cloudflare / CDN Edge:</strong> Verify Post-Quantum Key Agreement (<code>X25519MLKEM768</code>) is enabled for both client-to-edge and edge-to-origin connections.</li>
+        <li><strong>Nginx / Envoy / Reverse Proxies:</strong> Upgrade to OpenSSL 3.5+ or current BoringSSL and prepend <code>X25519MLKEM768</code> to <code>ssl_ecdh_curve</code> / TLS group lists while enforcing TLS 1.3.</li>
+        <li><strong>DNS CAA &amp; Acquisition Gate:</strong> Enforce RFC 8659 DNS <code>CAA</code> records and block new deployments that cannot rotate key-exchange and signature algorithms without code rewrites.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Orbit Security Perimeter Coverage</h2>
+      <ul>
+        <li>Passive <code>X25519MLKEM768</code> hybrid key-exchange probe (SARIF rule <code>ORBIT-TLS-PQC</code>).</li>
+        <li>Client PDF &amp; Markdown executive report <strong>PQC Readiness</strong> status line.</li>
+        <li>RFC 8659 DNS CAA + CNSA 2.0 crypto-agility inventory check covering key exchange and 256-bit AEAD suites.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Source Grounding</h2>
+      <ul>
+        <li>NSA Advisory (2026-12-02): <em>Immediate Actions to Push Toward Post-Quantum</em> (CNSA 2.0)</li>
+        <li>Joint Industry Statement (2026-12-02/03): OpenAI, Anthropic, Google, Apple, Cloudflare, Amazon, Microsoft, Meta, and Oracle</li>
+        <li>Corroborated across Anthropic disclosures, CyberScoop, The Hacker News, SecurityWeek, and Bitsight (December 2026)</li>
+      </ul>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../../audit.html">Run Free Browser-Local DoH Audit &rarr;</a>
+      <a class="btn btn-secondary" href="../../signup.html?tier=growth">Configure Growth Retainer ($59/mo)</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>&copy; 2026 Orbit Security. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="../../about.html">About</a>
+      <a href="../../terms.html">Terms</a>
+      <a href="../../privacy.html">Privacy</a>
+      <a href="../../refunds.html">Refunds</a>
+      <a href="../../disclaimer.html">Safe Harbor</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -60,9 +60,9 @@ def test_dual_tree_byte_parity_exhaustive():
     shared_landing = sync_module.collect(LANDING_DIR)
     shared_docs = sync_module.collect(DOCS_DIR)
 
-    # 98 shared assets (97 prior + _headers for Cloudflare Pages edge headers; build-time landing/partials/ excluded)
-    assert len(shared_landing) == 98, f"Expected 98 shared files in landing, got {len(shared_landing)}"
-    assert len(shared_docs) == 98, f"Expected 98 shared files in docs, got {len(shared_docs)}"
+    # 99 shared assets (98 prior + advisories/2026-12-07-frontier-pqc-cnsa2/index.html; build-time landing/partials/ excluded)
+    assert len(shared_landing) == 99, f"Expected 99 shared files in landing, got {len(shared_landing)}"
+    assert len(shared_docs) == 99, f"Expected 99 shared files in docs, got {len(shared_docs)}"
     assert set(shared_landing.keys()) == set(shared_docs.keys()), "Shared key mismatch between landing and docs"
 
     landing_files = {
