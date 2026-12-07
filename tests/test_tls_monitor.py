@@ -363,3 +363,85 @@ def test_crypto_agility_inventory_check():
     assert any("CAA" in t for t in titles)
     assert any("CNSA 2.0" in t and "Key Exchange" in t for t in titles)
     assert any("CNSA 2.0" in t and "Symmetric" in t for t in titles)
+
+
+def test_scanner_audit_tls_wires_crypto_agility_without_duplicate_pqc(monkeypatch):
+    from orbit_security.scanner import OrbitSecurityScanner
+
+    def _fake_inspect(self, domain, port=443, *, now=None, check_pqc=True):
+        return _make_snapshot(
+            domain=domain,
+            pqc_supported=False,
+            negotiated_key_exchange_group="X25519",
+            cipher_suite="TLS_AES_128_GCM_SHA256",
+        )
+
+    monkeypatch.setattr(TlsCertificateMonitor, "inspect_tls", _fake_inspect)
+    scanner = OrbitSecurityScanner.__new__(OrbitSecurityScanner)
+    scanner.timeout = 4.0
+
+    findings = scanner.audit_tls("clientbrand.com")
+    kex_findings = [f for f in findings if "Key Exchange" in f.title]
+    sym_findings = [f for f in findings if "CNSA 2.0" in f.title and "Symmetric" in f.title]
+    assert len(kex_findings) == 1
+    assert len(sym_findings) == 1
+
+    sarif = findings_to_sarif(findings, "clientbrand.com")
+    rule_ids = {r["ruleId"] for r in sarif["runs"][0]["results"]}
+    assert "ORBIT-TLS-PQC" in rule_ids
+    assert "ORBIT-TLS-CIPHER" in rule_ids
+
+
+def test_scanner_audit_crypto_agility_resolves_caa_and_tls(monkeypatch):
+    import dns.resolver
+    from orbit_security.scanner import OrbitSecurityScanner
+
+    class _FakeResolver:
+        def __init__(self, mode):
+            self.mode = mode
+
+        async def resolve(self, _domain, rdtype):
+            assert rdtype == "CAA"
+            if self.mode == "missing":
+                raise dns.resolver.NoAnswer()
+            if self.mode == "timeout":
+                raise dns.resolver.LifetimeTimeout()
+            return ['0 issue "letsencrypt.org"']
+
+    scanner = OrbitSecurityScanner.__new__(OrbitSecurityScanner)
+    scanner.timeout = 4.0
+
+    # Legacy host: missing CAA + X25519 + AES-128
+    scanner.resolver = _FakeResolver("missing")
+    monkeypatch.setattr(
+        TlsCertificateMonitor,
+        "inspect_tls",
+        lambda self, dom, port=443, **_kw: _make_snapshot(
+            domain=dom,
+            pqc_supported=False,
+            negotiated_key_exchange_group="X25519",
+            cipher_suite="TLS_AES_128_GCM_SHA256",
+        ),
+    )
+    legacy = asyncio.run(scanner.audit_crypto_agility("legacy.example.com"))
+    assert len(legacy) == 3
+
+    # Compliant host: CAA present + X25519MLKEM768 + AES-256
+    scanner.resolver = _FakeResolver("present")
+    monkeypatch.setattr(
+        TlsCertificateMonitor,
+        "inspect_tls",
+        lambda self, dom, port=443, **_kw: _make_snapshot(
+            domain=dom,
+            pqc_supported=True,
+            negotiated_key_exchange_group="X25519" + "MLKEM768",
+            cipher_suite="TLS_AES_256_GCM_SHA384",
+        ),
+    )
+    clean = asyncio.run(scanner.audit_crypto_agility("pqc.example.com"))
+    assert clean == []
+
+    # Transient DNS timeout must NOT emit a false-positive missing CAA finding
+    scanner.resolver = _FakeResolver("timeout")
+    timeout_res = asyncio.run(scanner.audit_crypto_agility("pqc.example.com"))
+    assert timeout_res == []

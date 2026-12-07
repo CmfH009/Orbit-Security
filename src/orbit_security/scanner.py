@@ -55,6 +55,7 @@ from orbit_security.perimeter.tls_monitor import (
     CtIssuanceRecord,
     TlsCertificateMonitor,
     TlsCertificateSnapshot,
+    audit_crypto_agility_inventory,
     findings_to_sarif,
 )
 from orbit_security.scoring import STATIC_HOST_SUFFIXES
@@ -149,6 +150,40 @@ class OrbitSecurityScanner(DnsAuthAuditMixin, ExposureAuditMixin, HttpSurfaceAud
         """Run enhanced passive TLS expiry, chain, and protocol/cipher inspection."""
         monitor = TlsCertificateMonitor(timeout=min(self.timeout, 5.0))
         return monitor.audit_tls(domain, port=port)
+
+    async def audit_crypto_agility(
+        self,
+        domain: str,
+        *,
+        port: int = 443,
+        caa_records: Optional[List[str]] = None,
+        tls_snapshot: Optional[TlsCertificateSnapshot] = None,
+    ) -> List[Finding]:
+        """Run RFC 8659 DNS CAA and CNSA 2.0 crypto-agility inventory checks."""
+        import dns.resolver
+
+        resolved_caa = caa_records
+        if resolved_caa is None:
+            try:
+                answers = await self.resolver.resolve(domain, "CAA")
+                resolved_caa = [str(rdata) for rdata in answers]
+            except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+                resolved_caa = []
+            except Exception as exc:
+                logger.debug("CAA lookup skipped for %s due to transient DNS error: %s", domain, exc)
+                resolved_caa = None
+
+        snap = tls_snapshot
+        if snap is None:
+            monitor = TlsCertificateMonitor(timeout=min(self.timeout, 5.0))
+            snap = await asyncio.to_thread(monitor.inspect_tls, domain, port)
+
+        return audit_crypto_agility_inventory(
+            domain,
+            caa_records=resolved_caa,
+            negotiated_group=(snap.negotiated_key_exchange_group or None) if (snap and snap.chain_valid) else None,
+            cipher_suite=(snap.cipher_suite or None) if (snap and snap.chain_valid) else None,
+        )
 
     async def audit_ct_delta(
         self,

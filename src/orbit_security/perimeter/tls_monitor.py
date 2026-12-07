@@ -633,7 +633,7 @@ def _sarif_rule_for_finding(finding: Finding) -> str:
         return "ORBIT-CT-DELTA"
     if "expired" in title or "expiring" in title or "renewal window" in title:
         return "ORBIT-TLS-EXPIRY"
-    if "post-quantum" in title or "pqc" in title or "mlkem" in title:
+    if "post-quantum" in title or "pqc" in title or "mlkem" in title or ("cnsa 2.0" in title and "key exchange" in title):
         return "ORBIT-TLS-PQC"
     if "protocol" in title:
         return "ORBIT-TLS-PROTOCOL"
@@ -799,13 +799,27 @@ class TlsCertificateMonitor:
         *,
         expiry_warn_days: int = 30,
         expiry_high_days: int = 14,
+        caa_records: Optional[List[str]] = None,
     ) -> List[Finding]:
         snap = self.inspect_tls(domain, port=port)
-        return evaluate_tls_snapshot(
+        findings = evaluate_tls_snapshot(
             snap,
             expiry_warn_days=expiry_warn_days,
             expiry_high_days=expiry_high_days,
         )
+        if snap.chain_valid:
+            has_pqc_kex_finding = any(
+                "X25519MLKEM768" in f.title or "Key Exchange" in f.title for f in findings
+            )
+            findings.extend(
+                audit_crypto_agility_inventory(
+                    snap.domain,
+                    caa_records=caa_records,
+                    negotiated_group=None if has_pqc_kex_finding else (snap.negotiated_key_exchange_group or None),
+                    cipher_suite=snap.cipher_suite or None,
+                )
+            )
+        return findings
 
     async def audit_tls_batch(
         self,
