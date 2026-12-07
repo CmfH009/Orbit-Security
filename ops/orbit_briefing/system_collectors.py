@@ -1508,7 +1508,13 @@ def query_cloudflare_web_analytics(
     resolved_token = (
         token
         if token is not None
-        else (os.getenv("CLOUDFLARE_API_TOKEN") or dotenv_vals.get("CLOUDFLARE_API_TOKEN") or "")
+        else (
+            os.getenv("CLOUDFLARE_ANALYTICS_TOKEN")
+            or dotenv_vals.get("CLOUDFLARE_ANALYTICS_TOKEN")
+            or os.getenv("CLOUDFLARE_API_TOKEN")
+            or dotenv_vals.get("CLOUDFLARE_API_TOKEN")
+            or ""
+        )
     ).strip()
     resolved_account = (
         account_id
@@ -1529,7 +1535,7 @@ def query_cloudflare_web_analytics(
         "error": None,
     }
     if not resolved_token or not resolved_account:
-        base_result["error"] = "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not set"
+        base_result["error"] = "CLOUDFLARE_ANALYTICS_TOKEN/CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not set"
         return base_result
 
     now_utc = datetime.datetime.now(datetime.timezone.utc)

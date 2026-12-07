@@ -37,6 +37,7 @@ class _FakeResponse:
 
 
 def test_query_cloudflare_web_analytics_unconfigured(monkeypatch):
+    monkeypatch.delenv("CLOUDFLARE_ANALYTICS_TOKEN", raising=False)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
     monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
     res = query_cloudflare_web_analytics(token="", account_id="", env_path=Path("nonexistent.env"))
@@ -44,6 +45,31 @@ def test_query_cloudflare_web_analytics_unconfigured(monkeypatch):
     assert res["status"] == "unconfigured"
     assert res["pageviews_24h"] == 0
     assert res["visits_7d"] == 0
+
+
+def test_query_cloudflare_web_analytics_prefers_analytics_token_from_dotenv(monkeypatch, tmp_path):
+    monkeypatch.delenv("CLOUDFLARE_ANALYTICS_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "# CLOUDFLARE_API_TOKEN=disabled-for-wrangler\n"
+        "CLOUDFLARE_ANALYTICS_TOKEN=analytics-only-token\n"
+        "CLOUDFLARE_ACCOUNT_ID=acct-123\n",
+        encoding="utf-8",
+    )
+    seen_headers = {}
+
+    def _fake_urlopen(req, timeout=15.0):
+        seen_headers.update(dict(req.header_items()))
+        return _FakeResponse({"data": {"viewer": {"accounts": [{}]}}, "errors": None})
+
+    with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+        res = query_cloudflare_web_analytics(env_path=env_file)
+
+    assert res["configured"] is True
+    assert res["status"] == "ok"
+    assert seen_headers.get("Authorization") == "Bearer analytics-only-token"
 
 
 def test_query_cloudflare_web_analytics_parses_graphql():
