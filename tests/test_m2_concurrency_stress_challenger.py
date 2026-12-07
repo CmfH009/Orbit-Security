@@ -25,6 +25,8 @@ import pytest
 
 from orbit_security.client_bundle_exporter import ClientBundleExporter
 
+pytestmark = pytest.mark.slow
+
 EXPECTED_DELIVERABLES = {
     "reports/executive_summary.html",
     "reports/executive_summary.md",
