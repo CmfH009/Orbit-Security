@@ -274,14 +274,17 @@ orbit-security edge-ops --telemetry
 - **Reddit `r/netsec` Monthly Tool Thread (LIVE):** `https://www.reddit.com/r/netsec/comments/1ya4qcu/rnetsec_monthly_discussion_tool_thread/` (posted under `MurkyMirror2506`, pure technical scope, zero pricing).
 - **Reddit `r/devops` Weekly Self Promotion Thread (LIVE):** `https://www.reddit.com/r/devops/comments/1yex58p/weekly_self_promotion_thread/` (published by Carson after 9-minute cooldown).
 - **MainWP Community Dev Category (SUBMITTED / MOD QUEUE):** `https://community.mainwp.com/` (signed up via email after MainWP GitHub OAuth `redirect_uri` error; topic accepted with zero link errors and queued for first-post moderator approval).
-- **GitHub Awesome Lists (8 Total — 91.3k+ Combined Stars):**
+- **GitHub Awesome Lists (11 Total — 100.7k+ Combined Stars):**
   - `https://github.com/okhosting/awesome-dns/pull/81` (**MERGED** `2026-12-07 21:30 MST`, 38 stars)
   - `https://github.com/jivoi/awesome-osint/pull/1534` (OPEN, 31,689 stars)
   - `https://github.com/enaqx/awesome-pentest/pull/826` (OPEN, 27,944 stars)
   - `https://github.com/qazbnm456/awesome-web-security/pull/320` (OPEN, `auto/format-ok 6/6`, 14,142 stars; paired with proposal `#317`)
+  - `https://github.com/decalage2/awesome-security-hardening/pull/235` (OPEN, submitted `2026-12-08 01:06 MST`, 6,632 stars, Tools > DNS)
   - `https://github.com/vavkamil/awesome-bugbounty-tools/pull/179` (**CLOSED** `2026-12-08 00:27 MST` on 50-star `Stargazers` workflow gate; re-submit after reaching `>= 50` stars, 6,523 stars)
   - `https://github.com/rmusser01/Infosec_Reference/pull/79` (OPEN, 6,049 stars)
   - `https://github.com/Astrosp/Awesome-OSINT-List/pull/441` (OPEN, 4,767 stars)
+  - `https://github.com/fabionoth/awesome-cyber-security/pull/84` (OPEN, submitted `2026-12-08 01:06 MST`, 1,992 stars, Tools table)
+  - `https://github.com/okhosting/awesome-cyber-security/pull/105` (OPEN, submitted `2026-12-08 01:05 MST`, 812 stars, Secure web application tools)
   - `https://github.com/servicelogon/awesome-recon-tools/pull/36` (OPEN, 188 stars)
 - **Editorial Newsletters:**
   - `hello@console.dev` (Console.dev; automated receipt confirmed in Gmail ID 353)
