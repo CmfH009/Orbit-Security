@@ -359,6 +359,8 @@ class DnsAuthAuditMixin:
     async def audit_bulk_sender_compliance(self, domain: str) -> Optional[Finding]:
         """Audits apex domain against Google & Yahoo 2024+ mandatory bulk sender guidelines
         (DMARC quarantine/reject enforcement and valid SPF)."""
+        if is_static_hosting_domain(domain):
+            return None
         if not await _async_is_safe_host(domain):
             return None
 

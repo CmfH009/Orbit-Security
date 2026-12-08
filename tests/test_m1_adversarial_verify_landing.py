@@ -500,6 +500,32 @@ class TestVerifyLandingPagesEncodingStress(unittest.TestCase):
             f"#contactEmail placeholder too long ({len(placeholder)} chars): {placeholder!r}",
         )
 
+    def test_readme_quickstart_avoids_rfc2606_reserved_domain(self):
+        """README quickstart must not invoke orbit-security scan example.com (skipped by RFC 2606 guard)."""
+        import re
+
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        section = re.search(r"## .*Quickstart.*?```bash(.*?)```", readme, re.S | re.I)
+        self.assertIsNotNone(section, "Quickstart bash block not found in README.md")
+        self.assertNotRegex(
+            section.group(1),
+            r"orbit-security\s+scan\s+(?:example\.(?:com|org|net)|[^\s]+\.(?:test|invalid|example))\b",
+            "Quickstart must use a placeholder like yourdomain.com, not an RFC 2606 reserved domain skipped by the guard",
+        )
+
+    def test_radar_session_init_keeps_clean_homepage_url(self):
+        """Initial page load in orbit_radar.js must not inject ?session= into window.location via replaceState."""
+        import re
+
+        radar_js = (REPO_ROOT / "landing" / "assets" / "orbit_radar.js").read_text(encoding="utf-8")
+        fn = re.search(r"function\s+getOrCreateSessionId\s*\(\)\s*\{(.*?)\n\s*\}", radar_js, re.S)
+        self.assertIsNotNone(fn, "getOrCreateSessionId() not found in landing/assets/orbit_radar.js")
+        self.assertNotIn(
+            "replaceState",
+            fn.group(1),
+            "getOrCreateSessionId() must store sessionId in sessionStorage without mutating clean homepage URLs",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

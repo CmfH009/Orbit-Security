@@ -12,6 +12,7 @@
 - **Quota-Safe Model Routing**: OpenCode remediation paths must default to free-tier or local Ollama models (`opencode/deepseek-v4.1-flash-free`, `ollama/orbit-coder:latest`); flag any hardcoded paid-tier cloud model fallback.
 - **Safe Remediation Boundaries**: Keep generated **Remediation Artifacts** isolated under `data/remediation/` and never auto-send live external emails or apply destructive remote mutations without an explicit human approval gate.
 - **Audit & Severity Realism**: Reject scanner or report changes that grade public CDN/marketing assets or redirect-only `301`/`302` responses as `HIGH_CONFIDENCE` without verified non-public data or authoritative takeover control.
+- **Passive vs. Read-Only External Audit Copy**: Reserve "strictly passive" in README, landing copy, and launch posts for zero-target-HTTP paths (client-side RFC-8484 DoH and CT logs); describe the CLI's rate-limited HTTP header, takeover 404, and dotfile checks as "read-only external auditing".
 - **Live Caller Verification for State Overwrites**: Before classifying a state-overwrite or dead-write bug as security-impacting in an audit report, trace at least one live consumer/reader path that actually reads the overwritten key or state.
 
 ## Test Seams

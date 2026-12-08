@@ -33,6 +33,18 @@ async def test_audit_spf_static_hosting_protection():
 
 
 @pytest.mark.asyncio
+async def test_audit_bulk_sender_static_hosting_protection():
+    scanner = OrbitSecurityScanner()
+    with patch("dns.asyncresolver.Resolver.resolve", side_effect=Exception("No direct record")):
+        assert await scanner.audit_bulk_sender_compliance("orbit-security.pages.dev") is None
+        assert await scanner.audit_bulk_sender_compliance("cmfh009.github.io") is None
+        with patch("orbit_security.perimeter.dns_auth._async_is_safe_host", return_value=True):
+            finding = await scanner.audit_bulk_sender_compliance("custom-agency-client.com")
+            assert finding is not None
+            assert "Bulk Sender" in finding.title
+
+
+@pytest.mark.asyncio
 async def test_scan_domain_static_hosting_grade_a():
     scanner = OrbitSecurityScanner()
     # Mock network calls to simulate clean static host
