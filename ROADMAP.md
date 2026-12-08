@@ -1,6 +1,6 @@
 # Orbit Security — Engineering & Revenue Roadmap
 
-> **Version:** `v1.4.0` | **Updated:** `2026-12-05` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
+> **Version:** `v1.4.0` | **Updated:** `2026-12-07` | **Owner Direction:** **Agency Cloud + Open-Core CLI**
 > **Baseline:** Release `v1.4.0` (AGPL-3.0-or-later OR LicenseRef-Orbit-Commercial dual-licensing with SPDX CI gate, perimeter SSRF/CLI/CI/billing/CSP security hardening, offline Ed25519 commercial license verification with pinned `k1` keyring and Cloudflare Worker Web Crypto minting, AGPLv3 Section 7(b) attribution vs `--white-label` enforcement, deterministic SHA-256 audit provenance receipts, plus all `v1.3.1` / `v1.3.0` capabilities)
 
 ---
@@ -83,5 +83,9 @@ Orbit Security follows the open-core model (similar to Sentry, Plausible, and Po
 
 1. **v1.4.0 Dual-License & Hardening Release (`DONE — 2026-12-05`):** Live across GitHub Release `v1.4.0`, PyPI (`orbit-security==1.4.0`), GitHub Marketplace (`@v1.4.0`), GitHub Pages, and Cloudflare Pages (`https://orbit-security.pages.dev`) with `ORBIT_LICENSE_ED25519_PRIVATE_KEY` bound.
 2. **Free Cloudflare Pages KV & Telemetry CLI (`DONE — 2026-12-05`):** `ORBIT_FUNNEL_KV` and `ORBIT_STRIPE_KV` bound live, GitHub Pages telemetry routed to Cloudflare Pages, and `orbit-security edge-ops --telemetry | --sync` verified against live KV via Wrangler OAuth.
-3. **Execute Zero-Dollar Organic Launch (`IN PROGRESS`):** X, LinkedIn, Facebook, and `r/webdev` Showoff Saturday v1.4.0 posts live (`2026-12-05`); Show HN, `r/sysadmin`, and `r/netsec` queued for Monday-Wednesday US mornings.
+3. **Execute Zero-Dollar Organic Launch (`IN PROGRESS — 2026-12-07`):**
+   - **Conversion & Discovery Fixes Live (`22c4395`):** Rewrote `README.md` top fold to lead with 30s quickstart and reproducible benchmark, cleaned B2B labels on `signup.html`, enabled 1-click live demo scans on `orbit-security.pages.dev`, and expanded GitHub repository topics from `7` to `20`.
+   - **Channels Live / Submitted (`2026-12-07`):** Dev.to benchmark write-up (`https://dev.to/_arsoncode/we-replayed-our-security-grader-over-52-audits-87-of-findings-were-hygiene-noise-2p8o`), `r/netsec` monthly discussion & tool thread (`https://www.reddit.com/r/netsec/comments/1ya4qcu/rnetsec_monthly_discussion_tool_thread/`), `r/devops` Weekly Self Promotion Thread (`https://www.reddit.com/r/devops/comments/1yex58p/weekly_self_promotion_thread/`), MainWP Community Dev category topic (submitted, awaiting first-post moderator approval), `okhosting/awesome-dns` PR `#81` (`https://github.com/okhosting/awesome-dns/pull/81`), `qazbnm456/awesome-web-security` proposal `#317` (`https://github.com/qazbnm456/awesome-web-security/issues/317`), Console.dev editorial pitch (`hello@console.dev`, receipt confirmed), and `tl;dr sec` submission (`clint@tldrsec.com`).
+   - **Deferred Until Star Threshold (`>= 50` GitHub Stars + Custom Domain):** OpenAlternative (`50+` / `250+` star rule and custom domain requirement) and `analysis-tools-dev/static-analysis` (`20+` stars and `>1` human contributor rule).
+   - **Next Scheduled Launch:** Show HN on Tuesday `2026-12-08` (`6:00-8:00 AM MST`), followed by a 7-day feature freeze and Go/Pivot evaluation on `2026-12-14` (`>= 300` non-bot visits target; baseline before blitz was `~8` human visits/7d, `6` `audit_run`, `0` `pdf_export`, `0` `signup_view`, `0` `stripe_click`).
 4. **Convert Inbound Funnel Traffic:** Monitor privacy-safe `audit_run` -> `pdf_export` -> `signup_view` -> `stripe_click` conversion steps via `orbit-security edge-ops --telemetry` and fulfill the first paying agency subscriber via `orbit-security edge-ops --sync`.
