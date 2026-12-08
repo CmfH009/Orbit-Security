@@ -1673,8 +1673,10 @@
                 if (storedEp && /^https?:\/\//i.test(storedEp)) addEp(storedEp);
             } catch (_) {}
 
-            // 2. Relative origin backend (when running non-GitHub Pages web server)
-            if (window.location && window.location.protocol && window.location.protocol.startsWith('http') && window.location.origin && window.location.origin !== 'null' && !window.location.hostname.endsWith('github.io')) {
+            // 2. Relative origin backend (when running non-static web server; skip GitHub Pages & Cloudflare Pages)
+            const host = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : '';
+            const isStaticEdge = host.endsWith('github.io') || host.endsWith('pages.dev');
+            if (window.location && window.location.protocol && window.location.protocol.startsWith('http') && window.location.origin && window.location.origin !== 'null' && !isStaticEdge) {
                 addEp(`${window.location.origin}/api/orbit/radar/telemetry`);
             }
 
@@ -1683,7 +1685,6 @@
             if (window.ORBIT_LIVE_TUNNEL_ENDPOINT) addEp(window.ORBIT_LIVE_TUNNEL_ENDPOINT);
 
             // 4. Localhost collector fallbacks (only on localhost/test envs)
-            const host = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : '';
             if (!host || host === 'localhost' || host === '127.0.0.1') {
                 addEp('http://127.0.0.1:9090/api/orbit/radar/telemetry');
                 addEp('http://127.0.0.1:9095/api/orbit/radar/telemetry');
@@ -1728,6 +1729,10 @@
 
     async function resolveLiveTunnelEndpoint() {
         if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
+        const host = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : '';
+        if ((host.endsWith('pages.dev') || host.endsWith('github.io')) && !window.ORBIT_ENABLE_TUNNEL_DISCOVERY) {
+            return window.ORBIT_LIVE_TUNNEL_ENDPOINT || null;
+        }
         const ts = Date.now();
         const isSubdir = typeof window !== 'undefined' && window.location && /\/(portals|ghostdns|stealthbridge|benchmark|guides)\//.test(window.location.pathname || '');
         const localStatePath = `${isSubdir ? '../' : ''}assets/radar_tunnel_state.json?t=${ts}`;

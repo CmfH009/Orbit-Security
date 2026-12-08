@@ -490,6 +490,13 @@ async function runTests() {
     assert(endpoints.includes('http://127.0.0.1:9090/api/orbit/radar/telemetry'), 'Endpoints includes port 9090 Cockpit collector');
     assert(endpoints.includes('http://127.0.0.1:9095/api/orbit/radar/telemetry'), 'Endpoints includes port 9095 Standalone CLI receiver');
 
+    // Static Cloudflare Pages host must NOT add doomed relative /api/orbit/radar/telemetry POST endpoint (avoids HTTP 405)
+    const prevLoc = sandbox.window.location;
+    sandbox.window.location = { protocol: 'https:', hostname: 'orbit-security.pages.dev', origin: 'https://orbit-security.pages.dev', href: 'https://orbit-security.pages.dev/', pathname: '/' };
+    const pagesEndpoints = sandbox.window.OrbitRadarTelemetry.getEndpoints();
+    assert(!pagesEndpoints.includes('https://orbit-security.pages.dev/api/orbit/radar/telemetry'), 'Cloudflare Pages static host omits doomed relative /api/orbit/radar/telemetry');
+    sandbox.window.location = prevLoc;
+
     // Test dynamic endpoint and webhook setters
     sandbox.window.OrbitRadarTelemetry.setEndpoint('https://collector.example.com/api/telemetry');
     assert(sandbox.window.OrbitRadarTelemetry.getEndpoints().includes('https://collector.example.com/api/telemetry'), 'setEndpoint updates active endpoints');
