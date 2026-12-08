@@ -20,7 +20,9 @@
 
 ```bash
 pip install orbit-security
-orbit-security scan example.com --tls-ct --cms-kev --output-md audit.md
+# Replace yourdomain.com with a domain you own or are authorized to audit
+# (RFC 2606 reserved domains like example.com are intentionally skipped by the guard)
+orbit-security scan yourdomain.com --tls-ct --cms-kev --output-md audit.md
 ```
 
 `pip install orbit-security` (published via PyPI OIDC Trusted Publisher) installs three commands: `orbit-security` (full CLI + fleet diff + PDF/SARIF reports), `orbit-recon` (standalone perimeter scanner), and `agency-sentry`.
@@ -274,8 +276,9 @@ python -m pytest -m "not live"
 
 ## 🌐 Live Platform & Demos
 
-- **Live Production App & Scanner:** [https://cmfh009.github.io/Orbit-Security/](https://cmfh009.github.io/Orbit-Security/)
-- **Terms of Service:** [https://cmfh009.github.io/Orbit-Security/terms.html](https://cmfh009.github.io/Orbit-Security/terms.html)
-- **Privacy Policy:** [https://cmfh009.github.io/Orbit-Security/privacy.html](https://cmfh009.github.io/Orbit-Security/privacy.html)
-- **RFC Safe Harbor:** [https://cmfh009.github.io/Orbit-Security/disclaimer.html](https://cmfh009.github.io/Orbit-Security/disclaimer.html)
+- **Live Production App & Scanner (Cloudflare Pages):** [https://orbit-security.pages.dev/](https://orbit-security.pages.dev/) (GitHub Pages mirror: [https://cmfh009.github.io/Orbit-Security/](https://cmfh009.github.io/Orbit-Security/))
+- **Reproducible Benchmark & Raw JSON:** [https://orbit-security.pages.dev/benchmark/](https://orbit-security.pages.dev/benchmark/)
+- **Terms of Service:** [https://orbit-security.pages.dev/terms.html](https://orbit-security.pages.dev/terms.html)
+- **Privacy Policy:** [https://orbit-security.pages.dev/privacy.html](https://orbit-security.pages.dev/privacy.html)
+- **RFC Safe Harbor:** [https://orbit-security.pages.dev/disclaimer.html](https://orbit-security.pages.dev/disclaimer.html)
 

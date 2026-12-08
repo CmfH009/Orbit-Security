@@ -19,15 +19,24 @@
     const SESSION_PREFIX = 'orbit_session_';
     const BROADCAST_CHANNEL_NAME = 'orbit-session-sync';
 
-    // Generate or get session ID from URL
+    // Generate or get session ID (honor explicit ?session= deep links without polluting clean URLs)
     function getOrCreateSessionId() {
         const urlParams = new URLSearchParams(window.location.search);
         let sessionId = urlParams.get('session');
         if (!sessionId) {
-            sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 9);
-            // Update URL without reload
-            urlParams.set('session', sessionId);
-            window.history.replaceState({}, '', `${window.location.pathname}?${urlParams.toString()}${window.location.hash || ''}`);
+            try {
+                sessionId = window.sessionStorage && window.sessionStorage.getItem('orbit_radar_session_id');
+            } catch (_) {
+                sessionId = null;
+            }
+        }
+        if (!sessionId) {
+            sessionId = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 11);
+            try {
+                if (window.sessionStorage) {
+                    window.sessionStorage.setItem('orbit_radar_session_id', sessionId);
+                }
+            } catch (_) {}
         }
         return sessionId;
     }

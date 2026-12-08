@@ -59,34 +59,31 @@ C:\AgyHut\system\bin\email-org.cmd --send --to "hello@console.dev" --subject "To
 ## 2. Show HN Launch (Tuesday, Dec 8, 2026 at 6:00-8:00 AM MST / 8:00-10:00 AM ET)
 
 Submit URL: `https://github.com/CmfH009/Orbit-Security`
-Title (77 chars):
+Title (76 chars):
 ```text
-Show HN: Orbit Security - Passive DNS/takeover auditor with open benchmark
+Show HN: Orbit Security - Read-only DNS/takeover auditor with open benchmark
 ```
 
 Maker First Comment (post within 60 seconds of submitting):
 ```text
-Hi HN, I built Orbit Security (Python 3.12+, pip install orbit-security) because there are dozens of web forms that check SPF/DMARC, yet almost no open-source passive tools that pair 52-provider dangling CNAME takeover auditing with Certificate Transparency shadow-cert detection and a reproducible benchmark.
+Hi HN, I built Orbit Security (Python 3.12+, pip install orbit-security) because dozens of web forms check SPF and DMARC, yet almost no open-source tools pair 52-provider dangling CNAME takeover auditing with Certificate Transparency shadow-cert detection and a reproducible benchmark.
 
-Try the zero-backend RFC-8484 DoH browser scanner (no login, 1-click demo): https://orbit-security.pages.dev/
+Try the browser scanner (zero backend, strictly RFC-8484 DoH, 1-click demo): https://orbit-security.pages.dev/
 Reproducible benchmark and raw JSON: https://orbit-security.pages.dev/benchmark/
 
-What it checks (zero cloud write keys, strictly passive):
-- Dangling CNAME subdomain takeovers across 52 SaaS providers (76 distinct fingerprints; requires both CNAME pattern match and confirmed provider fingerprint or NXDOMAIN before flagging)
-- Socket TLS expiry and crt.sh Certificate Transparency shadow-cert deltas (--tls-ct)
-- RFC 7489 DMARC enforcement, SPF 10-lookup tree limits, CAA, and HTTP security headers
-- Passive WordPress/CMS exposure mapped against CISA KEV (--cms-kev)
-- Versioned JSON fleet baseline diffs (orbit-security diff) with Slack, Discord, or HMAC webhook alerts on net-new drift
-- Composite GitHub Action (CmfH009/Orbit-Security@v1.4.0) exporting SARIF 2.1.0
+Scope (explicitly separating browser vs CLI):
+- Browser scanner: strictly RFC-8484 DNS-over-HTTPS queries from your browser. Zero backend storage and zero HTTP probes to the target.
+- Python CLI (read-only external audit): DNS + crt.sh CT deltas (--tls-ct) + socket TLS + rate-limited (1 req/s) unauthenticated HTTP GETs for headers, 52-provider takeover 404 fingerprints (76 fingerprints; requires both CNAME match and confirmed fingerprint or NXDOMAIN), passive WordPress/CMS CISA KEV mapping (--cms-kev), and exposed .env/.git checks. Every DNS resolution and HTTP probe passes an SSRF guard blocking loopback, RFC 1918, and cloud metadata IPs.
+- Fleet & CI: versioned JSON baseline diffs (orbit-security diff) with Slack/Discord/HMAC webhooks, plus a composite GitHub Action (CmfH009/Orbit-Security@v1.4.0) exporting SARIF 2.1.0.
 
 Two engineering decisions I would love critique on:
 
-1. Separating exploitable risk from hygiene noise: when I replayed the exploitability-aware scorer over 52 stored audits (514 findings), 447 findings (87%) were hygiene-only (missing BIMI, MTA-STS, CAA, optional headers) and only 67 were real risk findings. Moving those out of the penalty formula rescued 13 of 18 domains from false D/F grades.
-2. Publishing an honest benchmark with limits: I originally wrote "< 12s per domain" on the About page. Measuring it with a strict 1 req/s politeness cap gave 4.06s active median time (dominated by OS resolver SSRF checks) and 19.19s wall clock, so the benchmark page explicitly marks the wall-clock claim as failing and publishes the raw JSON so anyone can reproduce or challenge it.
+1. Separating exploitable risk from hygiene noise: replaying the scorer over 52 stored audits (514 findings) showed 447 findings (87%) were hygiene-only (missing BIMI, MTA-STS, CAA, optional headers) and only 67 were real risk items. Moving hygiene out of the penalty rescued 13 of 18 domains from false D/F grades (mean +28.1 points).
+2. Publishing a failing wall-clock claim on purpose: I originally wrote "< 12s per domain" on the About page. Measuring 25 runs with a hard 1 req/s politeness cap gave 4.06s median active time (mostly OS resolver SSRF checks) and 19.19s wall clock. The benchmark page explicitly marks the wall-clock claim as failing and ships scripts/run_benchmark.py plus benchmark_results.json so anyone can reproduce or challenge it.
 
-License note: v1.3.1 and earlier are MIT. v1.4.0+ is dual-licensed AGPL-3.0-or-later or commercial (offline Ed25519 keys for stripping attribution on white-label agency PDFs). Scanning your own repos or client domains never triggers AGPL on your code or sites.
+License note: v1.3.1 and earlier remain MIT. v1.4.0+ is dual-licensed AGPL-3.0-or-later or commercial (offline Ed25519 keys for stripping attribution on white-label agency PDFs). Running the CLI or GitHub Action against your own repos or client domains never triggers AGPL on your code or sites.
 
-Happy to dig into false-positive guards, takeover signatures, or SSRF boundary edge cases.
+Happy to dig into takeover signature edge cases, SSRF resolver overhead, or how you separate hygiene noise from blocking findings in CI.
 ```
 
 ## 3. MainWP Community Forum (Post Today, Dec 7, on community.mainwp.com)
@@ -282,7 +279,7 @@ orbit-security edge-ops --telemetry
   - `https://github.com/jivoi/awesome-osint/pull/1534` (OPEN, 31,689 stars)
   - `https://github.com/enaqx/awesome-pentest/pull/826` (OPEN, 27,944 stars)
   - `https://github.com/qazbnm456/awesome-web-security/pull/320` (OPEN, `auto/format-ok 6/6`, 14,142 stars; paired with proposal `#317`)
-  - `https://github.com/vavkamil/awesome-bugbounty-tools/pull/179` (OPEN, 6,523 stars)
+  - `https://github.com/vavkamil/awesome-bugbounty-tools/pull/179` (**CLOSED** `2026-12-08 00:27 MST` on 50-star `Stargazers` workflow gate; re-submit after reaching `>= 50` stars, 6,523 stars)
   - `https://github.com/rmusser01/Infosec_Reference/pull/79` (OPEN, 6,049 stars)
   - `https://github.com/Astrosp/Awesome-OSINT-List/pull/441` (OPEN, 4,767 stars)
   - `https://github.com/servicelogon/awesome-recon-tools/pull/36` (OPEN, 188 stars)
@@ -294,8 +291,10 @@ orbit-security edge-ops --telemetry
   - All 9 target URLs (`orbit-security.pages.dev`, `/benchmark/`, `/benchmark/benchmark_results.json`, `/audit.html`, `/signup.html`, `/api/health`, GitHub Pages, GitHub repo, PyPI `1.4.0`) returned HTTP 200.
   - Headless browser DoH 1-click scan (`shopify.com`) completed live (`Perimeter Hygiene: 95/100`) with `0` JavaScript console/page errors.
 - **Deferred (Eligibility Gates):**
+  - `vavkamil/awesome-bugbounty-tools` (`50+` stars enforced by `.github/workflows/stargazers.yml`; PR `#179` closed `2026-12-08`)
   - OpenAlternative (`50+` stars / `250+` stars if `<6` months old + standalone custom domain required)
   - `analysis-tools-dev/static-analysis` (`20+` stars + `>1` human contributor required)
+- **Live Edge Telemetry Check (`2026-12-08 00:55 MST`):** `7` `audit_run` (`1` on Dec 6, `5` on Dec 7, `1` on Dec 8 UTC), `0` `pdf_export`, `0` `signup_view`, `0` `stripe_click`, `0` Stripe events. Dev.to article live with `0` reactions / `0` comments so far.
 - **Pending Next Step:** Submit Show HN on Tuesday `2026-12-08` (`6:00-8:00 AM MST`), then evaluate Go/Pivot Gate on `2026-12-14`.
 
 ### Drafted TLDR InfoSec Pitch (Hold Until Post-Show HN Tomorrow)
