@@ -272,12 +272,13 @@ orbit-security edge-ops --telemetry
 - **Conversion & Repo Fixes (`22c4395`):** Pushed to `main`, all 3 GitHub workflows green (`Orbit Security CI`, `Orbit Security Perimeter Sentinel`, `pages-build-deployment`), deployed live to `https://orbit-security.pages.dev` and verified in headless browser. GitHub topics expanded `7 -> 20`.
 - **Dev.to (LIVE):** `https://dev.to/_arsoncode/we-replayed-our-security-grader-over-52-audits-87-of-findings-were-hygiene-noise-2p8o` (HTTP 200; tags `#security`, `#devops`, `#python`, `#opensource`).
 - **Hashnode (LIVE `2026-12-08 01:23 MST`):** `https://orbitsecurity.hashnode.dev/we-replayed-our-security-grader-over-52-audits-87-of-findings-were-hygiene-noise` (HTTP 200; canonical URL `https://orbit-security.pages.dev/benchmark/`; tags `#security`, `#devops`, `#python`, `#open-source`).
-- **AlternativeTo (SUBMITTED / REVIEW QUEUE `2026-12-08 01:34 MST`):** Submitted Orbit Security (`ec2aebff-91df-422c-828c-da8431d0872c`) with emerald logo, 2 fleet screenshots, AGPLv3/Freemium open-source metadata, tags (`dns`, `security-and-privacy`, `vulnerability-scanner`, `dmarc`), and 5 platforms (`Online`, `Linux`, `Windows`, `Mac`, `Self-Hosted`).
-- **Reddit `r/netsec` Monthly Tool Thread (LIVE):** `https://www.reddit.com/r/netsec/comments/1ya4qcu/rnetsec_monthly_discussion_tool_thread/` (posted under `MurkyMirror2506`, pure technical scope, zero pricing).
-- **Reddit `r/devops` Weekly Self Promotion Thread (LIVE):** `https://www.reddit.com/r/devops/comments/1yex58p/weekly_self_promotion_thread/` (published by Carson after 9-minute cooldown).
-- **MainWP Community Dev Category (SUBMITTED / MOD QUEUE):** `https://community.mainwp.com/` (signed up via email after MainWP GitHub OAuth `redirect_uri` error; topic accepted with zero link errors and queued for first-post moderator approval).
-- **GitHub Awesome Lists (11 Total — 100.7k+ Combined Stars):**
+- **AlternativeTo (SUBMITTED / EMAIL VERIFIED `2026-12-08 17:52 MST`):** Submitted Orbit Security (`ec2aebff-91df-422c-828c-da8431d0872c`) with emerald logo, 2 fleet screenshots, AGPLv3/Freemium open-source metadata, tags (`dns`, `security-and-privacy`, `vulnerability-scanner`, `dmarc`), and 5 platforms (`Online`, `Linux`, `Windows`, `Mac`, `Self-Hosted`). Account email confirmed (`alternativeto.net/user/verify/`); listing remains in unpaid moderator review queue.
+- **Reddit `r/netsec` Monthly Tool Thread (LIVE):** `https://www.reddit.com/r/netsec/comments/1ya4qcu/rnetsec_monthly_discussion_tool_thread/` (posted under `MurkyMirror2506`, pure technical scope, zero pricing; `0` replies as of `2026-12-08 17:45 MST`).
+- **Reddit `r/devops` Weekly Self Promotion Thread (LIVE):** `https://www.reddit.com/r/devops/comments/1yex58p/weekly_self_promotion_thread/` (published by Carson after 9-minute cooldown; `1` view, `1` upvote, `0` replies as of `2026-12-08 17:45 MST`).
+- **MainWP Community Dev Category (APPROVED & LIVE `2026-12-08 04:59 MST`):** `https://community.mainwp.com/t/open-source-mainwp-extension-passive-dmarc-spf-and-dns-over-https-checker-inside-your-dashboard/10953` (account hold lifted `11:49 UTC`, topic `#10953` approved `11:59 UTC`; `4` views, `0` likes, `0` replies as of `2026-12-08 17:45 MST`).
+- **GitHub Awesome Lists (11 Total — 100.7k+ Combined Stars; 2 MERGED, 8 OPEN, 1 CLOSED):**
   - `https://github.com/okhosting/awesome-dns/pull/81` (**MERGED** `2026-12-07 21:30 MST`, 38 stars)
+  - `https://github.com/okhosting/awesome-cyber-security/pull/105` (**MERGED** `2026-12-08 08:34 MST`, 812 stars, Secure web application tools)
   - `https://github.com/jivoi/awesome-osint/pull/1534` (OPEN, 31,689 stars)
   - `https://github.com/enaqx/awesome-pentest/pull/826` (OPEN, 27,944 stars)
   - `https://github.com/qazbnm456/awesome-web-security/pull/320` (OPEN, `auto/format-ok 6/6`, 14,142 stars; paired with proposal `#317`)
@@ -286,12 +287,11 @@ orbit-security edge-ops --telemetry
   - `https://github.com/rmusser01/Infosec_Reference/pull/79` (OPEN, 6,049 stars)
   - `https://github.com/Astrosp/Awesome-OSINT-List/pull/441` (OPEN, 4,767 stars)
   - `https://github.com/fabionoth/awesome-cyber-security/pull/84` (OPEN, submitted `2026-12-08 01:06 MST`, 1,992 stars, Tools table)
-  - `https://github.com/okhosting/awesome-cyber-security/pull/105` (OPEN, submitted `2026-12-08 01:05 MST`, 812 stars, Secure web application tools)
   - `https://github.com/servicelogon/awesome-recon-tools/pull/36` (OPEN, 188 stars)
 - **Editorial Newsletters:**
-  - `hello@console.dev` (Console.dev; automated receipt confirmed in Gmail ID 353)
+  - `hello@console.dev` (Console.dev; automated receipt confirmed in Gmail ID 321)
   - `clint@tldrsec.com` (tl;dr sec; sent)
-  - `support@tldr.tech` (TLDR InfoSec editorial tip — drafted below, awaiting go-ahead to send)
+  - `support@tldr.tech` (TLDR InfoSec editorial tip — drafted below, awaiting post-Show HN go-ahead)
 - **Show HN Pre-Flight Verified (`2026-12-07 22:26 MST`):**
   - All 9 target URLs (`orbit-security.pages.dev`, `/benchmark/`, `/benchmark/benchmark_results.json`, `/audit.html`, `/signup.html`, `/api/health`, GitHub Pages, GitHub repo, PyPI `1.4.0`) returned HTTP 200.
   - Headless browser DoH 1-click scan (`shopify.com`) completed live (`Perimeter Hygiene: 95/100`) with `0` JavaScript console/page errors.
@@ -299,8 +299,8 @@ orbit-security edge-ops --telemetry
   - `vavkamil/awesome-bugbounty-tools` (`50+` stars enforced by `.github/workflows/stargazers.yml`; PR `#179` closed `2026-12-08`)
   - OpenAlternative (`50+` stars / `250+` stars if `<6` months old + standalone custom domain required)
   - `analysis-tools-dev/static-analysis` (`20+` stars + `>1` human contributor required)
-- **Live Edge Telemetry Check (`2026-12-08 00:55 MST`):** `7` `audit_run` (`1` on Dec 6, `5` on Dec 7, `1` on Dec 8 UTC), `0` `pdf_export`, `0` `signup_view`, `0` `stripe_click`, `0` Stripe events. Dev.to article live with `0` reactions / `0` comments so far.
-- **Pending Next Step:** Submit Show HN on Tuesday `2026-12-08` (`6:00-8:00 AM MST`), then evaluate Go/Pivot Gate on `2026-12-14`.
+- **Live Edge Telemetry Check (`2026-12-08 17:40 MST`):** `12` `audit_run` (`1` on Dec 6, `5` on Dec 7, `6` on Dec 8 UTC), `0` `pdf_export`, `0` `signup_view`, `0` `stripe_click`, `0` Stripe events. Cloudflare Web Analytics (`excludeBots=Yes`, last 24h): `13` human visits / `13` page views. PyPI (`orbit-security==1.4.0`): `395` non-mirror downloads in 7d (`24` last day). Dev.to article live (`< 25` views, `0` reactions, `0` comments); Gumroad PWYW listing `0` views / `0` sales.
+- **Pending Next Step:** Submit Show HN on Wednesday `2026-12-09` (`6:00-8:00 AM MST`), post `r/selfhosted` Wednesday megathread and X (`@_arsoncode`) benchmark thread, send drafted TLDR InfoSec tip right after Show HN, then evaluate Go/Pivot Gate on `2026-12-14`.
 
 ### Drafted TLDR InfoSec Pitch (Hold Until Post-Show HN Tomorrow)
 
