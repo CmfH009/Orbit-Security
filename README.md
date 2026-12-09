@@ -1,4 +1,4 @@
-# 🛡️ Orbit Security: Passive Attack Surface & Perimeter Hygiene Auditor
+# 🛡️ Orbit Security: Read-Only Attack Surface & Perimeter Hygiene Auditor
 
 [![Orbit Security Perimeter Sentinel](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml/badge.svg)](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/CmfH009/Orbit-Security?color=cyan&label=release)](https://github.com/CmfH009/Orbit-Security/releases/latest)
@@ -8,7 +8,7 @@
 [![Live Browser Scanner](https://img.shields.io/badge/Live%20DoH%20Scanner-Try%20Now-10B981)](https://orbit-security.pages.dev/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
 
-**Orbit Security** is a passive external perimeter auditor and CI/CD security gate in Python 3.12+ built for engineering teams, sysadmins, and web agencies. It detects dangling CNAME subdomain takeovers (52 providers / 76 distinct fingerprints), email spoofing gaps (DMARC/SPF/CAA), Certificate Transparency shadow certs (`--tls-ct`), passive WordPress/CMS KEV risk (`--cms-kev`), and exposed files (`.env`, `.git`) using read-only checks with zero cloud write keys required.
+**Orbit Security** is a read-only external perimeter auditor and CI/CD security gate in Python 3.12+ built for engineering teams, sysadmins, and web agencies. It detects dangling CNAME subdomain takeovers (52 providers / 76 distinct fingerprints), email spoofing gaps (DMARC/SPF/CAA), Certificate Transparency shadow certs (`--tls-ct`), passive WordPress/CMS KEV risk (`--cms-kev`), and exposed files (`.env`, `.git`) using read-only checks with zero cloud write keys required.
 
 - **Try in browser (zero backend, RFC-8484 DoH):** <https://orbit-security.pages.dev/> (GitHub Pages mirror: <https://cmfh009.github.io/Orbit-Security/>)
 - **Try in Google Colab (zero local install):** [Open Colab Notebook](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
@@ -70,7 +70,7 @@ Every number below comes from a single reproducible harness (`scripts/run_benchm
 | [`integrations/mainwp-orbit-security/`](integrations/mainwp-orbit-security/) | Native MainWP `1.4.0` WordPress agency dashboard extension (ZIP attached to GitHub Releases) |
 
 **What ships in `v1.4.0`:**
-- **Passive Perimeter Engine:** 52-provider dangling CNAME takeover checks, RFC 7489 DMARC/SPF/CAA checks, exposed `.env`/`.git` screening, socket TLS expiry + `crt.sh` Certificate Transparency shadow-cert deltas (`--tls-ct`), and passive WordPress/CMS CISA KEV risk mapping (`--cms-kev`).
+- **Read-Only Perimeter Engine:** 52-provider dangling CNAME takeover checks, RFC 7489 DMARC/SPF/CAA checks, exposed `.env`/`.git` screening, socket TLS expiry + `crt.sh` Certificate Transparency shadow-cert deltas (`--tls-ct`), and passive WordPress/CMS CISA KEV risk mapping (`--cms-kev`).
 - **Drift Detection & Fixpacks:** Versioned fleet baseline JSON diff (`orbit-security diff`) with Slack/Discord/HMAC-SHA256 webhooks, deterministic SHA-256 `audit_receipt` provenance, and copy-ready BIND/Terraform DNS fixpacks.
 - **CI/CD & Agency Connectors:** Composite GitHub Action (`CmfH009/Orbit-Security@v1.4.0`) with static AST/secrets/KEV gating, sticky PR scorecards, `.orbit-baseline.json` suppression, SARIF 2.1.0 export, scheduled 1st-of-month PDF dispatch (`orbit-security monthly-dispatch`), and MainWP `1.4.0` connector.
 - **Hardening & Offline Licensing:** Enforced SSRF host/IP blocking, Cloudflare Pages enforcing CSP + 7/7 security headers (`100/100 Grade A+`), and zero-phone-home offline Ed25519 commercial license verification (`orbit-security license`).
@@ -83,7 +83,7 @@ Orbit Security uses the same open-core model as Sentry, Plausible, and PostHog:
 
 | Capability | Free Self-Hosted (`v1.4.0`, `$0`) | Managed Agency Cloud (`$29 / $59 / $99 per mo`) |
 |---|---|---|
-| **Core Scanner & Fixpacks** | Full Python 3.12+ CLI, passive DoH/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
+| **Core Scanner & Fixpacks** | Full Python 3.12+ CLI, read-only DNS/DMARC/takeover engine, 52-provider table, BIND/Terraform fixpacks, GitHub Action, MainWP connector | Everything in the open-source engine, managed for you |
 | **Scheduling & Operations** | Self-hosted CLI/cron across your own domain list | Continuous monitoring across 15, 40, or 100 client domains |
 | **White-Label Delivery** | Reports include standard AGPLv3 attribution | Clean `--white-label` client PDFs, hosted co-branded portals, automated 1st-of-month dispatch |
 | **Alerting & Support** | Self-configured Slack/Discord/HMAC webhooks | Priority support and custom SLA/security reviews (Pro tier) |
@@ -124,7 +124,7 @@ Starting with `v1.4.0`, Orbit Security is dual-licensed by **Carson Haynes (CmfH
 
 ```bash
 # Scan a single domain
-python tools/orbit-recon.py example.com
+python tools/orbit-recon.py yourdomain.com
 
 # Scan multiple domains with Markdown matrix export & CI/CD gate
 python tools/orbit-recon.py --targets-file domains.txt --markdown fleet_matrix.md --fail-on-critical

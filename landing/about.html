@@ -333,7 +333,7 @@
                         <span>🔍</span> Exposed Asset & PHP Bot RCE Pre-Screening
                     </div>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Passively hunts for exposed <code class="text-emerald-300 font-mono">.git</code> folders, <code class="text-emerald-300 font-mono">.env</code> keys, Composer packages, and <code class="text-emerald-300 font-mono">eval-stdin.php</code> (CVE-2017-9841) attack vectors, paired with automated Nginx HTTP 418 Teapot drop-in sinkhole rules.
+                        Runs read-only rate-limited checks (1 req/s) for exposed <code class="text-emerald-300 font-mono">.git</code> folders, <code class="text-emerald-300 font-mono">.env</code> keys, Composer packages, and <code class="text-emerald-300 font-mono">eval-stdin.php</code> (CVE-2017-9841) attack vectors, paired with automated Nginx HTTP 418 Teapot drop-in sinkhole rules.
                     </p>
                 </div>
                 <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-emerald-500/40 transition-all">
