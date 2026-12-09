@@ -230,3 +230,53 @@ def test_create_remediation_pull_request_with_local_repo_creates_branch_and_comm
     assert any(c[:3] == ["git", "checkout", "-B"] for c in seen_cmds)
     assert any(c[:2] == ["git", "commit"] for c in seen_cmds)
     assert any(c[:2] == ["git", "push"] for c in seen_cmds)
+
+
+def test_remediation_prefers_microgravity_and_strips_thinking_blocks(monkeypatch, tmp_path):
+    """Verifies synthesizer prefers mg.exe (--prompt-file --local), strips <think>, and labels generator microgravity."""
+    import subprocess
+
+    fake_mg = tmp_path / "mg.exe"
+    fake_mg.write_bytes(b"")
+    monkeypatch.setenv("MG_BIN", str(fake_mg))
+    monkeypatch.delenv("AGY_LOCAL_AGENT_BACKEND", raising=False)
+
+    synth = OpenCodeRemediationSynthesizer(patches_dir=tmp_path / "patches", enable_blackboard=False)
+    assert synth.opencode_bin == str(fake_mg)
+
+    seen_cmds = []
+
+    def _fake_run(cmd, *args, **kwargs):
+        seen_cmds.append(list(cmd))
+        assert cmd[0] == str(fake_mg)
+        assert "--local" in cmd
+        assert "--dangerously-skip-permissions" in cmd
+        assert "--prompt-file" in cmd
+        pf = Path(cmd[cmd.index("--prompt-file") + 1])
+        assert pf.exists()
+        assert "Exposed .git" in pf.read_text(encoding="utf-8")
+        assert cmd[cmd.index("--model") + 1] == "qwen2.5-coder:3b"
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            "<think>Checking nginx location syntax.</think>\nCommit: fix(nginx): block .git exposure\n```nginx\nlocation ~ /\\.git { deny all; }\n```\n",
+            "",
+        )
+
+    monkeypatch.setattr("orbit_security.opencode_remediation.subprocess.run", _fake_run)
+    artifact = synth.synthesize_remediation(
+        domain="example.com",
+        finding_id="F-MG-01",
+        finding_title="Exposed .git",
+        severity="CRITICAL",
+        description="Exposed repo",
+        evidence="200 OK",
+        force_fallback=False,
+    )
+    assert len(seen_cmds) == 1
+    assert artifact.generator == "microgravity"
+    assert artifact.commit_message == "fix(nginx): block .git exposure"
+    assert "deny all;" in artifact.patch_content
+    assert "<think>" not in artifact.patch_content
+    assert artifact.verification_passed is True
+

@@ -81,16 +81,45 @@ class OpenCodeRemediationSynthesizer:
         self.patches_dir = Path(patches_dir) if patches_dir else PATCHES_DIR
         self.patches_dir.mkdir(parents=True, exist_ok=True)
         self.model_name = model_name
+        self.opencode_bin = self._resolve_local_agent_bin()
+
+    @staticmethod
+    def _is_microgravity_bin(binary_path: Optional[str]) -> bool:
+        if not binary_path:
+            return False
+        return Path(str(binary_path)).stem.lower() in {"mg", "microgravity"}
+
+    @staticmethod
+    def _resolve_microgravity_bin() -> Optional[str]:
+        env_bin = os.environ.get("MG_BIN", "").strip()
+        if env_bin and Path(env_bin).exists():
+            return str(Path(env_bin))
+        for cand in (
+            WORKSPACE_ROOT / "projects" / "microgravity" / "mg.exe",
+            Path(r"C:\AgyHut\projects\microgravity\mg.exe"),
+        ):
+            if cand.exists():
+                return str(cand)
+        return shutil.which("mg.exe") or shutil.which("microgravity.exe")
+
+    @staticmethod
+    def _resolve_opencode_bin() -> Optional[str]:
         native_exe = Path(os.environ.get("APPDATA", "")) / "npm" / "node_modules" / "@opencode" / "cli" / "bin" / "opencode.exe"
         if native_exe.exists():
-            self.opencode_bin = str(native_exe)
-        else:
-            self.opencode_bin = (
-                shutil.which("opencode.exe")
-                or shutil.which("opencode")
-                or shutil.which("opencode.cmd")
-                or shutil.which("opencode.ps1")
-            )
+            return str(native_exe)
+        return (
+            shutil.which("opencode.exe")
+            or shutil.which("opencode")
+            or shutil.which("opencode.cmd")
+            or shutil.which("opencode.ps1")
+        )
+
+    @classmethod
+    def _resolve_local_agent_bin(cls) -> Optional[str]:
+        backend = os.environ.get("AGY_LOCAL_AGENT_BACKEND", "").strip().lower()
+        if backend == "opencode":
+            return cls._resolve_opencode_bin() or cls._resolve_microgravity_bin()
+        return cls._resolve_microgravity_bin() or cls._resolve_opencode_bin()
 
     def is_opencode_available(self) -> bool:
         """Returns True if opencode CLI binary exists on PATH."""
@@ -127,7 +156,7 @@ class OpenCodeRemediationSynthesizer:
                     component=component,
                 )
                 if patch_content:
-                    generator = "opencode"
+                    generator = "microgravity" if self._is_microgravity_bin(self.opencode_bin) else "opencode"
             except Exception as ex:
                 logger.warning("OpenCode execution failed (%s), engaging deterministic fallback", ex)
 
@@ -224,18 +253,32 @@ class OpenCodeRemediationSynthesizer:
         with tempfile.TemporaryDirectory(prefix="orbit-remed-") as tmp_dir:
             prompt_file = Path(tmp_dir) / "remediation_prompt.md"
             prompt_file.write_text(prompt, encoding="utf-8")
-            cmd = [
-                self.opencode_bin,
-                "run",
-                "--standalone",
-                "--auto",
-                "--archived",
-                "-m",
-                self.model_name,
-                "--file",
-                str(prompt_file),
-                "Synthesize the minimal remediation patch specified in the attached prompt file.",
-            ]
+            if self._is_microgravity_bin(self.opencode_bin):
+                cmd = [
+                    self.opencode_bin,
+                    "--local",
+                    "--dangerously-skip-permissions",
+                    "--disable-slash-commands",
+                ]
+                norm_model = (self.model_name or "").strip()
+                if norm_model.lower().startswith("ollama/"):
+                    norm_model = norm_model.split("/", 1)[1].strip()
+                if norm_model and norm_model.lower() != "auto":
+                    cmd.extend(["--model", norm_model])
+                cmd.extend(["--prompt-file", str(prompt_file)])
+            else:
+                cmd = [
+                    self.opencode_bin,
+                    "run",
+                    "--standalone",
+                    "--auto",
+                    "--archived",
+                    "-m",
+                    self.model_name,
+                    "--file",
+                    str(prompt_file),
+                    "Synthesize the minimal remediation patch specified in the attached prompt file.",
+                ]
 
             proc = subprocess.run(
                 cmd,
@@ -250,10 +293,15 @@ class OpenCodeRemediationSynthesizer:
             )
 
         if proc.returncode != 0:
-            logger.warning("opencode returned non-zero exit code %d: %s", proc.returncode, proc.stderr)
+            logger.warning("local remediation agent returned non-zero exit code %d: %s", proc.returncode, proc.stderr)
             return None, None
 
-        raw_output = proc.stdout.strip()
+        raw_output = re.sub(
+            r"<(think|thinking|reasoning|thought)>.*?</\1>",
+            "",
+            proc.stdout or "",
+            flags=re.IGNORECASE | re.DOTALL,
+        ).strip()
         if not raw_output:
             return None, None
 
