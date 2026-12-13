@@ -35,3 +35,24 @@ def test_refresh_livewire_workflow_respects_protected_main():
     assert "chore/live-threat-wire-refresh" in env_values
     assert "gh pr" in combined_run
     assert any(str(s.get("uses", "")).startswith("actions/upload-artifact@v7") for s in steps)
+
+
+def test_refresh_livewire_workflow_wires_threat_wire_pat_with_fallback():
+    wf = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))
+    steps = wf["jobs"]["refresh-feed"]["steps"]
+    expected_token = "${{ secrets.THREAT_WIRE_PAT || secrets.GITHUB_TOKEN }}"
+
+    checkout_steps = [
+        step for step in steps if str(step.get("uses", "")).startswith("actions/checkout@v7")
+    ]
+    assert len(checkout_steps) == 1
+    assert (checkout_steps[0].get("with") or {}).get("token") == expected_token
+
+    publish_steps = [
+        step
+        for step in steps
+        if (step.get("env") or {}).get("REFRESH_BRANCH") == "chore/live-threat-wire-refresh"
+    ]
+    assert len(publish_steps) == 1
+    assert (publish_steps[0].get("env") or {}).get("GH_TOKEN") == expected_token
+
