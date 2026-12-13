@@ -192,7 +192,7 @@ def compare(landing: Path, docs: Path) -> dict:
     }
 
 
-def apply_sync(report: dict, landing: Path, docs: Path) -> list[str]:
+def apply_sync(report: dict, landing: Path, docs: Path, *, sync_new: bool = False) -> list[str]:
     """Copy drifted files from landing/ -> docs/. Returns list of copied rel paths."""
     copied: list[str] = []
     for entry in report["mismatched"]:
@@ -211,7 +211,11 @@ def apply_sync(report: dict, landing: Path, docs: Path) -> list[str]:
             f"sha {entry['docs_sha'][:8]} -> {entry['landing_sha'][:8]})"
         )
     for rel in report.get("landing_only", []):
-        if Path(rel).name not in SHARED_FILENAMES or rel in PROTECTED_DOCS_PATHS:
+        if rel in PROTECTED_DOCS_PATHS:
+            continue
+        if not sync_new and Path(rel).name not in SHARED_FILENAMES:
+            continue
+        if sync_new and not is_shared(rel):
             continue
         src = landing / rel
         dst = docs / rel
@@ -308,6 +312,11 @@ def main(argv: list[str] | None = None) -> int:
         help=f"deployed tree (default: {DEFAULT_DOCS})",
     )
     parser.add_argument(
+        "--sync-new",
+        action="store_true",
+        help="with --apply, also mirror new shared landing/ assets into docs/",
+    )
+    parser.add_argument(
         "--quiet",
         action="store_true",
         help="only print the summary table",
@@ -328,16 +337,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.apply:
         pending_new = [
-            rel for rel in report.get("landing_only", []) if Path(rel).name in SHARED_FILENAMES
+            rel
+            for rel in report.get("landing_only", [])
+            if (is_shared(rel) if args.sync_new else Path(rel).name in SHARED_FILENAMES)
+            and rel not in PROTECTED_DOCS_PATHS
         ]
         if report["mismatched"] or pending_new:
             print(
                 f"Applying {len(report['mismatched'])} drifted and {len(pending_new)} new "
-                f"config file(s) from {landing} -> {docs}"
+                f"shared file(s) from {landing} -> {docs}"
             )
         else:
             print("Nothing to apply - trees are already in sync.")
-        copied = apply_sync(report, landing, docs)
+        copied = apply_sync(report, landing, docs, sync_new=args.sync_new)
         # Re-verify after applying.
         report = compare(landing, docs)
         if not args.quiet:
