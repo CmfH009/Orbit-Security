@@ -6,9 +6,10 @@
 [![License: AGPL-3.0-or-later OR Commercial](https://img.shields.io/badge/License-AGPLv3%20%2F%20Commercial-10B981.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![Live Browser Scanner](https://img.shields.io/badge/Live%20DoH%20Scanner-Try%20Now-10B981)](https://orbit-security.pages.dev/)
+[![PR Scorecard](https://img.shields.io/badge/PR%20Scorecard-AST%20%7C%20Secrets%20%7C%20CISA%20KEV-0EA5E9)](https://github.com/CmfH009/Orbit-Security/actions/workflows/orbit-perimeter-sentinel.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
 
-**Orbit Security** is a read-only external perimeter auditor and CI/CD security gate in Python 3.12+ built for engineering teams, sysadmins, and web agencies. It detects dangling CNAME subdomain takeovers (52 providers / 76 distinct fingerprints), email spoofing gaps (DMARC/SPF/CAA), Certificate Transparency shadow certs (`--tls-ct`), passive WordPress/CMS KEV risk (`--cms-kev`), and exposed files (`.env`, `.git`) using read-only checks with zero cloud write keys required.
+**Orbit Security** is a read-only external perimeter auditor and CI/CD security gate in Python 3.12+ built for engineering teams, sysadmins, and web agencies. It runs passive audits in a **4.06 s median** with **zero cloud write keys** and a zero-backend **RFC-8484 DoH** browser scanner, shipping a full-featured **$0 AGPL-3.0-or-later** tier (CI/CD PR gating, CISA KEV checks, MainWP integration, 52-provider / 76-fingerprint dangling CNAME takeover detection, DMARC/SPF/CAA inspection, `--tls-ct` shadow-cert monitoring, and exposed `.env`/`.git` checks).
 
 - **Try in browser (zero backend, RFC-8484 DoH):** <https://orbit-security.pages.dev/> (GitHub Pages mirror: <https://cmfh009.github.io/Orbit-Security/>)
 - **Try in Google Colab (zero local install):** [Open Colab Notebook](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
@@ -25,7 +26,24 @@ pip install orbit-security
 orbit-security scan yourdomain.com --tls-ct --cms-kev --output-md audit.md
 ```
 
-`pip install orbit-security` (published via PyPI OIDC Trusted Publisher) installs three commands: `orbit-security` (full CLI + fleet diff + PDF/SARIF reports), `orbit-recon` (standalone perimeter scanner), and `agency-sentry`.
+### Sample Terminal Output
+
+```text
+Orbit Security v1.4.0 | Read-Only Perimeter Audit (0 write keys)
+Target: yourdomain.com | Active Latency: 4.06 s | Grade: B+ (86/100)
+
+  [PASS] Subdomain Takeover   0 dangling CNAMEs (52 providers / 76 fingerprints)
+  [WARN] Email Auth (DMARC)   p=none monitoring-only; SPF softfail (~all)
+  [PASS] Exposed Files        /.env, /.git/HEAD, /wp-config.php.bak -> 404
+  [PASS] TLS & CT Monitor     Valid (68d left) | 0 shadow certs in crt.sh
+  [PASS] CMS & CISA KEV       No actively exploited KEV signatures detected
+  [INFO] Provenance Receipt   sha256:9f86d081884c... -> saved audit.md
+```
+
+`pip install orbit-security` (published via PyPI OIDC Trusted Publisher) installs three unified CLI entrypoints:
+- `orbit-security`: primary CLI for domain scans, fleet baseline `diff`, PDF/SARIF/Markdown reports, and `monthly-dispatch`.
+- `orbit-recon`: fast standalone perimeter scanner for single domains or batch `--targets-file` runs.
+- `agency-sentry`: alias for `orbit-security` tailored to agency fleet workflows.
 
 ```bash
 # Diff current fleet posture against a saved baseline and alert on net-new drift only
@@ -120,15 +138,17 @@ Starting with `v1.4.0`, Orbit Security is dual-licensed by **Carson Haynes (CmfH
 
 ## ⚡ Autonomous CLI Scanner (`orbit-recon`)
 
-`orbit-recon` is our standalone, zero-dependency external attack surface scanner:
+`orbit-recon` is our standalone, zero-dependency external attack surface scanner installed with `pip install orbit-security`:
 
 ```bash
 # Scan a single domain
-python tools/orbit-recon.py yourdomain.com
+orbit-recon yourdomain.com
 
 # Scan multiple domains with Markdown matrix export & CI/CD gate
-python tools/orbit-recon.py --targets-file domains.txt --markdown fleet_matrix.md --fail-on-critical
+orbit-recon --targets-file domains.txt --markdown fleet_matrix.md --fail-on-critical
 ```
+
+*Running directly from a git checkout without installing the package? Substitute `python tools/orbit-recon.py` for `orbit-recon`.*
 
 ---
 
@@ -230,19 +250,6 @@ jobs:
 
 ---
 
-## 🔔 Slack & Discord Webhooks
-
-Send real-time alerts when client perimeters drift into dangerous states:
-
-```bash
-python scripts/scheduled_sentinel.py \
-  --clients-file data/clients.json \
-  --slack-webhook "https://hooks.slack.com/services/..." \
-  --discord-webhook "https://discord.com/api/webhooks/..."
-```
-
----
-
 ## 🕵️ Passive OSINT Intelligence
 
 Every `orbit-security scan` cross-references the target against the bundled `public-apis` JSON catalog (`data/public_apis_resources.json`, 1,690+ indexed APIs when present). The OSINT section in the terminal, Markdown, and PDF reports shows:
@@ -252,16 +259,6 @@ Every `orbit-security scan` cross-references the target against the bundled `pub
 - **Pivot domains**: unique host domains across security/OSINT catalog entries for attack-surface expansion
 
 This is purely passive (local file lookup, no network to the target) and gives agencies a ready-made list of recon tooling to recommend to clients.
-
----
-
-## 🗃️ Contact MX Deliverability Gate
-
-### Anti-Bounce Contact Verification (`scripts/verify_contacts.py`)
-Verifies opted-in agency and client contact emails against live MX records, de-obfuscates HTML entities / `[at]` patterns, and filters retina image filenames (`logo@2x.png`) before automated report dispatch:
-```powershell
-python scripts/verify_contacts.py --preflight --max-unresolved 0 --min-deliverable-rate 0.80
-```
 
 ---
 
