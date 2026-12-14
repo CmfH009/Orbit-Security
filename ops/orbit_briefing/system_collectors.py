@@ -92,7 +92,6 @@ CORE_ACTIVE_REPOS: Tuple[str, ...] = (
     "microgravity",
     "nova-brain",
     "hypernote",
-    "canine-sanctuary",
     "browser-companion",
     "email-organizer",
     "studio1-room-545",
@@ -1297,7 +1296,7 @@ def _synthesize_news_takeaway(
     if daemon_offline:
         return fallback
 
-    default_order = ("qwen2.5-coder:7b", "orbit-critic:latest", "gemma4:12b")
+    default_order = ("orbit-sec-coder:latest", "orbit-critic:latest", "gemma4:e2b")
     candidate_models: List[str] = []
     for candidate in list(warm_models) + list(default_order):
         if candidate and candidate not in candidate_models:

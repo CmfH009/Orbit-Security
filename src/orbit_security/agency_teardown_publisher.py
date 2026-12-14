@@ -54,7 +54,7 @@ class AgencyTeardownPublisher:
         self,
         staged_dir: Optional[Path] = None,
         ollama_url: str = "http://127.0.0.1:11434",
-        copywriter_model: str = "orbit-copywriter",
+        copywriter_model: str = "gemma4:e2b",
         blackboard: Optional[Any] = None,
     ) -> None:
         self.staged_dir = Path(staged_dir or Path("C:/AgyHut/projects/orbit-security/data/staged_campaigns"))

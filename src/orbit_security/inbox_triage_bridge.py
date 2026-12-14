@@ -110,7 +110,7 @@ class InboxTriageBridge:
     ) -> InboundTriageDecision:
         prompt = self._build_prompt(sender, subject, body)
         req_payload = {
-            "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+            "model": "orbit-sec-coder:latest",
             "messages": [{"role": "user", "content": prompt}],
             "format": InboundTriageDecision.model_json_schema(),
             "options": {"temperature": 0.1},
