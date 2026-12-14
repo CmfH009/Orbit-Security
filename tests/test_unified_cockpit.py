@@ -357,7 +357,7 @@ def test_synthesize_news_takeaway_ollama_success_fallback_and_offline(monkeypatc
     assert "Ggml v1.0.0" in res_warm["ai_takeaway"]
     assert "continuity risks" in res_warm["world_takeaway"]
 
-    # 2. Empty /api/ps cascades qwen2.5-coder:7b -> orbit-critic:latest -> gemma4:12b on 404
+    # 2. Empty /api/ps cascades orbit-sec-coder:latest -> orbit-critic:latest -> gemma4:e2b on 404
     cascade_models = []
 
     def fake_urlopen_cold_cascade(req, timeout=8.0):
@@ -365,7 +365,7 @@ def test_synthesize_news_takeaway_ollama_success_fallback_and_offline(monkeypatc
             return FakeResp({"models": []})
         body = json.loads(req.data.decode("utf-8"))
         cascade_models.append((body["model"], timeout))
-        if body["model"] in ("qwen2.5-coder:7b", "orbit-critic:latest"):
+        if body["model"] in ("orbit-sec-coder:latest", "orbit-critic:latest"):
             raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
         return FakeResp(
             {
@@ -381,9 +381,9 @@ def test_synthesize_news_takeaway_ollama_success_fallback_and_offline(monkeypatc
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen_cold_cascade)
     res_cascade = _synthesize_news_takeaway(ai_news, world_news)
     assert cascade_models == [
-        ("qwen2.5-coder:7b", 8.0),
+        ("orbit-sec-coder:latest", 8.0),
         ("orbit-critic:latest", 8.0),
-        ("gemma4:12b", 8.0),
+        ("gemma4:e2b", 8.0),
     ]
     assert "zero-token security triage cost" in res_cascade["ai_takeaway"]
 
