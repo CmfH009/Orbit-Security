@@ -8,7 +8,7 @@ Canonical reference index for [Orbit Security](https://github.com/CmfH009/Orbit-
 - [RFC 8484 — DNS Queries over HTTPS (DoH)](https://datatracker.ietf.org/doc/html/rfc8484)
 - [CISA Known Exploited Vulnerabilities (KEV) Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - [CISA Stakeholder-Specific Vulnerability Categorization (SSVC)](https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc)
-- [NIST Likely Exploited Vulnerabilities (LEV)](https://csrc.nist.gov/pubs/csct/8577/ipd)
+- [NIST Cybersecurity White Papers (CSWP — including LEV)](https://csrc.nist.gov/publications/cswp)
 - [NSA CNSA 2.0 Post-Quantum Cryptography Guidance](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF)
 - [OASIS SARIF 2.1.0 Specification](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)
 - [Can I Take Over XYZ — Subdomain Takeover Fingerprints](https://github.com/EdOverflow/can-i-take-over-xyz)
