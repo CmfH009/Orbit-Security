@@ -13,7 +13,9 @@
 
 - **Try in browser (zero backend, RFC-8484 DoH):** <https://orbit-security.pages.dev/> (GitHub Pages mirror: <https://cmfh009.github.io/Orbit-Security/>)
 - **Try in Google Colab (zero local install):** [Open Colab Notebook](https://colab.research.google.com/github/CmfH009/Orbit-Security/blob/main/tools/orbit_cloud_recon_colab.ipynb)
+- **Sample Client Audit Report:** [Markdown (`sample_audit.md`)](sample_audit.md) · [Executive PDF (`sample_audit.pdf`)](sample_audit.pdf)
 - **Reproducible Benchmark & Raw JSON:** [`docs/benchmark/BENCHMARK.md`](docs/benchmark/BENCHMARK.md) · <https://orbit-security.pages.dev/benchmark/>
+- **Curated Security Resources & Standards:** [`docs/SECURITY_RESOURCES.md`](docs/SECURITY_RESOURCES.md)
 
 ---
 
@@ -274,6 +276,8 @@ python -m pytest -m "not live"
 ## 🌐 Live Platform & Demos
 
 - **Live Production App & Scanner (Cloudflare Pages):** [https://orbit-security.pages.dev/](https://orbit-security.pages.dev/) (GitHub Pages mirror: [https://cmfh009.github.io/Orbit-Security/](https://cmfh009.github.io/Orbit-Security/))
+- **Sample Client Audit Report:** [sample_audit.md](sample_audit.md) · [sample_audit.pdf](sample_audit.pdf)
+- **Curated Security Resources & Standards:** [docs/SECURITY_RESOURCES.md](docs/SECURITY_RESOURCES.md)
 - **Reproducible Benchmark & Raw JSON:** [https://orbit-security.pages.dev/benchmark/](https://orbit-security.pages.dev/benchmark/)
 - **Terms of Service:** [https://orbit-security.pages.dev/terms.html](https://orbit-security.pages.dev/terms.html)
 - **Privacy Policy:** [https://orbit-security.pages.dev/privacy.html](https://orbit-security.pages.dev/privacy.html)

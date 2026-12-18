@@ -1,0 +1,28 @@
+name: Docs Link Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'docs/**/*.md'
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'docs/**/*.md'
+  schedule:
+    - cron: '0 9 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  link-checker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Markdown links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200,206,403,429 'README.md' 'docs/**/*.md'
+          fail: true
