@@ -29,4 +29,4 @@ Orbit Security is an autonomous attack surface sentinel and perimeter auditor bu
 - **Review-Only Standards**: `CODING_STANDARDS.md` (load during code review only, not routine implementation)
 
 ## Recommended Skills
-Load when working in this repo: `python-pro`, `docker-expert`, `differential-review`, `variant-analysis`, `sqlite-wal-fts5`.
+Load when working in this repo: `sqlite-wal-fts5`, `security-audit`, `code-reviewer`.
